@@ -7,12 +7,18 @@ from dataclasses import dataclass
 from importlib.metadata import entry_points
 from pathlib import Path
 
+from .directory import DirectoryFacts, directory_facts, score_directory, sniff_directory
 from .errors import KnownButRejectedError, PluginError, UnknownFormatError
 from .model import Dataset
 from .sniff import DEFAULT_PRIORITY, HEAD_BYTES, score, sniff
 
-#: Bumped whenever the plugin contract changes in a breaking way.
-PLUGIN_API_VERSION = 1
+#: Bumped whenever the plugin contract changes in a breaking way. Version 2
+#: adds directory inputs; version 1 plugins remain accepted as file-only.
+PLUGIN_API_VERSION = 2
+
+#: Plugin API versions this core can register. Additive changes keep old
+#: versions working; a breaking change must drop the old version here.
+SUPPORTED_PLUGIN_API_VERSIONS = (1, PLUGIN_API_VERSION)
 
 #: The entry-point group every format plugin publishes itself under.
 ENTRY_POINT_GROUP = "spectra_io.formats"
@@ -29,7 +35,8 @@ Magic = bytes | tuple[int, bytes]
 class FormatPlugin:
     """Everything the core needs to know about one file format.
 
-    reader: called with a path, returns a Dataset.
+    reader: called with a path, returns a Dataset. The path is normally a file;
+        it is a directory only when ``supports_directories`` is true.
     writer: optional; called with (path, dataset).
     container: the physical envelope the format lives in, for example
         ``"ole2"``. It is a precondition, not format evidence: an OLE2 file is
@@ -43,6 +50,16 @@ class FormatPlugin:
         with other vendors (for example a .csv that is really a SCiO export).
         It receives the file head and the file suffix, so a plugin can require
         both before claiming a file.
+    supports_directories: opt in to directory inputs. A plugin without this
+        flag is never considered for a directory, so the file API is unchanged.
+    supports_files: set to false for a directory-only plugin, so an extension
+        such as ``.d`` cannot make it claim a regular file.
+    directory_entries: required top-level entry names. A string means "must
+        exist"; a tuple means "at least one of these must exist". For example
+        ``("acqus", ("fid", "ser"))`` is the Bruker TopSpin layout.
+    directory_detector: optional content check for directories. It receives
+        :class:`~spectra_io.directory.DirectoryFacts` and is useful when the
+        layout cannot be expressed as required top-level names.
     priority: tie-breaker only. Lower wins, and it is consulted only when two
         plugins have the same evidence score. Use one of the PRIORITY_*
         constants from :mod:`spectra_io.sniff`.
@@ -60,6 +77,10 @@ class FormatPlugin:
     api_version: int = PLUGIN_API_VERSION
     detector: Callable[[bytes, str], bool] | None = None
     container: str | None = None
+    supports_directories: bool = False
+    supports_files: bool = True
+    directory_entries: tuple[str | tuple[str, ...], ...] = ()
+    directory_detector: Callable[[DirectoryFacts], bool] | None = None
 
     @property
     def can_read(self) -> bool:
@@ -105,6 +126,10 @@ class FormatRejection:
     container: str | None = None
     suggestion: str = ""
     priority: int = DEFAULT_PRIORITY
+    supports_directories: bool = False
+    supports_files: bool = True
+    directory_entries: tuple[str | tuple[str, ...], ...] = ()
+    directory_detector: Callable[[DirectoryFacts], bool] | None = None
 
     def matches_magic(self, head: bytes) -> bool:
         for entry in self.magic:
@@ -135,10 +160,20 @@ class Registry:
 
     def register(self, plugin: FormatPlugin, *, override: bool = False) -> FormatPlugin:
         """Add a plugin to the registry."""
-        if plugin.api_version != PLUGIN_API_VERSION:
+        if plugin.api_version not in SUPPORTED_PLUGIN_API_VERSIONS:
+            supported = ", ".join(str(version) for version in SUPPORTED_PLUGIN_API_VERSIONS)
             raise PluginError(
                 f"plugin {plugin.name!r} targets API version {plugin.api_version}, "
-                f"core supports {PLUGIN_API_VERSION}"
+                f"core supports {supported}"
+            )
+        if plugin.api_version < 2 and (
+            plugin.supports_directories
+            or plugin.directory_entries
+            or plugin.directory_detector is not None
+        ):
+            raise PluginError(
+                f"plugin {plugin.name!r} declares directory support but targets "
+                "API version 1; set api_version=2"
             )
         if plugin.name in self._plugins and not override:
             raise PluginError(f"plugin {plugin.name!r} is already registered")
@@ -190,35 +225,33 @@ class Registry:
         return iter(self.all())
 
     def detect(self, path: Path | str) -> FormatPlugin:
-        """Find the plugin that claims the given file.
+        """Find the plugin that claims the given file or directory.
 
         A reader wins when its evidence is at least as strong as a rejection.
         A rejection wins only when its content evidence is strictly stronger
         than the reader's evidence; this lets a specific "MS2+ mzML" rejection
         override the MS1 reader's extension-only claim, without letting a
         rejection steal a file that a reader recognises by content.
+
+        Directories take a separate route: only plugins with
+        ``supports_directories=True`` participate, and their evidence is the
+        top-level entry layout plus an optional directory detector.
         """
         path = Path(path)
+        if path.is_dir():
+            return self._detect_directory(path)
+
         with open(path, "rb") as fh:
             head = fh.read(HEAD_BYTES)
         suffix = path.suffix.lower()
 
-        plugin = sniff(head, suffix, self.all())
-        rejection = sniff(head, suffix, self.rejections())
+        plugin = sniff(head, suffix, self._file_plugins())
+        rejection = sniff(head, suffix, self._file_rejections())
         if rejection is not None:
             plugin_score = score(plugin, head, suffix) if plugin is not None else 0
             rejection_score = score(rejection, head, suffix)
             if plugin is None or rejection_score > plugin_score:
-                label = (
-                    f"{rejection.name} ({rejection.vendor})" if rejection.vendor else rejection.name
-                )
-                raise KnownButRejectedError(
-                    f"{path.name} looks like {label}, which is known but not supported",
-                    format_name=rejection.name,
-                    reason=rejection.reason,
-                    suggestion=rejection.suggestion,
-                    candidates=tuple(item.name for item in self.rejections()),
-                )
+                self._raise_rejection(path, rejection)
 
         if plugin is not None:
             return plugin
@@ -226,6 +259,41 @@ class Registry:
         raise UnknownFormatError(
             f"cannot determine the format of {path.name}",
             candidates=tuple(sorted(self._plugins)),
+        )
+
+    def _detect_directory(self, path: Path) -> FormatPlugin:
+        """Detect a directory-shaped dataset without opening it as a file."""
+        facts = directory_facts(path)
+        plugin = sniff_directory(facts, self.all())
+        rejection = sniff_directory(facts, self.rejections())
+        if rejection is not None:
+            plugin_score = score_directory(plugin, facts) if plugin is not None else 0
+            rejection_score = score_directory(rejection, facts)
+            if plugin is None or rejection_score > plugin_score:
+                self._raise_rejection(path, rejection)
+
+        if plugin is not None:
+            return plugin
+
+        raise UnknownFormatError(
+            f"cannot determine the format of directory {path.name!r}",
+            candidates=tuple(sorted(self._plugins)),
+        )
+
+    def _file_plugins(self) -> tuple[FormatPlugin, ...]:
+        return tuple(plugin for plugin in self.all() if plugin.supports_files)
+
+    def _file_rejections(self) -> tuple[FormatRejection, ...]:
+        return tuple(rejection for rejection in self.rejections() if rejection.supports_files)
+
+    def _raise_rejection(self, path: Path, rejection: FormatRejection) -> None:
+        label = f"{rejection.name} ({rejection.vendor})" if rejection.vendor else rejection.name
+        raise KnownButRejectedError(
+            f"{path.name} looks like {label}, which is known but not supported",
+            format_name=rejection.name,
+            reason=rejection.reason,
+            suggestion=rejection.suggestion,
+            candidates=tuple(item.name for item in self.rejections()),
         )
 
 

@@ -28,26 +28,28 @@ def build_parser() -> argparse.ArgumentParser:
     formats = sub.add_parser("formats", help="list the formats that are installed")
     formats.add_argument("--json", action="store_true", help="machine readable output")
 
-    info = sub.add_parser("info", help="show what is inside a file")
+    info = sub.add_parser("info", help="show what is inside a file or directory")
     info.add_argument("path")
     info.add_argument("--format", default=None, help="force a plugin instead of sniffing")
 
-    inspect = sub.add_parser("inspect", help="dump everything known about a file as JSON")
+    inspect = sub.add_parser(
+        "inspect", help="dump everything known about a file or directory as JSON"
+    )
     inspect.add_argument("path")
     inspect.add_argument("--format", default=None, help="force a plugin instead of sniffing")
 
-    read = sub.add_parser("read", help="read a file and print a summary or CSV")
+    read = sub.add_parser("read", help="read a file or directory and print a summary or CSV")
     read.add_argument("path")
     read.add_argument("--format", default=None, help="force a plugin instead of sniffing")
     read.add_argument("--csv", action="store_true", help="print the data as CSV")
 
-    conv = sub.add_parser("convert", help="convert a file into another format")
+    conv = sub.add_parser("convert", help="convert a file or directory into another format")
     conv.add_argument("src")
     conv.add_argument("dst")
     conv.add_argument("--src-format", default=None)
     conv.add_argument("--dst-format", default=None)
 
-    export = sub.add_parser("export", help="export a file to CSV or JSON")
+    export = sub.add_parser("export", help="export a file or directory to CSV or JSON")
     export.add_argument("path")
     export.add_argument("--to", default="csv", choices=["csv", "json"])
     export.add_argument("--out", default=None, help="output file (default: stdout)")

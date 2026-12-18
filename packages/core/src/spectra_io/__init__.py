@@ -6,6 +6,7 @@ entry-point group.
 """
 
 from .api import convert, default_registry, list_formats, read_dataset, write_dataset
+from .directory import DirectoryFacts
 from .errors import (
     AmbiguousFormatError,
     FormatError,
@@ -36,6 +37,7 @@ from .registry import (
     ENTRY_POINT_GROUP,
     PLUGIN_API_VERSION,
     REJECTION_ENTRY_POINT_GROUP,
+    SUPPORTED_PLUGIN_API_VERSIONS,
     FormatPlugin,
     FormatRejection,
     Registry,
@@ -54,6 +56,7 @@ __all__ = [
     "Axis",
     "CompoundFile",
     "Dataset",
+    "DirectoryFacts",
     "ENTRY_POINT_GROUP",
     "FormatError",
     "FormatPlugin",
@@ -80,6 +83,7 @@ __all__ = [
     "ROLE_UNKNOWN",
     "ROLES",
     "Registry",
+    "SUPPORTED_PLUGIN_API_VERSIONS",
     "Signal",
     "SpectraIOError",
     "UnknownFormatError",

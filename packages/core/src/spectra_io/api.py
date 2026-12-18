@@ -42,7 +42,7 @@ def read_dataset(
     format: str | None = None,
     registry: Registry | None = None,
 ) -> Dataset:
-    """Read a file into a Dataset, detecting the format when not given."""
+    """Read a file or directory into a Dataset, detecting the format when not given."""
     path = Path(path)
     reg = _registry(registry)
 

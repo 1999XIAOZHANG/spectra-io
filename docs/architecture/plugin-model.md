@@ -17,6 +17,10 @@ class FormatPlugin:
     api_version: int = PLUGIN_API_VERSION
     detector: Callable[[bytes, str], bool] | None = None
     container: str | None = None  # 例如 "ole2"；容器是前提，不是格式证据
+    supports_directories: bool = False  # 目录型数据集（API v2）
+    supports_files: bool = True  # 目录专用插件设为 False
+    directory_entries: tuple[str | tuple[str, ...], ...] = ()
+    directory_detector: Callable[[DirectoryFacts], bool] | None = None
 ```
 
 `container` 与 `magic` 的区别是这次重构的核心：
@@ -82,6 +86,44 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
   `PRIORITY_WEAK_DETECTOR`、`PRIORITY_GENERIC_DETECTOR`、
   `PRIORITY_EXTENSION_ONLY` 这些常量，不要写字面量。仓库内插件必须显式声明
   priority；默认值 100 会被注册契约测试拒绝。
+
+## 目录型输入（Plugin API v2）
+
+有些仪器把一次测量存成目录：Bruker TopSpin 的 `<name>.d/` 里有 `acqus` 和
+`fid`/`ser`，Agilent/Varian 用 `fid` + `procpar`。文件管道读 4096 字节头部，
+目录没有头部，因此 v1.1.0 增加了一条**独立的目录探测路径**，但不改变文件 API：
+
+```python
+from spectra_io import PLUGIN_API_VERSION, FormatPlugin
+
+plugin = FormatPlugin(
+    name="bruker-topspin",
+    vendor="Bruker",
+    extensions=(".d",),
+    reader=read_topspin,  # 收到的仍然是 Path，只是这次指向目录
+    api_version=PLUGIN_API_VERSION,
+    supports_directories=True,
+    supports_files=False,  # 目录专用：扩展名 .d 不能让它认领普通文件
+    directory_entries=("acqus", ("fid", "ser")),  # acqus 且 (fid 或 ser)
+    priority=PRIORITY_VENDOR_DETECTOR,
+)
+```
+
+- `supports_directories` 是显式 opt-in。没有它的插件永远不会被目录路径调用。
+- `supports_files=False` 用于纯目录格式，避免 `.d`/`.raw` 这类扩展名在文件
+  路径上误抢。
+- `directory_entries` 里字符串表示“必须存在”，元组表示“至少一个存在”。
+  这覆盖了大多数厂商布局；更复杂的嵌套结构用 `directory_detector`，它接收
+  `DirectoryFacts`（`path`、`names`、`suffix`），返回布尔值。
+- 目录证据与文件证据使用同一套权重：detector 命中 5000，目录项命中
+  `MAGIC_SCORE + 项数`，扩展名 100。同分仍按 `priority`，有内容证据的同分
+  抛 `AmbiguousFormatError`。
+- `PLUGIN_API_VERSION = 2`；核心仍接受 v1 插件，但 v1 插件声明目录字段会被
+  注册层拒绝。v1 插件保持“只收文件”的原行为。
+- `Registry.detect()` 在 `path.is_dir()` 时走目录探测；`read_dataset()`、
+  CLI `info/inspect/read/convert/export` 不需要改调用方式。
+- `FormatRejection` 也支持相同的目录字段，便于以后把 Waters `.raw/`、
+  Shimadzu `.lcd/` 这类“认得出但不支持”的目录变成可操作的拒绝。
 
 ## 已知但不支持（rejection）
 
