@@ -5,6 +5,11 @@ Signal is an n-dimensional array with named dimensions, coordinates and a role.
 The old ``Dataset(x=..., y=..., z=...)`` form is still supported and becomes a
 single ``sample`` signal, so existing plugins keep working unchanged.
 
+Time-domain NMR/EPR data uses the ``fid`` role (``ROLE_FID``) with an axis in
+seconds; a processed frequency-domain spectrum stays ``sample`` with a ``ppm``
+or ``Hz`` axis. ``ROLE_TIME_DOMAIN`` is the broader umbrella role for other
+time-domain signals (for example a transient or a kinetic trace).
+
 See docs/architecture/data-model.md for the full contract.
 """
 
@@ -26,6 +31,10 @@ ROLE_BACKGROUND = "background"
 ROLE_INTERFEROGRAM = "interferogram"
 ROLE_REFERENCE = "reference"
 ROLE_UNKNOWN = "unknown"
+#: A raw free-induction decay (NMR/EPR). Its axis is time in seconds.
+ROLE_FID = "fid"
+#: Any time-domain signal that is not specifically a free-induction decay.
+ROLE_TIME_DOMAIN = "time_domain"
 
 ROLES = (
     ROLE_SAMPLE,
@@ -33,6 +42,8 @@ ROLES = (
     ROLE_INTERFEROGRAM,
     ROLE_REFERENCE,
     ROLE_UNKNOWN,
+    ROLE_FID,
+    ROLE_TIME_DOMAIN,
 )
 
 #: The default name of a signal's independent-variable dimension.
@@ -112,7 +123,10 @@ class Signal:
         wavenumber, OPD, ...). It defaults to ``"x"``. ``Dataset.x`` always
         returns this coordinate, even when the array is a cube.
     role: what the signal represents: ``sample``, ``background``,
-        ``interferogram``, ``reference`` or a vendor-specific string.
+        ``interferogram``, ``reference``, ``fid``, ``time_domain`` or a
+        vendor-specific string. A ``fid`` signal is time domain (axis unit
+        ``s``); a processed NMR/EPR spectrum stays ``sample`` (unit ``ppm`` or
+        ``Hz``).
     name: optional label when a dataset holds several signals of one role.
     """
 
@@ -267,11 +281,17 @@ class Signal:
         )
 
     def to_table(self) -> dict[str, np.ndarray]:
-        """The signal as a mapping of column name to values."""
+        """The signal as a mapping of column name to values.
+
+        The ``role`` column repeats the signal role for every point, so a table
+        exported from a multi-signal dataset keeps the time-domain/frequency-
+        domain distinction (``fid`` vs ``sample``).
+        """
         matrix = self.to_2d()
         table: dict[str, np.ndarray] = {"x": self.x.values}
         for index in range(matrix.shape[1]):
             table[f"y{index}"] = matrix[:, index]
+        table["role"] = np.full(self.x.size, self.role, dtype=object)
         return table
 
     def __repr__(self) -> str:
@@ -425,6 +445,19 @@ class Dataset:
     def reference(self) -> Signal | None:
         return self._first_role(ROLE_REFERENCE)
 
+    @property
+    def fid(self) -> Signal | None:
+        """The first free-induction-decay signal, if any."""
+        return self._first_role(ROLE_FID)
+
+    @property
+    def time_domain(self) -> Signal | None:
+        """The first time-domain signal (``fid`` or ``time_domain``)."""
+        signal = self._first_role(ROLE_FID)
+        if signal is not None:
+            return signal
+        return self._first_role(ROLE_TIME_DOMAIN)
+
     def _first_role(self, role: str) -> Signal | None:
         for signal in self.signals:
             if signal.role == role:
@@ -499,9 +532,25 @@ class Dataset:
             ) from exc
         return pd.DataFrame(self.to_table(signal))
 
-    def select(self, index: int, *, signal: Signal | str | int | None = None) -> Dataset:
-        """One series of a signal, as a new single-spectrum dataset."""
-        selected = self._resolve_signal(signal).select(index)
+    def select(
+        self,
+        index: int = 0,
+        *,
+        role: str | None = None,
+        signal: Signal | str | int | None = None,
+    ) -> Dataset:
+        """One series of a signal, as a new single-spectrum dataset.
+
+        ``role`` selects the signal by role (for example ``role="fid"``) and is
+        a convenience shorthand for ``select(0, signal="fid")``.
+        """
+        if role is not None:
+            if signal is not None:
+                raise TypeError("pass either role= or signal=, not both")
+            target = self.get_signal(role=role)
+        else:
+            target = self._resolve_signal(signal)
+        selected = target.select(index)
         return Dataset(
             signals=(selected,),
             metadata=Metadata(self.metadata),
