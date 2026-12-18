@@ -72,7 +72,10 @@ convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
 | USGS AREF | USGS | .txt .asc | ✅ | — | `spectra-io-usgs-aref` |
 | Shimadzu UVProbe | Shimadzu | .txt | ✅ | — | `spectra-io-shimadzu-uvprobe` |
 | ENVI 光谱库 | ENVI | .sli | ✅ | — | `spectra-io-envi-sli` |
-| MATLAB MAT v5/v7 + RData | MathWorks / R | .mat .rdata .rda | ✅ | — | `spectra-io-matlab` |
+| MATLAB MAT v5/v7/v7.3 + RData | MathWorks / R | .mat .rdata .rda | ✅ | — | `spectra-io-matlab` |
+| HDF5 | HDF Group / vendor-neutral | .h5 .hdf5 .hdf .he5 | ✅ | — | `spectra-io-hdf5` |
+| NetCDF classic / NC4 | vendor-neutral | .nc .nc4 .cdf .netcdf | ✅ | — | `spectra-io-netcdf` |
+| Parquet | Apache / generic | .parquet .pq | ✅ | — | `spectra-io-parquet` |
 | BUCHI NIRCal | BUCHI | .nir | ✅ | — | `spectra-io-buchi-nircal` |
 | ASD FieldSpec | ASD / Malvern | .asd | ✅ | — | `spectra-io-asd` |
 | Excel XLSX | Microsoft | .xlsx .xlsm | ✅ | — | `spectra-io-excel` |
@@ -102,6 +105,9 @@ convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
 | Horiba LabSpec 6 L6M | Horiba | .l6m | ✅ | — | `spectra-io-horiba-l6m` |
 
 Excel 读取需要可选依赖：`pip install "spectra-io-excel[xlsx]"`。
+MAT v7.3 需要 `spectra-io-matlab[hdf5]`；HDF5 / NetCDF-4 需要
+`spectra-io-hdf5[hdf5]` / `spectra-io-netcdf[nc4]`；Parquet 需要
+`spectra-io-parquet[parquet]`。
 Allotrope ASM 只写不读；mzML 只读 MS1，MS2 及更高等级会被明确拒绝并给出导出建议。
 
 支持矩阵由 `tools/support-matrix/generate.py` 自动生成到
@@ -119,7 +125,7 @@ spectra-io/
 ├─ packages/
 │  ├─ core/                      → spectra-io            模型/注册表/嗅探/API
 │  ├─ cli/                       → spectra-io-cli        命令行
-│  └─ formats/                   厂商 → 格式（48 个独立插件）
+│  └─ formats/                   厂商 → 格式（51 个独立插件）
 │     ├─ standards/{csv,jcamp-dx,npy,spectral-table,excel}/
 │     ├─ bruker/{opus,dpt}/
 │     ├─ thermo/{grams,omnic}/

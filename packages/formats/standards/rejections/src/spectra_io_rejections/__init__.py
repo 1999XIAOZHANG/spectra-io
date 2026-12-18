@@ -40,6 +40,15 @@ def _beyond_ms1(head: bytes, suffix: str) -> bool:
     return bool(levels) and min(levels) > 1
 
 
+def _andi_ms(head: bytes, suffix: str) -> bool:
+    """True when a classic NetCDF header carries ANDI/MS variable names."""
+    if suffix and suffix.lower() not in (".cdf", ".nc"):
+        return False
+    return any(
+        marker in head for marker in (b"mass_values", b"intensity_values", b"scan_acquisition_time")
+    )
+
+
 rejections = (
     FormatRejection(
         name="witec-wip",
@@ -57,6 +66,7 @@ rejections = (
         vendor="ASTM ANDI / MS",
         extensions=(".cdf",),
         magic=(b"CDF\x01", b"CDF\x02"),
+        detector=_andi_ms,
         reason="ANDI/MS NetCDF mass-spectrometry files are not implemented in 1.0.0.",
         suggestion="Convert the file to mzML with msconvert, then retry with an mzML reader.",
         priority=PRIORITY_FORMAT_MAGIC,

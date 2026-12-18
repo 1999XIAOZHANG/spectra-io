@@ -9,7 +9,7 @@ import sys
 import numpy as np
 import pytest
 from fixtures_gen.matlab import build_mat, build_mat_v7, build_mat_v73, build_rdata
-from spectra_io import MissingExtraError, Registry, default_registry, read_dataset
+from spectra_io import FormatError, MissingExtraError, Registry, default_registry, read_dataset
 from spectra_io_matlab import plugin, read_matlab
 from spectra_io_matlab.constants import HDF5_SIGNATURE
 
