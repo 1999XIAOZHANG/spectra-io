@@ -40,6 +40,7 @@ members = [
     "spectra-io-ocean-optics-text",
     "spectra-io-perkinelmer-sp",
     "spectra-io-pp-systems-unispec",
+    "spectra-io-rejections",
     "spectra-io-renishaw-wdf",
     "spectra-io-scio",
     "spectra-io-shimadzu-native",
@@ -833,6 +834,17 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.24" },
     { name = "spectra-io", editable = "packages/core" },
 ]
+
+[[package]]
+name = "spectra-io-rejections"
+version = "0.1.0"
+source = { editable = "packages/formats/standards/rejections" }
+dependencies = [
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "spectra-io", editable = "packages/core" }]
 
 [[package]]
 name = "spectra-io-renishaw-wdf"

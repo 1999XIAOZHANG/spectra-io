@@ -83,6 +83,38 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
   `PRIORITY_EXTENSION_ONLY` 这些常量，不要写字面量。仓库内插件必须显式声明
   priority；默认值 100 会被注册契约测试拒绝。
 
+## 已知但不支持（rejection）
+
+有些格式我们**认得出但决定不读**，例如 WiTec 原生 `.wip`、ANDI/MS NetCDF、
+1.0.0 范围外的 mzML。它们不应该伪装成插件，也不应该退回成普通的
+`UnknownFormatError`。核心为此提供独立的声明通道：
+
+```python
+from spectra_io import FormatRejection, PRIORITY_EXTENSION_ONLY
+
+rejections = (
+    FormatRejection(
+        name="witec-wip",
+        vendor="WiTec",
+        extensions=(".wip", ".wid"),
+        reason="WiTec native project containers are undocumented.",
+        suggestion="Export from WiTec to TXT/CSV and use the spectral-table plugin.",
+        priority=PRIORITY_EXTENSION_ONLY,
+    ),
+)
+```
+
+- 声明通过 `spectra_io.rejections` entry-point group 发布，**不进入**
+  `spectra_io.formats`，所以不改变 `FormatPlugin` 契约，也不会出现在支持矩阵里。
+- 判定复用同一套 Probe/Detection 证据链：扩展名、magic、detector、容器；
+  支持格式优先，只有没有任何 reader 命中时才检查 rejection。
+- 命中后抛 `KnownButRejectedError`，带 `format_name`、`reason`、`suggestion`；
+  与 `UnknownFormatError` 是不同类型。
+- 多个 rejection 同分时仍抛 `AmbiguousFormatError`，不按字母序猜。
+- CLI 捕获 `KnownButRejectedError` 后打印 `error:`、`reason:`、`hint:`，
+  不打印 traceback。
+- `reason` 必填，`suggestion` 应给出导出路径或替代格式；注册契约测试会拒绝空值。
+
 ## 契约测试
 
 `tests/conformance/test_plugin_contract.py` 对所有能内容自识别的插件跑同一组断言：

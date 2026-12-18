@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- 通用「检测 + 拒绝」机制：新增 `KnownButRejectedError` 与 `FormatRejection`，
+  通过独立的 `spectra_io.rejections` entry-point 声明 WiTec `.wip`、ANDI/MS NetCDF、
+  MS2+ mzML 等已知但不支持的格式；CLI 打印 `reason` 与 `hint`，不显示 traceback。
 - Oracle 对拍工具链：`tools/oracles/` 独立 venv + 子进程 probe，覆盖 MAT v5/v7、
   RData、ASD、Excel；默认测试不 import 任何 oracle 依赖。
 - 1.0.0 集成基础设施：`release/1.0.0` 集成分支与 Wave patch 流程（`docs/contributing/integration.md`）、

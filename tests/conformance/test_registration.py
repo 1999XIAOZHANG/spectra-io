@@ -24,7 +24,9 @@ from spectra_io import (
     PRIORITY_GENERIC_DETECTOR,
     PRIORITY_VENDOR_DETECTOR,
     PRIORITY_WEAK_DETECTOR,
+    REJECTION_ENTRY_POINT_GROUP,
     FormatPlugin,
+    FormatRejection,
     default_registry,
 )
 from spectra_io.probe import CONTAINER_SIGNATURES, OLE2_SIGNATURE
@@ -55,6 +57,11 @@ class SourcePlugin:
     source_root: Path
 
 
+def _declares(package_dir: Path, group: str) -> bool:
+    pyproject = package_dir / "pyproject.toml"
+    return pyproject.exists() and f'"{group}"' in pyproject.read_text(encoding="utf-8")
+
+
 def discover_source_plugins() -> list[SourcePlugin]:
     """Find every plugin package by scanning the source tree."""
     found: list[SourcePlugin] = []
@@ -63,7 +70,7 @@ def discover_source_plugins() -> list[SourcePlugin]:
             continue
         for format_dir in sorted(vendor_dir.iterdir()):
             src = format_dir / "src"
-            if not src.is_dir():
+            if not src.is_dir() or not _declares(format_dir, ENTRY_POINT_GROUP):
                 continue
             for module_dir in sorted(src.iterdir()):
                 if module_dir.is_dir() and (module_dir / "__init__.py").exists():
@@ -78,12 +85,39 @@ def discover_source_plugins() -> list[SourcePlugin]:
     return found
 
 
-def load_plugin(source: SourcePlugin) -> FormatPlugin:
-    """Import a plugin package and return its FormatPlugin."""
+def discover_source_rejections() -> list[SourcePlugin]:
+    """Find every reject-only package by scanning the source tree."""
+    found: list[SourcePlugin] = []
+    for vendor_dir in sorted(FORMATS_DIR.iterdir()):
+        if not vendor_dir.is_dir():
+            continue
+        for format_dir in sorted(vendor_dir.iterdir()):
+            src = format_dir / "src"
+            if not src.is_dir() or not _declares(format_dir, REJECTION_ENTRY_POINT_GROUP):
+                continue
+            for module_dir in sorted(src.iterdir()):
+                if module_dir.is_dir() and (module_dir / "__init__.py").exists():
+                    found.append(
+                        SourcePlugin(
+                            vendor=vendor_dir.name,
+                            format=format_dir.name,
+                            module=module_dir.name,
+                            source_root=src,
+                        )
+                    )
+    return found
+
+
+def load_module(source: SourcePlugin):
     entry = str(source.source_root)
     if entry not in sys.path:
         sys.path.insert(0, entry)
-    module = importlib.import_module(source.module)
+    return importlib.import_module(source.module)
+
+
+def load_plugin(source: SourcePlugin) -> FormatPlugin:
+    """Import a plugin package and return its FormatPlugin."""
+    module = load_module(source)
     plugin = getattr(module, "plugin", None)
     assert isinstance(plugin, FormatPlugin), f"{source.module} does not export a FormatPlugin"
     return plugin
@@ -95,10 +129,15 @@ def installed_entry_points() -> list:
 
 
 SOURCE_PLUGINS = discover_source_plugins()
+SOURCE_REJECTIONS = discover_source_rejections()
 
 
 def test_the_source_tree_has_plugins():
     assert SOURCE_PLUGINS, "no plugin packages were found under packages/formats"
+
+
+def test_the_source_tree_has_rejection_packages():
+    assert SOURCE_REJECTIONS, "no reject-only packages were found under packages/formats"
 
 
 def test_every_plugin_package_publishes_its_entry_point():
@@ -125,6 +164,45 @@ def test_every_installed_entry_point_belongs_to_a_package_in_this_repo():
 def test_entry_point_names_are_unique():
     names = [entry.name for entry in installed_entry_points()]
     assert len(names) == len(set(names))
+
+
+def test_every_rejection_package_publishes_its_entry_point():
+    published = {
+        entry.value.partition(":")[0]: entry
+        for entry in entry_points(group=REJECTION_ENTRY_POINT_GROUP)
+    }
+    for source in SOURCE_REJECTIONS:
+        assert source.module in published, (
+            f"{source.module} is not registered under the "
+            f"{REJECTION_ENTRY_POINT_GROUP!r} entry-point group"
+        )
+        entry = published[source.module]
+        assert entry.value == f"{source.module}:rejections"
+        assert entry.load()
+
+
+def test_every_rejection_entry_point_belongs_to_a_package_in_this_repo():
+    source_modules = {source.module for source in SOURCE_REJECTIONS}
+    for entry in entry_points(group=REJECTION_ENTRY_POINT_GROUP):
+        module_name = entry.value.partition(":")[0]
+        assert module_name in source_modules, (
+            f"rejection entry point {entry.name!r} points at {entry.value!r}, "
+            "which has no source package under packages/formats"
+        )
+
+
+def test_rejections_explain_themselves_and_declare_a_priority():
+    for source in SOURCE_REJECTIONS:
+        module = load_module(source)
+        declarations = getattr(module, "rejections", None)
+        assert declarations, f"{source.module} does not export rejections"
+        for rejection in declarations:
+            assert isinstance(rejection, FormatRejection)
+            assert rejection.reason, f"{rejection.name} has no reason"
+            assert rejection.suggestion, f"{rejection.name} has no suggestion"
+            assert rejection.priority in ALLOWED_PRIORITIES, (
+                f"{rejection.name} uses the default or an undocumented priority"
+            )
 
 
 def test_every_self_identifying_plugin_has_a_fixture_generator():
