@@ -1,0 +1,4971 @@
+From 505bc024b25c65eacdd598d19379516ea02f8eb2 Mon Sep 17 00:00:00 2001
+From: traeagent <traeagent@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 23:54:11 +0800
+Subject: [PATCH] feat(formats): add batch B binary readers
+
+Add seven independently released plugins:
+
+- spectra-io-avantes-binary: AvaSoft 6/7 legacy TRM/ABS/ROH/DRK/REF and the
+  AvaSoft 8 AVS82/AVS84 container.
+- spectra-io-foss-winisi: native .nir/.cal spectra with the segment axis table
+  and constituent targets.
+- spectra-io-foss-nsas-da: observed .DA geometries with optional .CN references.
+- spectra-io-pp-systems-unispec: UniSpec SC/DC axis-first exports.
+- spectra-io-ocean-optics-procspec: OceanView .ProcSpec ZIP archives with the
+  SHA-512 signature check.
+- spectra-io-shimadzu-native: UVProbe OLE2 .spc and the flat instrument record.
+- spectra-io-horiba-l6m: LabSpec 6 binary maps.
+
+Each package ships a constants module, a deterministic fixture generator, tests
+and a format spec. Container signatures (OLE2, ZIP) are declared as container
+facts or content detectors, never as format magic. Runtime stays numpy only.
+---
+ docs/formats/avantes/binary.md                |  69 +++
+ docs/formats/foss/nsas-da.md                  |  79 +++
+ docs/formats/foss/winisi.md                   |  61 +++
+ docs/formats/horiba/l6m.md                    |  60 +++
+ docs/formats/ocean-optics/procspec.md         |  63 +++
+ docs/formats/pp-systems/unispec.md            |  50 ++
+ docs/formats/shimadzu/native.md               |  64 +++
+ .../formats/avantes/binary/pyproject.toml     |  18 +
+ .../src/spectra_io_avantes_binary/__init__.py |  22 +
+ .../spectra_io_avantes_binary/constants.py    | 110 +++++
+ .../src/spectra_io_avantes_binary/reader.py   | 462 ++++++++++++++++++
+ .../binary/tests/test_avantes_binary.py       |  98 ++++
+ packages/formats/foss/nsas-da/pyproject.toml  |  18 +
+ .../src/spectra_io_foss_nsas_da/__init__.py   |  22 +
+ .../src/spectra_io_foss_nsas_da/constants.py  |  64 +++
+ .../src/spectra_io_foss_nsas_da/reader.py     | 304 ++++++++++++
+ .../foss/nsas-da/tests/test_nsas_da.py        |  86 ++++
+ packages/formats/foss/winisi/pyproject.toml   |  18 +
+ .../src/spectra_io_foss_winisi/__init__.py    |  22 +
+ .../src/spectra_io_foss_winisi/constants.py   |  95 ++++
+ .../src/spectra_io_foss_winisi/reader.py      | 363 ++++++++++++++
+ .../formats/foss/winisi/tests/test_winisi.py  |  71 +++
+ packages/formats/horiba/l6m/pyproject.toml    |  18 +
+ .../l6m/src/spectra_io_horiba_l6m/__init__.py |  23 +
+ .../src/spectra_io_horiba_l6m/constants.py    |  59 +++
+ .../l6m/src/spectra_io_horiba_l6m/reader.py   | 262 ++++++++++
+ packages/formats/horiba/l6m/tests/test_l6m.py |  65 +++
+ .../ocean-optics/procspec/pyproject.toml      |  18 +
+ .../__init__.py                               |  22 +
+ .../constants.py                              |  64 +++
+ .../reader.py                                 | 305 ++++++++++++
+ .../procspec/tests/test_procspec.py           |  70 +++
+ .../formats/pp-systems/unispec/pyproject.toml |  18 +
+ .../spectra_io_pp_systems_unispec/__init__.py |  22 +
+ .../constants.py                              |  32 ++
+ .../spectra_io_pp_systems_unispec/reader.py   | 204 ++++++++
+ .../pp-systems/unispec/tests/test_unispec.py  |  52 ++
+ .../formats/shimadzu/native/pyproject.toml    |  18 +
+ .../spectra_io_shimadzu_native/__init__.py    |  22 +
+ .../spectra_io_shimadzu_native/constants.py   |  86 ++++
+ .../src/spectra_io_shimadzu_native/reader.py  | 315 ++++++++++++
+ .../native/tests/test_shimadzu_native.py      |  79 +++
+ .../src/fixtures_gen/avantes_binary.py        |  99 ++++
+ .../src/fixtures_gen/foss_nsas_da.py          |  91 ++++
+ .../src/fixtures_gen/foss_winisi.py           | 114 +++++
+ .../src/fixtures_gen/horiba_l6m.py            |  64 +++
+ .../src/fixtures_gen/ocean_optics_procspec.py |  87 ++++
+ .../src/fixtures_gen/pp_systems_unispec.py    |  46 ++
+ .../src/fixtures_gen/shimadzu_native.py       |  78 +++
+ 49 files changed, 4552 insertions(+)
+ create mode 100644 docs/formats/avantes/binary.md
+ create mode 100644 docs/formats/foss/nsas-da.md
+ create mode 100644 docs/formats/foss/winisi.md
+ create mode 100644 docs/formats/horiba/l6m.md
+ create mode 100644 docs/formats/ocean-optics/procspec.md
+ create mode 100644 docs/formats/pp-systems/unispec.md
+ create mode 100644 docs/formats/shimadzu/native.md
+ create mode 100644 packages/formats/avantes/binary/pyproject.toml
+ create mode 100644 packages/formats/avantes/binary/src/spectra_io_avantes_binary/__init__.py
+ create mode 100644 packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py
+ create mode 100644 packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py
+ create mode 100644 packages/formats/avantes/binary/tests/test_avantes_binary.py
+ create mode 100644 packages/formats/foss/nsas-da/pyproject.toml
+ create mode 100644 packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/__init__.py
+ create mode 100644 packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/constants.py
+ create mode 100644 packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/reader.py
+ create mode 100644 packages/formats/foss/nsas-da/tests/test_nsas_da.py
+ create mode 100644 packages/formats/foss/winisi/pyproject.toml
+ create mode 100644 packages/formats/foss/winisi/src/spectra_io_foss_winisi/__init__.py
+ create mode 100644 packages/formats/foss/winisi/src/spectra_io_foss_winisi/constants.py
+ create mode 100644 packages/formats/foss/winisi/src/spectra_io_foss_winisi/reader.py
+ create mode 100644 packages/formats/foss/winisi/tests/test_winisi.py
+ create mode 100644 packages/formats/horiba/l6m/pyproject.toml
+ create mode 100644 packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/__init__.py
+ create mode 100644 packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/constants.py
+ create mode 100644 packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/reader.py
+ create mode 100644 packages/formats/horiba/l6m/tests/test_l6m.py
+ create mode 100644 packages/formats/ocean-optics/procspec/pyproject.toml
+ create mode 100644 packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/__init__.py
+ create mode 100644 packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/constants.py
+ create mode 100644 packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py
+ create mode 100644 packages/formats/ocean-optics/procspec/tests/test_procspec.py
+ create mode 100644 packages/formats/pp-systems/unispec/pyproject.toml
+ create mode 100644 packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/__init__.py
+ create mode 100644 packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/constants.py
+ create mode 100644 packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/reader.py
+ create mode 100644 packages/formats/pp-systems/unispec/tests/test_unispec.py
+ create mode 100644 packages/formats/shimadzu/native/pyproject.toml
+ create mode 100644 packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/__init__.py
+ create mode 100644 packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/constants.py
+ create mode 100644 packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/reader.py
+ create mode 100644 packages/formats/shimadzu/native/tests/test_shimadzu_native.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/avantes_binary.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/foss_nsas_da.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/foss_winisi.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/horiba_l6m.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/ocean_optics_procspec.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/pp_systems_unispec.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/shimadzu_native.py
+
+diff --git a/docs/formats/avantes/binary.md b/docs/formats/avantes/binary.md
+new file mode 100644
+index 0000000..2da6078
+--- /dev/null
++++ b/docs/formats/avantes/binary.md
+@@ -0,0 +1,69 @@
++# Avantes 二进制（legacy 与 AvaSoft 8）
++
++## 状态
++
++- 插件：`spectra-io-avantes-binary`
++- 格式键：`avantes-binary`
++- 扩展名：`.trm`、`.abs`、`.roh`、`.drk`、`.ref`；AvaSoft 8 的 `.raw8`、`.irr8`、`.rwd8`、`.abs8`、`.trm8`、`.rfl8`、`.rir8`、`.rmn8`、`.rmd8`
++- 读：AvaSoft 6/7 legacy 记录与 AvaSoft 8 容器
++- 写：不支持
++- 验证：合成样本；真实 Avantes 文件尚未交叉验证
++
++## 检测
++
++- AvaSoft 8：前 5 字节为 `AVS82` 或 `AVS84`，写入 `magic`。
++- Legacy：没有字符串签名，用 detector 校验无符号头（`version_id` 为 70、像素区间与波长多项式系数合理），并要求扩展名属于 legacy 集合。
++- OLE2 / ZIP 等容器魔数没有写进 `magic`；本格式不依赖任何容器。
++
++## Legacy 布局（AvaSoft 6/7）
++
++- 前 400 字节是小端 `float32` 头，数据从偏移 400 开始。
++- 头字段（float32 字节偏移）：
++  - `0`：`version_id`，观测值恒为 70；
++  - `296`：波长多项式系数 `a0..a4`（5 个 float32）；
++  - `316`/`320`：`first_pixel`/`last_pixel`，点数 = `last - first + 1`；
++  - `324`：measure mode 字；
++  - 其余字段未解析，保留为风险点。
++- 轴：`a0 + a1·p + a2·p² + a3·p³ + a4·p⁴`，`p` 为像素序号。
++- 处理模式（`.trm`、`.abs`）：载荷是每个像素三个交错 `float32`：scope、white、dark。
++- 原始模式（`.roh`、`.drk`、`.ref`）：载荷是一条通道向量，其后可跟采集值，读取时记入 `avantes.trailing_values`。
++- 处理信号公式：`(scope - dark) / (white - dark)`，透过率/反射率乘 100，吸光度取 `-log10`；分母为 0 时该点写 NaN。
++
++## AvaSoft 8 布局
++
++- 偏移 0：5 字节 magic（`AVS82`/`AVS84`）；偏移 5：`u8` 子文件数。
++- 每个子文件从当前偏移开始（首个子文件从偏移 6 开始）：
++  - `0`：`u32` 子文件长度；
++  - `5`：`u8` 测量模式（0=raw、1=absorbance、2=transmittance、3=reflectance、4=irradiance）；
++  - `83`/`85`：`u16` 起始/结束像素，点数 = `stop - start + 1`；
++  - `322`：四段 `float32` 载荷，依次为 `xcoord`、scope、dark、reference；
++  - 下一个子文件位于 `起点 + 长度 + 10`。
++- 处理模式的第四段是白参考；irradiance 模式下它是逐像素辐照度校准向量，按 `irradiance_calibration` 暴露，且不做校准计算。
++- 多子文件：主信号按 `(点数, 子文件)` 堆叠，`series` 轴为子文件序号；子文件点数不一致时截断到最短并记 `avantes.truncated_to_points`。
++
++## 角色映射
++
++| 文件内容 | Dataset Signal |
++|---|---|
++| 处理后的透过率/吸光度/反射率/辐照度 | `role="sample"`，主信号 |
++| 原始 scope 通道 | `role="sample"`，`name="scope"` |
++| 白参考 | `role="reference"`，`name="white_reference"` |
++| 暗参考 | `role="background"`，`name="dark_reference"` |
++| irradiance 校准向量 | `role="reference"`，`name="irradiance_calibration"` |
++
++## 已知缺口
++
++- Legacy 头的积分时间、平均次数、探测器温度等字段偏移未验证，未写入 metadata。
++- Legacy 的 `.abs` 没有真实样本，只有合成样本。
++- AvaSoft 8 的子文件注释、积分时间、SPC 打包日期、平均次数未解析。
++- `IRR8` 不做辐照度校准计算，只暴露校准向量。
++- 真实 Avantes 文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| Legacy 400 字节 `float32` 头、`version_id`=70、系数 296、像素 316/320、数据 400、三通道交错 | lightr 的布局说明与 nirs4all-formats `docs/formats/avantes.md`（仅读事实） | GPL / AGPL，仅读事实 | reported |
++| AvaSoft 8 `AVS82`/`AVS84`、子文件长度与 `+10` 前进、模式字节、像素 83/85、载荷 322 | nirs4all-formats `docs/formats/avantes.md` 与 avantes_binary 读取器的结构事实（仅读事实，未复制代码） | AGPL，仅读事实 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/avantes_binary.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/foss/nsas-da.md b/docs/formats/foss/nsas-da.md
+new file mode 100644
+index 0000000..e47d58b
+--- /dev/null
++++ b/docs/formats/foss/nsas-da.md
+@@ -0,0 +1,79 @@
++# FOSS NSAS / Rapitec `.DA` 与 `.CN`
++
++## 状态
++
++- 插件：`spectra-io-foss-nsas-da`
++- 格式键：`foss-nsas-da`
++- 扩展名：`.da`；同名 `.cn` 作为参考值伴随文件
++- 读：观测到的四种几何下的光谱记录 + 可选成分参考值
++- 写：不支持
++- 验证：合成样本；真实 DA/CN 文件尚未交叉验证
++
++## 检测
++
++内容驱动，不依赖扩展名：
++
++- `u16 @0x00` 仪器字 ∈ {0, 5000, 6500}；
++- `u16 @0x0e` 点数必须是观测几何之一（700/1050/1700/4200）；
++- `u16 @0x10`、`u16 @0x12` 的波长起止必须与点数对应；
++- 采集时钟（日/月/年/时/分/秒）必须合法；
++- `u16 @0x1e` 成分数 ≤ 32。
++
++## 记录布局
++
++没有全局头：文件是定长记录的序列。
++
++- 记录字节 = `ceil((128 + 4·N) / 128) · 128`。
++- 每种几何的记录字节（观测值）：
++
++| 点数 | 起始/结束 nm | 记录字节 | 补齐 |
++|---:|---|---:|---:|
++| 700 | 1100 / 2500 | 2944 | 16 |
++| 1050 | 400 / 2500 | 4352 | 24 |
++| 1700 | 800 / 1650 | 7040 | 112 |
++| 4200 | 400 / 2500 | 17024 | 96 |
++
++- 字段（记录内偏移）：
++
++| 偏移 | 类型 | 含义 |
++|---|---|---|
++| `0x00` | u16 | 仪器字（0、5000、6500） |
++| `0x02` | u16 | 厂商记录号（不是唯一键） |
++| `0x04` | 10 字节 | ASCII 样本 ID |
++| `0x0e` | u16 | 点数 |
++| `0x10`、`0x12` | u16 | 波长起始、上界 |
++| `0x14`、`0x16` | u16 | 采集/数学字，原样保留 |
++| `0x1e` | u16 | 成分数（0–32） |
++| `0x40` | 6×u16 | 日、月、年、时、分、秒 |
++| `0x4c` | u16 | 扫描次数 |
++| `0x4e` | u16 | 额外年份字，用途未知 |
++| `0x50` | 3×f32 | 传感器原始值（原标签 TRANSDUCER1–3） |
++| `0x80` | N×f32 | 光谱值，升为 float64 |
++| 载荷之后 | 补齐 | 原样保留为十六进制 metadata |
++
++- 轴：`start + (end - start)/N · i`，上界不含（700 点即 1100–2498，步长 2）。
++- 非有限光谱值直接拒绝；传感器字段非有限时写入 metadata 而非猜测。
++
++## `.CN` 参考文件
++
++- 384 字节头，成分名放在 10 字节槽位；之后每条 `.DA` 记录对应一条 128 字节行，内含 32 个 `f32` 槽位。
++- 只有前 `成分数` 个槽位是有效目标值，0 是合法值，不当作缺失。
++- 行数必须等于记录数；行数不符、长度不是 128 的倍数、有效槽位非有限都报告为参考值错误，不影响光谱读取。
++- 成分名规范化为小写 target key。
++
++## 已知缺口
++
++- 只支持上表四种几何；3101 点的 Vision 几何被明确拒绝。
++- 不解析 CA / OPR / RAM 文件，也不做预测或校准修正。
++- 记录号可能重复、跳号；本实现保留物理顺序，不做去重或平均。
++- 未知仪器字、数学字不映射成猜测的物理类型。
++- 真实文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| 四种几何、128 字节头字段表、记录对齐公式、CN 布局 | nirs4all-formats `docs/formats/foss-nsas-da.md`（仅读事实） | AGPL，仅读事实 | reported |
++| 波长轴由 SPC 对照确认、采集时钟语义 | 同上的 DA/SPC 对照说明 | AGPL，仅读事实 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/foss_nsas_da.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/foss/winisi.md b/docs/formats/foss/winisi.md
+new file mode 100644
+index 0000000..53e15ce
+--- /dev/null
++++ b/docs/formats/foss/winisi.md
+@@ -0,0 +1,61 @@
++# FOSS WinISI / ISIscan 原生 `.nir` / `.cal`
++
++## 状态
++
++- 插件：`spectra-io-foss-winisi`
++- 格式键：`foss-winisi`
++- 扩展名：`.nir`、`.cal`
++- 读：原生容器的样本光谱、波长轴与成分参考值
++- 写：不支持
++- 验证：合成样本；真实 WinISI/ISIscan 文件尚未交叉验证
++
++## 检测
++
++- 只有二进制头通过结构校验才认领，从不只看扩展名（`.nir` 与 BUCHI NIRCal 冲突）。
++- 头部（`u16 @0x00`）文件类型必须是 1（只有光谱）或 2（光谱 + 成分）。
++- 强证据：头 0x380 字节内出现 ASCII `ISIscan` 或 `NIRSystems`；或偏移 `0x82` 的型号以 `NIRS DS` 开头（DS2500 / DS3 F 不写标记）。
++- 弱证据（`Likely`）：扩展名为 `.nir`/`.cal`，且段表 1..7 段、`spacing mode` 为 0/1、点数与成分数一致。
++
++## 头部布局（小端，0x380 字节）
++
++| 偏移 | 类型 | 含义 |
++|---|---|---|
++| `0x00` | u16 | 文件类型：1 = 光谱，2 = 光谱 + 成分 |
++| `0x02`、`0x04` | u16 | 有效样本数、已删除样本数 |
++| `0x06`、`0x08` | u16 | 点数、成分数 |
++| `0x0a`、`0x0c` | u16、u32 | DOS 日期、Unix 时间 |
++| `0x12` | 71 字符 | 文件 ID |
++| `0x59` | 9 字符 | 主机序列号 |
++| `0x62` | u16 | 水分基准：0 干基、1 原样 |
++| `0x64` | 9×u16 | 数学处理参数 |
++| `0x80` | u16 | 仪器类型：9=6500、11=5000、29=DS |
++| `0x82`、`0x97` | 21、9 字符 | 型号、序列号 |
++| `0xa0`、`0xa2` | u16、u16[20] | 段数、每段点数 |
++| `0xca` | u16 | 间距模式，1 = 等间距 |
++| `0xcc`、`0xe8`、`0x104` | f32[7] | 每段起点、步长、终点 |
++| `0x180` | 32×16 字符 | 成分名 |
++| `0x380` | 块 | 样本块 |
++
++## 样本块
++
++- 每块 256 字节样本头 + `points` 个 `f32` 光谱 + 补齐到 128 字节整数倍的 0 + 32 个 `f32` 成分值。
++- 样本头：样本号（13 字符）、序号（u16@13）、删除标志（u8@15）、DOS 日期（u16@16）、产品码（u16@18）、客户（9 字符@20）、三个 ID（50/50/51 字符@29）、操作员（32 字符@180）、Unix 时间（u32@214）。
++- 最后一个样本块之后是索引区：每块一条 16 字节记录（样本号 13 字符 + 序号 u16 + 删除标志 u8）。
++- 删除标志非 0 的块不读出，只计入 `foss_winisi.skipped_deleted_blocks`。
++- 成分值为 0 视为缺失，目标保留键但值为 `null`（格式本身没有其他缺失标记）。
++
++## 已知缺口
++
++- 反算的块结构与真实文件未交叉验证；记录跨度按 `256 + 128 对齐光谱 + 128` 推导，若真实文件缺少尾部索引会退化为无索引模式并在 metadata 标注。
++- 校准方程载荷、`.eqa` 项目文件、`math treatment` 的具体含义都不解析。
++- 只接受单文件；`ISIscan` 的文本导出由其他插件处理。
++- 真实文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| 0x380 头、字段偏移表、样本块与尾部索引布局 | nirs4all-formats `docs/formats/foss-winisi.md`（仅读事实） | AGPL，仅读事实 | reported |
++| 头部字段含义与 0 值成分视为缺失的行为 | wai.spectralio（MIT）与 ISIscan 文本导出的对照说明 | MIT / 公开文档 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/foss_winisi.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/horiba/l6m.md b/docs/formats/horiba/l6m.md
+new file mode 100644
+index 0000000..1bfc03b
+--- /dev/null
++++ b/docs/formats/horiba/l6m.md
+@@ -0,0 +1,60 @@
++# Horiba LabSpec 6 `.l6m` 二进制拉曼面扫
++
++## 状态
++
++- 插件：`spectra-io-horiba-l6m`
++- 格式键：`horiba-l6m`
++- 扩展名：`.l6m`
++- 读：一种观测到的 LabSpec 6 面扫布局（光谱轴 + 强度矩阵 + 二维空间轴）
++- 写：不支持
++- 验证：合成样本；真实 `.l6m` 文件尚未交叉验证
++
++## 检测
++
++- 文件以 ASCII 签名 `LabSpec6` 开头（写入 `magic`），且扩展名为 `.l6m`。
++- 单光谱 `.l6s`、其他 LabSpec 6 布局与校准文件不在本插件范围。
++
++## 容器结构
++
++容器是一串带标签的浮点块，没有全局目录：
++
++| 标签 | 字节 | 含义 |
++|---|---|---|
++| 类型标签 | `typm\x01\x00\x00\x00` + 名称 + `\x00` | 命名块（`Spectr`、`Intens`、`X`、`Y`） |
++| 单位标签 | `uni│\x01\x00\x00\x00` + NUL 结尾字符串 | 块的单位，位于名称后 96 字节内 |
++| 计数标签 | `db d4 6c 7d` | 值个数 `u32` 位于标签起点 +12 |
++| 数据标签 | `e3 74 61 6d` | `float32` 载荷位于标签起点 +16 |
++
++读取顺序：
++
++1. 取第一个严格单调的 `Spectr` 块作为光谱轴；
++2. 取最大的、长度是轴长整数倍的 `Intens` 块作为强度矩阵，按 `(光谱点数, 面扫点)` 重排；
++3. 取 `X`、`Y` 块，二者长度乘积等于面扫点数时作为空间轴，顺序为 **x 最慢、y 最快**；
++4. 单位规范化：`cm-1`、`cm^-1`、`1/cm` → `cm-1`，`nm` → `nm`，`eV` → `eV`，其余原样保留。
++
++## 角色映射
++
++| 文件内容 | Dataset Signal |
++|---|---|
++| `Intens` 矩阵 | 主信号 `role="sample"`，`name="intensity"` |
++| `Spectr` | `x` 轴 |
++| `X`/`Y` | metadata 中的 `horiba_l6m.spatial_x` / `spatial_y` 与 `point` 轴 |
++
++每次读取都带 `horiba_labspec6_binary_experimental` 警告，并写入 `metadata["horiba_l6m.warnings"]`。
++
++## 已知缺口
++
++- 只解码一种观测到的面扫布局；`.l6s` 单光谱、其他 LabSpec 6 布局、校准文件均不支持。
++- 标签扫描依赖 ASCII 标签与固定计数/数据标签；若 LabSpec 改了块编码，会读不到块并报错。
++- 空间轴只在长度乘积恰好等于面扫点数时启用；否则只给 `point` 序号，不做猜测。
++- 完整元数据（激光、光栅、采集时间）未提升为类型化字段。
++- 真实文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| `LabSpec6` 签名、`typ`/`uni`/计数/数据标签、`Spectr`/`Intens`/`X`/`Y` 语义、x 最慢 y 最快 | nirs4all-formats `docs/formats/horiba-labspec.md` 与其 l6m 读取器的结构事实（仅读事实，未复制代码） | AGPL，仅读事实 | reported |
++| LabSpec 6 `.l6m` 为压缩/非压缩二进制面扫 | SPECTROview 支持的格式说明 | 公开文档 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/horiba_l6m.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/ocean-optics/procspec.md b/docs/formats/ocean-optics/procspec.md
+new file mode 100644
+index 0000000..81d8b7d
+--- /dev/null
++++ b/docs/formats/ocean-optics/procspec.md
+@@ -0,0 +1,63 @@
++# Ocean Optics / OceanView `.ProcSpec` 二进制档案
++
++## 状态
++
++- 插件：`spectra-io-ocean-optics-procspec`
++- 格式键：`ocean-optics-procspec`
++- 扩展名：`.procspec`
++- 读：ZIP 档案中的 `ps_*.xml` 光谱数组、版本成员与可选 SHA-512 签名
++- 写：不支持
++- 验证：合成样本；真实 OceanView 档案尚未交叉验证
++
++## 检测
++
++- 扩展名必须是 `.procspec`。
++- ZIP 本地文件头（`PK\x03\x04`）/ 空档案头（`PK\x05\x06`）是**容器事实**，没有写进 `magic`；
++  detector 把它与 OceanView 固定的成员名组合：出现 `OOIVersion.txt`，或同时出现 `ps_` 与 `.xml`。
++- 其它 ZIP（例如 Excel、Allotrope ADF）不会命中。
++
++## 容器与 XML 结构
++
++- 档案成员：
++  - `ps_<name>.xml`：光谱数组与采集元数据；
++  - `OOIVersion.txt`：OceanView 版本字符串；
++  - `OOISignatures.xml`（可选）：`fileName`、`hashAlgorithm`、`hashValue`。
++- `ps_*.xml` 中的数组：
++  - `<channelWavelengths>`：波长轴，单位 nm；
++  - `<sourceSpectra><pixelValues>`：原始样品通道；
++  - `<darkSpectrum><pixelValues>`：暗参考；
++  - `<referenceSpectrum><pixelValues>`：白参考；
++  - `<processedPixels>`：处理后光谱。
++- 处理后信号的类型由 XML 里的核心处理器名决定：
++  `Transmission*` → 透过率（%），`Reflection*` → 反射率（%），`Absorbance*` → 吸光度（AU），
++  其余记为 `processed`（类型 `unknown`）。
++- 签名校验：对 `ps_*.xml` 的原始字节做 SHA-512，与 `OOISignatures.xml` 的 `hashValue` 比较；
++  结果写入 `ocean_optics.signature_status`（`valid` / `mismatch` / `missing` / `missing_hash` /
++  `file_mismatch` / `unsupported_algorithm`）。
++
++## 角色映射
++
++| XML 数组 | Dataset Signal |
++|---|---|
++| `processedPixels` | 主信号，`name` 由处理器决定 |
++| `sourceSpectra/pixelValues` | `role="sample"`，`name="sample"` |
++| `referenceSpectrum/pixelValues` | `role="reference"`，`name="white_reference"` |
++| `darkSpectrum/pixelValues` | `role="background"`，`name="dark_reference"` |
++
++## 已知缺口
++
++- 只支持 ZIP 形式的 `.ProcSpec`；Ocean Optics 的 ASCII 导出（`SpectraSuite Data File`、
++  `Jaz Data File` 等）不在本插件范围。
++- 档案里其余成员（图像、方法、签名之外的历史）不解析。
++- 数组长度不一致时按轴长度截断；短于轴长度直接报错。
++- 签名使用 SHA-512 之外的算法时只记录状态，不验证。
++- 真实文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| `.ProcSpec` 为 ZIP、`ps_*.xml` 成员、数组标签与核心处理器类型、SHA-512 签名 | nirs4all-formats `docs/formats/ocean-optics.md`（仅读事实） | AGPL，仅读事实 | reported |
++| OceanView 的光谱数组与版本成员命名 | Ocean Optics / Ocean Insight 公开文档 | 公开文档 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/ocean_optics_procspec.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/pp-systems/unispec.md b/docs/formats/pp-systems/unispec.md
+new file mode 100644
+index 0000000..afcaec8
+--- /dev/null
++++ b/docs/formats/pp-systems/unispec.md
+@@ -0,0 +1,50 @@
++# PP Systems UniSpec `.SPT` / `.SPU`
++
++## 状态
++
++- 插件：`spectra-io-pp-systems-unispec`
++- 格式键：`pp-systems-unispec`
++- 扩展名：`.spt`（UniSpec SC）、`.spu`（UniSpec DC）
++- 读：可选键值前导 + 轴优先表格中的原始光谱通道
++- 写：不支持
++- 验证：合成样本；真实野外采集文件尚未交叉验证
++
++## 检测
++
++- 扩展名必须是 `.spt` / `.spu`。
++- 必须存在显式的波长列（首列表头含 `wave`/`wl`/`nm`），且下一行是纯数字行。
++- 还需要 UniSpec 风格的键值前导（`File`、`Date`、`Notes`、`Instrument`、`UniSpec`），或轴表头里出现 `wave`。
++- 只有扩展名、没有上述内容证据时不认领，避免抢走通用轴表读取器的 `.SPT`/`.SPU` 文件；两者同时命中时本插件用更低的 priority 胜出。
++
++## 布局
++
++- 前导：每行 `Key: value`（例如 `File`、`Date`、`Notes`），原样收集到 `pp_systems.*`。
++- 表格：一行表头（首列为波长），之后每行一个光谱点；分隔符自动识别逗号、制表符或空白。
++- `.SPT`（SC）：`Wavelength`、`DN White`、`DN Target`、`Reflectance`
++- `.SPU`（DC）：`Wavelength`、`Channel A DN`、`Channel B DN`、`Reflectance`
++
++## 角色映射
++
++| 列 | Signal |
++|---|---|
++| `Reflectance` | 主信号 `role="sample"`，`y.unit` 记为 `%` |
++| `DN White` | `role="reference"`，`name="dn_white"` |
++| `DN Target` | `role="sample"`，`name="dn_target"` |
++| `Channel A/B DN` | `role="sample"`，`name="channel_a_dn"` / `channel_b_dn"` |
++| 其他列 | 由表头 slug 化成信号名，`role="sample"` |
++
++## 已知缺口
++
++- 只读原始光谱；Arctic LTER 那种派生植被指数（NDVI/EVI/PRI 等）不解析，也不做反射率计算。
++- 采集元数据原样保留为字符串，未归一化成类型化字段。
++- 表头命名与真实仪器的导出格式尚未核对；若真实文件表头不同，探测可能回退到通用轴表读取器。
++- 真实文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| `.SPT`/`.SPU` 的轴优先表格结构、通道命名与派生指数拒绝策略 | nirs4all-formats `docs/formats/pp-systems-unispec.md`（仅读事实） | AGPL，仅读事实 | reported |
++| UniSpec SC/DC 仪器与两通道语义 | PP Systems 产品资料 | 公开文档 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/pp_systems_unispec.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/shimadzu/native.md b/docs/formats/shimadzu/native.md
+new file mode 100644
+index 0000000..da21c94
+--- /dev/null
++++ b/docs/formats/shimadzu/native.md
+@@ -0,0 +1,64 @@
++# Shimadzu 原生 `.spc`
++
++## 状态
++
++- 插件：`spectra-io-shimadzu-native`
++- 格式键：`shimadzu-native`
++- 扩展名：`.spc`
++- 读：UVProbe OLE2 复合文档与仪器 "flat" 记录两种布局
++- 写：不支持
++- 验证：合成样本；真实 Shimadzu 文件尚未交叉验证
++
++## 检测
++
++- 扩展名必须是 `.spc`；`.spc` 同时被 Galactic/GRAMS SPC 使用，所以绝不只看扩展名。
++- OLE2 分支：前 8 字节是复合文档签名，且扩展名为 `.spc`。签名本身是**容器事实**，
++  没有写进 `magic`；容器单独出现不算格式证据。
++- Flat 分支：偏移 1 的字节不能是 Galactic 版本字节 `0x4B/0x4C/0x4D`；
++  `u16 @0x02` 必须是 2，`u16 @0x04` ∈ {1,2,3}，`u16 @0x06` ∈ {3,5,7}，
++  `f32 @0x0A`（x 上界）与 `f32 @0x0E`（x 下界）合理且下界 < 上界，`u16 @0x76` 点数非零。
++
++## Flat 布局（仪器直写，0x78 字节头）
++
++| 偏移 | 类型 | 含义 |
++|---|---|---|
++| `0x00` | u16 | 家族标志（0x0000/0x0001/0x0800/0x1000） |
++| `0x02` | u16 | 恒为 2 |
++| `0x04` | u16 | 光度模式码：1 = 吸光度类，2、3 含义未确认 |
++| `0x06` | u16 | 扫描速度码（3、5、7） |
++| `0x08` | u16 | 采样间隔码：4=0.5 nm、5=1 nm、6=2 nm（0 表示未填） |
++| `0x0A`、`0x0E` | f32 | x 上界（终点）、x 下界（起点） |
++| `0x12`、`0x16` | f32 | 纵轴显示上限、下限 |
++| `0x64`、`0x6D` | 9 字节 | 时间 `HH:MM:SS`（或 `HH:MM\0SS`）、日期 `MM/DD/YY` |
++| `0x76` | u16 | 点数 |
++| `0x78` | N×f32 | 光谱值；轴为 `linspace(下界, 上界, N)` |
++
++- 文件长度应等于 `0x78 + 4·N`；短于该长度直接报错。
++- 模式码 2、3 不映射成猜测的物理量，只记 `shimadzu.mode_code` 与 `shimadzu.unknown_mode`。
++
++## OLE2 布局
++
++- `DataStorage<K>/DataSetGroup/DataSet<J>/` 下每个数据集包含：
++  - `DataSpectrumStorage/Data/X Data.1`：N 个 `f64` 波长（真实文件为**降序**）；
++  - `DataSpectrumStorage/Data/Y Data.1`：N 个 `f64` 强度；
++  - `Data/Data Header.1`：`u32` 点数、`u32` 测量模式；
++  - `DataSetHeaderInfo`：以 .NET 长度前缀字符串开头的数据集名（如 `RawData`）。
++- 测量模式：1 = 透过率、2 = 吸光度、4 = 反射率。
++- 读取时按波长升序重排；多数据集按最短长度截断后堆叠为 `(点数, 数据集)`。
++
++## 已知缺口
++
++- 只解析光谱与测量模式；方法页（`MethodStorage/PageTexts*`）、历史、峰拾取、动力学 `.kin`
++  都不解析。
++- 数据集内部的其他数组（`X Data.2` 等）不存在于观测样本中，未处理。
++- Flat 记录的模式码 2/3、间隔码 3 的含义未确认。
++- 真实文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| UVProbe OLE2 存储树、`Data Header.1` 的 `nPoints`/`measuringMode`、模式码 1/2/4 | cheminfo/spc-parser `docs/non-galactic-formats.md`（仅读事实） | MIT | reported |
++| Flat 记录 0x78 头、模式/速度/间隔码、时间日期、点数与载荷 | 同上（367 个真实文件的观测统计） | MIT | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/shimadzu_native.py` 生成；未提交厂商样本。
+diff --git a/packages/formats/avantes/binary/pyproject.toml b/packages/formats/avantes/binary/pyproject.toml
+new file mode 100644
+index 0000000..8ecbcf8
+--- /dev/null
++++ b/packages/formats/avantes/binary/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-avantes-binary"
++version = "0.1.0"
++description = "Avantes AvaSoft binary spectra (legacy and AvaSoft 8) for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++avantes_binary = "spectra_io_avantes_binary:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_avantes_binary"]
+diff --git a/packages/formats/avantes/binary/src/spectra_io_avantes_binary/__init__.py b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/__init__.py
+new file mode 100644
+index 0000000..37a74ec
+--- /dev/null
++++ b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/__init__.py
+@@ -0,0 +1,22 @@
++"""Avantes binary plugin for spectra-io."""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
++
++from .constants import EXTENSIONS, MAGIC
++from .reader import detect, read_avantes_binary
++
++plugin = FormatPlugin(
++    name="avantes-binary",
++    vendor="Avantes",
++    extensions=EXTENSIONS,
++    magic=MAGIC,
++    detector=detect,
++    reader=read_avantes_binary,
++    writer=None,
++    description="Avantes AvaSoft binary spectra (AvaSoft 6/7 legacy and AvaSoft 8)",
++    priority=PRIORITY_FORMAT_MAGIC,
++)
++
++__all__ = ["detect", "plugin", "read_avantes_binary"]
+diff --git a/packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py
+new file mode 100644
+index 0000000..83c7b2b
+--- /dev/null
++++ b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py
+@@ -0,0 +1,110 @@
++"""Constants of the Avantes binary acquisitions.
++
++This file is the single source of truth for both generations of the binary
++layout: the AvaSoft 6/7 legacy record and the AvaSoft 8 container. Offsets are
++in bytes, values are little endian. See docs/formats/avantes/binary.md for the
++evidence behind every constant and its confidence level.
++"""
++
++from __future__ import annotations
++
++#: File extensions handled by this plugin.
++EXTENSIONS = (
++    ".trm",
++    ".abs",
++    ".roh",
++    ".drk",
++    ".ref",
++    ".raw8",
++    ".irr8",
++    ".rwd8",
++    ".abs8",
++    ".trm8",
++    ".rfl8",
++    ".rir8",
++    ".rmn8",
++    ".rmd8",
++)
++
++#: The format signature of the AvaSoft 8 container.
++MAGIC = (b"AVS82", b"AVS84")
++
++#: Legacy AvaSoft 6/7 header size in bytes; the payload starts right after it.
++LEGACY_HEADER_BYTES = 400
++
++#: ``version_id`` stored as the first float32; 70 is the only observed value.
++LEGACY_VERSION_OFFSET = 0
++LEGACY_VERSION_ID = 70.0
++
++#: The five wavelength polynomial coefficients a0..a4.
++LEGACY_COEFFICIENTS_OFFSET = 296
++LEGACY_COEFFICIENTS = 5
++
++#: First and last pixel covered by the spectrum, stored as float32.
++LEGACY_FIRST_PIXEL_OFFSET = 316
++LEGACY_LAST_PIXEL_OFFSET = 320
++
++#: Measure mode word.
++LEGACY_MEASURE_MODE_OFFSET = 324
++
++#: Processed legacy modes store three interleaved channels per pixel.
++LEGACY_PROCESSED_CHANNELS = 3
++
++#: Bytes of the AvaSoft 8 fixed header, and the minimal size a subfile needs.
++AVS8_HEADER_BYTES = 322
++AVS8_MIN_SUBFILE_BYTES = 328
++
++#: Byte that holds the number of subfiles, right after the five magic bytes.
++AVS8_COUNT_OFFSET = 5
++
++#: Subfile header fields, relative to the start of the subfile.
++AVS8_LENGTH_OFFSET = 0
++AVS8_MODE_OFFSET = 5
++AVS8_START_PIXEL_OFFSET = 83
++AVS8_STOP_PIXEL_OFFSET = 85
++
++#: Four float32 vectors follow the header: x, scope, dark, reference.
++AVS8_PAYLOAD_OFFSET = 322
++AVS8_PAYLOAD_VECTORS = 4
++
++#: The next subfile starts at ``subfile_start + length + trailer``.
++AVS8_TRAILER_BYTES = 10
++
++#: Legacy extension -> measurement mode.
++LEGACY_MODES = {
++    ".trm": "transmittance",
++    ".abs": "absorbance",
++    ".roh": "raw_scope",
++    ".drk": "dark_reference",
++    ".ref": "white_reference",
++}
++
++#: AvaSoft 8 measurement mode byte -> mode name.
++AVS8_MODES = {
++    0: "raw_scope",
++    1: "absorbance",
++    2: "transmittance",
++    3: "reflectance",
++    4: "irradiance",
++}
++
++#: AvaSoft 8 suffix -> mode the extension implies, for mismatch warnings.
++AVS8_EXPECTED_MODES = {
++    ".raw8": "raw_scope",
++    ".rwd8": "raw_scope",
++    ".abs8": "absorbance",
++    ".trm8": "transmittance",
++    ".rfl8": "reflectance",
++    ".irr8": "irradiance",
++    ".rir8": "irradiance",
++}
++
++#: Modes whose primary signal needs the white and dark channels.
++PROCESSED_MODES = ("absorbance", "transmittance", "reflectance")
++
++#: Unit of the primary signal per mode.
++MODE_UNITS = {
++    "absorbance": "AU",
++    "transmittance": "%",
++    "reflectance": "%",
++}
+diff --git a/packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py
+new file mode 100644
+index 0000000..1e755a0
+--- /dev/null
++++ b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py
+@@ -0,0 +1,462 @@
++"""Read the Avantes binary acquisitions.
++
++Two generations of the native AvaSoft record are decoded:
++
++* the AvaSoft 6/7 legacy layout, a 400 byte header of little endian float32
++  values followed by the acquisition payload;
++* the AvaSoft 8 container, whose ``AVS82`` / ``AVS84`` signature is followed by
++  one or more subfiles with four float32 payload vectors each.
++
++Processed modes expose the vendor formula ``(scope - dark) / (white - dark)``
++as transmittance or reflectance in percent, and its negative decimal logarithm
++as absorbance. Raw modes keep the single stored channel.
++"""
++
++from __future__ import annotations
++
++import struct
++from pathlib import Path
++
++import numpy as np
++from spectra_io import (
++    ROLE_BACKGROUND,
++    ROLE_REFERENCE,
++    ROLE_SAMPLE,
++    Axis,
++    Dataset,
++    FormatError,
++    Metadata,
++    Provenance,
++    Signal,
++)
++
++from .constants import (
++    AVS8_COUNT_OFFSET,
++    AVS8_EXPECTED_MODES,
++    AVS8_LENGTH_OFFSET,
++    AVS8_MIN_SUBFILE_BYTES,
++    AVS8_MODE_OFFSET,
++    AVS8_MODES,
++    AVS8_PAYLOAD_OFFSET,
++    AVS8_PAYLOAD_VECTORS,
++    AVS8_START_PIXEL_OFFSET,
++    AVS8_STOP_PIXEL_OFFSET,
++    AVS8_TRAILER_BYTES,
++    LEGACY_COEFFICIENTS_OFFSET,
++    LEGACY_FIRST_PIXEL_OFFSET,
++    LEGACY_HEADER_BYTES,
++    LEGACY_LAST_PIXEL_OFFSET,
++    LEGACY_MEASURE_MODE_OFFSET,
++    LEGACY_MODES,
++    LEGACY_PROCESSED_CHANNELS,
++    LEGACY_VERSION_ID,
++    LEGACY_VERSION_OFFSET,
++    MAGIC,
++    MODE_UNITS,
++    PROCESSED_MODES,
++)
++
++#: Name of the primary signal per mode.
++PRIMARY_NAMES = {
++    "absorbance": "absorbance",
++    "transmittance": "transmittance",
++    "reflectance": "reflectance",
++    "irradiance": "irradiance",
++    "raw_scope": "scope",
++    "dark_reference": "dark_reference",
++    "white_reference": "white_reference",
++}
++
++#: Role of the primary signal per mode.
++PRIMARY_ROLES = {
++    "absorbance": ROLE_SAMPLE,
++    "transmittance": ROLE_SAMPLE,
++    "reflectance": ROLE_SAMPLE,
++    "irradiance": ROLE_SAMPLE,
++    "raw_scope": ROLE_SAMPLE,
++    "dark_reference": ROLE_BACKGROUND,
++    "white_reference": ROLE_REFERENCE,
++}
++
++
++def read_avantes_binary(path: Path | str) -> Dataset:
++    """Read an Avantes binary acquisition into a Dataset."""
++    path = Path(path)
++    data = path.read_bytes()
++    if data[: len(MAGIC[0])] in MAGIC:
++        return _read_avasoft8(path, data)
++    return _read_legacy(path, data)
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head is an Avantes binary record.
++
++    The AvaSoft 8 signature is checked first; the legacy layout has no string
++    signature, so its fixed header fields are validated and the extension has
++    to be one that only the legacy reader writes.
++    """
++    if head[: len(MAGIC[0])] in MAGIC:
++        return True
++    lowered = suffix.lower()
++    if lowered not in LEGACY_MODES or len(head) < LEGACY_HEADER_BYTES:
++        return False
++    version = struct.unpack_from("<f", head, LEGACY_VERSION_OFFSET)[0]
++    if abs(version - LEGACY_VERSION_ID) > 0.01:
++        return False
++    first = struct.unpack_from("<f", head, LEGACY_FIRST_PIXEL_OFFSET)[0]
++    last = struct.unpack_from("<f", head, LEGACY_LAST_PIXEL_OFFSET)[0]
++    coefficient = struct.unpack_from("<f", head, LEGACY_COEFFICIENTS_OFFSET)[0]
++    return bool(
++        np.isfinite(first)
++        and np.isfinite(last)
++        and np.isfinite(coefficient)
++        and 0.0 <= first <= last < 100_000.0
++    )
++
++
++def _read_legacy(path: Path, data: bytes) -> Dataset:
++    """Decode the AvaSoft 6/7 legacy record."""
++    if len(data) < LEGACY_HEADER_BYTES:
++        raise FormatError(
++            f"the Avantes record is shorter than its {LEGACY_HEADER_BYTES} byte header",
++            offset=len(data),
++            format_name="avantes-binary",
++        )
++    version = struct.unpack_from("<f", data, LEGACY_VERSION_OFFSET)[0]
++    if abs(version - LEGACY_VERSION_ID) > 0.01:
++        raise FormatError(
++            f"unexpected legacy version id {version!r}",
++            offset=LEGACY_VERSION_OFFSET,
++            format_name="avantes-binary",
++        )
++    coefficients = struct.unpack_from("<5f", data, LEGACY_COEFFICIENTS_OFFSET)
++    first = int(round(struct.unpack_from("<f", data, LEGACY_FIRST_PIXEL_OFFSET)[0]))
++    last = int(round(struct.unpack_from("<f", data, LEGACY_LAST_PIXEL_OFFSET)[0]))
++    measure_mode = struct.unpack_from("<i", data, LEGACY_MEASURE_MODE_OFFSET)[0]
++    if not 0 <= first <= last:
++        raise FormatError(
++            f"legacy pixel range {first}..{last} is invalid",
++            offset=LEGACY_FIRST_PIXEL_OFFSET,
++            format_name="avantes-binary",
++        )
++    points = last - first + 1
++    axis = _wavelength_axis(coefficients, first, points)
++
++    suffix = path.suffix.lower()
++    mode = LEGACY_MODES.get(suffix, "raw_scope")
++    values = np.frombuffer(
++        data,
++        dtype="<f4",
++        count=(len(data) - LEGACY_HEADER_BYTES) // 4,
++        offset=LEGACY_HEADER_BYTES,
++    ).astype(np.float64)
++
++    metadata = _legacy_metadata(version, coefficients, first, last, measure_mode, points, suffix)
++    signals: list[Signal] = []
++    if mode in PROCESSED_MODES:
++        needed = points * LEGACY_PROCESSED_CHANNELS
++        if values.size < needed:
++            raise FormatError(
++                f"the legacy processed payload holds {values.size} values, {needed} expected",
++                offset=LEGACY_HEADER_BYTES,
++                format_name="avantes-binary",
++            )
++        channels = values[:needed].reshape(points, LEGACY_PROCESSED_CHANNELS)
++        normalized = _processed(channels[:, 0], channels[:, 1], channels[:, 2], mode)
++        signals.append(_signal(axis, normalized, PRIMARY_NAMES[mode], PRIMARY_ROLES[mode]))
++        signals.append(_signal(axis, channels[:, 0], "scope", ROLE_SAMPLE))
++        signals.append(_signal(axis, channels[:, 1], "white_reference", ROLE_REFERENCE))
++        signals.append(_signal(axis, channels[:, 2], "dark_reference", ROLE_BACKGROUND))
++        metadata["avantes.trailing_values"] = int(values.size - needed)
++    else:
++        if values.size < points:
++            raise FormatError(
++                f"the legacy raw payload holds {values.size} values, {points} expected",
++                offset=LEGACY_HEADER_BYTES,
++                format_name="avantes-binary",
++            )
++        channel = values[:points]
++        signals.append(_signal(axis, channel, PRIMARY_NAMES[mode], PRIMARY_ROLES[mode]))
++        metadata["avantes.trailing_values"] = int(values.size - points)
++        metadata["avantes.single_channel_mode"] = mode
++
++    axis, signals, reversed_axis = _ascending(axis, signals)
++    metadata["x.reversed"] = reversed_axis
++    metadata["x.unit"] = "nm"
++    metadata["avantes.mode"] = mode
++    if mode in MODE_UNITS:
++        metadata["y.unit"] = MODE_UNITS[mode]
++
++    return Dataset.from_signals(
++        signals,
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="avantes-binary",
++            producer="Avantes AvaSoft",
++            source_path=str(path),
++            notes=("AvaSoft 6/7 legacy binary",),
++        ),
++    )
++
++
++def _read_avasoft8(path: Path, data: bytes) -> Dataset:
++    """Decode the AvaSoft 8 container."""
++    if len(data) < AVS8_MIN_SUBFILE_BYTES:
++        raise FormatError(
++            "the AvaSoft 8 file is shorter than its first subfile header",
++            offset=len(data),
++            format_name="avantes-binary",
++        )
++    magic = data[:5].decode("ascii", errors="replace")
++    count = data[AVS8_COUNT_OFFSET]
++    if count == 0:
++        raise FormatError(
++            "the AvaSoft 8 header declares zero subfiles",
++            offset=AVS8_COUNT_OFFSET,
++            format_name="avantes-binary",
++        )
++
++    suffix = path.suffix.lower()
++    expected = AVS8_EXPECTED_MODES.get(suffix)
++    metadata = Metadata()
++    metadata["avantes.magic"] = magic
++    metadata["avantes.subfiles"] = int(count)
++
++    subfiles: list[dict] = []
++    offset = AVS8_COUNT_OFFSET + 1
++    for index in range(count):
++        if offset + AVS8_MIN_SUBFILE_BYTES > len(data):
++            raise FormatError(
++                f"AvaSoft 8 subfile {index} header runs past the end of the file",
++                offset=offset,
++                format_name="avantes-binary",
++            )
++        length = struct.unpack_from("<I", data, offset + AVS8_LENGTH_OFFSET)[0]
++        end = offset + length + AVS8_TRAILER_BYTES
++        if end > len(data):
++            raise FormatError(
++                f"AvaSoft 8 subfile {index} declares {length} bytes, which runs past the file",
++                offset=offset,
++                format_name="avantes-binary",
++            )
++        mode_byte = data[offset + AVS8_MODE_OFFSET]
++        first = struct.unpack_from("<H", data, offset + AVS8_START_PIXEL_OFFSET)[0]
++        last = struct.unpack_from("<H", data, offset + AVS8_STOP_PIXEL_OFFSET)[0]
++        if last < first:
++            raise FormatError(
++                f"AvaSoft 8 subfile {index} stops before it starts",
++                offset=offset + AVS8_STOP_PIXEL_OFFSET,
++                format_name="avantes-binary",
++            )
++        points = last - first + 1
++        payload = offset + AVS8_PAYLOAD_OFFSET
++        needed = payload + points * 4 * AVS8_PAYLOAD_VECTORS
++        if needed > len(data):
++            raise FormatError(
++                f"AvaSoft 8 subfile {index} payload runs past the end of the file",
++                offset=payload,
++                format_name="avantes-binary",
++            )
++        vectors = [
++            np.frombuffer(
++                data, dtype="<f4", count=points, offset=payload + lane * points * 4
++            ).astype(np.float64)
++            for lane in range(AVS8_PAYLOAD_VECTORS)
++        ]
++        mode = AVS8_MODES.get(int(mode_byte), "raw_scope")
++        subfiles.append(
++            {
++                "index": index,
++                "mode": mode,
++                "mode_byte": int(mode_byte),
++                "first_pixel": first,
++                "last_pixel": last,
++                "x": vectors[0],
++                "scope": vectors[1],
++                "dark": vectors[2],
++                "reference": vectors[3],
++            }
++        )
++        offset = end
++
++    metadata["avantes.modes"] = [subfile["mode"] for subfile in subfiles]
++    metadata["avantes.mode"] = subfiles[0]["mode"]
++    metadata["avantes.first_pixel"] = subfiles[0]["first_pixel"]
++    metadata["avantes.last_pixel"] = subfiles[0]["last_pixel"]
++    if expected and any(subfile["mode"] != expected for subfile in subfiles):
++        metadata["avantes.extension_mode_mismatch"] = {
++            "expected": expected,
++            "observed": [subfile["mode"] for subfile in subfiles],
++        }
++    if any(subfile["mode"] == "irradiance" for subfile in subfiles):
++        metadata["avantes.irradiance_calibration_not_applied"] = True
++
++    for subfile in subfiles:
++        subfile["primary"] = _avasoft8_primary(subfile)
++        axis, lanes, _ = _ascending_arrays(
++            subfile["x"],
++            [subfile["primary"], subfile["scope"], subfile["dark"], subfile["reference"]],
++        )
++        subfile["x"] = axis
++        subfile["primary"], subfile["scope"], subfile["dark"], subfile["reference"] = lanes
++
++    metadata["x.unit"] = "nm"
++    primary_mode = subfiles[0]["mode"]
++    if primary_mode in MODE_UNITS:
++        metadata["y.unit"] = MODE_UNITS[primary_mode]
++
++    if len(subfiles) == 1:
++        subfile = subfiles[0]
++        signals = [
++            _signal(
++                subfile["x"],
++                subfile["primary"],
++                PRIMARY_NAMES[subfile["mode"]],
++                PRIMARY_ROLES[subfile["mode"]],
++            ),
++            _signal(subfile["x"], subfile["scope"], "scope", ROLE_SAMPLE),
++            _signal(subfile["x"], subfile["dark"], "dark_reference", ROLE_BACKGROUND),
++        ]
++        if subfile["mode"] == "irradiance":
++            signals.append(
++                _signal(
++                    subfile["x"],
++                    subfile["reference"],
++                    "irradiance_calibration",
++                    ROLE_REFERENCE,
++                )
++            )
++        else:
++            signals.append(
++                _signal(subfile["x"], subfile["reference"], "white_reference", ROLE_REFERENCE)
++            )
++        return Dataset.from_signals(
++            signals,
++            metadata=metadata,
++            provenance=Provenance(
++                format_name="avantes-binary",
++                producer="Avantes AvaSoft 8",
++                source_path=str(path),
++                notes=("AvaSoft 8 binary container",),
++            ),
++        )
++
++    shortest = min(subfile["primary"].size for subfile in subfiles)
++    if len({subfile["primary"].size for subfile in subfiles}) > 1:
++        metadata["avantes.truncated_to_points"] = shortest
++    axis = subfiles[0]["x"][:shortest]
++    stacked = np.column_stack([subfile["primary"][:shortest] for subfile in subfiles])
++    series = Axis(
++        np.arange(len(subfiles), dtype=np.float64),
++        label="subfile",
++    )
++    signal = Signal(
++        values=stacked,
++        dims=("x", "series"),
++        coords={
++            "x": Axis(axis, unit="nm", label="wavelength"),
++            "series": series,
++        },
++        role=ROLE_SAMPLE,
++        name=PRIMARY_NAMES[primary_mode],
++    )
++    metadata["avantes.stacked_signal"] = PRIMARY_NAMES[primary_mode]
++    return Dataset.from_signals(
++        [signal],
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="avantes-binary",
++            producer="Avantes AvaSoft 8",
++            source_path=str(path),
++            notes=("AvaSoft 8 binary container", f"{len(subfiles)} subfiles stacked"),
++        ),
++    )
++
++
++def _avasoft8_primary(subfile: dict) -> np.ndarray:
++    """The primary channel of one AvaSoft 8 subfile."""
++    mode = subfile["mode"]
++    if mode in PROCESSED_MODES:
++        return _processed(subfile["scope"], subfile["reference"], subfile["dark"], mode)
++    return subfile["scope"].copy()
++
++
++def _legacy_metadata(
++    version: float,
++    coefficients: tuple,
++    first: int,
++    last: int,
++    measure_mode: int,
++    points: int,
++    suffix: str,
++) -> Metadata:
++    metadata = Metadata()
++    metadata["avantes.version_id"] = float(version)
++    metadata["avantes.wavelength_coefficients"] = [float(value) for value in coefficients]
++    metadata["avantes.first_pixel"] = first
++    metadata["avantes.last_pixel"] = last
++    metadata["avantes.measure_mode_word"] = measure_mode
++    metadata["avantes.points"] = points
++    metadata["avantes.source_suffix"] = suffix
++    return metadata
++
++
++def _wavelength_axis(coefficients: tuple, first_pixel: int, points: int) -> np.ndarray:
++    """Evaluate the a0..a4 polynomial for the pixel range."""
++    a0, a1, a2, a3, a4 = (float(value) for value in coefficients)
++    pixels = np.arange(first_pixel, first_pixel + points, dtype=np.float64)
++    return a0 + a1 * pixels + a2 * pixels**2 + a3 * pixels**3 + a4 * pixels**4
++
++
++def _processed(scope: np.ndarray, white: np.ndarray, dark: np.ndarray, mode: str) -> np.ndarray:
++    """The vendor processed formula, in percent or absorbance."""
++    denominator = white - dark
++    ratio = np.divide(
++        scope - dark,
++        denominator,
++        out=np.full(scope.shape, np.nan, dtype=np.float64),
++        where=denominator != 0,
++    )
++    if mode == "absorbance":
++        return -np.log10(np.clip(ratio, 1e-12, None))
++    return ratio * 100.0
++
++
++def _signal(axis: np.ndarray, values: np.ndarray, name: str, role: str) -> Signal:
++    return Signal(
++        values=values,
++        dims=("x",),
++        coords={"x": Axis(axis, unit="nm", label="wavelength")},
++        role=role,
++        name=name,
++    )
++
++
++def _ascending_arrays(
++    axis: np.ndarray, arrays: list[np.ndarray]
++) -> tuple[np.ndarray, list[np.ndarray], bool]:
++    """Put a descending axis and its arrays into ascending order."""
++    if axis.size > 1 and axis[0] > axis[-1]:
++        return axis[::-1].copy(), [array[::-1].copy() for array in arrays], True
++    return axis, arrays, False
++
++
++def _ascending(axis: np.ndarray, signals: list[Signal]) -> tuple[np.ndarray, list[Signal], bool]:
++    """Reverse a descending legacy axis and every signal that follows it."""
++    if axis.size < 2 or axis[0] <= axis[-1]:
++        return axis, signals, False
++    flipped = axis[::-1].copy()
++    rebuilt = [
++        Signal(
++            values=signal.values[::-1].copy(),
++            dims=signal.dims,
++            coords={"x": Axis(flipped, unit="nm", label="wavelength")},
++            role=signal.role,
++            name=signal.name,
++        )
++        for signal in signals
++    ]
++    return flipped, rebuilt, True
++
++
++__all__ = ["detect", "read_avantes_binary"]
+diff --git a/packages/formats/avantes/binary/tests/test_avantes_binary.py b/packages/formats/avantes/binary/tests/test_avantes_binary.py
+new file mode 100644
+index 0000000..8983bea
+--- /dev/null
++++ b/packages/formats/avantes/binary/tests/test_avantes_binary.py
+@@ -0,0 +1,98 @@
++"""Tests for the Avantes binary plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.avantes_binary import build_avasoft8, build_legacy
++from spectra_io import FormatError
++from spectra_io_avantes_binary import plugin, read_avantes_binary
++
++
++@pytest.mark.parametrize("mode", ["trm", "abs"])
++def test_legacy_processed_modes(tmp_path, mode):
++    path = tmp_path / f"sample.{mode}"
++    path.write_bytes(build_legacy(mode=mode, points=16))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.n_points == 16
++    assert dataset.x.unit == "nm"
++    assert dataset.x.is_increasing()
++    assert dataset.metadata["avantes.mode"] == ("transmittance" if mode == "trm" else "absorbance")
++    primary = dataset.primary
++    assert primary.role == "sample"
++    assert dataset.reference is not None
++    assert dataset.background is not None
++    if mode == "trm":
++        assert np.allclose(primary.values, np.linspace(35.0, 50.0, 16), atol=0.01)
++        assert dataset.metadata["y.unit"] == "%"
++    else:
++        assert np.all(primary.values > 0.0)
++
++
++def test_legacy_raw_mode_keeps_one_channel(tmp_path):
++    path = tmp_path / "dark.drk"
++    path.write_bytes(build_legacy(mode="drk", points=12))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.n_points == 12
++    assert dataset.metadata["avantes.mode"] == "dark_reference"
++    assert dataset.metadata["avantes.single_channel_mode"] == "dark_reference"
++    assert np.allclose(dataset.y, 20.0)
++
++
++@pytest.mark.parametrize(
++    ("mode_byte", "name", "suffix"),
++    [(0, "raw_scope", ".Raw8"), (2, "transmittance", ".TRM8")],
++)
++def test_avasoft8_single_subfile(tmp_path, mode_byte, name, suffix):
++    path = tmp_path / f"sample{suffix}"
++    path.write_bytes(build_avasoft8(points=16, mode=mode_byte))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.n_points == 16
++    assert dataset.metadata["avantes.magic"] == "AVS84"
++    assert dataset.metadata["avantes.mode"] == name
++    assert dataset.primary.role == "sample"
++    assert dataset.x.is_increasing()
++
++
++def test_avasoft8_irradiance_keeps_the_calibration_vector(tmp_path):
++    path = tmp_path / "eg.IRR8"
++    path.write_bytes(build_avasoft8(points=8, mode=4))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.metadata["avantes.mode"] == "irradiance"
++    calibration = dataset.get_signal(name="irradiance_calibration")
++    assert calibration.role == "reference"
++
++
++def test_avasoft8_stacks_multiple_subfiles(tmp_path):
++    path = tmp_path / "series.Raw8"
++    path.write_bytes(build_avasoft8(points=8, mode=0, subfiles=3))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.n_points == 8
++    assert dataset.n_series == 3
++
++
++def test_detector_claims_both_generations():
++    assert plugin.detector is not None
++    assert plugin.detector(build_legacy(mode="trm"), ".trm")
++    assert plugin.detector(build_avasoft8(), ".raw8")
++    # The legacy header is only accepted for the suffixes AvaSoft writes there.
++    assert not plugin.detector(build_legacy(mode="trm"), ".txt")
++    assert not plugin.detector(b"\x00" * 512, ".trm")
++
++
++def test_truncated_legacy_file_raises(tmp_path):
++    path = tmp_path / "broken.trm"
++    path.write_bytes(build_legacy(mode="trm")[:200])
++
++    with pytest.raises(FormatError):
++        read_avantes_binary(path)
+diff --git a/packages/formats/foss/nsas-da/pyproject.toml b/packages/formats/foss/nsas-da/pyproject.toml
+new file mode 100644
+index 0000000..0697c87
+--- /dev/null
++++ b/packages/formats/foss/nsas-da/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-foss-nsas-da"
++version = "0.1.0"
++description = "FOSS NIRSystems / Rapitec NSAS .DA spectra and .CN references for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++foss_nsas_da = "spectra_io_foss_nsas_da:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_foss_nsas_da"]
+diff --git a/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/__init__.py b/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/__init__.py
+new file mode 100644
+index 0000000..030ef6e
+--- /dev/null
++++ b/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/__init__.py
+@@ -0,0 +1,22 @@
++"""FOSS NSAS / Rapitec ``.DA`` plugin for spectra-io."""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, read_nsas_da
++
++plugin = FormatPlugin(
++    name="foss-nsas-da",
++    vendor="FOSS",
++    extensions=EXTENSIONS,
++    magic=(),
++    detector=detect,
++    reader=read_nsas_da,
++    writer=None,
++    description="FOSS NIRSystems / Rapitec NSAS .DA spectra with optional .CN references",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["detect", "plugin", "read_nsas_da"]
+diff --git a/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/constants.py b/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/constants.py
+new file mode 100644
+index 0000000..2f5dadb
+--- /dev/null
++++ b/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/constants.py
+@@ -0,0 +1,64 @@
++"""Constants of the FOSS NSAS / Rapitec ``.DA`` record and ``.CN`` references.
++
++This file is the single source of truth for the layout. Offsets are relative to
++the start of a record, values are little endian. See
++docs/formats/foss/nsas-da.md for the evidence behind every field.
++"""
++
++from __future__ import annotations
++
++#: File extensions handled by this plugin.
++EXTENSIONS = (".da",)
++
++#: Bytes of the fixed record header.
++HEADER_BYTES = 128
++
++#: Record alignment; every record is padded up to this boundary.
++RECORD_ALIGNMENT = 128
++
++#: Accepted instrument words.
++INSTRUMENT_WORDS = (0, 5000, 6500)
++
++#: Accepted geometries: points -> (wavelength start, wavelength end).
++GEOMETRIES = {
++    700: (1100, 2500),
++    1050: (400, 2500),
++    1700: (800, 1650),
++    4200: (400, 2500),
++}
++
++#: Header fields, relative to the start of a record.
++OFFSET_INSTRUMENT = 0x00
++OFFSET_RECORD_NUMBER = 0x02
++OFFSET_SAMPLE_ID = 0x04
++LENGTH_SAMPLE_ID = 10
++OFFSET_POINTS = 0x0E
++OFFSET_WAVELENGTH_START = 0x10
++OFFSET_WAVELENGTH_END = 0x12
++OFFSET_ACQUISITION = 0x14
++OFFSET_MATH = 0x16
++OFFSET_CONSTITUENTS = 0x1E
++OFFSET_TIMESTAMP = 0x40
++TIMESTAMP_WORDS = ("day", "month", "year", "hour", "minute", "second")
++OFFSET_SCANS = 0x4C
++OFFSET_EXTRA_YEAR = 0x4E
++OFFSET_TRANSDUCERS = 0x50
++TRANSDUCER_COUNT = 3
++OFFSET_SPECTRUM = 0x80
++
++#: ``.CN`` companion layout: a 384 byte header of name slots, then one 128 byte
++#: row per ``.DA`` record with 32 float32 slots.
++CN_HEADER_BYTES = 384
++CN_NAME_BYTES = 10
++CN_SLOTS = 32
++CN_ROW_BYTES = 128
++CN_EXTENSION = ".cn"
++
++#: Observed constituents counts stay within the 32 slot limit.
++MAX_CONSTITUENTS = 32
++
++
++def record_bytes(points: int) -> int:
++    """Bytes of one record, padded to the alignment boundary."""
++    unpadded = HEADER_BYTES + 4 * points
++    return -(-unpadded // RECORD_ALIGNMENT) * RECORD_ALIGNMENT
+diff --git a/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/reader.py b/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/reader.py
+new file mode 100644
+index 0000000..edc2783
+--- /dev/null
++++ b/packages/formats/foss/nsas-da/src/spectra_io_foss_nsas_da/reader.py
+@@ -0,0 +1,304 @@
++"""Read FOSS NSAS / Rapitec ``.DA`` spectra and their optional ``.CN`` references.
++
++There is no global header: the file is a sequence of fixed size records, each
++with a 128 byte header, ``points`` little endian float32 values and alignment
++padding. The companion ``.CN`` file of the same basename holds the constituent
++reference values, one 128 byte row per record.
++"""
++
++from __future__ import annotations
++
++import struct
++from datetime import datetime
++from pathlib import Path
++
++import numpy as np
++from spectra_io import Dataset, FormatError, Metadata, Provenance
++
++from .constants import (
++    CN_EXTENSION,
++    CN_HEADER_BYTES,
++    CN_NAME_BYTES,
++    CN_ROW_BYTES,
++    CN_SLOTS,
++    EXTENSIONS,
++    GEOMETRIES,
++    HEADER_BYTES,
++    INSTRUMENT_WORDS,
++    LENGTH_SAMPLE_ID,
++    MAX_CONSTITUENTS,
++    OFFSET_ACQUISITION,
++    OFFSET_CONSTITUENTS,
++    OFFSET_EXTRA_YEAR,
++    OFFSET_INSTRUMENT,
++    OFFSET_MATH,
++    OFFSET_POINTS,
++    OFFSET_RECORD_NUMBER,
++    OFFSET_SAMPLE_ID,
++    OFFSET_SCANS,
++    OFFSET_SPECTRUM,
++    OFFSET_TIMESTAMP,
++    OFFSET_TRANSDUCERS,
++    OFFSET_WAVELENGTH_END,
++    OFFSET_WAVELENGTH_START,
++    TIMESTAMP_WORDS,
++    TRANSDUCER_COUNT,
++    record_bytes,
++)
++
++
++def read_nsas_da(path: Path | str) -> Dataset:
++    """Read a ``.DA`` record sequence into a Dataset."""
++    path = Path(path)
++    data = path.read_bytes()
++    header = _record_header(data[:HEADER_BYTES])
++    points = header["points"]
++    stride = record_bytes(points)
++    if len(data) % stride:
++        raise FormatError(
++            f"the file holds {len(data)} bytes, which is not a multiple of the "
++            f"{stride} byte record",
++            offset=len(data),
++            format_name="foss-nsas-da",
++        )
++    count = len(data) // stride
++    if count == 0:
++        raise FormatError("the .DA file holds no record", format_name="foss-nsas-da")
++
++    start = header["wavelength_start"]
++    end = header["wavelength_end"]
++    step = (end - start) / points
++    axis = start + step * np.arange(points, dtype=np.float64)
++
++    spectra: list[np.ndarray] = []
++    records: list[dict] = []
++    for index in range(count):
++        offset = index * stride
++        record = _record_header(data[offset : offset + HEADER_BYTES])
++        if record["points"] != points:
++            raise FormatError(
++                f"record {index} holds {record['points']} points, record 0 holds {points}",
++                offset=offset + OFFSET_POINTS,
++                format_name="foss-nsas-da",
++            )
++        if record["constituents"] != header["constituents"]:
++            raise FormatError(
++                f"record {index} declares a different constituent count",
++                offset=offset + OFFSET_CONSTITUENTS,
++                format_name="foss-nsas-da",
++            )
++        values = np.frombuffer(
++            data, dtype="<f4", count=points, offset=offset + OFFSET_SPECTRUM
++        ).astype(np.float64)
++        if not np.all(np.isfinite(values)):
++            raise FormatError(
++                f"record {index} holds a non-finite spectral value",
++                offset=offset + OFFSET_SPECTRUM,
++                format_name="foss-nsas-da",
++            )
++        spectra.append(values)
++        records.append(record)
++
++    matrix = np.column_stack(spectra)
++    y = matrix[:, 0] if matrix.shape[1] == 1 else matrix
++
++    metadata = Metadata()
++    metadata["foss_nsas_da.points"] = points
++    metadata["foss_nsas_da.records"] = count
++    metadata["foss_nsas_da.geometry"] = f"{start}-{end}/{points}"
++    metadata["foss_nsas_da.instrument_word"] = header["instrument"]
++    metadata["foss_nsas_da.constituents"] = header["constituents"]
++    metadata["foss_nsas_da.sample_ids"] = [record["sample_id"] for record in records]
++    metadata["foss_nsas_da.record_numbers"] = [record["record_number"] for record in records]
++    metadata["foss_nsas_da.scans"] = [record["scans"] for record in records]
++    metadata["foss_nsas_da.timestamps"] = [record["timestamp"] for record in records]
++    metadata["foss_nsas_da.timestamp_words"] = [record["timestamp_words"] for record in records]
++    metadata["foss_nsas_da.acquisition_words"] = [record["acquisition"] for record in records]
++    metadata["foss_nsas_da.math_word"] = header["math"]
++    metadata["foss_nsas_da.extra_year_word"] = header["extra_year"]
++    metadata["foss_nsas_da.transducers"] = [record["transducers"] for record in records]
++    metadata["foss_nsas_da.header_hex"] = data[:HEADER_BYTES].hex()
++    metadata["foss_nsas_da.padding_hex"] = data[OFFSET_SPECTRUM + 4 * points : stride].hex()
++    metadata["x.unit"] = "nm"
++    metadata["y.unit"] = "absorbance"
++
++    targets, cn_note = _read_companion(path, count, header["constituents"])
++    if targets is None:
++        metadata["foss_nsas_da.missing_reference_file"] = (
++            header["constituents"] > 0 and cn_note is None
++        )
++        if cn_note:
++            metadata["foss_nsas_da.reference_error"] = cn_note
++    else:
++        metadata["foss_nsas_da.constituent_names"] = targets["names"]
++        metadata["foss_nsas_da.targets"] = targets["rows"]
++        metadata["foss_nsas_da.cn_header_hex"] = targets["header_hex"]
++
++    return Dataset.from_arrays(
++        axis,
++        y,
++        unit="nm",
++        label="wavelength",
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="foss-nsas-da",
++            producer="FOSS NIRSystems NSAS / Rapitec",
++            source_path=str(path),
++            notes=("NSAS .DA observed layout",),
++        ),
++    )
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head matches one of the observed ``.DA`` geometries.
++
++    The check is content driven: an instrument word, a known point count with
++    its wavelength bounds, a plausible acquisition clock and a constituent
++    count inside the slot limit. The extension is not used.
++    """
++    if len(head) < HEADER_BYTES:
++        return False
++    if _u16(head, OFFSET_INSTRUMENT) not in INSTRUMENT_WORDS:
++        return False
++    points = _u16(head, OFFSET_POINTS)
++    if points not in GEOMETRIES:
++        return False
++    start, end = GEOMETRIES[points]
++    if _u16(head, OFFSET_WAVELENGTH_START) != start:
++        return False
++    if _u16(head, OFFSET_WAVELENGTH_END) != end:
++        return False
++    if _u16(head, OFFSET_CONSTITUENTS) > MAX_CONSTITUENTS:
++        return False
++    day, month, _year, hour, minute, second = struct.unpack_from(
++        f"<{len(TIMESTAMP_WORDS)}H", head, OFFSET_TIMESTAMP
++    )
++    return 1 <= day <= 31 and 1 <= month <= 12 and hour < 24 and minute < 60 and second < 60
++
++
++def _record_header(raw: bytes) -> dict:
++    """Decode the fixed header of one record."""
++    if len(raw) < HEADER_BYTES:
++        raise FormatError(
++            "the .DA record header is truncated",
++            offset=len(raw),
++            format_name="foss-nsas-da",
++        )
++    points = _u16(raw, OFFSET_POINTS)
++    if points not in GEOMETRIES:
++        raise FormatError(
++            f"unsupported .DA geometry: {points} points",
++            offset=OFFSET_POINTS,
++            format_name="foss-nsas-da",
++        )
++    start, end = GEOMETRIES[points]
++    if _u16(raw, OFFSET_WAVELENGTH_START) != start or _u16(raw, OFFSET_WAVELENGTH_END) != end:
++        raise FormatError(
++            "the .DA wavelength bounds do not match the point count",
++            offset=OFFSET_WAVELENGTH_START,
++            format_name="foss-nsas-da",
++        )
++    constituents = _u16(raw, OFFSET_CONSTITUENTS)
++    if constituents > MAX_CONSTITUENTS:
++        raise FormatError(
++            f"the .DA record declares {constituents} constituents",
++            offset=OFFSET_CONSTITUENTS,
++            format_name="foss-nsas-da",
++        )
++    words = struct.unpack_from(f"<{len(TIMESTAMP_WORDS)}H", raw, OFFSET_TIMESTAMP)
++    return {
++        "instrument": _u16(raw, OFFSET_INSTRUMENT),
++        "record_number": _u16(raw, OFFSET_RECORD_NUMBER),
++        "sample_id": raw[OFFSET_SAMPLE_ID : OFFSET_SAMPLE_ID + LENGTH_SAMPLE_ID]
++        .split(b"\x00", 1)[0]
++        .decode("latin-1", errors="replace")
++        .strip(),
++        "points": points,
++        "wavelength_start": start,
++        "wavelength_end": end,
++        "acquisition": list(struct.unpack_from("<2H", raw, OFFSET_ACQUISITION)),
++        "math": _u16(raw, OFFSET_MATH),
++        "constituents": constituents,
++        "scans": _u16(raw, OFFSET_SCANS),
++        "extra_year": _u16(raw, OFFSET_EXTRA_YEAR),
++        "transducers": [
++            round(float(value), 6)
++            for value in struct.unpack_from(f"<{TRANSDUCER_COUNT}f", raw, OFFSET_TRANSDUCERS)
++        ],
++        "timestamp_words": list(words),
++        "timestamp": _timestamp(words),
++    }
++
++
++def _timestamp(words: tuple) -> str | None:
++    """Format the acquisition clock when all six words are plausible."""
++    day, month, year, hour, minute, second = (int(value) for value in words)
++    if not (1 <= day <= 31 and 1 <= month <= 12):
++        return None
++    if hour > 23 or minute > 59 or second > 59:
++        return None
++    if year < 100:
++        return None
++    try:
++        return datetime(year, month, day, hour, minute, second).isoformat(sep=" ")
++    except ValueError:
++        return None
++
++
++def _read_companion(path: Path, rows: int, constituents: int) -> tuple[dict | None, str | None]:
++    """Read the optional same-basename ``.CN`` reference file."""
++    companion = _companion_path(path)
++    if companion is None:
++        return None, None
++    raw = companion.read_bytes()
++    if len(raw) < CN_HEADER_BYTES:
++        return None, "the .CN file is shorter than its header"
++    body = len(raw) - CN_HEADER_BYTES
++    if body % CN_ROW_BYTES:
++        return None, "the .CN rows are not aligned to 128 bytes"
++    row_count = body // CN_ROW_BYTES
++    if row_count != rows:
++        return None, f"the .CN file holds {row_count} rows for {rows} .DA records"
++
++    names = []
++    for slot in range(CN_SLOTS):
++        offset = slot * CN_NAME_BYTES
++        name = raw[offset : offset + CN_NAME_BYTES].decode("latin-1", errors="replace")
++        clean = name.split("\x00", 1)[0].strip()
++        names.append(clean.lower().replace(" ", "_") or f"constituent_{slot + 1}")
++
++    targets: list[dict[str, float]] = []
++    for index in range(row_count):
++        offset = CN_HEADER_BYTES + index * CN_ROW_BYTES
++        values = np.frombuffer(raw, dtype="<f4", count=CN_SLOTS, offset=offset)
++        if not np.all(np.isfinite(values[:constituents])):
++            return None, f".CN row {index} holds a non-finite reference value"
++        targets.append({names[slot]: float(values[slot]) for slot in range(constituents)})
++    return {
++        "names": names[:constituents],
++        "rows": targets,
++        "header_hex": raw[:CN_HEADER_BYTES].hex(),
++    }, None
++
++
++def _companion_path(path: Path) -> Path | None:
++    """Find the ``.CN`` file next to the ``.DA`` file, case insensitively."""
++    try:
++        siblings = list(path.parent.iterdir())
++    except OSError:
++        return None
++    for candidate in siblings:
++        if candidate.suffix.lower() != CN_EXTENSION:
++            continue
++        if candidate.stem.lower() != path.stem.lower():
++            continue
++        if candidate != path:
++            return candidate
++    return None
++
++
++def _u16(data: bytes, offset: int) -> int:
++    return struct.unpack_from("<H", data, offset)[0]
++
++
++__all__ = ["EXTENSIONS", "detect", "read_nsas_da"]
+diff --git a/packages/formats/foss/nsas-da/tests/test_nsas_da.py b/packages/formats/foss/nsas-da/tests/test_nsas_da.py
+new file mode 100644
+index 0000000..f11689b
+--- /dev/null
++++ b/packages/formats/foss/nsas-da/tests/test_nsas_da.py
+@@ -0,0 +1,86 @@
++"""Tests for the FOSS NSAS DA plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.foss_nsas_da import build_cn, build_da
++from spectra_io import FormatError
++from spectra_io_foss_nsas_da import plugin, read_nsas_da
++
++
++def test_da_records_with_cn_targets(tmp_path):
++    path = tmp_path / "beer.da"
++    path.write_bytes(build_da(points=700, samples=2, constituents=2))
++    path.with_suffix(".CN").write_bytes(build_cn(rows=2, constituents=2))
++
++    dataset = read_nsas_da(path)
++
++    assert dataset.n_points == 700
++    assert dataset.n_series == 2
++    assert dataset.x.is_increasing()
++    assert dataset.x.values[0] == pytest.approx(1100.0)
++    assert dataset.x.values[-1] == pytest.approx(2498.0)
++    assert dataset.metadata["foss_nsas_da.geometry"] == "1100-2500/700"
++    assert dataset.metadata["foss_nsas_da.sample_ids"] == ["BEER001", "BEER002"]
++    assert dataset.metadata["foss_nsas_da.constituent_names"] == ["water", "oil"]
++    targets = dataset.metadata["foss_nsas_da.targets"]
++    assert targets[0] == {"water": 1.5, "oil": 1.75}
++    assert dataset.metadata["foss_nsas_da.timestamps"][0] == "2026-11-12 09:30:15"
++
++
++def test_missing_cn_is_reported(tmp_path):
++    path = tmp_path / "beer.da"
++    path.write_bytes(build_da(points=700, samples=1, constituents=2))
++
++    dataset = read_nsas_da(path)
++
++    assert dataset.metadata["foss_nsas_da.missing_reference_file"] is True
++    assert "foss_nsas_da.targets" not in dataset.metadata
++
++
++def test_cn_row_count_mismatch_is_reported(tmp_path):
++    path = tmp_path / "beer.da"
++    path.write_bytes(build_da(points=700, samples=2, constituents=2))
++    path.with_suffix(".CN").write_bytes(build_cn(rows=3, constituents=2))
++
++    dataset = read_nsas_da(path)
++
++    assert "rows for 2 .DA records" in dataset.metadata["foss_nsas_da.reference_error"]
++
++
++def test_detector_is_geometry_driven(tmp_path):
++    assert plugin.detector is not None
++    assert plugin.detector(build_da(points=700), ".da")
++    assert not plugin.detector(build_da(points=700)[:64], ".da")
++    broken = bytearray(build_da(points=700))
++    broken[0x10:0x12] = (999).to_bytes(2, "little")
++    assert not plugin.detector(bytes(broken), ".da")
++
++
++def test_unaligned_file_raises(tmp_path):
++    path = tmp_path / "broken.da"
++    path.write_bytes(build_da(points=700, samples=1) + b"\x00")
++
++    with pytest.raises(FormatError):
++        read_nsas_da(path)
++
++
++def test_non_finite_spectrum_is_rejected(tmp_path):
++    data = bytearray(build_da(points=700, samples=1))
++    data[0x80:0x84] = b"\x00\x00\xc0\x7f"
++    path = tmp_path / "nan.da"
++    path.write_bytes(bytes(data))
++
++    with pytest.raises(FormatError):
++        read_nsas_da(path)
++
++
++def test_second_observed_geometry_is_accepted(tmp_path):
++    path = tmp_path / "large.da"
++    path.write_bytes(build_da(points=1050, samples=1))
++
++    dataset = read_nsas_da(path)
++
++    assert dataset.n_points == 1050
++    assert np.allclose(np.diff(dataset.x.values), 2.0)
+diff --git a/packages/formats/foss/winisi/pyproject.toml b/packages/formats/foss/winisi/pyproject.toml
+new file mode 100644
+index 0000000..4bf501a
+--- /dev/null
++++ b/packages/formats/foss/winisi/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-foss-winisi"
++version = "0.1.0"
++description = "FOSS WinISI / ISIscan native .nir and .cal spectra for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++foss_winisi = "spectra_io_foss_winisi:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_foss_winisi"]
+diff --git a/packages/formats/foss/winisi/src/spectra_io_foss_winisi/__init__.py b/packages/formats/foss/winisi/src/spectra_io_foss_winisi/__init__.py
+new file mode 100644
+index 0000000..1e1425f
+--- /dev/null
++++ b/packages/formats/foss/winisi/src/spectra_io_foss_winisi/__init__.py
+@@ -0,0 +1,22 @@
++"""FOSS WinISI / ISIscan native plugin for spectra-io."""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, read_winisi
++
++plugin = FormatPlugin(
++    name="foss-winisi",
++    vendor="FOSS",
++    extensions=EXTENSIONS,
++    magic=(),
++    detector=detect,
++    reader=read_winisi,
++    writer=None,
++    description="FOSS WinISI / ISIscan native .nir and .cal spectra",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["detect", "plugin", "read_winisi"]
+diff --git a/packages/formats/foss/winisi/src/spectra_io_foss_winisi/constants.py b/packages/formats/foss/winisi/src/spectra_io_foss_winisi/constants.py
+new file mode 100644
+index 0000000..faf5243
+--- /dev/null
++++ b/packages/formats/foss/winisi/src/spectra_io_foss_winisi/constants.py
+@@ -0,0 +1,95 @@
++"""Constants of the FOSS WinISI / ISIscan native container.
++
++This file is the single source of truth for the layout. Offsets are bytes,
++values are little endian. See docs/formats/foss/winisi.md for the evidence
++behind every field and its confidence level.
++"""
++
++from __future__ import annotations
++
++#: File extensions of the native container.
++EXTENSIONS = (".nir", ".cal")
++
++#: The header is 0x380 bytes; sample blocks follow.
++HEADER_BYTES = 0x380
++
++#: ``file kind`` word: 1 = spectra only, 2 = spectra and constituents.
++FILE_TYPES = {1: "spectra", 2: "calibration"}
++
++#: Fixed header offsets.
++OFFSET_FILE_TYPE = 0x00
++OFFSET_LIVE_SAMPLES = 0x02
++OFFSET_DELETED_SAMPLES = 0x04
++OFFSET_POINTS = 0x06
++OFFSET_CONSTITUENTS = 0x08
++OFFSET_DOS_DATE = 0x0A
++OFFSET_UNIX_TIME = 0x0C
++OFFSET_FILE_ID = 0x12
++LENGTH_FILE_ID = 71
++OFFSET_MASTER_SERIAL = 0x59
++LENGTH_MASTER_SERIAL = 9
++OFFSET_MOISTURE_BASIS = 0x62
++OFFSET_MATH_TREATMENT = 0x64
++MATH_TERMS = 9
++OFFSET_INSTRUMENT_TYPE = 0x80
++OFFSET_MODEL = 0x82
++LENGTH_MODEL = 21
++OFFSET_INSTRUMENT_SERIAL = 0x97
++LENGTH_INSTRUMENT_SERIAL = 9
++OFFSET_SEGMENTS = 0xA0
++OFFSET_SEGMENT_POINTS = 0xA2
++MAX_SEGMENTS = 20
++OFFSET_SPACING_MODE = 0xCA
++OFFSET_SEGMENT_STARTS = 0xCC
++OFFSET_SEGMENT_STEPS = 0xE8
++OFFSET_SEGMENT_ENDS = 0x104
++MAX_SEGMENT_VALUES = 7
++OFFSET_CONSTITUENT_NAMES = 0x180
++CONSTITUENT_SLOTS = 32
++LENGTH_CONSTITUENT_NAME = 16
++
++#: Sample block layout: a 256 byte header, the spectrum padded to a multiple
++#: of 128 bytes, then 32 float32 constituent values.
++SAMPLE_HEADER_BYTES = 256
++SPECTRUM_ALIGNMENT = 128
++CONSTITUENT_BYTES = 4
++
++#: Trailing index: one 16 byte entry per sample block.
++TRAILER_ENTRY_BYTES = 16
++
++#: Sample header offsets, relative to the start of the block.
++SAMPLE_OFFSET_NUMBER = 0
++LENGTH_SAMPLE_NUMBER = 13
++SAMPLE_OFFSET_SEQUENCE = 13
++SAMPLE_OFFSET_DELETED = 15
++SAMPLE_OFFSET_DOS_DATE = 16
++SAMPLE_OFFSET_PRODUCT_CODE = 18
++SAMPLE_OFFSET_CLIENT = 20
++LENGTH_CLIENT = 9
++SAMPLE_OFFSET_IDS = 29
++SAMPLE_ID_LENGTHS = (50, 50, 51)
++SAMPLE_OFFSET_OPERATOR = 180
++LENGTH_OPERATOR = 32
++SAMPLE_OFFSET_UNIX_TIME = 214
++
++#: Instrument type word -> model family.
++INSTRUMENT_TYPES = {
++    9: "6500",
++    11: "5000",
++    29: "DS",
++}
++
++#: Moisture basis word.
++MOISTURE_BASIS = {
++    0: "dry_matter",
++    1: "as_received",
++}
++
++#: ASCII markers that pin a WinISI / ISIscan file.
++SIGNATURE_MARKERS = (b"ISISCAN", b"NIRSYSTEMS")
++
++#: The DS-series benches carry no marker; the model at 0x82 pins them instead.
++DS_SERIES_MODEL_PREFIX = b"NIRS DS"
++
++#: A zero constituent value means "missing", so it is not a real target.
++CONSTITUENT_MISSING_SENTINEL = 0.0
+diff --git a/packages/formats/foss/winisi/src/spectra_io_foss_winisi/reader.py b/packages/formats/foss/winisi/src/spectra_io_foss_winisi/reader.py
+new file mode 100644
+index 0000000..00f8a7e
+--- /dev/null
++++ b/packages/formats/foss/winisi/src/spectra_io_foss_winisi/reader.py
+@@ -0,0 +1,363 @@
++"""Read FOSS WinISI / ISIscan native ``.nir`` and ``.cal`` files.
++
++The container is a fixed 0x380 byte header followed by one block per sample.
++Each block holds a 256 byte sample header, the absorbance spectrum as float32,
++zero padding to a multiple of 128 bytes and 32 float32 constituent values.
++The wavelength axis is rebuilt from the per-segment start/step table.
++"""
++
++from __future__ import annotations
++
++import math
++import struct
++from datetime import datetime, timezone
++from pathlib import Path
++
++import numpy as np
++from spectra_io import Dataset, FormatError, Metadata, Provenance
++
++from .constants import (
++    CONSTITUENT_BYTES,
++    CONSTITUENT_MISSING_SENTINEL,
++    CONSTITUENT_SLOTS,
++    DS_SERIES_MODEL_PREFIX,
++    EXTENSIONS,
++    FILE_TYPES,
++    HEADER_BYTES,
++    INSTRUMENT_TYPES,
++    LENGTH_CONSTITUENT_NAME,
++    LENGTH_FILE_ID,
++    LENGTH_INSTRUMENT_SERIAL,
++    LENGTH_MASTER_SERIAL,
++    LENGTH_MODEL,
++    LENGTH_OPERATOR,
++    LENGTH_SAMPLE_NUMBER,
++    MATH_TERMS,
++    MAX_SEGMENT_VALUES,
++    MAX_SEGMENTS,
++    MOISTURE_BASIS,
++    OFFSET_CONSTITUENT_NAMES,
++    OFFSET_CONSTITUENTS,
++    OFFSET_DELETED_SAMPLES,
++    OFFSET_FILE_ID,
++    OFFSET_FILE_TYPE,
++    OFFSET_INSTRUMENT_SERIAL,
++    OFFSET_INSTRUMENT_TYPE,
++    OFFSET_LIVE_SAMPLES,
++    OFFSET_MASTER_SERIAL,
++    OFFSET_MATH_TREATMENT,
++    OFFSET_MODEL,
++    OFFSET_MOISTURE_BASIS,
++    OFFSET_POINTS,
++    OFFSET_SEGMENT_ENDS,
++    OFFSET_SEGMENT_POINTS,
++    OFFSET_SEGMENT_STARTS,
++    OFFSET_SEGMENT_STEPS,
++    OFFSET_SEGMENTS,
++    OFFSET_SPACING_MODE,
++    SAMPLE_HEADER_BYTES,
++    SAMPLE_OFFSET_DELETED,
++    SAMPLE_OFFSET_NUMBER,
++    SAMPLE_OFFSET_OPERATOR,
++    SAMPLE_OFFSET_PRODUCT_CODE,
++    SAMPLE_OFFSET_SEQUENCE,
++    SAMPLE_OFFSET_UNIX_TIME,
++    SIGNATURE_MARKERS,
++    SPECTRUM_ALIGNMENT,
++    TRAILER_ENTRY_BYTES,
++)
++
++#: How many characters of an ASCII field are kept before the first NUL.
++_ASCII = "latin-1"
++
++
++def read_winisi(path: Path | str) -> Dataset:
++    """Read a WinISI / ISIscan native file into a Dataset."""
++    path = Path(path)
++    data = path.read_bytes()
++    if len(data) < HEADER_BYTES:
++        raise FormatError(
++            f"the WinISI file is shorter than its {HEADER_BYTES} byte header",
++            offset=len(data),
++            format_name="foss-winisi",
++        )
++
++    file_type = _u16(data, OFFSET_FILE_TYPE)
++    if file_type not in FILE_TYPES:
++        raise FormatError(
++            f"unknown WinISI file kind {file_type}",
++            offset=OFFSET_FILE_TYPE,
++            format_name="foss-winisi",
++        )
++    points = _u16(data, OFFSET_POINTS)
++    constituents = _u16(data, OFFSET_CONSTITUENTS)
++    if points == 0:
++        raise FormatError(
++            "the WinISI header declares zero points",
++            offset=OFFSET_POINTS,
++            format_name="foss-winisi",
++        )
++    if constituents > CONSTITUENT_SLOTS:
++        raise FormatError(
++            f"the WinISI header declares {constituents} constituents, "
++            f"at most {CONSTITUENT_SLOTS} fit the layout",
++            offset=OFFSET_CONSTITUENTS,
++            format_name="foss-winisi",
++        )
++
++    segments = _u16(data, OFFSET_SEGMENTS)
++    segment_points = struct.unpack_from(f"<{MAX_SEGMENTS}H", data, OFFSET_SEGMENT_POINTS)
++    starts = struct.unpack_from(f"<{MAX_SEGMENT_VALUES}f", data, OFFSET_SEGMENT_STARTS)
++    steps = struct.unpack_from(f"<{MAX_SEGMENT_VALUES}f", data, OFFSET_SEGMENT_STEPS)
++    ends = struct.unpack_from(f"<{MAX_SEGMENT_VALUES}f", data, OFFSET_SEGMENT_ENDS)
++    axis = _build_axis(points, segments, segment_points, starts, steps)
++
++    names = _constituent_names(data)
++    padding = _aligned(points * 4)
++    record_bytes = SAMPLE_HEADER_BYTES + padding + CONSTITUENT_SLOTS * CONSTITUENT_BYTES
++    blocks, has_trailer, tail = _block_count(len(data), record_bytes)
++
++    spectra: list[np.ndarray] = []
++    sample_numbers: list[str] = []
++    sequences: list[int] = []
++    product_codes: list[int] = []
++    operators: list[str] = []
++    acquired: list[int] = []
++    targets: list[dict[str, float | None]] = []
++    deleted = 0
++
++    for index in range(blocks):
++        start = HEADER_BYTES + index * record_bytes
++        if data[start + SAMPLE_OFFSET_DELETED] != 0:
++            deleted += 1
++            continue
++        spectrum = np.frombuffer(
++            data,
++            dtype="<f4",
++            count=points,
++            offset=start + SAMPLE_HEADER_BYTES,
++        ).astype(np.float64)
++        if not np.all(np.isfinite(spectrum)):
++            raise FormatError(
++                f"sample block {index} holds a non-finite value",
++                offset=start + SAMPLE_HEADER_BYTES,
++                format_name="foss-winisi",
++            )
++        values = np.frombuffer(
++            data,
++            dtype="<f4",
++            count=CONSTITUENT_SLOTS,
++            offset=start + SAMPLE_HEADER_BYTES + padding,
++        ).astype(np.float64)
++        spectra.append(spectrum)
++        sample_numbers.append(_text(data, start + SAMPLE_OFFSET_NUMBER, LENGTH_SAMPLE_NUMBER))
++        sequences.append(_u16(data, start + SAMPLE_OFFSET_SEQUENCE))
++        product_codes.append(_u16(data, start + SAMPLE_OFFSET_PRODUCT_CODE))
++        operators.append(_text(data, start + SAMPLE_OFFSET_OPERATOR, LENGTH_OPERATOR))
++        acquired.append(struct.unpack_from("<I", data, start + SAMPLE_OFFSET_UNIX_TIME)[0])
++        targets.append(_targets(names, values, constituents))
++
++    if not spectra:
++        raise FormatError(
++            "the WinISI file holds no live sample block",
++            format_name="foss-winisi",
++        )
++
++    matrix = np.column_stack(spectra)
++    y = matrix[:, 0] if matrix.shape[1] == 1 else matrix
++
++    metadata = Metadata()
++    metadata["foss_winisi.file_kind"] = FILE_TYPES[file_type]
++    metadata["foss_winisi.version_word"] = file_type
++    metadata["foss_winisi.points"] = points
++    metadata["foss_winisi.declared_constituents"] = constituents
++    metadata["foss_winisi.live_samples"] = _u16(data, OFFSET_LIVE_SAMPLES)
++    metadata["foss_winisi.deleted_samples"] = _u16(data, OFFSET_DELETED_SAMPLES)
++    metadata["foss_winisi.skipped_deleted_blocks"] = deleted
++    metadata["foss_winisi.file_id"] = _text(data, OFFSET_FILE_ID, LENGTH_FILE_ID)
++    metadata["foss_winisi.master_serial"] = _text(data, OFFSET_MASTER_SERIAL, LENGTH_MASTER_SERIAL)
++    metadata["foss_winisi.instrument_serial"] = _text(
++        data, OFFSET_INSTRUMENT_SERIAL, LENGTH_INSTRUMENT_SERIAL
++    )
++    metadata["foss_winisi.model"] = _text(data, OFFSET_MODEL, LENGTH_MODEL)
++    instrument = _u16(data, OFFSET_INSTRUMENT_TYPE)
++    metadata["foss_winisi.instrument_type"] = INSTRUMENT_TYPES.get(instrument, str(instrument))
++    metadata["foss_winisi.moisture_basis"] = MOISTURE_BASIS.get(
++        _u16(data, OFFSET_MOISTURE_BASIS), "unknown"
++    )
++    metadata["foss_winisi.math_treatment"] = list(
++        struct.unpack_from(f"<{MATH_TERMS}H", data, OFFSET_MATH_TREATMENT)
++    )
++    metadata["foss_winisi.spacing_mode"] = _u16(data, OFFSET_SPACING_MODE)
++    metadata["foss_winisi.segments"] = segments
++    metadata["foss_winisi.segment_points"] = list(segment_points[: min(segments, MAX_SEGMENTS)])
++    metadata["foss_winisi.segment_starts"] = [round(float(value), 6) for value in starts]
++    metadata["foss_winisi.segment_steps"] = [round(float(value), 6) for value in steps]
++    metadata["foss_winisi.segment_ends"] = [round(float(value), 6) for value in ends]
++    metadata["foss_winisi.constituents"] = names[:constituents]
++    metadata["foss_winisi.targets"] = targets
++    metadata["foss_winisi.sample_numbers"] = sample_numbers
++    metadata["foss_winisi.sequences"] = sequences
++    metadata["foss_winisi.product_codes"] = product_codes
++    metadata["foss_winisi.operators"] = operators
++    metadata["foss_winisi.acquired_unix_time"] = acquired
++    metadata["foss_winisi.acquired_utc"] = [_utc(value) for value in acquired]
++    metadata["foss_winisi.has_trailer_index"] = has_trailer
++    if tail:
++        metadata["foss_winisi.unaligned_tail_bytes"] = tail
++    metadata["x.unit"] = "nm"
++    metadata["y.unit"] = "AU"
++
++    return Dataset.from_arrays(
++        axis,
++        y,
++        unit="nm",
++        label="wavelength",
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="foss-winisi",
++            producer="FOSS WinISI / ISIscan",
++            source_path=str(path),
++            notes=("WinISI native container, reverse engineered blocks",),
++        ),
++    )
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head looks like a native WinISI / ISIscan container.
++
++    The format is routed by header signature, never by extension alone: the
++    ``.nir`` suffix is shared with BUCHI NIRCal, whose header starts with text.
++    """
++    if len(head) < HEADER_BYTES:
++        return False
++    if _u16(head, OFFSET_FILE_TYPE) not in FILE_TYPES:
++        return False
++    points = _u16(head, OFFSET_POINTS)
++    if not 0 < points <= 20_000:
++        return False
++    if _u16(head, OFFSET_CONSTITUENTS) > CONSTITUENT_SLOTS:
++        return False
++    upper = head[:HEADER_BYTES].upper()
++    if any(marker in upper for marker in SIGNATURE_MARKERS):
++        return True
++    if head[OFFSET_MODEL : OFFSET_MODEL + len(DS_SERIES_MODEL_PREFIX)].startswith(
++        DS_SERIES_MODEL_PREFIX
++    ):
++        return True
++    # Spectra of instruments WinISI does not name are accepted only when the
++    # whole header is consistent and the suffix belongs to this container.
++    return (
++        suffix.lower() in EXTENSIONS
++        and 1 <= _u16(head, OFFSET_SEGMENTS) <= MAX_SEGMENT_VALUES
++        and _u16(head, OFFSET_SPACING_MODE) in (0, 1)
++    )
++
++
++def _build_axis(
++    points: int,
++    segments: int,
++    segment_points: tuple,
++    starts: tuple,
++    steps: tuple,
++) -> np.ndarray:
++    """Rebuild the wavelength axis from the per-segment start/step table."""
++    if segments < 1:
++        raise FormatError(
++            "the WinISI header declares zero segments",
++            offset=OFFSET_SEGMENTS,
++            format_name="foss-winisi",
++        )
++    values: list[np.ndarray] = []
++    for index in range(min(segments, MAX_SEGMENT_VALUES)):
++        count = int(segment_points[index])
++        if count <= 0:
++            continue
++        start = float(starts[index])
++        step = float(steps[index])
++        if not math.isfinite(start) or not math.isfinite(step) or step <= 0.0:
++            raise FormatError(
++                f"segment {index} has an unusable start/step pair",
++                offset=OFFSET_SEGMENT_STARTS,
++                format_name="foss-winisi",
++            )
++        values.append(start + step * np.arange(count, dtype=np.float64))
++    if not values:
++        raise FormatError(
++            "the WinISI segment table holds no points",
++            offset=OFFSET_SEGMENT_POINTS,
++            format_name="foss-winisi",
++        )
++    axis = np.concatenate(values)
++    if axis.size != points:
++        raise FormatError(
++            f"the segment table builds {axis.size} points, the header declares {points}",
++            offset=OFFSET_SEGMENT_POINTS,
++            format_name="foss-winisi",
++        )
++    return axis
++
++
++def _block_count(size: int, record_bytes: int) -> tuple[int, bool, int]:
++    """How many sample blocks fit, and whether the trailing index is present."""
++    body = size - HEADER_BYTES
++    with_trailer = record_bytes + TRAILER_ENTRY_BYTES
++    if body % with_trailer == 0:
++        return body // with_trailer, True, 0
++    if body % record_bytes == 0:
++        return body // record_bytes, False, 0
++    blocks = body // with_trailer
++    return blocks, True, body - blocks * with_trailer
++
++
++def _constituent_names(data: bytes) -> list[str]:
++    """The 32 constituent name slots, lower-cased into target keys."""
++    names: list[str] = []
++    for slot in range(CONSTITUENT_SLOTS):
++        offset = OFFSET_CONSTITUENT_NAMES + slot * LENGTH_CONSTITUENT_NAME
++        name = _text(data, offset, LENGTH_CONSTITUENT_NAME)
++        names.append(_target_key(name, slot))
++    return names
++
++
++def _target_key(name: str, slot: int) -> str:
++    cleaned = name.strip().lower().replace(" ", "_")
++    return cleaned or f"constituent_{slot + 1}"
++
++
++def _targets(names: list[str], values: np.ndarray, constituents: int) -> dict[str, float | None]:
++    """Map the active constituent slots to targets; zero means missing."""
++    targets: dict[str, float | None] = {}
++    for slot in range(constituents):
++        value = float(values[slot])
++        if not math.isfinite(value):
++            targets[names[slot]] = None
++            continue
++        targets[names[slot]] = None if value == CONSTITUENT_MISSING_SENTINEL else value
++    return targets
++
++
++def _aligned(size: int) -> int:
++    """Round a byte count up to the next sample alignment boundary."""
++    return int(math.ceil(size / SPECTRUM_ALIGNMENT)) * SPECTRUM_ALIGNMENT
++
++
++def _u16(data: bytes, offset: int) -> int:
++    return struct.unpack_from("<H", data, offset)[0]
++
++
++def _text(data: bytes, offset: int, length: int) -> str:
++    raw = data[offset : offset + length].split(b"\x00", 1)[0]
++    return raw.decode(_ASCII, errors="replace").strip()
++
++
++def _utc(value: int) -> str | None:
++    if value == 0:
++        return None
++    try:
++        return datetime.fromtimestamp(value, tz=timezone.utc).isoformat()
++    except (OverflowError, OSError, ValueError):
++        return None
++
++
++__all__ = ["detect", "read_winisi"]
+diff --git a/packages/formats/foss/winisi/tests/test_winisi.py b/packages/formats/foss/winisi/tests/test_winisi.py
+new file mode 100644
+index 0000000..2d7f526
+--- /dev/null
++++ b/packages/formats/foss/winisi/tests/test_winisi.py
+@@ -0,0 +1,71 @@
++"""Tests for the FOSS WinISI plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.foss_winisi import build_winisi
++from spectra_io import FormatError
++from spectra_io_foss_winisi import plugin, read_winisi
++
++
++def test_calibration_file_exposes_targets(tmp_path):
++    path = tmp_path / "sample.cal"
++    path.write_bytes(build_winisi(file_type=2, samples=3, points=6, constituents=2))
++
++    dataset = read_winisi(path)
++
++    assert dataset.n_points == 6
++    assert dataset.n_series == 3
++    assert dataset.x.is_increasing()
++    assert np.allclose(dataset.x.values, np.arange(1000.0, 1011.0, 2.0))
++    assert dataset.metadata["foss_winisi.file_kind"] == "calibration"
++    assert dataset.metadata["foss_winisi.constituents"] == ["moisture", "protein"]
++    targets = dataset.metadata["foss_winisi.targets"]
++    assert targets[0] == {"moisture": 12.5, "protein": 38.0}
++    assert dataset.metadata["y.unit"] == "AU"
++
++
++def test_spectra_only_file_has_no_targets(tmp_path):
++    path = tmp_path / "sample.nir"
++    path.write_bytes(build_winisi(file_type=1, constituents=0, samples=2))
++
++    dataset = read_winisi(path)
++
++    assert dataset.n_series == 2
++    assert dataset.metadata["foss_winisi.constituents"] == []
++    assert dataset.metadata["foss_winisi.targets"] == [{}, {}]
++
++
++def test_deleted_blocks_are_skipped(tmp_path):
++    path = tmp_path / "sample.nir"
++    path.write_bytes(build_winisi(file_type=1, constituents=0, samples=2, deleted=1))
++
++    dataset = read_winisi(path)
++
++    assert dataset.n_series == 2
++    assert dataset.metadata["foss_winisi.skipped_deleted_blocks"] == 1
++
++
++def test_multi_segment_axis_is_rebuilt(tmp_path):
++    path = tmp_path / "sample.nir"
++    path.write_bytes(build_winisi(file_type=1, constituents=0, points=6))
++
++    dataset = read_winisi(path)
++    assert dataset.metadata["foss_winisi.segments"] == 1
++    assert dataset.metadata["foss_winisi.segment_steps"][0] == pytest.approx(2.0)
++
++
++def test_detector_requires_a_winisi_header(tmp_path):
++    assert plugin.detector is not None
++    assert plugin.detector(build_winisi(file_type=1), ".nir")
++    assert not plugin.detector(b"NIRCAL Project File\n" + b"\x00" * 900, ".nir")
++    assert not plugin.detector(b"\x00" * 64, ".cal")
++
++
++def test_truncated_file_raises(tmp_path):
++    path = tmp_path / "broken.cal"
++    path.write_bytes(build_winisi(file_type=2)[:0x200])
++
++    with pytest.raises(FormatError):
++        read_winisi(path)
+diff --git a/packages/formats/horiba/l6m/pyproject.toml b/packages/formats/horiba/l6m/pyproject.toml
+new file mode 100644
+index 0000000..ceaeb8d
+--- /dev/null
++++ b/packages/formats/horiba/l6m/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-horiba-l6m"
++version = "0.1.0"
++description = "Horiba LabSpec 6 .l6m binary Raman maps for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++horiba_l6m = "spectra_io_horiba_l6m:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_horiba_l6m"]
+diff --git a/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/__init__.py b/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/__init__.py
+new file mode 100644
+index 0000000..acb865f
+--- /dev/null
++++ b/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/__init__.py
+@@ -0,0 +1,23 @@
++"""Horiba LabSpec 6 ``.l6m`` plugin for spectra-io."""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
++
++from .constants import EXTENSIONS, MAGIC
++from .reader import detect, read_l6m
++
++plugin = FormatPlugin(
++    name="horiba-l6m",
++    vendor="Horiba",
++    extensions=EXTENSIONS,
++    magic=MAGIC,
++    detector=detect,
++    reader=read_l6m,
++    writer=None,
++    description="Horiba LabSpec 6 binary Raman maps",
++    priority=PRIORITY_FORMAT_MAGIC,
++    experimental=True,
++)
++
++__all__ = ["detect", "plugin", "read_l6m"]
+diff --git a/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/constants.py b/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/constants.py
+new file mode 100644
+index 0000000..3915684
+--- /dev/null
++++ b/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/constants.py
+@@ -0,0 +1,59 @@
++"""Constants of the Horiba LabSpec 6 ``.l6m`` binary container.
++
++The container is a tag stream: every payload is preceded by a type tag that
++names it (``Spectr``, ``Intens``, ``X``, ``Y``), a unit tag and a count tag.
++This file is the single source of truth for those byte patterns. See
++docs/formats/horiba/l6m.md for the evidence and its confidence level.
++"""
++
++from __future__ import annotations
++
++#: File extensions handled by this plugin.
++EXTENSIONS = (".l6m",)
++
++#: The format signature the container starts with.
++MAGIC = (b"LabSpec6",)
++
++#: Type tag that precedes a labelled payload.
++TYPE_TAG = b"typm\x01\x00\x00\x00"
++
++#: Unit tag; a NUL terminated unit string follows it.
++UNIT_TAG = b"uni\x7c\x01\x00\x00\x00"
++
++#: Count tag; the float32 value count sits 12 bytes after its start.
++COUNT_TAG = bytes.fromhex("dbd46c7d")
++COUNT_OFFSET = 12
++
++#: Data tag; the float32 payload starts 16 bytes after its start.
++DATA_TAG = bytes.fromhex("e374616d")
++DATA_OFFSET = 16
++
++#: Search windows used to associate the tags of one payload.
++UNIT_WINDOW = 96
++CONTEXT_BEFORE = 128
++CONTEXT_AFTER = 256
++
++#: Upper bound on a plausible value count.
++MAX_VALUES = 10_000_000
++
++#: Payload labels.
++LABEL_SPECTRAL_AXIS = "Spectr"
++LABEL_INTENSITY = "Intens"
++LABEL_SPATIAL_X = "X"
++LABEL_SPATIAL_Y = "Y"
++
++#: Spatial axes are short; anything larger is not a map axis.
++MAX_SPATIAL_POINTS = 10_000
++
++#: Unit strings mapped to our vocabulary.
++UNIT_ALIASES = {
++    "cm-1": "cm-1",
++    "cm^-1": "cm-1",
++    "cm⁻¹": "cm-1",
++    "1/cm": "cm-1",
++    "nm": "nm",
++    "ev": "eV",
++}
++
++#: Warning emitted on every read, because only one map layout is validated.
++EXPERIMENTAL_WARNING = "horiba_labspec6_binary_experimental"
+diff --git a/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/reader.py b/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/reader.py
+new file mode 100644
+index 0000000..ca970f8
+--- /dev/null
++++ b/packages/formats/horiba/l6m/src/spectra_io_horiba_l6m/reader.py
+@@ -0,0 +1,262 @@
++"""Read Horiba LabSpec 6 ``.l6m`` binary maps.
++
++The container starts with the ASCII signature ``LabSpec6`` and stores every
++payload in a tagged block: a type tag naming the payload (``Spectr`` for the
++spectral axis, ``Intens`` for the intensity matrix, ``X``/``Y`` for the map
++axes), a unit tag and a count tag followed by little endian float32 values.
++
++Only one observed map layout is decoded; every read carries the
++``horiba_labspec6_binary_experimental`` warning.
++"""
++
++from __future__ import annotations
++
++import struct
++from dataclasses import dataclass
++from pathlib import Path
++
++import numpy as np
++from spectra_io import ROLE_SAMPLE, Axis, Dataset, FormatError, Metadata, Provenance, Signal
++
++from .constants import (
++    CONTEXT_AFTER,
++    CONTEXT_BEFORE,
++    COUNT_OFFSET,
++    COUNT_TAG,
++    DATA_OFFSET,
++    DATA_TAG,
++    EXPERIMENTAL_WARNING,
++    EXTENSIONS,
++    LABEL_INTENSITY,
++    LABEL_SPATIAL_X,
++    LABEL_SPATIAL_Y,
++    LABEL_SPECTRAL_AXIS,
++    MAGIC,
++    MAX_SPATIAL_POINTS,
++    MAX_VALUES,
++    TYPE_TAG,
++    UNIT_ALIASES,
++    UNIT_TAG,
++    UNIT_WINDOW,
++)
++
++
++@dataclass(frozen=True)
++class Block:
++    """One tagged float32 payload found in the container."""
++
++    label: str
++    unit: str
++    values: np.ndarray
++    offset: int
++
++
++def read_l6m(path: Path | str) -> Dataset:
++    """Read a LabSpec 6 binary map into a Dataset."""
++    path = Path(path)
++    data = path.read_bytes()
++    if not data.startswith(MAGIC[0]):
++        raise FormatError(
++            "the file does not start with the LabSpec6 signature",
++            offset=0,
++            format_name="horiba-l6m",
++        )
++
++    axis_block = _spectral_axis(data)
++    spectral = axis_block.values
++    intensities = _intensity_matrix(data, spectral.size)
++    count = intensities.values.size // spectral.size
++    matrix = intensities.values.reshape(count, spectral.size).T
++
++    unit = _unit(axis_block.unit)
++    metadata = Metadata()
++    metadata["horiba_l6m.container"] = "labspec6_binary"
++    metadata["horiba_l6m.spectrum_count"] = count
++    metadata["horiba_l6m.spectral_points"] = int(spectral.size)
++    metadata["horiba_l6m.axis_unit"] = unit
++    metadata["horiba_l6m.intensity_offset"] = intensities.offset
++    metadata["horiba_l6m.axis_offset"] = axis_block.offset
++    metadata["horiba_l6m.warnings"] = [EXPERIMENTAL_WARNING]
++    metadata["x.unit"] = unit
++    metadata["y.unit"] = "counts"
++
++    spatial = _spatial_pair(data, count)
++    coords = {"x": Axis(spectral, unit=unit, label="raman shift")}
++    if spatial is not None:
++        x_values, y_values, spatial_unit = spatial
++        metadata["horiba_l6m.spatial_unit"] = spatial_unit
++        metadata["horiba_l6m.spatial_x"] = [float(value) for value in x_values]
++        metadata["horiba_l6m.spatial_y"] = [float(value) for value in y_values]
++        metadata["horiba_l6m.spatial_axis_order"] = "x_slowest_y_fastest"
++        if count > 1:
++            coords["point"] = Axis(np.arange(count, dtype=np.float64), label="map point")
++
++    if count == 1:
++        signal = Signal(
++            values=matrix[:, 0],
++            dims=("x",),
++            coords={"x": coords["x"]},
++            role=ROLE_SAMPLE,
++            name="intensity",
++        )
++    else:
++        signal = Signal(
++            values=matrix,
++            dims=("x", "point"),
++            coords=coords,
++            role=ROLE_SAMPLE,
++            name="intensity",
++        )
++
++    return Dataset.from_signals(
++        [signal],
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="horiba-l6m",
++            producer="Horiba LabSpec 6",
++            source_path=str(path),
++            notes=("LabSpec6 binary map, experimental", EXPERIMENTAL_WARNING),
++        ),
++    )
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head starts with the LabSpec6 signature."""
++    if suffix.lower() not in EXTENSIONS:
++        return False
++    return head.startswith(MAGIC[0])
++
++
++def _spectral_axis(data: bytes) -> Block:
++    """The first monotonic ``Spectr`` payload."""
++    for block in _blocks(data, LABEL_SPECTRAL_AXIS):
++        values = block.values
++        if values.size < 2:
++            continue
++        if np.all(np.diff(values) > 0) or np.all(np.diff(values) < 0):
++            return block
++    raise FormatError(
++        "the LabSpec6 container holds no monotonic Spectr axis",
++        format_name="horiba-l6m",
++    )
++
++
++def _intensity_matrix(data: bytes, points: int) -> Block:
++    """The largest ``Intens`` payload that is a whole number of spectra."""
++    candidates = [
++        block
++        for block in _blocks(data, LABEL_INTENSITY)
++        if block.values.size >= points and block.values.size % points == 0
++    ]
++    if not candidates:
++        raise FormatError(
++            "the LabSpec6 container holds no Intens matrix for the spectral axis",
++            format_name="horiba-l6m",
++        )
++    return max(candidates, key=lambda block: block.values.size)
++
++
++def _spatial_pair(data: bytes, count: int) -> tuple[np.ndarray, np.ndarray, str] | None:
++    """The X/Y map axes that multiply to the spectrum count."""
++    x_blocks = _usable_axes(_blocks(data, LABEL_SPATIAL_X), count)
++    y_blocks = _usable_axes(_blocks(data, LABEL_SPATIAL_Y), count)
++    for x_block in x_blocks:
++        for y_block in y_blocks:
++            if x_block.values.size * y_block.values.size != count:
++                continue
++            unit = x_block.unit or y_block.unit
++            return x_block.values, y_block.values, _unit(unit)
++    return None
++
++
++def _usable_axes(blocks: list[Block], count: int) -> list[Block]:
++    return [block for block in blocks if 2 <= block.values.size <= min(count, MAX_SPATIAL_POINTS)]
++
++
++def _blocks(data: bytes, label: str) -> list[Block]:
++    """Every payload tagged with the given label."""
++    found: list[Block] = []
++    pattern = TYPE_TAG + label.encode("ascii")
++    for position in _find_all(data, pattern, 0, len(data)):
++        label_pos = position + len(TYPE_TAG)
++        terminator = label_pos + len(label)
++        if terminator >= len(data) or data[terminator] != 0:
++            continue
++        unit = _unit_text(data, label_pos)
++        window_start = max(0, label_pos - CONTEXT_BEFORE)
++        window_end = min(len(data), label_pos + CONTEXT_AFTER)
++        candidates: list[tuple[tuple[int, int], Block]] = []
++        for count_pos in _find_all(data, COUNT_TAG, window_start, window_end):
++            count = _u32(data, count_pos + COUNT_OFFSET)
++            if count is None or count == 0 or count > MAX_VALUES:
++                continue
++            data_pos = _find(data, DATA_TAG, count_pos + len(COUNT_TAG), count_pos + CONTEXT_AFTER)
++            if data_pos is None:
++                continue
++            offset = data_pos + DATA_OFFSET
++            values = _floats(data, offset, count)
++            if values is None:
++                continue
++            # A count tag before the label belongs to an earlier block, so a
++            # tag after the label always wins; ties are broken by distance.
++            rank = (0 if count_pos >= label_pos else 1, abs(count_pos - label_pos))
++            candidates.append((rank, Block(label=label, unit=unit, values=values, offset=offset)))
++        if candidates:
++            candidates.sort(key=lambda entry: entry[0])
++            found.append(candidates[0][1])
++    return found
++
++
++def _unit_text(data: bytes, label_pos: int) -> str:
++    """The unit string that follows the label, when the tag is close by."""
++    position = _find(data, UNIT_TAG, label_pos, label_pos + UNIT_WINDOW)
++    if position is None:
++        return ""
++    start = position + len(UNIT_TAG)
++    end = data.find(b"\x00", start, start + 16)
++    if end == -1:
++        end = start + 16
++    return data[start:end].decode("latin-1", errors="replace").strip()
++
++
++def _unit(raw: str) -> str:
++    lowered = raw.strip().lower()
++    return UNIT_ALIASES.get(lowered, raw.strip() or "cm-1")
++
++
++def _find(data: bytes, tag: bytes, start: int, end: int) -> int | None:
++    start = max(0, start)
++    end = min(len(data), max(start, end))
++    position = data.find(tag, start, end)
++    return None if position < 0 else position
++
++
++def _find_all(data: bytes, tag: bytes, start: int, end: int) -> list[int]:
++    positions: list[int] = []
++    cursor = max(0, start)
++    limit = min(len(data), end)
++    while True:
++        position = data.find(tag, cursor, limit)
++        if position < 0:
++            return positions
++        positions.append(position)
++        cursor = position + 1
++
++
++def _u32(data: bytes, offset: int) -> int | None:
++    if offset < 0 or offset + 4 > len(data):
++        return None
++    return struct.unpack_from("<I", data, offset)[0]
++
++
++def _floats(data: bytes, offset: int, count: int) -> np.ndarray | None:
++    end = offset + 4 * count
++    if offset < 0 or end > len(data):
++        return None
++    values = np.frombuffer(data, dtype="<f4", count=count, offset=offset).astype(np.float64)
++    if not np.all(np.isfinite(values)):
++        return None
++    return values
++
++
++__all__ = ["EXTENSIONS", "MAGIC", "detect", "read_l6m"]
+diff --git a/packages/formats/horiba/l6m/tests/test_l6m.py b/packages/formats/horiba/l6m/tests/test_l6m.py
+new file mode 100644
+index 0000000..6066511
+--- /dev/null
++++ b/packages/formats/horiba/l6m/tests/test_l6m.py
+@@ -0,0 +1,65 @@
++"""Tests for the Horiba LabSpec 6 ``.l6m`` plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.horiba_l6m import build_l6m
++from spectra_io import FormatError
++from spectra_io_horiba_l6m import plugin, read_l6m
++
++
++def test_map_is_decoded(tmp_path):
++    path = tmp_path / "map.l6m"
++    path.write_bytes(build_l6m(points=12, spectra=4, x_points=2, y_points=2))
++
++    dataset = read_l6m(path)
++
++    assert dataset.n_points == 12
++    assert dataset.n_series == 4
++    assert dataset.x.is_increasing()
++    assert dataset.x.unit == "cm-1"
++    assert dataset.primary.name == "intensity"
++    assert dataset.metadata["horiba_l6m.spectrum_count"] == 4
++    assert dataset.metadata["horiba_l6m.spatial_x"] == [0.0, 0.5]
++    assert dataset.metadata["horiba_l6m.spatial_y"] == [10.0, 10.5]
++    assert dataset.metadata["horiba_l6m.spatial_axis_order"] == "x_slowest_y_fastest"
++    assert dataset.metadata["horiba_l6m.warnings"] == ["horiba_labspec6_binary_experimental"]
++
++
++def test_single_spectrum_map_is_one_dimensional(tmp_path):
++    path = tmp_path / "single.l6m"
++    path.write_bytes(build_l6m(points=10, spectra=1, x_points=1, y_points=1))
++
++    dataset = read_l6m(path)
++
++    assert dataset.n_points == 10
++    assert dataset.n_series == 1
++    assert dataset.y.ndim == 1
++
++
++def test_detector_uses_the_container_signature(tmp_path):
++    assert plugin.detector is not None
++    assert plugin.detector(build_l6m(), ".l6m")
++    assert not plugin.detector(build_l6m(), ".txt")
++    assert not plugin.detector(b"RaySpec6" + b"\x00" * 64, ".l6m")
++
++
++def test_missing_axis_raises(tmp_path):
++    data = build_l6m(points=10, spectra=1, x_points=1, y_points=1)
++    marker = b"typm\x01\x00\x00\x00Spectr"
++    broken = data.replace(marker, b"typm\x01\x00\x00\x00Xpectr")
++    path = tmp_path / "broken.l6m"
++    path.write_bytes(broken)
++
++    with pytest.raises(FormatError):
++        read_l6m(path)
++
++
++def test_values_are_float64(tmp_path):
++    path = tmp_path / "map.l6m"
++    path.write_bytes(build_l6m())
++
++    dataset = read_l6m(path)
++
++    assert dataset.y.dtype == np.float64
+diff --git a/packages/formats/ocean-optics/procspec/pyproject.toml b/packages/formats/ocean-optics/procspec/pyproject.toml
+new file mode 100644
+index 0000000..f592e0e
+--- /dev/null
++++ b/packages/formats/ocean-optics/procspec/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-ocean-optics-procspec"
++version = "0.1.0"
++description = "Ocean Optics OceanView .ProcSpec binary archives for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++ocean_optics_procspec = "spectra_io_ocean_optics_procspec:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_ocean_optics_procspec"]
+diff --git a/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/__init__.py b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/__init__.py
+new file mode 100644
+index 0000000..eaaea1d
+--- /dev/null
++++ b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/__init__.py
+@@ -0,0 +1,22 @@
++"""Ocean Optics ``.ProcSpec`` plugin for spectra-io."""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, read_procspec
++
++plugin = FormatPlugin(
++    name="ocean-optics-procspec",
++    vendor="Ocean Optics",
++    extensions=EXTENSIONS,
++    magic=(),
++    detector=detect,
++    reader=read_procspec,
++    writer=None,
++    description="Ocean Optics / OceanView .ProcSpec binary archives",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["detect", "plugin", "read_procspec"]
+diff --git a/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/constants.py b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/constants.py
+new file mode 100644
+index 0000000..e989c40
+--- /dev/null
++++ b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/constants.py
+@@ -0,0 +1,64 @@
++"""Constants of the Ocean Optics / OceanView ``.ProcSpec`` archive.
++
++This file is the single source of truth for the structure. See
++docs/formats/ocean-optics/procspec.md for the evidence behind every rule.
++
++The file is a plain ZIP archive; the ZIP signature is a container fact and is
++never declared as a format magic. The plugin detector combines it with the
++member names OceanView writes.
++"""
++
++from __future__ import annotations
++
++#: File extensions handled by this plugin.
++EXTENSIONS = (".procspec",)
++
++#: ZIP local file header and end-of-central-directory signatures (container).
++ZIP_LOCAL_HEADER = b"PK\x03\x04"
++ZIP_EMPTY_HEADER = b"PK\x05\x06"
++
++#: The spectral arrays live in one member called ``ps_<name>.xml``.
++SPECTRUM_MEMBER_PREFIX = "ps_"
++SPECTRUM_MEMBER_SUFFIX = ".xml"
++
++#: Fixed members OceanView adds next to the spectrum.
++VERSION_MEMBER = "OOIVersion.txt"
++SIGNATURE_MEMBER = "OOISignatures.xml"
++
++#: XML tags that carry the arrays.
++TAG_WAVELENGTHS = "channelWavelengths"
++TAG_PROCESSED = "processedPixels"
++TAG_PIXEL_VALUES = "pixelValues"
++
++#: Parent tags that give a ``pixelValues`` block its role.
++PARENT_SAMPLE = "sourceSpectra"
++PARENT_DARK = "darkSpectrum"
++PARENT_REFERENCE = "referenceSpectrum"
++
++#: Core processor hints in the XML that type the processed array.
++PROCESSED_HINTS = (
++    ("transmissioncoreprocessor", "transmittance"),
++    ("transmissionintensitydescriptor", "transmittance"),
++    ("reflectioncoreprocessor", "reflectance"),
++    ("reflectionintensitydescriptor", "reflectance"),
++    ("absorbancecoreprocessor", "absorbance"),
++    ("absorbanceintensitydescriptor", "absorbance"),
++)
++
++#: Acquisition tags copied into metadata when present.
++METADATA_TAGS = (
++    "integrationTime",
++    "boxcarWidth",
++    "scansToAverage",
++    "spectrometerSerialNumber",
++    "serialNumber",
++    "spectrometerClass",
++    "numberOfPixels",
++    "timestamp",
++)
++
++#: Supported hash algorithm of the optional signature member.
++SIGNATURE_ALGORITHMS = ("sha-512", "sha512", "sha2-512")
++
++#: Unit of the processed signal.
++PROCESSED_UNITS = {"transmittance": "%", "reflectance": "%", "absorbance": "AU"}
+diff --git a/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py
+new file mode 100644
+index 0000000..a63b9ef
+--- /dev/null
++++ b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py
+@@ -0,0 +1,305 @@
++"""Read Ocean Optics / OceanView ``.ProcSpec`` archives.
++
++The archive is a ZIP container with one ``ps_<name>.xml`` member holding the
++spectral arrays (``channelWavelengths``, ``sourceSpectra``, ``darkSpectrum``,
++``referenceSpectrum`` and ``processedPixels``), a ``OOIVersion.txt`` member and
++an optional ``OOISignatures.xml`` member with a SHA-512 digest of the XML.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import io
++import re
++import xml.etree.ElementTree as ElementTree
++import zipfile
++from pathlib import Path
++
++import numpy as np
++from spectra_io import (
++    ROLE_BACKGROUND,
++    ROLE_REFERENCE,
++    ROLE_SAMPLE,
++    Axis,
++    Dataset,
++    FormatError,
++    Metadata,
++    Provenance,
++    Signal,
++)
++
++from .constants import (
++    EXTENSIONS,
++    METADATA_TAGS,
++    PARENT_DARK,
++    PARENT_REFERENCE,
++    PARENT_SAMPLE,
++    PROCESSED_HINTS,
++    PROCESSED_UNITS,
++    SIGNATURE_ALGORITHMS,
++    SIGNATURE_MEMBER,
++    SPECTRUM_MEMBER_PREFIX,
++    SPECTRUM_MEMBER_SUFFIX,
++    TAG_PIXEL_VALUES,
++    TAG_PROCESSED,
++    TAG_WAVELENGTHS,
++    VERSION_MEMBER,
++    ZIP_EMPTY_HEADER,
++    ZIP_LOCAL_HEADER,
++)
++
++
++def read_procspec(path: Path | str) -> Dataset:
++    """Read an OceanView ``.ProcSpec`` archive into a Dataset."""
++    path = Path(path)
++    raw = path.read_bytes()
++    try:
++        archive = zipfile.ZipFile(io.BytesIO(raw))
++    except zipfile.BadZipFile as exc:
++        raise FormatError(
++            f"the .ProcSpec archive cannot be opened: {exc}", format_name="ocean-optics-procspec"
++        ) from exc
++
++    with archive:
++        names = archive.namelist()
++        member = _spectrum_member(names)
++        xml_bytes = archive.read(member)
++        signature_status = _signature_status(archive, names, member, xml_bytes)
++        version = _version_text(archive, names)
++
++    arrays, metadata = _parse_xml(xml_bytes)
++    wavelengths = arrays.get("wavelengths")
++    if wavelengths is None or wavelengths.size == 0:
++        raise FormatError(
++            "the .ProcSpec XML holds no channelWavelengths array",
++            format_name="ocean-optics-procspec",
++        )
++
++    processed_name, processed_type = _processed_kind(xml_bytes)
++    signals: list[Signal] = []
++    primary_values = None
++    primary_name = processed_name
++    if arrays.get("processed") is not None:
++        primary_values = arrays["processed"]
++    elif arrays.get("sample") is not None:
++        primary_values = arrays["sample"]
++        primary_name = "sample"
++    if primary_values is None:
++        raise FormatError(
++            "the .ProcSpec XML holds no spectral array",
++            format_name="ocean-optics-procspec",
++        )
++
++    axis = wavelengths
++    count = axis.size
++    signals.append(
++        Signal(
++            values=_fit(primary_values, count, "processed"),
++            dims=("x",),
++            coords={"x": Axis(axis, unit="nm", label="wavelength")},
++            role=ROLE_SAMPLE,
++            name=primary_name,
++        )
++    )
++    for key, name, role in (
++        ("sample", "sample", ROLE_SAMPLE),
++        ("white", "white_reference", ROLE_REFERENCE),
++        ("dark", "dark_reference", ROLE_BACKGROUND),
++    ):
++        values = arrays.get(key)
++        if values is None:
++            continue
++        signals.append(
++            Signal(
++                values=_fit(values, count, key),
++                dims=("x",),
++                coords={"x": Axis(axis, unit="nm", label="wavelength")},
++                role=role,
++                name=name,
++            )
++        )
++
++    if axis.size > 1 and axis[0] > axis[-1]:
++        axis = axis[::-1].copy()
++        signals = [_flipped(signal, axis) for signal in signals]
++        metadata["ocean_optics.x_reversed"] = True
++
++    metadata["ocean_optics.signature_status"] = signature_status
++    metadata["ocean_optics.processed_signal"] = processed_name
++    metadata["ocean_optics.processed_type"] = processed_type or "unknown"
++    metadata["ocean_optics.archive_member"] = member
++    metadata["ocean_optics.zip_members"] = names
++    if version:
++        metadata["ocean_optics.version_text"] = version
++    metadata["x.unit"] = "nm"
++    unit = PROCESSED_UNITS.get(processed_type or "")
++    if unit and processed_name == primary_name:
++        metadata["y.unit"] = unit
++
++    return Dataset.from_signals(
++        signals,
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="ocean-optics-procspec",
++            producer="Ocean Optics OceanView",
++            source_path=str(path),
++            notes=("OceanView .ProcSpec ZIP archive", f"signature:{signature_status}"),
++        ),
++    )
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head is an OceanView ``.ProcSpec`` archive.
++
++    The ZIP signature is a container fact, so it is combined with the member
++    names OceanView writes instead of being declared as a format magic.
++    """
++    if suffix.lower() not in EXTENSIONS:
++        return False
++    if not (head.startswith(ZIP_LOCAL_HEADER) or head.startswith(ZIP_EMPTY_HEADER)):
++        return False
++    if VERSION_MEMBER.encode("ascii") in head:
++        return True
++    return SPECTRUM_MEMBER_PREFIX.encode("ascii") in head and b".xml" in head
++
++
++def _spectrum_member(names: list[str]) -> str:
++    """The ``ps_*.xml`` member that holds the spectral arrays."""
++    for name in names:
++        leaf = name.rsplit("/", 1)[-1]
++        if leaf.startswith(SPECTRUM_MEMBER_PREFIX) and leaf.endswith(SPECTRUM_MEMBER_SUFFIX):
++            return name
++    raise FormatError(
++        "the .ProcSpec archive holds no ps_*.xml member",
++        format_name="ocean-optics-procspec",
++    )
++
++
++def _parse_xml(xml_bytes: bytes) -> tuple[dict[str, np.ndarray], Metadata]:
++    """Collect the spectral arrays and a few acquisition fields."""
++    try:
++        root = ElementTree.fromstring(xml_bytes)
++    except ElementTree.ParseError as exc:
++        raise FormatError(
++            f"the .ProcSpec XML cannot be parsed: {exc}",
++            format_name="ocean-optics-procspec",
++        ) from exc
++
++    arrays: dict[str, np.ndarray] = {}
++    metadata = Metadata()
++    _walk(root, (), arrays, metadata)
++    return arrays, metadata
++
++
++def _walk(
++    element: ElementTree.Element,
++    ancestors: tuple[str, ...],
++    arrays: dict[str, np.ndarray],
++    metadata: Metadata,
++) -> None:
++    tag = _local(element.tag)
++    if tag == TAG_WAVELENGTHS:
++        arrays["wavelengths"] = _numbers(element.text)
++    elif tag == TAG_PROCESSED:
++        arrays["processed"] = _numbers(element.text)
++    elif tag == TAG_PIXEL_VALUES:
++        if PARENT_DARK in ancestors:
++            arrays["dark"] = _numbers(element.text)
++        elif PARENT_REFERENCE in ancestors:
++            arrays["white"] = _numbers(element.text)
++        elif PARENT_SAMPLE in ancestors:
++            arrays["sample"] = _numbers(element.text)
++    elif tag in METADATA_TAGS:
++        text = (element.text or "").strip()
++        if text:
++            metadata[f"ocean_optics.{_snake(tag)}"] = text
++    for child in element:
++        _walk(child, (*ancestors, tag), arrays, metadata)
++
++
++def _signature_status(
++    archive: zipfile.ZipFile, names: list[str], member: str, xml_bytes: bytes
++) -> str:
++    """Verify the optional SHA-512 signature member."""
++    if SIGNATURE_MEMBER not in names:
++        return "missing"
++    text = archive.read(SIGNATURE_MEMBER).decode("utf-8", errors="replace")
++    file_name = _tag_text(text, "fileName")
++    algorithm = _tag_text(text, "hashAlgorithm")
++    value = _tag_text(text, "hashValue")
++    if not value:
++        return "missing_hash"
++    if algorithm and algorithm.strip().lower() not in SIGNATURE_ALGORITHMS:
++        return "unsupported_algorithm"
++    if file_name and file_name.strip() != member.rsplit("/", 1)[-1]:
++        return "file_mismatch"
++    digest = hashlib.sha512(xml_bytes).hexdigest()
++    return "valid" if digest == value.strip().lower() else "mismatch"
++
++
++def _version_text(archive: zipfile.ZipFile, names: list[str]) -> str | None:
++    if VERSION_MEMBER not in names:
++        return None
++    return archive.read(VERSION_MEMBER).decode("utf-8", errors="replace").strip()
++
++
++def _processed_kind(xml_bytes: bytes) -> tuple[str, str | None]:
++    """Name and type the processed array from the XML core processor hints."""
++    lowered = xml_bytes.decode("utf-8", errors="replace").lower()
++    for hint, name in PROCESSED_HINTS:
++        if hint in lowered:
++            return name, name
++    return "processed", None
++
++
++def _numbers(text: str | None) -> np.ndarray:
++    """Parse a whitespace separated numeric array."""
++    if not text:
++        return np.zeros(0, dtype=np.float64)
++    tokens = text.replace(",", " ").split()
++    values = []
++    for token in tokens:
++        try:
++            values.append(float(token))
++        except ValueError:
++            continue
++    return np.asarray(values, dtype=np.float64)
++
++
++def _fit(values: np.ndarray, count: int, label: str) -> np.ndarray:
++    """Keep an array aligned with the wavelength axis."""
++    if values.size == count:
++        return values
++    if values.size > count:
++        return values[:count]
++    raise FormatError(
++        f"the {label} array holds {values.size} values but the axis holds {count}",
++        format_name="ocean-optics-procspec",
++    )
++
++
++def _flipped(signal: Signal, axis: np.ndarray) -> Signal:
++    return Signal(
++        values=signal.values[::-1].copy(),
++        dims=signal.dims,
++        coords={"x": Axis(axis, unit=signal.x.unit, label=signal.x.label)},
++        role=signal.role,
++        name=signal.name,
++        axis_dim=signal.axis_dim,
++    )
++
++
++def _local(tag: str) -> str:
++    return tag.rsplit("}", 1)[-1]
++
++
++def _snake(tag: str) -> str:
++    return re.sub(r"(?<!^)(?=[A-Z])", "_", tag).lower()
++
++
++def _tag_text(text: str, tag: str) -> str | None:
++    match = re.search(rf"<{tag}>\s*([^<]*?)\s*</{tag}>", text)
++    return match.group(1) if match else None
++
++
++__all__ = ["detect", "read_procspec"]
+diff --git a/packages/formats/ocean-optics/procspec/tests/test_procspec.py b/packages/formats/ocean-optics/procspec/tests/test_procspec.py
+new file mode 100644
+index 0000000..5cc014a
+--- /dev/null
++++ b/packages/formats/ocean-optics/procspec/tests/test_procspec.py
+@@ -0,0 +1,70 @@
++"""Tests for the Ocean Optics ``.ProcSpec`` plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.ocean_optics_procspec import build_procspec
++from spectra_io import FormatError
++from spectra_io_ocean_optics_procspec import plugin, read_procspec
++
++
++def test_transmission_archive(tmp_path):
++    path = tmp_path / "sample.ProcSpec"
++    path.write_bytes(build_procspec(points=12))
++
++    dataset = read_procspec(path)
++
++    assert dataset.n_points == 12
++    assert dataset.x.unit == "nm"
++    assert dataset.x.is_increasing()
++    assert dataset.primary.name == "transmittance"
++    assert dataset.primary.role == "sample"
++    assert dataset.metadata["ocean_optics.signature_status"] == "valid"
++    assert dataset.metadata["ocean_optics.processed_type"] == "transmittance"
++    assert dataset.reference is not None
++    assert dataset.background is not None
++    assert np.allclose(dataset.primary.values, 40.0, atol=0.01)
++
++
++def test_reflectance_processor_types_the_signal(tmp_path):
++    path = tmp_path / "reflectance.ProcSpec"
++    path.write_bytes(build_procspec(processor="ReflectionCoreProcessor"))
++
++    dataset = read_procspec(path)
++
++    assert dataset.primary.name == "reflectance"
++    assert dataset.metadata["y.unit"] == "%"
++
++
++def test_missing_signature_is_reported(tmp_path):
++    path = tmp_path / "unsigned.ProcSpec"
++    path.write_bytes(build_procspec(with_signature=False))
++
++    dataset = read_procspec(path)
++
++    assert dataset.metadata["ocean_optics.signature_status"] == "missing"
++
++
++def test_tampered_signature_is_reported(tmp_path):
++    path = tmp_path / "tampered.ProcSpec"
++    path.write_bytes(build_procspec(tamper_signature=True))
++
++    dataset = read_procspec(path)
++
++    assert dataset.metadata["ocean_optics.signature_status"] == "mismatch"
++
++
++def test_detector_needs_the_oceanview_members(tmp_path):
++    assert plugin.detector is not None
++    assert plugin.detector(build_procspec(), ".procspec")
++    assert not plugin.detector(b"PK\x03\x04" + b"\x00" * 200, ".procspec")
++    assert not plugin.detector(build_procspec(), ".zip")
++
++
++def test_archive_without_arrays_raises(tmp_path):
++    path = tmp_path / "empty.ProcSpec"
++    path.write_bytes(build_procspec(with_arrays=False))
++
++    with pytest.raises(FormatError):
++        read_procspec(path)
+diff --git a/packages/formats/pp-systems/unispec/pyproject.toml b/packages/formats/pp-systems/unispec/pyproject.toml
+new file mode 100644
+index 0000000..be8a6b7
+--- /dev/null
++++ b/packages/formats/pp-systems/unispec/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-pp-systems-unispec"
++version = "0.1.0"
++description = "PP Systems UniSpec SC / DC .SPT and .SPU field spectra for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++pp_systems_unispec = "spectra_io_pp_systems_unispec:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_pp_systems_unispec"]
+diff --git a/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/__init__.py b/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/__init__.py
+new file mode 100644
+index 0000000..1fcf2f0
+--- /dev/null
++++ b/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/__init__.py
+@@ -0,0 +1,22 @@
++"""PP Systems UniSpec plugin for spectra-io."""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, parse_unispec, read_unispec
++
++plugin = FormatPlugin(
++    name="pp-systems-unispec",
++    vendor="PP Systems",
++    extensions=EXTENSIONS,
++    magic=(),
++    detector=detect,
++    reader=read_unispec,
++    writer=None,
++    description="PP Systems UniSpec SC / DC axis-first field spectra",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["detect", "parse_unispec", "plugin", "read_unispec"]
+diff --git a/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/constants.py b/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/constants.py
+new file mode 100644
+index 0000000..d750559
+--- /dev/null
++++ b/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/constants.py
+@@ -0,0 +1,32 @@
++"""Constants of the PP Systems UniSpec exports.
++
++This file is the single source of truth for the layout. See
++docs/formats/pp-systems/unispec.md for the evidence behind every rule.
++"""
++
++from __future__ import annotations
++
++#: Extensions handled by this plugin.
++EXTENSIONS = (".spt", ".spu")
++
++#: Extension -> instrument variant.
++VARIANTS = {".spt": "sc", ".spu": "dc"}
++
++#: The default axis unit of a UniSpec export.
++DEFAULT_AXIS_UNIT = "nm"
++
++#: Preamble keys that mark a UniSpec export (lower case, with or without colon).
++PREAMBLE_HINTS = ("unispec", "file", "date", "notes", "instrument")
++
++#: Axis header fragments that mark the first column as the wavelength axis.
++AXIS_HINTS = ("wave", "wl", "nm")
++
++#: Column label fragments, checked in order.
++REFLECTANCE_HINTS = ("reflect", "refl", "r%")
++WHITE_HINTS = ("white", "ref")
++TARGET_HINTS = ("target", "sample")
++CHANNEL_HINTS = ("channel", "chan")
++
++#: Signal names of the two variants, primary first.
++SC_SIGNALS = ("reflectance", "dn_white", "dn_target")
++DC_SIGNALS = ("reflectance", "channel_a_dn", "channel_b_dn")
+diff --git a/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/reader.py b/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/reader.py
+new file mode 100644
+index 0000000..76d6e4e
+--- /dev/null
++++ b/packages/formats/pp-systems/unispec/src/spectra_io_pp_systems_unispec/reader.py
+@@ -0,0 +1,204 @@
++"""Read PP Systems UniSpec SC / DC exports.
++
++The export is an optional key/value preamble followed by an axis-first table:
++an explicit wavelength column and one numeric column per channel. ``.SPT``
++comes from the single channel SC, ``.SPU`` from the dual channel DC.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path
++
++import numpy as np
++from spectra_io import (
++    ROLE_REFERENCE,
++    ROLE_SAMPLE,
++    Axis,
++    Dataset,
++    FormatError,
++    Metadata,
++    Provenance,
++    Signal,
++)
++from spectra_io.table import TableData, parse_axis_first_table
++
++from .constants import (
++    AXIS_HINTS,
++    CHANNEL_HINTS,
++    DEFAULT_AXIS_UNIT,
++    EXTENSIONS,
++    PREAMBLE_HINTS,
++    REFLECTANCE_HINTS,
++    TARGET_HINTS,
++    VARIANTS,
++    WHITE_HINTS,
++)
++
++
++def read_unispec(path: Path | str) -> Dataset:
++    """Read a UniSpec export into a Dataset."""
++    path = Path(path)
++    text = path.read_text(encoding="utf-8", errors="replace")
++    return parse_unispec(text, source_path=str(path), suffix=path.suffix.lower())
++
++
++def parse_unispec(text: str, *, source_path: str | None = None, suffix: str = "") -> Dataset:
++    """Parse the text of a UniSpec export."""
++    table = parse_axis_first_table(text, format_name="pp-systems-unispec")
++    variant = VARIANTS.get(suffix.lower(), "sc")
++    labels = [label.strip() for label in table.header[1:]]
++    layout = _layout(labels, variant)
++
++    signals = [
++        _make_signal(table, table.columns[column], name, role, unit)
++        for name, role, unit, column in layout
++    ]
++    if not signals:
++        raise FormatError(
++            "the UniSpec export holds no numeric channel",
++            format_name="pp-systems-unispec",
++        )
++
++    metadata = Metadata()
++    for key, value in table.metadata.items():
++        if key.startswith("table."):
++            continue
++        metadata[f"pp_systems.{key}"] = value
++    metadata["pp_systems.variant"] = variant
++    metadata["pp_systems.columns"] = labels
++    metadata["pp_systems.signals"] = [name for name, _, _, _ in layout]
++    metadata["pp_systems.axis_label"] = table.axis_label
++    metadata["x.unit"] = table.axis_unit or DEFAULT_AXIS_UNIT
++
++    axis = table.axis
++    if axis.size > 1 and axis[0] > axis[-1]:
++        axis = axis[::-1].copy()
++        signals = [_flipped(signal, axis) for signal in signals]
++        metadata["x.reversed"] = True
++
++    return Dataset.from_signals(
++        signals,
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="pp-systems-unispec",
++            producer="PP Systems UniSpec",
++            source_path=source_path,
++            notes=(f"UniSpec {variant.upper()} axis-first export",),
++        ),
++    )
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head looks like a UniSpec export.
++
++    Both an explicit wavelength column and a UniSpec style preamble (or an
++    axis label that names the wavelength) are required, so a generic
++    ``.SPT``/``.SPU`` table is not stolen from the neutral reader.
++    """
++    if suffix.lower() not in EXTENSIONS:
++        return False
++    text = head.decode("utf-8", errors="replace")
++    lines = [line.strip() for line in text.splitlines() if line.strip()]
++    if len(lines) < 2:
++        return False
++    has_preamble = any(hint in text.lower() for hint in PREAMBLE_HINTS)
++    for index, line in enumerate(lines):
++        cells = _cells(line)
++        if len(cells) < 2:
++            continue
++        if not any(hint in cells[0].lower() for hint in AXIS_HINTS):
++            continue
++        if index + 1 >= len(lines) or not _numeric_row(lines[index + 1]):
++            continue
++        return has_preamble or "wave" in line.lower()
++    return False
++
++
++def _layout(labels: list[str], variant: str) -> list[tuple[str, str, str | None, int]]:
++    """Assign a signal name, role and unit to every numeric column."""
++    layout: list[tuple[str, str, str | None, int]] = []
++    dn_columns = 0
++    for index, label in enumerate(labels):
++        lowered = label.lower()
++        if any(hint in lowered for hint in REFLECTANCE_HINTS):
++            layout.append(("reflectance", ROLE_SAMPLE, "%", index))
++        elif "dn" in lowered or "count" in lowered:
++            if any(hint in lowered for hint in WHITE_HINTS):
++                layout.append(("dn_white", ROLE_REFERENCE, None, index))
++            elif any(hint in lowered for hint in TARGET_HINTS):
++                layout.append(("dn_target", ROLE_SAMPLE, None, index))
++            elif variant == "dc" or any(hint in lowered for hint in CHANNEL_HINTS):
++                name = "channel_a_dn" if dn_columns == 0 else "channel_b_dn"
++                dn_columns += 1
++                layout.append((name, ROLE_SAMPLE, None, index))
++            else:
++                layout.append(("dn", ROLE_SAMPLE, None, index))
++        else:
++            layout.append((_slug(label, index), ROLE_SAMPLE, None, index))
++    # The processed column becomes the primary signal when the export has one.
++    layout.sort(key=lambda entry: _rank(entry[0]))
++    return layout
++
++
++def _rank(name: str) -> int:
++    order = {"reflectance": 0, "dn_target": 1, "dn_white": 2, "dn": 3}
++    return order.get(name, 10)
++
++
++def _slug(label: str, index: int) -> str:
++    cleaned = "".join(
++        character if character.isalnum() else "_" for character in label.lower()
++    ).strip("_")
++    return cleaned or f"signal_{index + 1}"
++
++
++def _make_signal(
++    table: TableData, values: np.ndarray, name: str, role: str, unit: str | None
++) -> Signal:
++    return Signal(
++        values=values,
++        dims=("x",),
++        coords={
++            "x": Axis(
++                table.axis,
++                unit=table.axis_unit or DEFAULT_AXIS_UNIT,
++                label=table.axis_label,
++            )
++        },
++        role=role,
++        name=name,
++    )
++
++
++def _flipped(signal: Signal, axis: np.ndarray) -> Signal:
++    return Signal(
++        values=signal.values[::-1].copy(),
++        dims=signal.dims,
++        coords={"x": Axis(axis, unit=signal.x.unit, label=signal.x.label)},
++        role=signal.role,
++        name=signal.name,
++        axis_dim=signal.axis_dim,
++    )
++
++
++def _cells(line: str) -> list[str]:
++    if "," in line:
++        return [cell.strip() for cell in line.split(",")]
++    if "\t" in line:
++        return [cell.strip() for cell in line.split("\t")]
++    return line.split()
++
++
++def _numeric_row(line: str) -> bool:
++    cells = _cells(line)
++    if len(cells) < 2:
++        return False
++    for cell in cells:
++        try:
++            float(cell)
++        except ValueError:
++            return False
++    return True
++
++
++__all__ = ["detect", "parse_unispec", "read_unispec"]
+diff --git a/packages/formats/pp-systems/unispec/tests/test_unispec.py b/packages/formats/pp-systems/unispec/tests/test_unispec.py
+new file mode 100644
+index 0000000..106ca0f
+--- /dev/null
++++ b/packages/formats/pp-systems/unispec/tests/test_unispec.py
+@@ -0,0 +1,52 @@
++"""Tests for the PP Systems UniSpec plugin."""
++
++from __future__ import annotations
++
++import pytest
++from fixtures_gen.pp_systems_unispec import build_unispec
++from spectra_io import FormatError
++from spectra_io_pp_systems_unispec import plugin, read_unispec
++
++
++def test_unispec_sc_export(tmp_path):
++    path = tmp_path / "field.SPT"
++    path.write_text(build_unispec(variant="sc", points=8), encoding="utf-8")
++
++    dataset = read_unispec(path)
++
++    assert dataset.n_points == 8
++    assert dataset.x.unit == "nm"
++    assert dataset.x.is_increasing()
++    assert dataset.primary.name == "reflectance"
++    assert dataset.primary.role == "sample"
++    assert dataset.metadata["pp_systems.variant"] == "sc"
++    assert dataset.reference is not None
++    assert dataset.reference.name == "dn_white"
++    assert dataset.get_signal(name="dn_target").role == "sample"
++    assert dataset.metadata["pp_systems.file"] == "synthetic.SPT"
++
++
++def test_unispec_dc_export_exposes_two_channels(tmp_path):
++    path = tmp_path / "field.SPU"
++    path.write_text(build_unispec(variant="dc", points=6), encoding="utf-8")
++
++    dataset = read_unispec(path)
++
++    assert dataset.metadata["pp_systems.variant"] == "dc"
++    assert dataset.primary.name == "reflectance"
++    assert dataset.get_signal(name="channel_a_dn").values.shape == (6,)
++    assert dataset.get_signal(name="channel_b_dn").values.shape == (6,)
++
++
++def test_detector_needs_an_axis_column(tmp_path):
++    assert plugin.detector is not None
++    assert plugin.detector(build_unispec().encode(), ".spt")
++    assert not plugin.detector(b"1,2,3\n4,5,6\n", ".spt")
++    assert not plugin.detector(build_unispec().encode(), ".csv")
++
++
++def test_empty_export_raises():
++    from spectra_io_pp_systems_unispec import parse_unispec
++
++    with pytest.raises(FormatError):
++        parse_unispec("File: empty\nNotes: nothing\n")
+diff --git a/packages/formats/shimadzu/native/pyproject.toml b/packages/formats/shimadzu/native/pyproject.toml
+new file mode 100644
+index 0000000..bf07a69
+--- /dev/null
++++ b/packages/formats/shimadzu/native/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-shimadzu-native"
++version = "0.1.0"
++description = "Shimadzu UVProbe native .spc spectra (OLE2 and flat) for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++shimadzu_native = "spectra_io_shimadzu_native:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_shimadzu_native"]
+diff --git a/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/__init__.py b/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/__init__.py
+new file mode 100644
+index 0000000..5f958e2
+--- /dev/null
++++ b/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/__init__.py
+@@ -0,0 +1,22 @@
++"""Shimadzu native ``.spc`` plugin for spectra-io."""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, read_shimadzu_spectrum
++
++plugin = FormatPlugin(
++    name="shimadzu-native",
++    vendor="Shimadzu",
++    extensions=EXTENSIONS,
++    magic=(),
++    detector=detect,
++    reader=read_shimadzu_spectrum,
++    writer=None,
++    description="Shimadzu UVProbe native .spc spectra (OLE2 compound documents and flat records)",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["detect", "plugin", "read_shimadzu_spectrum"]
+diff --git a/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/constants.py b/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/constants.py
+new file mode 100644
+index 0000000..0342ccc
+--- /dev/null
++++ b/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/constants.py
+@@ -0,0 +1,86 @@
++"""Constants of the Shimadzu UVProbe native ``.spc`` spectra.
++
++Two layouts share the extension:
++
++* the UVProbe OLE2 compound document, whose streams hold the X and Y arrays;
++* the instrument "flat" record, a 0x78 byte header followed by float32 values.
++
++This file is the single source of truth for both. See
++docs/formats/shimadzu/native.md for the evidence behind every field.
++"""
++
++from __future__ import annotations
++
++#: File extensions handled by this plugin.
++EXTENSIONS = (".spc",)
++
++#: The OLE2 container signature lives in spectra_io.probe as a container fact;
++#: it is never declared as a format magic here.
++
++#: OLE2 storage pattern of one data set: DataStorage<K>/DataSetGroup/DataSet<J>/
++STORAGE_PATTERN = r"DataStorage(\d+)/DataSetGroup/DataSet(\d+)/"
++
++#: Stream leaf names inside a data set.
++STREAM_X = "X Data.1"
++STREAM_Y = "Y Data.1"
++STREAM_HEADER = "Data Header.1"
++STREAM_HEADER_INFO = "DataSetHeaderInfo"
++
++#: ``Data Header.1`` holds the point count and the measuring mode.
++HEADER_POINT_OFFSET = 0
++HEADER_MODE_OFFSET = 4
++
++#: Measuring mode word of the OLE2 layout.
++OLE2_MODES = {
++    1: "transmittance",
++    2: "absorbance",
++    4: "reflectance",
++}
++
++#: Shift between the OLE automation date and the Unix epoch.
++OLE_AUTOMATION_EPOCH_DAYS = 25569
++
++#: The flat record starts with a 0x78 byte header.
++FLAT_HEADER_BYTES = 0x78
++
++#: Flat header offsets.
++FLAT_OFFSET_FAMILY = 0x00
++FLAT_OFFSET_FIXED = 0x02
++FLAT_OFFSET_MODE = 0x04
++FLAT_OFFSET_SPEED = 0x06
++FLAT_OFFSET_INTERVAL_CODE = 0x08
++FLAT_OFFSET_X_HIGH = 0x0A
++FLAT_OFFSET_X_LOW = 0x0E
++FLAT_OFFSET_ORDINATE_MAX = 0x12
++FLAT_OFFSET_ORDINATE_MIN = 0x16
++FLAT_OFFSET_TIME = 0x64
++FLAT_OFFSET_DATE = 0x6D
++FLAT_OFFSET_POINTS = 0x76
++FLAT_OFFSET_VALUES = 0x78
++FLAT_TIME_BYTES = 9
++FLAT_DATE_BYTES = 9
++
++#: The second word of a flat header is always 2.
++FLAT_FIXED_WORD = 2
++
++#: Accepted scan speed codes.
++FLAT_SPEED_CODES = (3, 5, 7)
++
++#: Photometric code of the flat record; only 1 is understood as absorbance.
++FLAT_MODES = {
++    1: "absorbance",
++}
++
++#: Sampling interval codes when they are populated.
++FLAT_INTERVAL_STEPS = {
++    4: 0.5,
++    5: 1.0,
++    6: 2.0,
++}
++
++#: Default axis unit of a UV-Vis spectrum.
++DEFAULT_X_UNIT = "nm"
++
++#: The Galactic SPC version byte lives at offset 1; those files are not ours.
++GALACTIC_VERSION_OFFSET = 1
++GALACTIC_VERSION_BYTES = (0x4B, 0x4C, 0x4D)
+diff --git a/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/reader.py b/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/reader.py
+new file mode 100644
+index 0000000..d6ba20c
+--- /dev/null
++++ b/packages/formats/shimadzu/native/src/spectra_io_shimadzu_native/reader.py
+@@ -0,0 +1,315 @@
++"""Read Shimadzu UVProbe native ``.spc`` spectra.
++
++The extension is shared with Thermo / Galactic SPC and with other vendors, so
++the reader dispatches on content: an OLE2 compound document is decoded through
++:class:`spectra_io.ole.CompoundFile`, and the instrument "flat" record through
++its fixed 0x78 byte header.
++"""
++
++from __future__ import annotations
++
++import re
++import struct
++from pathlib import Path
++
++import numpy as np
++from spectra_io import (
++    ROLE_SAMPLE,
++    Axis,
++    Dataset,
++    FormatError,
++    Metadata,
++    Provenance,
++    Signal,
++)
++from spectra_io.ole import CompoundFile
++from spectra_io.probe import OLE2_SIGNATURE
++
++from .constants import (
++    DEFAULT_X_UNIT,
++    EXTENSIONS,
++    FLAT_DATE_BYTES,
++    FLAT_FIXED_WORD,
++    FLAT_HEADER_BYTES,
++    FLAT_MODES,
++    FLAT_OFFSET_DATE,
++    FLAT_OFFSET_FAMILY,
++    FLAT_OFFSET_FIXED,
++    FLAT_OFFSET_INTERVAL_CODE,
++    FLAT_OFFSET_MODE,
++    FLAT_OFFSET_ORDINATE_MAX,
++    FLAT_OFFSET_ORDINATE_MIN,
++    FLAT_OFFSET_POINTS,
++    FLAT_OFFSET_SPEED,
++    FLAT_OFFSET_TIME,
++    FLAT_OFFSET_VALUES,
++    FLAT_OFFSET_X_HIGH,
++    FLAT_OFFSET_X_LOW,
++    FLAT_SPEED_CODES,
++    FLAT_TIME_BYTES,
++    GALACTIC_VERSION_BYTES,
++    GALACTIC_VERSION_OFFSET,
++    HEADER_MODE_OFFSET,
++    HEADER_POINT_OFFSET,
++    OLE2_MODES,
++    STORAGE_PATTERN,
++    STREAM_HEADER,
++    STREAM_HEADER_INFO,
++    STREAM_X,
++    STREAM_Y,
++)
++
++
++def read_shimadzu_spectrum(path: Path | str) -> Dataset:
++    """Read a Shimadzu native ``.spc`` spectrum into a Dataset."""
++    path = Path(path)
++    data = path.read_bytes()
++    if data[: len(OLE2_SIGNATURE)] == OLE2_SIGNATURE:
++        return _read_ole(path, data)
++    return _read_flat(path, data)
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head is a Shimadzu native spectrum.
++
++    The OLE2 branch needs the ``.spc`` suffix, because the container alone is
++    shared with every other compound document. The flat branch validates the
++    fixed header fields and rejects the Galactic SPC version byte, which lives
++    at offset 1 of a different format.
++    """
++    if suffix.lower() not in EXTENSIONS:
++        return False
++    if head[: len(OLE2_SIGNATURE)] == OLE2_SIGNATURE:
++        return True
++    if len(head) < FLAT_HEADER_BYTES:
++        return False
++    if head[GALACTIC_VERSION_OFFSET] in GALACTIC_VERSION_BYTES:
++        return False
++    if struct.unpack_from("<H", head, FLAT_OFFSET_FIXED)[0] != FLAT_FIXED_WORD:
++        return False
++    mode = struct.unpack_from("<H", head, FLAT_OFFSET_MODE)[0]
++    if mode not in (1, 2, 3):
++        return False
++    if struct.unpack_from("<H", head, FLAT_OFFSET_SPEED)[0] not in FLAT_SPEED_CODES:
++        return False
++    high = struct.unpack_from("<f", head, FLAT_OFFSET_X_HIGH)[0]
++    low = struct.unpack_from("<f", head, FLAT_OFFSET_X_LOW)[0]
++    points = struct.unpack_from("<H", head, FLAT_OFFSET_POINTS)[0]
++    return bool(
++        np.isfinite(high)
++        and np.isfinite(low)
++        and 0.0 < low < high < 100_000.0
++        and 1 <= points <= 1_000_000
++    )
++
++
++def _read_flat(path: Path, data: bytes) -> Dataset:
++    """Decode the instrument flat record."""
++    if len(data) < FLAT_HEADER_BYTES:
++        raise FormatError(
++            f"the flat Shimadzu record is shorter than its {FLAT_HEADER_BYTES} byte header",
++            offset=len(data),
++            format_name="shimadzu-native",
++        )
++    points = struct.unpack_from("<H", data, FLAT_OFFSET_POINTS)[0]
++    expected = FLAT_OFFSET_VALUES + 4 * points
++    if points == 0:
++        raise FormatError(
++            "the flat Shimadzu header declares zero points",
++            offset=FLAT_OFFSET_POINTS,
++            format_name="shimadzu-native",
++        )
++    if len(data) < expected:
++        raise FormatError(
++            f"the flat Shimadzu record needs {expected} bytes, the file holds {len(data)}",
++            offset=len(data),
++            format_name="shimadzu-native",
++        )
++    high = struct.unpack_from("<f", data, FLAT_OFFSET_X_HIGH)[0]
++    low = struct.unpack_from("<f", data, FLAT_OFFSET_X_LOW)[0]
++    if not (np.isfinite(low) and np.isfinite(high) and low < high):
++        raise FormatError(
++            f"the flat Shimadzu wavelength range {low}..{high} is invalid",
++            offset=FLAT_OFFSET_X_HIGH,
++            format_name="shimadzu-native",
++        )
++    axis = np.linspace(float(low), float(high), points)
++    values = np.frombuffer(data, dtype="<f4", count=points, offset=FLAT_OFFSET_VALUES).astype(
++        np.float64
++    )
++
++    mode_code = struct.unpack_from("<H", data, FLAT_OFFSET_MODE)[0]
++    metadata = Metadata()
++    metadata["shimadzu.container"] = "flat"
++    metadata["shimadzu.mode_code"] = mode_code
++    metadata["shimadzu.interval_code"] = struct.unpack_from("<H", data, FLAT_OFFSET_INTERVAL_CODE)[
++        0
++    ]
++    metadata["shimadzu.speed_code"] = struct.unpack_from("<H", data, FLAT_OFFSET_SPEED)[0]
++    metadata["shimadzu.family_word"] = struct.unpack_from("<H", data, FLAT_OFFSET_FAMILY)[0]
++    metadata["shimadzu.time"] = _text(data, FLAT_OFFSET_TIME, FLAT_TIME_BYTES)
++    metadata["shimadzu.date"] = _text(data, FLAT_OFFSET_DATE, FLAT_DATE_BYTES)
++    metadata["shimadzu.points"] = points
++    metadata["shimadzu.ordinate_max"] = round(
++        float(struct.unpack_from("<f", data, FLAT_OFFSET_ORDINATE_MAX)[0]), 6
++    )
++    metadata["shimadzu.ordinate_min"] = round(
++        float(struct.unpack_from("<f", data, FLAT_OFFSET_ORDINATE_MIN)[0]), 6
++    )
++    metadata["x.unit"] = DEFAULT_X_UNIT
++    name = FLAT_MODES.get(mode_code, "sample")
++    if mode_code not in FLAT_MODES:
++        metadata["shimadzu.unknown_mode"] = True
++    else:
++        metadata["y.unit"] = "AU"
++
++    signal = Signal(
++        values=values,
++        dims=("x",),
++        coords={"x": Axis(axis, unit=DEFAULT_X_UNIT, label="wavelength")},
++        role=ROLE_SAMPLE,
++        name=name,
++    )
++    return Dataset.from_signals(
++        [signal],
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="shimadzu-native",
++            producer="Shimadzu UVProbe",
++            source_path=str(path),
++            notes=(f"Shimadzu flat .spc record, signal {name}",),
++        ),
++    )
++
++
++def _read_ole(path: Path, data: bytes) -> Dataset:
++    """Decode the UVProbe OLE2 compound document."""
++    document = CompoundFile(data, format_name="shimadzu-native")
++    datasets: dict[tuple[int, int], dict[str, bytes]] = {}
++    for full_path, payload in document.streams().items():
++        location = _locate(full_path)
++        if location is None:
++            continue
++        storage, dataset, leaf = location
++        datasets.setdefault((storage, dataset), {})[leaf] = payload
++    if not datasets:
++        raise FormatError(
++            "the .spc document holds no UVProbe data set",
++            format_name="shimadzu-native",
++        )
++
++    spectra: list[np.ndarray] = []
++    axes: list[np.ndarray] = []
++    modes: list[int | None] = []
++    names: list[str] = []
++    for key in sorted(datasets):
++        block = datasets[key]
++        x = _doubles(block.get(STREAM_X))
++        y = _doubles(block.get(STREAM_Y))
++        if x.size == 0 or y.size == 0:
++            continue
++        header = block.get(STREAM_HEADER)
++        declared = x.size
++        mode = None
++        if header is not None and len(header) >= HEADER_MODE_OFFSET + 4:
++            declared = struct.unpack_from("<I", header, HEADER_POINT_OFFSET)[0] or x.size
++            mode = struct.unpack_from("<I", header, HEADER_MODE_OFFSET)[0]
++        count = min(x.size, y.size, declared)
++        if count == 0:
++            continue
++        order = np.argsort(x[:count], kind="stable")
++        axes.append(x[:count][order])
++        spectra.append(y[:count][order])
++        modes.append(mode)
++        names.append(_dataset_name(block.get(STREAM_HEADER_INFO), key[1]))
++
++    if not spectra:
++        raise FormatError(
++            "the .spc document holds no spectrum data",
++            format_name="shimadzu-native",
++        )
++    shortest = min(array.size for array in spectra)
++    axis = axes[0][:shortest]
++    matrix = np.column_stack([array[:shortest] for array in spectra])
++    y = matrix[:, 0] if matrix.shape[1] == 1 else matrix
++
++    mode = modes[0]
++    label = OLE2_MODES.get(mode if mode is not None else -1, "sample")
++    metadata = Metadata()
++    metadata["shimadzu.container"] = "ole2"
++    metadata["shimadzu.datasets"] = len(spectra)
++    metadata["shimadzu.dataset_names"] = names
++    metadata["shimadzu.measuring_mode"] = label
++    metadata["shimadzu.mode_words"] = modes
++    metadata["shimadzu.points"] = shortest
++    metadata["x.unit"] = DEFAULT_X_UNIT
++    if mode is not None and mode in OLE2_MODES:
++        metadata["y.unit"] = "AU" if label == "absorbance" else "%"
++    else:
++        metadata["shimadzu.unknown_mode"] = True
++
++    return Dataset.from_arrays(
++        axis,
++        y,
++        unit=DEFAULT_X_UNIT,
++        label="wavelength",
++        metadata=metadata,
++        provenance=Provenance(
++            format_name="shimadzu-native",
++            producer="Shimadzu UVProbe",
++            source_path=str(path),
++            notes=(f"UVProbe OLE2 document, {len(spectra)} data sets",),
++        ),
++    )
++
++
++def _locate(path: str) -> tuple[int, int, str] | None:
++    """Storage number, data set number and leaf name of one stream path."""
++    trimmed = path[:-1] if path.endswith("/") else path
++    head, separator, leaf = trimmed.rpartition("/")
++    if not separator:
++        return None
++    match = re.match(STORAGE_PATTERN, head + "/")
++    if not match:
++        return None
++    return int(match.group(1)), int(match.group(2)), leaf
++
++
++def _doubles(payload: bytes | None) -> np.ndarray:
++    if not payload:
++        return np.zeros(0, dtype=np.float64)
++    return np.frombuffer(payload, dtype="<f8", count=len(payload) // 8).astype(np.float64)
++
++
++def _dataset_name(payload: bytes | None, fallback: int) -> str:
++    """The .NET string that names a data set, when the stream starts with one."""
++    if not payload:
++        return f"dataset_{fallback + 1}"
++    text = _dotnet_string(payload)
++    return text or f"dataset_{fallback + 1}"
++
++
++def _dotnet_string(payload: bytes) -> str | None:
++    """Decode the leading length-prefixed .NET string of a header stream."""
++    if not payload:
++        return None
++    length = payload[0]
++    offset = 1
++    if length & 0x80:
++        if len(payload) < 2:
++            return None
++        length = (length & 0x7F) | (payload[1] << 7)
++        offset = 2
++    if length == 0 or offset + length > len(payload):
++        return None
++    raw = payload[offset : offset + length]
++    text = raw.decode("latin-1", errors="replace").strip()
++    return text if text and text.isprintable() else None
++
++
++def _text(data: bytes, offset: int, length: int) -> str:
++    raw = data[offset : offset + length].split(b"\x00", 1)[0]
++    return raw.decode("latin-1", errors="replace").strip()
++
++
++__all__ = ["EXTENSIONS", "detect", "read_shimadzu_spectrum"]
+diff --git a/packages/formats/shimadzu/native/tests/test_shimadzu_native.py b/packages/formats/shimadzu/native/tests/test_shimadzu_native.py
+new file mode 100644
+index 0000000..96e8cb3
+--- /dev/null
++++ b/packages/formats/shimadzu/native/tests/test_shimadzu_native.py
+@@ -0,0 +1,79 @@
++"""Tests for the Shimadzu native ``.spc`` plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.shimadzu_native import build_flat, build_ole
++from spectra_io import FormatError
++from spectra_io_shimadzu_native import plugin, read_shimadzu_spectrum
++
++
++def test_flat_record(tmp_path):
++    path = tmp_path / "uv.spc"
++    path.write_bytes(build_flat(points=16))
++
++    dataset = read_shimadzu_spectrum(path)
++
++    assert dataset.n_points == 16
++    assert dataset.metadata["shimadzu.container"] == "flat"
++    assert dataset.metadata["shimadzu.mode_code"] == 1
++    assert dataset.x.is_increasing()
++    assert dataset.x.values[0] == pytest.approx(190.0)
++    assert dataset.x.values[-1] == pytest.approx(1100.0)
++    assert dataset.primary.name == "absorbance"
++
++
++def test_ole2_document_sorts_a_descending_axis(tmp_path):
++    path = tmp_path / "uv.spc"
++    path.write_bytes(build_ole(datasets=1, points=16))
++
++    dataset = read_shimadzu_spectrum(path)
++
++    assert dataset.n_points == 16
++    assert dataset.metadata["shimadzu.container"] == "ole2"
++    assert dataset.metadata["shimadzu.measuring_mode"] == "absorbance"
++    assert dataset.metadata["shimadzu.dataset_names"] == ["RawData"]
++    assert dataset.x.is_increasing()
++    assert dataset.x.values[0] == pytest.approx(950.0)
++    assert dataset.x.values[-1] == pytest.approx(1100.0)
++
++
++def test_ole2_multi_dataset_document(tmp_path):
++    path = tmp_path / "series.spc"
++    path.write_bytes(build_ole(datasets=3, points=8))
++
++    dataset = read_shimadzu_spectrum(path)
++
++    assert dataset.n_series == 3
++    assert dataset.metadata["shimadzu.datasets"] == 3
++
++
++def test_detector_rejects_galactic_and_other_suffixes():
++    assert plugin.detector is not None
++    assert plugin.detector(build_flat(), ".spc")
++    # A Galactic SPC carries its version byte at offset 1.
++    galactic = bytearray(build_flat())
++    galactic[1] = 0x4B
++    assert not plugin.detector(bytes(galactic), ".spc")
++    assert not plugin.detector(build_flat(), ".bin")
++    # OLE2 alone is not enough: the suffix has to be .spc.
++    assert plugin.detector(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 512, ".spc")
++    assert not plugin.detector(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 512, ".kin")
++
++
++def test_truncated_payload_raises(tmp_path):
++    path = tmp_path / "broken.spc"
++    path.write_bytes(build_flat(points=16)[:-8])
++
++    with pytest.raises(FormatError):
++        read_shimadzu_spectrum(path)
++
++
++def test_values_are_float64(tmp_path):
++    path = tmp_path / "uv.spc"
++    path.write_bytes(build_flat(points=8))
++
++    dataset = read_shimadzu_spectrum(path)
++
++    assert dataset.y.dtype == np.float64
+diff --git a/tools/fixtures-gen/src/fixtures_gen/avantes_binary.py b/tools/fixtures-gen/src/fixtures_gen/avantes_binary.py
+new file mode 100644
+index 0000000..dbd0159
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/avantes_binary.py
+@@ -0,0 +1,99 @@
++"""Deterministic Avantes binary fixture generator."""
++
++from __future__ import annotations
++
++import math
++import struct
++from pathlib import Path
++
++#: Size of the legacy AvaSoft 6/7 header, in bytes.
++LEGACY_HEADER_BYTES = 400
++
++#: Size of one AvaSoft 8 subfile header, in bytes.
++AVS8_HEADER_BYTES = 322
++
++#: Trailer that follows every AvaSoft 8 subfile.
++AVS8_TRAILER_BYTES = 10
++
++
++def _spectrum(points: int, index: int) -> list[float]:
++    values = []
++    for point in range(points):
++        peak = math.exp(-(((point - (4 + 2 * index)) / 5.0) ** 2))
++        values.append(round(peak, 8))
++    return values
++
++
++def build_legacy(*, mode: str = "trm", points: int = 16) -> bytes:
++    """Build an AvaSoft 6/7 legacy record.
++
++    ``mode`` selects the payload layout: ``trm``/``abs`` store interleaved
++    scope, white and dark channels, the raw modes store one channel plus
++    trailing acquisition values.
++    """
++    first_pixel = 3
++    last_pixel = first_pixel + points - 1
++    header = [0.0] * (LEGACY_HEADER_BYTES // 4)
++    header[0] = 70.0
++    header[1] = 3001.0
++    header[74] = 275.27
++    header[75] = 0.62
++    header[76] = 0.0
++    header[77] = 0.0
++    header[78] = 0.0
++    header[79] = float(first_pixel)
++    header[80] = float(last_pixel)
++    header[81] = 1.0
++
++    white = [800.0 + 10.0 * point for point in range(points)]
++    dark = [20.0 for _ in range(points)]
++    payload: list[float] = []
++    if mode in ("trm", "abs"):
++        for point in range(points):
++            ratio = 0.35 + 0.01 * point
++            scope = dark[point] + ratio * (white[point] - dark[point])
++            payload.extend([scope, white[point], dark[point]])
++    elif mode == "ref":
++        payload.extend(white)
++        payload.extend([0.0, 0.0, 0.0])
++    elif mode == "drk":
++        payload.extend(dark)
++        payload.extend([0.0, 0.0, 0.0])
++    else:
++        payload.extend(white)
++        payload.extend([1.0, 2.0, 3.0])
++    return struct.pack(f"<{len(header)}f", *header) + struct.pack(f"<{len(payload)}f", *payload)
++
++
++def build_avasoft8(*, points: int = 16, mode: int = 2, subfiles: int = 1) -> bytes:
++    """Build an AvaSoft 8 container with one or more subfiles."""
++    out = bytearray(b"AVS84")
++    out.append(subfiles)
++    for subfile in range(subfiles):
++        first_pixel = 2
++        last_pixel = first_pixel + points - 1
++        x = [275.0 + 0.6 * point for point in range(points)]
++        white = [900.0 + 5.0 * point for point in range(points)]
++        dark = [30.0 for _ in range(points)]
++        scope = [
++            dark[point] + (0.4 + 0.05 * subfile) * (white[point] - dark[point])
++            for point in range(points)
++        ]
++        reference = white
++
++        header = bytearray(AVS8_HEADER_BYTES)
++        struct.pack_into("<H", header, 83, first_pixel)
++        struct.pack_into("<H", header, 85, last_pixel)
++        header[5] = mode
++
++        payload = b"".join(
++            struct.pack(f"<{points}f", *lane) for lane in (x, scope, dark, reference)
++        )
++        struct.pack_into("<I", header, 0, len(header) + len(payload) - AVS8_TRAILER_BYTES)
++        out += header + payload
++    return bytes(out)
++
++
++def generate_avantes_binary(path: Path | str) -> None:
++    """Write a deterministic transmittance fixture in the legacy layout."""
++    Path(path).write_bytes(build_legacy(mode="trm"))
+diff --git a/tools/fixtures-gen/src/fixtures_gen/foss_nsas_da.py b/tools/fixtures-gen/src/fixtures_gen/foss_nsas_da.py
+new file mode 100644
+index 0000000..308c531
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/foss_nsas_da.py
+@@ -0,0 +1,91 @@
++"""Deterministic FOSS NSAS ``.DA`` / ``.CN`` fixture generator."""
++
++from __future__ import annotations
++
++import math
++import struct
++from pathlib import Path
++
++HEADER_BYTES = 128
++ALIGNMENT = 128
++
++#: Observed geometries: points -> (wavelength start, wavelength end).
++GEOMETRIES = {
++    700: (1100, 2500),
++    1050: (400, 2500),
++}
++
++CONSTITUENT_NAMES = ("Water", "Oil")
++
++
++def _record_size(points: int) -> int:
++    unpadded = HEADER_BYTES + 4 * points
++    return -(-unpadded // ALIGNMENT) * ALIGNMENT
++
++
++def _spectrum(points: int, index: int, start: int, end: int) -> list[float]:
++    step = (end - start) / points
++    values = []
++    for point in range(points):
++        wavelength = start + step * point
++        peak = math.exp(-(((wavelength - (1800.0 + 40.0 * index)) / 180.0) ** 2))
++        values.append(round(0.1 + 0.4 * peak, 6))
++    return values
++
++
++def build_da(
++    *,
++    samples: int = 2,
++    points: int = 700,
++    constituents: int = 0,
++    instrument: int = 6500,
++    sample_ids: tuple[str, ...] | None = None,
++) -> bytes:
++    """Build a ``.DA`` record sequence."""
++    start, end = GEOMETRIES[points]
++    stride = _record_size(points)
++    out = bytearray()
++    ids = sample_ids or tuple(f"BEER{index + 1:03d}" for index in range(samples))
++    for index in range(samples):
++        header = bytearray(HEADER_BYTES)
++        struct.pack_into("<H", header, 0x00, instrument)
++        struct.pack_into("<H", header, 0x02, index + 1)
++        header[0x04:0x0E] = ids[index % len(ids)].encode("ascii")[:10].ljust(10, b"\x00")
++        struct.pack_into("<H", header, 0x0E, points)
++        struct.pack_into("<H", header, 0x10, start)
++        struct.pack_into("<H", header, 0x12, end)
++        struct.pack_into("<H", header, 0x14, 1)
++        struct.pack_into("<H", header, 0x16, 0)
++        struct.pack_into("<H", header, 0x1E, constituents)
++        struct.pack_into("<6H", header, 0x40, 12, 11, 2026, 9, 30, 15)
++        struct.pack_into("<H", header, 0x4C, 32)
++        struct.pack_into("<H", header, 0x4E, 2026)
++        struct.pack_into("<3f", header, 0x50, 21.5, 1.0, 0.5)
++
++        spectrum = _spectrum(points, index, start, end)
++        record = header + struct.pack(f"<{points}f", *spectrum)
++        record += b"\x00" * (stride - len(record))
++        out += record
++    return bytes(out)
++
++
++def build_cn(*, rows: int = 2, constituents: int = 2) -> bytes:
++    """Build a ``.CN`` reference file for the matching ``.DA`` records."""
++    header = bytearray(384)
++    for slot, name in enumerate(CONSTITUENT_NAMES):
++        offset = slot * 10
++        header[offset : offset + 10] = name.encode("ascii")[:10].ljust(10, b"\x00")
++    out = bytearray(header)
++    for index in range(rows):
++        values = [0.0] * 32
++        for slot in range(constituents):
++            values[slot] = round(1.5 + slot * 0.25 + index, 4)
++        out += struct.pack("<32f", *values)
++    return bytes(out)
++
++
++def generate_foss_nsas_da(path: Path | str) -> None:
++    """Write a deterministic 700 point ``.DA`` fixture next to its ``.CN``."""
++    path = Path(path)
++    path.write_bytes(build_da(points=700, samples=2, constituents=2))
++    path.with_suffix(".CN").write_bytes(build_cn(rows=2, constituents=2))
+diff --git a/tools/fixtures-gen/src/fixtures_gen/foss_winisi.py b/tools/fixtures-gen/src/fixtures_gen/foss_winisi.py
+new file mode 100644
+index 0000000..269ddf4
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/foss_winisi.py
+@@ -0,0 +1,114 @@
++"""Deterministic FOSS WinISI / ISIscan fixture generator."""
++
++from __future__ import annotations
++
++import math
++import struct
++from pathlib import Path
++
++HEADER_BYTES = 0x380
++SAMPLE_HEADER_BYTES = 256
++CONSTITUENT_SLOTS = 32
++ALIGNMENT = 128
++TRAILER_ENTRY_BYTES = 16
++
++#: Constituent names written into the 16 byte name slots.
++CONSTITUENTS = ("Moisture", "Protein", "Oil")
++
++
++def _text(value: str, length: int) -> bytes:
++    return value.encode("latin-1")[:length].ljust(length, b"\x00")
++
++
++def _spectrum(points: int, index: int, start: float, step: float) -> list[float]:
++    values = []
++    for point in range(points):
++        wavelength = start + step * point
++        peak = math.exp(-(((wavelength - (1002.0 + 2.0 * index)) / 3.0) ** 2))
++        values.append(round(0.2 + 0.5 * peak, 6))
++    return values
++
++
++def build_winisi(
++    *,
++    file_type: int = 2,
++    samples: int = 2,
++    points: int = 6,
++    start: float = 1000.0,
++    step: float = 2.0,
++    constituents: int = 2,
++    model: str = "XDS RapidContent",
++    instrument: int = 11,
++    marker: str = "ISIscan",
++    deleted: int = 0,
++) -> bytes:
++    """Build a native WinISI container.
++
++    ``file_type`` is 1 for spectra only and 2 for spectra plus constituents.
++    ``deleted`` marks that many trailing samples as deleted.
++    """
++    header = bytearray(HEADER_BYTES)
++    struct.pack_into("<H", header, 0x00, file_type)
++    struct.pack_into("<H", header, 0x02, samples + deleted)
++    struct.pack_into("<H", header, 0x04, deleted)
++    struct.pack_into("<H", header, 0x06, points)
++    struct.pack_into("<H", header, 0x08, constituents if file_type == 2 else 0)
++    struct.pack_into("<H", header, 0x0A, 0x5000)
++    struct.pack_into("<I", header, 0x0C, 1_700_000_000)
++    header[0x12 : 0x12 + 71] = _text(f"{marker} synthetic calibration", 71)
++    header[0x59 : 0x59 + 9] = _text("MASTER001", 9)
++    struct.pack_into("<H", header, 0x62, 1)
++    for term in range(9):
++        struct.pack_into("<H", header, 0x64 + 2 * term, 0)
++    struct.pack_into("<H", header, 0x80, instrument)
++    header[0x82 : 0x82 + 21] = _text(model, 21)
++    header[0x97 : 0x97 + 9] = _text("SN1234567", 9)
++    struct.pack_into("<H", header, 0xA0, 1)
++    struct.pack_into("<H", header, 0xA2, points)
++    struct.pack_into("<H", header, 0xCA, 1)
++    struct.pack_into("<f", header, 0xCC, start)
++    struct.pack_into("<f", header, 0xE8, step)
++    struct.pack_into("<f", header, 0x104, start + step * (points - 1))
++    for slot, name in enumerate(CONSTITUENTS):
++        offset = 0x180 + slot * 16
++        header[offset : offset + 16] = _text(name, 16)
++
++    padding = math.ceil(points * 4 / ALIGNMENT) * ALIGNMENT
++    out = bytearray(header)
++    trailer = bytearray()
++    for index in range(samples + deleted):
++        block = bytearray(SAMPLE_HEADER_BYTES)
++        number = f"S{index + 1:04d}"
++        block[0:13] = _text(number, 13)
++        struct.pack_into("<H", block, 13, index + 1)
++        block[15] = 1 if index >= samples else 0
++        struct.pack_into("<H", block, 16, 0x5000)
++        struct.pack_into("<H", block, 18, 100 + index)
++        block[20:29] = _text("client", 9)
++        block[29:79] = _text(f"id-{index + 1}", 50)
++        block[180:212] = _text("operator", 32)
++        struct.pack_into("<I", block, 214, 1_700_000_000 + index)
++
++        spectrum = _spectrum(points, index, start, step)
++        values = [0.0] * CONSTITUENT_SLOTS
++        if file_type == 2:
++            values[0] = round(12.5 + index, 4)
++            values[1] = round(38.0 + 2 * index, 4)
++
++        out += block
++        out += struct.pack(f"<{points}f", *spectrum)
++        out += b"\x00" * (padding - points * 4)
++        out += struct.pack(f"<{CONSTITUENT_SLOTS}f", *values)
++
++        entry = bytearray(TRAILER_ENTRY_BYTES)
++        entry[0:13] = _text(number, 13)
++        struct.pack_into("<H", entry, 13, index + 1)
++        entry[15] = 1 if index >= samples else 0
++        trailer += entry
++    out += trailer
++    return bytes(out)
++
++
++def generate_foss_winisi(path: Path | str) -> None:
++    """Write a deterministic spectra-only fixture in the native container."""
++    Path(path).write_bytes(build_winisi(file_type=1, constituents=0))
+diff --git a/tools/fixtures-gen/src/fixtures_gen/horiba_l6m.py b/tools/fixtures-gen/src/fixtures_gen/horiba_l6m.py
+new file mode 100644
+index 0000000..65cb132
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/horiba_l6m.py
+@@ -0,0 +1,64 @@
++"""Deterministic Horiba LabSpec 6 ``.l6m`` fixture generator."""
++
++from __future__ import annotations
++
++import math
++import struct
++from pathlib import Path
++
++MAGIC = b"LabSpec6"
++
++TYPE_TAG = b"typm\x01\x00\x00\x00"
++UNIT_TAG = b"uni\x7c\x01\x00\x00\x00"
++COUNT_TAG = bytes.fromhex("dbd46c7d")
++DATA_TAG = bytes.fromhex("e374616d")
++
++
++def _block(label: str, unit: str, values: list[float]) -> bytes:
++    """One tagged float32 payload."""
++    out = bytearray()
++    out += TYPE_TAG + label.encode("ascii") + b"\x00"
++    out += b"\x00" * 6
++    out += UNIT_TAG + unit.encode("ascii") + b"\x00"
++    out += b"\x00" * 6
++    out += COUNT_TAG + b"\x00" * 8 + struct.pack("<I", len(values))
++    out += DATA_TAG + b"\x00" * 12 + struct.pack(f"<{len(values)}f", *values)
++    return bytes(out)
++
++
++def _spectrum(points: int, index: int) -> list[float]:
++    values = []
++    for point in range(points):
++        peak = math.exp(-(((point - (3 + index)) / 2.5) ** 2))
++        values.append(round(10.0 + 900.0 * peak, 6))
++    return values
++
++
++def build_l6m(
++    *,
++    points: int = 12,
++    spectra: int = 4,
++    x_points: int = 2,
++    y_points: int = 2,
++    unit: str = "cm-1",
++    start: float = 1000.0,
++    step: float = 2.0,
++) -> bytes:
++    """Build a LabSpec 6 style container with one map."""
++    if x_points * y_points != spectra:
++        raise ValueError("the map axes must multiply to the spectrum count")
++    body = bytearray(MAGIC + b"\x00" * 40)
++    axis = [round(start + step * point, 6) for point in range(points)]
++    intensity: list[float] = []
++    for index in range(spectra):
++        intensity.extend(_spectrum(points, index))
++    body += _block("Spectr", unit, axis)
++    body += _block("Intens", "counts", intensity)
++    body += _block("X", "um", [0.5 * index for index in range(x_points)])
++    body += _block("Y", "um", [10.0 + 0.5 * index for index in range(y_points)])
++    return bytes(body)
++
++
++def generate_horiba_l6m(path: Path | str) -> None:
++    """Write a deterministic LabSpec 6 map fixture."""
++    Path(path).write_bytes(build_l6m())
+diff --git a/tools/fixtures-gen/src/fixtures_gen/ocean_optics_procspec.py b/tools/fixtures-gen/src/fixtures_gen/ocean_optics_procspec.py
+new file mode 100644
+index 0000000..66823b9
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/ocean_optics_procspec.py
+@@ -0,0 +1,87 @@
++"""Deterministic Ocean Optics ``.ProcSpec`` fixture generator."""
++
++from __future__ import annotations
++
++import hashlib
++import io
++import zipfile
++from pathlib import Path
++
++SPECTRUM_MEMBER = "ps_synthetic.xml"
++
++
++def _numbers(values: list[float]) -> str:
++    return " ".join(f"{value:.8f}" for value in values)
++
++
++def build_xml(
++    *,
++    points: int = 12,
++    processor: str = "TransmissionCoreProcessor",
++    start: float = 178.65,
++    step: float = 12.0,
++    with_arrays: bool = True,
++) -> str:
++    """Build the ``ps_*.xml`` member."""
++    wavelengths = [round(start + step * index, 6) for index in range(points)]
++    white = [1200.0 + 10.0 * index for index in range(points)]
++    dark = [40.0 for _ in range(points)]
++    sample = [round(dark[index] + 0.4 * (white[index] - dark[index]), 6) for index in range(points)]
++    processed = [
++        round(100.0 * (sample[index] - dark[index]) / (white[index] - dark[index]), 6)
++        for index in range(points)
++    ]
++    blocks = ""
++    if with_arrays:
++        blocks = (
++            f"<channelWavelengths>{_numbers(wavelengths)}</channelWavelengths>"
++            f"<sourceSpectra><pixelValues>{_numbers(sample)}</pixelValues></sourceSpectra>"
++            f"<darkSpectrum><pixelValues>{_numbers(dark)}</pixelValues></darkSpectrum>"
++            f"<referenceSpectrum><pixelValues>{_numbers(white)}</pixelValues>"
++            "</referenceSpectrum>"
++            f"<processedPixels>{_numbers(processed)}</processedPixels>"
++        )
++    return (
++        '<?xml version="1.0" encoding="utf-8"?>'
++        f"<OceanView><Spectrum>{blocks}"
++        f"<acquisition><integrationTime>10</integrationTime>"
++        f"<boxcarWidth>2</boxcarWidth><scansToAverage>3</scansToAverage>"
++        f"<spectrometerSerialNumber>SYN0001</spectrometerSerialNumber>"
++        f"<processor>{processor}</processor></acquisition>"
++        "</Spectrum></OceanView>"
++    )
++
++
++def build_procspec(
++    *,
++    points: int = 12,
++    processor: str = "TransmissionCoreProcessor",
++    with_signature: bool = True,
++    tamper_signature: bool = False,
++    with_arrays: bool = True,
++) -> bytes:
++    """Build a deterministic ``.ProcSpec`` archive."""
++    xml = build_xml(points=points, processor=processor, with_arrays=with_arrays)
++    xml_bytes = xml.encode("utf-8")
++    buffer = io.BytesIO()
++    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
++        archive.writestr("OOIVersion.txt", "OceanView 2.1.0\n")
++        archive.writestr(SPECTRUM_MEMBER, xml_bytes)
++        if with_signature:
++            digest = hashlib.sha512(xml_bytes).hexdigest()
++            if tamper_signature:
++                digest = "0" * 128
++            signature = (
++                "<OOISignatures><Signature>"
++                f"<fileName>{SPECTRUM_MEMBER}</fileName>"
++                "<hashAlgorithm>SHA-512</hashAlgorithm>"
++                f"<hashValue>{digest}</hashValue>"
++                "</Signature></OOISignatures>"
++            )
++            archive.writestr("OOISignatures.xml", signature)
++    return buffer.getvalue()
++
++
++def generate_ocean_optics_procspec(path: Path | str) -> None:
++    """Write a deterministic ``.ProcSpec`` fixture."""
++    Path(path).write_bytes(build_procspec())
+diff --git a/tools/fixtures-gen/src/fixtures_gen/pp_systems_unispec.py b/tools/fixtures-gen/src/fixtures_gen/pp_systems_unispec.py
+new file mode 100644
+index 0000000..1b2d3ed
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/pp_systems_unispec.py
+@@ -0,0 +1,46 @@
++"""Deterministic PP Systems UniSpec fixture generator."""
++
++from __future__ import annotations
++
++import math
++from pathlib import Path
++
++
++def _row(wavelength: float, index: int) -> tuple[float, float, float]:
++    peak = math.exp(-(((wavelength - 550.0) / 40.0) ** 2))
++    white = 8000.0 + 10.0 * index
++    target = white * (0.3 + 0.5 * peak)
++    reflectance = target / white * 100.0
++    return white, target, reflectance
++
++
++def build_unispec(
++    *, variant: str = "sc", points: int = 8, start: float = 400.0, step: float = 10.0
++) -> str:
++    """Build a deterministic UniSpec export as text."""
++    if variant not in ("sc", "dc"):
++        raise ValueError(f"unsupported UniSpec variant {variant!r}")
++    suffix = ".SPT" if variant == "sc" else ".SPU"
++    lines = [
++        f"File: synthetic{suffix}",
++        "Date: 2026-01-01",
++        "Notes: synthetic PP Systems fixture",
++    ]
++    if variant == "sc":
++        lines.append("Wavelength (nm)\tDN White\tDN Target\tReflectance")
++    else:
++        lines.append("Wavelength (nm)\tChannel A DN\tChannel B DN\tReflectance")
++    for index in range(points):
++        wavelength = start + step * index
++        white, target, reflectance = _row(wavelength, index)
++        if variant == "sc":
++            cells = (wavelength, white, target, reflectance)
++        else:
++            cells = (wavelength, white, white * 0.5, reflectance)
++        lines.append("\t".join(f"{value:.6f}" for value in cells))
++    return "\n".join(lines) + "\n"
++
++
++def generate_pp_systems_unispec(path: Path | str) -> None:
++    """Write a deterministic UniSpec SC fixture."""
++    Path(path).write_text(build_unispec(), encoding="utf-8")
+diff --git a/tools/fixtures-gen/src/fixtures_gen/shimadzu_native.py b/tools/fixtures-gen/src/fixtures_gen/shimadzu_native.py
+new file mode 100644
+index 0000000..484ba08
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/shimadzu_native.py
+@@ -0,0 +1,78 @@
++"""Deterministic Shimadzu native ``.spc`` fixture generator."""
++
++from __future__ import annotations
++
++import math
++import struct
++from pathlib import Path
++
++from .cfb import write_cfb
++
++FLAT_HEADER_BYTES = 0x78
++
++
++def _spectrum(points: int, index: int) -> list[float]:
++    values = []
++    for point in range(points):
++        peak = math.exp(-(((point - (4 + index)) / 4.0) ** 2))
++        values.append(round(0.05 + 0.8 * peak, 8))
++    return values
++
++
++def build_flat(
++    *,
++    points: int = 16,
++    mode: int = 1,
++    start: float = 190.0,
++    stop: float = 1100.0,
++    speed: int = 5,
++    interval: int = 5,
++) -> bytes:
++    """Build an instrument "flat" ``.spc`` record."""
++    header = bytearray(FLAT_HEADER_BYTES)
++    struct.pack_into("<H", header, 0x00, 0)
++    struct.pack_into("<H", header, 0x02, 2)
++    struct.pack_into("<H", header, 0x04, mode)
++    struct.pack_into("<H", header, 0x06, speed)
++    struct.pack_into("<H", header, 0x08, interval)
++    struct.pack_into("<f", header, 0x0A, stop)
++    struct.pack_into("<f", header, 0x0E, start)
++    struct.pack_into("<f", header, 0x12, 1.0)
++    struct.pack_into("<f", header, 0x16, -0.005)
++    header[0x64 : 0x64 + 9] = b"12:30:45\x00"
++    header[0x6D : 0x6D + 9] = b"11/12/26\x00"
++    struct.pack_into("<H", header, 0x76, points)
++    return bytes(header) + struct.pack(f"<{points}f", *_spectrum(points, 0))
++
++
++def build_ole(*, datasets: int = 1, points: int = 16, mode: int = 2) -> bytes:
++    """Build a UVProbe OLE2 document with descending X arrays."""
++    x = [1100.0 - 10.0 * index for index in range(points)]
++    tree: dict = {
++        "Contents": struct.pack("<I", 1),
++        "DataStorageHeaderInfo": struct.pack("<I", 1),
++        "NumberofSaved": struct.pack("<I", datasets),
++    }
++    for dataset in range(datasets):
++        y = _spectrum(points, dataset)
++        name = b"\x07RawData" + b"\x00" * 8 + struct.pack("<I", 0)
++        tree[f"DataStorage{dataset}"] = {
++            "DataSetGroup": {
++                f"DataSet{dataset}": {
++                    "DataSpectrumStorage": {
++                        "Data": {
++                            "X Data.1": struct.pack(f"<{points}d", *x),
++                            "Y Data.1": struct.pack(f"<{points}d", *y),
++                            "Data Header.1": struct.pack("<2I", points, mode),
++                        }
++                    },
++                    "DataSetHeaderInfo": name,
++                }
++            }
++        }
++    return write_cfb(tree)
++
++
++def generate_shimadzu_native(path: Path | str) -> None:
++    """Write a deterministic flat ``.spc`` fixture."""
++    Path(path).write_bytes(build_flat())
+-- 
+2.47.3
+

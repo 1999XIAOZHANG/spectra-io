@@ -1,0 +1,237 @@
+{
+  "batch": "B",
+  "target_version": "1.0.0",
+  "repository": "spectra-io",
+  "baseline": {
+    "branch": "trae/agent-6eeaf6ed74fedc6b",
+    "commit": "c90d162",
+    "formats_before": 24
+  },
+  "delivery": {
+    "branch": "trae/batch-b",
+    "commit": "505bc02",
+    "patch": "batch-b.patch",
+    "patch_range": "c90d162..HEAD",
+    "pushed": false
+  },
+  "formats": [
+    {
+      "key": "avantes-binary",
+      "plugin": "avantes-binary",
+      "package": "spectra-io-avantes-binary",
+      "module": "spectra_io_avantes_binary",
+      "path": "packages/formats/avantes/binary",
+      "vendor": "Avantes",
+      "extensions": [
+        ".trm",
+        ".abs",
+        ".roh",
+        ".drk",
+        ".ref",
+        ".raw8",
+        ".irr8",
+        ".rwd8",
+        ".abs8",
+        ".trm8",
+        ".rfl8",
+        ".rir8",
+        ".rmn8",
+        ".rmd8"
+      ],
+      "evidence": [
+        "AvaSoft 8 magic AVS82/AVS84",
+        "legacy version_id=70 with polynomial and pixel header"
+      ],
+      "coverage": [
+        "AvaSoft 6/7 processed TRM/ABS (scope+white+dark triples)",
+        "AvaSoft 6/7 raw ROH/DRK/REF",
+        "AvaSoft 8 single and multi subfile containers"
+      ],
+      "docs": "docs/formats/avantes/binary.md",
+      "fixture_generator": "tools/fixtures-gen/src/fixtures_gen/avantes_binary.py",
+      "tests": "packages/formats/avantes/binary/tests/test_avantes_binary.py",
+      "confidence": "reported"
+    },
+    {
+      "key": "foss-winisi",
+      "plugin": "foss-winisi",
+      "package": "spectra-io-foss-winisi",
+      "module": "spectra_io_foss_winisi",
+      "path": "packages/formats/foss/winisi",
+      "vendor": "FOSS",
+      "extensions": [
+        ".nir",
+        ".cal"
+      ],
+      "evidence": [
+        "0x380 byte header",
+        "ISIscan/NIRSystems ASCII marker",
+        "NIRS DS model at 0x82"
+      ],
+      "coverage": [
+        "native .nir spectra",
+        "native .cal spectra with constituent targets",
+        "segment table wavelength axis",
+        "deleted block skipping"
+      ],
+      "docs": "docs/formats/foss/winisi.md",
+      "fixture_generator": "tools/fixtures-gen/src/fixtures_gen/foss_winisi.py",
+      "tests": "packages/formats/foss/winisi/tests/test_winisi.py",
+      "confidence": "reported"
+    },
+    {
+      "key": "foss-nsas-da",
+      "plugin": "foss-nsas-da",
+      "package": "spectra-io-foss-nsas-da",
+      "module": "spectra_io_foss_nsas_da",
+      "path": "packages/formats/foss/nsas-da",
+      "vendor": "FOSS",
+      "extensions": [
+        ".da"
+      ],
+      "companions": [
+        ".cn"
+      ],
+      "evidence": [
+        "geometry driven detection (700/1050/1700/4200 points)",
+        "instrument words 0/5000/6500"
+      ],
+      "coverage": [
+        "four observed .DA geometries",
+        "optional same-basename .CN targets",
+        "record alignment and padding preservation"
+      ],
+      "docs": "docs/formats/foss/nsas-da.md",
+      "fixture_generator": "tools/fixtures-gen/src/fixtures_gen/foss_nsas_da.py",
+      "tests": "packages/formats/foss/nsas-da/tests/test_nsas_da.py",
+      "confidence": "reported"
+    },
+    {
+      "key": "pp-systems-unispec",
+      "plugin": "pp-systems-unispec",
+      "package": "spectra-io-pp-systems-unispec",
+      "module": "spectra_io_pp_systems_unispec",
+      "path": "packages/formats/pp-systems/unispec",
+      "vendor": "PP Systems",
+      "extensions": [
+        ".spt",
+        ".spu"
+      ],
+      "evidence": [
+        "explicit wavelength column",
+        "preamble key/value hints"
+      ],
+      "coverage": [
+        "UniSpec SC .SPT channels",
+        "UniSpec DC .SPU two channels"
+      ],
+      "docs": "docs/formats/pp-systems/unispec.md",
+      "fixture_generator": "tools/fixtures-gen/src/fixtures_gen/pp_systems_unispec.py",
+      "tests": "packages/formats/pp-systems/unispec/tests/test_unispec.py",
+      "confidence": "reported"
+    },
+    {
+      "key": "ocean-optics-procspec",
+      "plugin": "ocean-optics-procspec",
+      "package": "spectra-io-ocean-optics-procspec",
+      "module": "spectra_io_ocean_optics_procspec",
+      "path": "packages/formats/ocean-optics/procspec",
+      "vendor": "Ocean Optics",
+      "extensions": [
+        ".procspec"
+      ],
+      "evidence": [
+        "ZIP container plus OOIVersion.txt / ps_*.xml members (detector, not magic)"
+      ],
+      "coverage": [
+        "channelWavelengths, sourceSpectra, darkSpectrum, referenceSpectrum, processedPixels",
+        "processed type from the core processor name",
+        "SHA-512 signature status"
+      ],
+      "docs": "docs/formats/ocean-optics/procspec.md",
+      "fixture_generator": "tools/fixtures-gen/src/fixtures_gen/ocean_optics_procspec.py",
+      "tests": "packages/formats/ocean-optics/procspec/tests/test_procspec.py",
+      "confidence": "reported"
+    },
+    {
+      "key": "shimadzu-native",
+      "plugin": "shimadzu-native",
+      "package": "spectra-io-shimadzu-native",
+      "module": "spectra_io_shimadzu_native",
+      "path": "packages/formats/shimadzu/native",
+      "vendor": "Shimadzu",
+      "extensions": [
+        ".spc"
+      ],
+      "evidence": [
+        "OLE2 container with .spc suffix",
+        "flat 0x78 byte header structure",
+        "Galactic version byte rejection"
+      ],
+      "coverage": [
+        "UVProbe OLE2 data sets with descending X sorting",
+        "flat instrument records"
+      ],
+      "docs": "docs/formats/shimadzu/native.md",
+      "fixture_generator": "tools/fixtures-gen/src/fixtures_gen/shimadzu_native.py",
+      "tests": "packages/formats/shimadzu/native/tests/test_shimadzu_native.py",
+      "confidence": "reported"
+    },
+    {
+      "key": "horiba-l6m",
+      "plugin": "horiba-l6m",
+      "package": "spectra-io-horiba-l6m",
+      "module": "spectra_io_horiba_l6m",
+      "path": "packages/formats/horiba/l6m",
+      "vendor": "Horiba",
+      "extensions": [
+        ".l6m"
+      ],
+      "evidence": [
+        "LabSpec6 signature",
+        "typm/uni/count/data tag stream"
+      ],
+      "coverage": [
+        "one observed map layout: Spectr axis, Intens matrix, X/Y spatial axes"
+      ],
+      "docs": "docs/formats/horiba/l6m.md",
+      "fixture_generator": "tools/fixtures-gen/src/fixtures_gen/horiba_l6m.py",
+      "tests": "packages/formats/horiba/l6m/tests/test_l6m.py",
+      "confidence": "reported"
+    }
+  ],
+  "shared_files_untouched": [
+    "pyproject.toml",
+    "uv.lock",
+    "docs/formats/README.md",
+    "docs/formats/catalogue.json",
+    "README.md",
+    "docs/provenance.md",
+    "docs/capabilities.md"
+  ],
+  "verification": {
+    "uv_sync_all_packages": "ok (uv.lock updated locally for testing, then reverted; integration must re-lock)",
+    "pytest_new_and_conformance": "159 passed, 3 skipped, 1 failed",
+    "pytest_full_suite": "298 passed, 4 skipped, 1 failed",
+    "known_failure": "tests/conformance/test_registration.py::test_support_matrix_is_generated_from_the_same_set_of_plugins",
+    "known_failure_reason": "docs/formats/README.md is a generated shared artifact this batch is not allowed to edit; regenerate with python tools/support-matrix/generate.py during integration",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "219 files already formatted"
+  },
+  "not_done": [
+    "docs/formats/README.md support matrix not regenerated (integration step)",
+    "docs/formats/catalogue.json and docs/capabilities.md not updated (integration step)",
+    "uv.lock not committed for the new workspace members (integration step)",
+    "real vendor files not used; every reader is validated against synthetic fixtures only"
+  ],
+  "risks": [
+    "All layouts are reported confidence: no file was cross-checked against a real vendor capture.",
+    "Avantes legacy integration time, detector temperature and AvaSoft 8 SPC date offsets are not decoded.",
+    "WinISI record stride is derived from the documented header; files without the trailing index fall back and are flagged in metadata.",
+    "NSAS .DA only accepts the four observed geometries; 3101 point Vision files are rejected on purpose.",
+    "Shimadzu OLE2 detection claims any OLE2 .spc with that suffix; the flat record modes 2/3 stay untyped.",
+    "Horiba .l6m support is a single tag-scan layout; .l6s and other LabSpec 6 layouts are out of scope.",
+    "Ocean Optics only covers the ZIP .ProcSpec archive; the ASCII SpectraSuite/Jaz exports are not part of this plugin.",
+    "New plugins change the detection pool: PP Systems wins over the generic spectral-table reader by priority on .SPT/.SPU content, which is covered by tests but should be re-checked during integration."
+  ]
+}
