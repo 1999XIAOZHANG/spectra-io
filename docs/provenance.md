@@ -105,6 +105,9 @@
 | mzML | `mzML`/`indexedmzML`、`spectrumList`、`MS:1000511/1000514/1000515/1000521/1000523/1000574/1000016`、base64+zlib | reported | HUPO PSI mzML 1.1 公开规范 + 合成样本；仅 MS1 | 2026-12 |
 | Bruker BES3T | `#DESC/#SPL/#DSL` 层、`BSEQ/IKKF/IRFMT`、`XPTS/XMIN/XWID/XUNI`、`.DTA` 裸数组 | reported | DeerLab 公开文档（MIT，仅取格式事实）+ 合成样本；未用真实文件 | 2026-12 |
 | Bruker ESP/WinEPR | `.par` `KEY value` 行、`DOS` → float32 LE 否则 int32 BE、`ANZ/JSS/XPTS/XMIN/XWID` | reported | Waters Varian/ESP 数据表 + spc-parser 格式调查（仅取事实）+ 合成样本 | 2026-12 |
+| Bruker TopSpin | 目录布局 `acqus` + `fid`/`ser` + `pdata/<n>/{procs,1r}` | reported | Bruker TopSpin 公开手册 + nmrglue 文档（BSD-3，仅取事实）+ 合成样本 | 2026-12 |
+| Bruker TopSpin | FID 为 int32 实/虚交错，`TD` 为总点数，时域 `t=i/SW_h` | reported | 同上；`BYTORDA` 0/1 决定大小端 | 2026-12 |
+| Bruker TopSpin | ppm 轴 `step=SW_p/(SI·SF)`、`ppm_i=OFFSET−i·step`，`NC_proc` 为 `2^n` 强度缩放 | reported | Bruker TopSpin Processing 手册 + 社区实现交叉印证 + 合成样本 | 2026-12 |
 
 ## 许可证事实（为什么我们不抄代码）
 
