@@ -146,3 +146,12 @@
 | Cary DSW/BSW | 每个谱块前 256 字节为 ASCII 元数据；数据为 little-endian float32 `(wavelength, absorbance)` 对 | reported | 同上 | 2026-12 |
 | Cary DSW/BSW | 波长 190–1100 nm、步长 0.001–30 nm 的连续游程可定位谱块 | verified | 合成 fixture + 8 对齐扫描实现；包内测试 | 2026-12 |
 | Cary DSW/BSW | 单谱 `.DSW` / 批谱 `.BSW` 的 Signal 拆分与升序归一 | verified | 合成样本测试 | 2026-12 |
+### 1.1.0 XRD 二进制：bruker-brml
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| Bruker BRML | 三种子形态：ZIP + `RawData*.xml`、单 XML + XML 数据容器、单 XML + 二进制数据容器 | reported | Profex 3.11 文件格式表（IUCr J. 2015 同表）；GSAS-II BRML 导入器的 ContentsValidator | 2026-12 |
+| Bruker BRML | ZIP 成员路径 `Experiment0/RawDataN.xml`，每个成员一次扫描 | reported | GSAS-II `G2pwd_BrukerBRML.py` 的成员扫描逻辑 | 2026-12 |
+| Bruker BRML | `DataRoutes/DataRoute/ScanInformation@MeasurementPoints` 指示扫描形态；`Datum` 为逗号分隔列，2-theta 在索引 2、计数在索引 3/4 | reported | 同上 | 2026-12 |
+| Bruker BRML | 无 `MeasurementPoints` 时用 `ScaleAxes/ScaleAxisInfo` 的 Start/Stop/Increment，计数从 `Datum` 索引 3 开始 | reported | 同上 | 2026-12 |
+| Bruker BRML | 二进制容器的 `encoding`/`dtype`/`endian` 自描述契约 | unknown | 公开资料未给字节级规范；本项目合成契约，待真实样本确认 | 2026-12 |
