@@ -12,12 +12,14 @@
 
 | Format | Vendor | Extensions | Read | Write | Evidence | Package |
 |---|---|---|---|---|---|---|
+| agilent-cary | Varian / Agilent | .dsw .bsw | yes | no | synthetic samples (experimental) | `spectra-io-agilent-cary` |
 | agilent-uvprobe | Agilent | .kin | yes | no | - | `spectra-io-agilent-uvprobe` |
 | allotrope-adf | Allotrope Foundation | .adf | yes | no | - | `spectra-io-allotrope-adf` |
 | allotrope-asm | Allotrope Foundation | .asm.json .json | no | yes | - | `spectra-io-allotrope-asm` |
 | asd | ASD | .asd .ASD | yes | no | - | `spectra-io-asd` |
 | avantes-ascii | Avantes | .ttt .trt .tit .tat .irr .txt | yes | no | - | `spectra-io-avantes-ascii` |
 | avantes-binary | Avantes | .trm .abs .roh .drk .ref .raw8 .irr8 .rwd8 .abs8 .trm8 .rfl8 .rir8 .rmn8 .rmd8 | yes | no | - | `spectra-io-avantes-binary` |
+| bruker-brml | Bruker AXS | .brml | yes | no | synthetic samples (experimental) | `spectra-io-bruker-brml` |
 | bruker-dpt | Bruker | .dpt | yes | no | - | `spectra-io-bruker-dpt` |
 | bruker-opus | Bruker | .0 .1 .2 .3 .4 .5 .6 .7 .8 .9 | yes | no | - | `spectra-io-bruker-opus` |
 | buchi-nircal | BUCHI | .nir | yes | no | - | `spectra-io-buchi-nircal` |
@@ -25,6 +27,7 @@
 | scio | Consumer Physics | .csv | yes | no | - | `spectra-io-scio` |
 | digitalsurf | Digital Surf | .sur .pro | yes | no | - | `spectra-io-digitalsurf` |
 | emsa-msa | EMSA / MAS | .msa | yes | no | - | `spectra-io-emsa-msa` |
+| envi-cube | ENVI / ERDAS | .img .lan | yes | no | synthetic samples (experimental) | `spectra-io-envi-cube` |
 | envi-sli | ENVI | .sli | yes | no | - | `spectra-io-envi-sli` |
 | felix-f750 | Felix Instruments / CID Bio-Science | .csv | yes | no | - | `spectra-io-felix-f750` |
 | fgi-hdf5-xml | FGI | .xml | yes | no | - | `spectra-io-fgi-hdf5-xml` |
@@ -74,12 +77,11 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 65 项：已实现 56 项，已收口 5 项，开放 4 项（路线图 3 项，归档 1 项）。
+完整清单见 [catalogue.json](catalogue.json)，共 68 项：已实现 60 项，已收口 5 项，开放 3 项（路线图 2 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
 | P1 | VIAVI MicroNIR | VIAVI Solutions (formerly JDSU) | native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked) | nirs4all-formats docs/formats/viavi-micronir.md |
-| P2 | ERDAS LAN / AVIRIS (Indian Pines) | ERDAS Imagine / AVIRIS (NASA JPL) | `.lan` (+ `.spc`, `.GIS` sidecars) | nirs4all-formats docs/formats/erdas-lan.md |
 | P3 | Unscrambler revision 35 and labelled MAT export investigation | CAMO / The Unscrambler | .mat (export) | nirs4all-formats docs/formats/unscrambler-reverse-engineering.md |
 
 ## 已收口 / 拒绝 / 归档

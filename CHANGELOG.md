@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   说明信号来源；`x`、`y0..yn` 列保持不变。
 - 支持矩阵新增 `Evidence` 列：声明 `experimental=True` 的插件显示
   `synthetic samples (experimental)`（当前为 Horiba L6M、OpenSpecy `.rds`）。
+- 1.1.0 二进制批次 A，三个新插件（全部 numpy + 标准库，全部 `experimental=True`）：
+  `spectra-io-envi-cube`（ENVI `.img`/`.dat` + `.hdr`，BSQ/BIL/BIP，ERDAS LAN）、
+  `spectra-io-bruker-brml`（XRD，ZIP + `RawData*.xml` 三种子形态）、
+  `spectra-io-agilent-cary`（UV-Vis `.DSW/.BSW`）。catalogue 计入 `envi-cube`、
+  `erdas-lan`、`bruker-brml`、`agilent-cary` 四个 key。
 
 ### Changed
 - 格式目录状态收口：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、
@@ -31,6 +36,10 @@ All notable changes to this project are documented here. The format follows
 - ANDI/MS `.nc` 边界：通用 NetCDF detector 对 ANDI 变量名的排除从 `.cdf` 扩展到
   `.nc`，被改名的 ANDI/MS 文件同样走 `KnownButRejectedError`，不再被通用 reader 认领；
   AERONET 与普通 NetCDF 不受影响。
+- ENVI `.dat` 不再抢文本插件：`.dat` 从 `FormatPlugin.extensions` 移除，改为二进制
+  内容探测，两列 `.dat` 仍由 Horiba LabSpec 读取、带表头的仍由 `spectral-table` 读取。
+- ENVI 头接受花括号单值（`interleave = { bsq }`、`data type = {4}`），此前会被当成
+  列表字面量而报「unsupported interleave」。
 
 ## [1.0.0] - 2026-12-19
 

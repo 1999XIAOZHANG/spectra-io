@@ -71,6 +71,10 @@
 | Ocean Optics ProcSpec | .procspec | ✅ | — | ZIP + XML | 合成样本 |
 | Shimadzu UVProbe 原生 | .spc | ✅ | — | OLE2 + flat | 合成样本 |
 | Horiba LabSpec 6 L6M | .l6m | ✅ | — | 单一 map 布局 | 合成样本 |
+| ENVI 立方体 | .img .lan（.dat 按二进制探测） | ✅ | — | BSQ/BIL/BIP，data type 1–5/12，大小端 | 合成样本 |
+| ERDAS LAN | .lan | ✅ | — | HEAD74 + 128 字节头，uint16 BIL | 合成样本 |
+| Bruker BRML | .brml | ✅ | — | ZIP + RawData*.xml / 单 XML 文本 / 单 XML base64 | 合成样本 |
+| Varian/Agilent Cary | .dsw .bsw | ✅ | — | 单谱 / 批谱，递减扫描归一 | 合成样本 |
 
 ## 逐格式明细
 
@@ -444,3 +448,34 @@
 - **读**：LabSpec6 签名；`typm/uni/count/data` 标签流；单一 map 布局
   （`Spectr` 轴、`Intens` 矩阵、X/Y 空间轴）。
 - **不支持**：`.l6s` 及其他 LabSpec 6 布局；仅合成样本。
+
+### ENVI 立方体（`spectra-io-envi-cube`）
+
+- **读**：同名 `.hdr` 的 `samples`/`lines`/`bands`/`data type`/`interleave`/
+  `byte order`/`header offset`/`wavelength`；`interleave = { bsq }` 这类花括号
+  单值与 `data type = {4}` 同样接受；BSQ/BIL/BIP 三种交错，data type 1/2/3/4/5/12，
+  大小端均可；读成单条 3 维 Signal `(row, col, x)`，缺 `wavelength` 时降级为波段索引
+  并在 metadata 标记来源。
+- **嗅探**：`.dat` 不与文本插件抢扩展名，只按二进制内容认领；`.img` 走扩展名，
+  与 Hamamatsu ITEX 重叠时由对方的内容探测器优先。
+- **不支持**：缺 `.hdr` 直接 `FormatError`（不按文件长度猜维度）；复数类型 6/9；
+  `class names`/`map info`/`fwhm` 只保留原始键；大立方体一次性读入内存。
+
+### ERDAS LAN（`spectra-io-envi-cube`）
+
+- **读**：`HEAD74` + 128 字节头（band@8、rows@16、cols@20，小端 u32），uint16 BIL
+  载荷，读成单条 3 维 Signal，band 轴为索引。
+- **不支持**：其他头长度与数据类型；`.spc` 波段中心、`.GIS` 地面真值不自动接入。
+
+### Bruker BRML（`spectra-io-bruker-brml`）
+
+- **读**：ZIP 容器 + `Experiment0/RawData*.xml`；单 XML + `Datum` 文本数据；
+  单 XML + 自描述 base64 `BinaryData`。一个文件多扫描即多条 Signal。
+- **不支持**：二进制数据容器的真实字节布局仍是合成契约；无真实样本，`experimental=True`。
+
+### Varian/Agilent Cary（`spectra-io-agilent-cary`）
+
+- **读**：Pascal 字符串魔数，内容优先于扩展名；单谱 `.DSW` 一条 Signal、批谱 `.BSW`
+  多条；256 字节文本元数据保留为 `cary.*`；递减扫描归一为升序。
+- **不支持**：谱块定位是启发式（8 字节对齐 + 波长/吸光度/步长约束），极端非单调或
+  强噪声文件会明确报错而不是猜；仅合成样本，`experimental=True`。
