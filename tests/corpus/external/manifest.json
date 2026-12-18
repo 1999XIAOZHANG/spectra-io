@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "tier": "external",
+  "note": "只登记不能入库的外部样本：来源、许可、期望 sha256 与署名。载荷文件不得出现在本目录。",
+  "files": []
+}
