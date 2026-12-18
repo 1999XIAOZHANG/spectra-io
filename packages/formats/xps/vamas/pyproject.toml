@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-vamas-xps"
+version = "1.0.0"
+description = "VAMAS ISO 14976 XPS reader for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+vamas_xps = "spectra_io_vamas_xps:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_vamas_xps"]
