@@ -1,13 +1,14 @@
-# MATLAB MAT v5/v7 与 RData
+# MATLAB MAT v5/v7/v7.3 与 RData
 
 ## 状态
 
 - 插件：`spectra-io-matlab`
 - 格式键：`matlab`
 - 扩展名：`.mat`、`.MAT`、`.rdata`、`.RData`、`.rda`
-- 读：MAT v5/v7（含 `miCOMPRESSED`）与 RData 数值数据
+- 读：MAT v5/v7（含 `miCOMPRESSED`）、MAT v7.3（HDF5）与 RData 数值数据
 - 写：不支持
-- 验证：合成样本；MAT v7.3 和真实仪器导出尚未验证
+- 可选依赖：MAT v7.3 需要 `h5py>=3.8`，通过 `spectra-io-matlab[hdf5]` 安装
+- 验证：MAT v5/v7 与 RData 纯合成样本；MAT v7.3 为合成 HDF5 样本
 
 ## MAT v5/v7 布局
 
@@ -33,6 +34,19 @@
 - 不支持：ASCII RData、factor、S4、环境、闭包、外部指针。
 - 只从顶层 pairlist / data.frame 中挑选数值数组；非数值对象忽略。
 
+## MAT v7.3 布局
+
+- MAT v7.3 是 HDF5 文档，没有 `MATLAB 5.0 MAT-file` 头；识别与路由留在本插件，
+  解析在 `mat73.py` 中通过 h5py 完成。
+- detector 要求 HDF5 superblock（offset 0 或 512）**且**后缀为 `.mat`；
+  因此 `.h5` 文件仍归 `spectra-io-hdf5`，`.nc4` 仍归 `spectra-io-netcdf`。
+- 关键约定：
+  - 顶层 dataset 即 MATLAB 变量；`MATLAB_class` 属性记录 MATLAB 类型；
+  - 维度顺序与 MATLAB 相反（MATLAB 列优先、HDF5 行优先），读取后转置还原；
+  - `char`、`cell`、`struct`、`logical`、复数（复合 dtype）等非数值变量跳过并
+    记录到 `mat.skipped_variables`。
+- 变量挑选复用 MAT v5 的启发式（`_select_arrays`），轴与序列规则完全一致。
+
 ## 轴与序列选择
 
 1. 优先找名为 `wavelength`、`wavenumber`、`x`、`axis`、`lambda`、`wn` 的一维数组；
@@ -42,7 +56,9 @@
 
 ## 已知缺口
 
-- MAT v7.3 是 HDF5，本批明确报错并提示未来的 `spectra-io-matlab[hdf5]` extra。
+- MAT v7.3 只做识别与路由：读取委托给 h5py，缺失时抛 `MissingExtraError`
+  （`extra="hdf5"`，`package="h5py"`）。MATLAB 的 `table`、`string`、`datetime`、
+  `categorical` 与复数数组不展开。
 - RData 只覆盖数值向量/矩阵/data.frame；`saveRDS` 的单个对象与 `load()` 的 workspace
   都走同一解析器，但复杂对象不保证。
 - 变量选择是启发式；多变量 MAT 文件可能选错主矩阵，metadata 保留全部变量名供排查。
@@ -55,5 +71,7 @@
 | MAT v5/v7 头、元素标签、`miMATRIX` 布局 | MathWorks 公开的 MAT-File Format 说明 | 文档事实 | verified（合成样本） |
 | `miCOMPRESSED` 使用 zlib | MathWorks 公开说明 | 文档事实 | verified（合成样本） |
 | RData `RDX2/RDX3`、XDR、SEXP 类型码 | R 官方序列化格式说明 | 文档事实 | verified（合成样本） |
+| MAT v7.3 为 HDF5、`MATLAB_class` 属性、维度顺序相反 | MathWorks 公开的 MAT-File Format 说明 | 文档事实 | verified（合成 HDF5 样本） |
+| MAT v7.3 读取实现依赖 | h5py | BSD-3-Clause | — |
 
 未复制任何外部实现代码；测试样本由 `tools/fixtures-gen/src/fixtures_gen/matlab.py` 生成。

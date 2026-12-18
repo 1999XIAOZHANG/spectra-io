@@ -1,4 +1,4 @@
-"""Deterministic MATLAB MAT v5 and RData fixture generators."""
+"""Deterministic MATLAB MAT v5, MAT v7.3 and RData fixture generators."""
 
 from __future__ import annotations
 
@@ -6,6 +6,25 @@ import math
 import struct
 import zlib
 from pathlib import Path
+
+import numpy as np
+from spectra_io import MissingExtraError
+
+HDF5_EXTRA = "hdf5"
+HDF5_DEPENDENCY_PACKAGE = "h5py"
+HDF5_DEPENDENCY_HINT = "install spectra-io-matlab[hdf5] (h5py>=3.8)"
+
+
+def _import_h5py():
+    try:
+        import h5py
+    except ImportError as exc:
+        raise MissingExtraError(
+            f"the matlab MAT v7.3 fixture generator needs h5py; {HDF5_DEPENDENCY_HINT}",
+            package=HDF5_DEPENDENCY_PACKAGE,
+            extra=HDF5_EXTRA,
+        ) from exc
+    return h5py
 
 
 def _spectrum(index: int, points: int) -> list[float]:
@@ -116,6 +135,25 @@ def build_rdata(*, points: int = 8, series: int = 2) -> bytes:
         ]
     )
     return b"RDX2\nX\n" + root
+
+
+def build_mat_v73(path: Path | str, *, points: int = 8, series: int = 2) -> Path:
+    """Write a MAT v7.3 file: HDF5 with the MATLAB dimension order reversed."""
+    h5py = _import_h5py()
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with h5py.File(path, "w") as handle:
+        handle.attrs["MATLAB_platform"] = "synthetic"
+        axis = handle.create_dataset("wavelength", data=np.asarray(_axis(points)))
+        axis.attrs["MATLAB_class"] = "double"
+        rows = np.asarray([_spectrum(index, points) for index in range(series)])
+        spectra = handle.create_dataset("spectra", data=rows)
+        spectra.attrs["MATLAB_class"] = "double"
+        note = handle.create_dataset(
+            "note", data=np.asarray([ord(char) for char in "synthetic"], dtype=np.uint16)
+        )
+        note.attrs["MATLAB_class"] = "char"
+    return path
 
 
 def generate_matlab(path: Path | str) -> None:

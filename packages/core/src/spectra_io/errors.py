@@ -49,5 +49,24 @@ class MissingDependencyError(SpectraIOError):
         self.package = package
 
 
+class MissingExtraError(MissingDependencyError):
+    """A plugin needs an optional extra that is not installed.
+
+    The default installation only requires numpy, so a plugin that reads a
+    container format (HDF5, Parquet, ...) ships the third party library as an
+    extra. The error names both the missing package and the extra to install.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        package: str | None = None,
+        extra: str | None = None,
+    ) -> None:
+        super().__init__(message, package=package)
+        self.extra = extra
+
+
 class PluginError(SpectraIOError):
     """A plugin could not be loaded or is incompatible with the core."""

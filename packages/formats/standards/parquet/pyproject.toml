@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-parquet"
+version = "0.1.0"
+description = "Parquet reader for spectra-io (pyarrow extra)"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=14"]
+
+[project.entry-points."spectra_io.formats"]
+parquet = "spectra_io_parquet:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_parquet"]
