@@ -172,3 +172,8 @@
 | ENVI cube | BSQ/BIL/BIP 三种磁盘顺序与 `(line, sample, band)` 逻辑形状 | verified | 同一条合成立方体三种交错逐元素对拍 | 2026-12 |
 | ENVI cube | `wavelength` 缺失或数量不符时退化为 0..bands-1 | verified | 合成样本 + E6 测试 | 2026-12 |
 | ERDAS LAN | `HEAD74` + 128 字节头；bands@8、rows@16、cols@20 为小端 u32；uint16 BIL | reported | nirs4all-formats 公开格式页 §2.2 + 合成样本测试 | 2026-12 |
+| XRD ASCII | 两列/三列数值表按 `2theta, counts[, esd]` 解析，遇非数值行跳过注释与表头 | reported | 公开导出惯例 + 合成样本；未用真实 `.xy/.xye/.ras/.uxd` | 2026-12 |
+| XRD ASCII | Rigaku `.ras` 的 `*RAS_HEADER_START`/`*RAS_DATA_START` 记录 | reported | Rigaku 导出样本的社区描述 + 合成样本；`.ras` 名下的纯数值表回退为列解析 | 2026-12 |
+| PANalytical XRDML | `<xrdMeasurements>` / `<xrdMeasurement>` / `<scan>` / `<dataPoints>` 与 `<positions axis="2Theta">` / `<intensities>` | reported | PANalytical XML schema 公开描述 + fairmat-readers-xrd（Apache-2.0，仅作行为对拍）+ 合成样本 | 2026-12 |
+| VAMAS / ISO 14976 | `experiment`/`block`/`region` 记录、`REGULAR`/`IRREGULAR`、包含/排除列表、`position/energy` 列 | reported | 社区文档与 CasaXPS 手册的字段描述（ISO 正文未复制）+ pynxtools-xps（Apache-2.0，仅作行为对拍）+ 合成样本 | 2026-12 |
+| VIAVI MicroNIR `.sam` | 长度前缀 + `\x04MNIR` 魔数、125 通道、128 原始像素、首末波长线性插值 | reported | nirs4all-formats 公开格式页的反向工程结论；无真实文件，`experimental=True` | 2026-12 |

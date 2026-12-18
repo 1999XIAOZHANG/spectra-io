@@ -31,6 +31,13 @@ All notable changes to this project are documented here. The format follows
   - `vamas-xps`（`.vms`）：严格状态机读 REGULAR/IRREGULAR，包含/排除列表与按块拆分的谱区；
   - `viavi-micronir-sam`（`.sam`）：吸光度 + 单光束两条 Signal，波长由首末插值。
   四个插件均为合成样本、`experimental=True`；`.sam` 的头部布局为社区逆向结论。
+- 1.1.0 NMR / EPR 与目录型输入：
+  - 核心新增 `ROLE_FID` / `ROLE_TIME_DOMAIN` 常量、`Dataset.fid`、`Dataset.time_domain`
+    与 `select(role=...)`；`to_table()` 的 role 列沿用 1.1.0 已有实现，不重复定义；
+  - `spectra-io-bruker-topspin`（`.d/` 目录）、`spectra-io-agilent-varian-nmr`
+    （`fid` + `procpar` 目录）走 Plugin API v2 目录探测，处理后谱为 `sample`、时域为 `fid`；
+  - `spectra-io-bruker-bes3t`（BES3T `.DSC/.DTA` 与 ESP `.par/.spc` 成对）；`.dsc`
+    不写进 `extensions`，只按内容认领，避免误判热分析。
 
 ### Changed
 - 格式目录状态收口：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、

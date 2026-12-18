@@ -14,14 +14,17 @@
 |---|---|---|---|---|---|---|
 | agilent-cary | Varian / Agilent | .dsw .bsw | yes | no | synthetic samples (experimental) | `spectra-io-agilent-cary` |
 | agilent-uvprobe | Agilent | .kin | yes | no | - | `spectra-io-agilent-uvprobe` |
+| agilent-varian-nmr | Agilent/Varian | .fid | yes | no | synthetic samples (experimental) | `spectra-io-agilent-varian-nmr` |
 | allotrope-adf | Allotrope Foundation | .adf | yes | no | - | `spectra-io-allotrope-adf` |
 | allotrope-asm | Allotrope Foundation | .asm.json .json | no | yes | - | `spectra-io-allotrope-asm` |
 | asd | ASD | .asd .ASD | yes | no | - | `spectra-io-asd` |
 | avantes-ascii | Avantes | .ttt .trt .tit .tat .irr .txt | yes | no | - | `spectra-io-avantes-ascii` |
 | avantes-binary | Avantes | .trm .abs .roh .drk .ref .raw8 .irr8 .rwd8 .abs8 .trm8 .rfl8 .rir8 .rmn8 .rmd8 | yes | no | - | `spectra-io-avantes-binary` |
+| bruker-bes3t | Bruker | .par | yes | no | synthetic samples (experimental) | `spectra-io-bruker-bes3t` |
 | bruker-brml | Bruker AXS | .brml | yes | no | synthetic samples (experimental) | `spectra-io-bruker-brml` |
 | bruker-dpt | Bruker | .dpt | yes | no | - | `spectra-io-bruker-dpt` |
 | bruker-opus | Bruker | .0 .1 .2 .3 .4 .5 .6 .7 .8 .9 | yes | no | - | `spectra-io-bruker-opus` |
+| bruker-topspin | Bruker | .d | yes | no | synthetic samples (experimental) | `spectra-io-bruker-topspin` |
 | buchi-nircal | BUCHI | .nir | yes | no | - | `spectra-io-buchi-nircal` |
 | unscrambler | CAMO / The Unscrambler | .csv | yes | no | - | `spectra-io-unscrambler` |
 | scio | Consumer Physics | .csv | yes | no | - | `spectra-io-scio` |
@@ -71,17 +74,20 @@
 | thermo-omnic | Thermo Fisher | .spa .spg .srs | yes | no | - | `spectra-io-thermo-omnic` |
 | usgs-aref | USGS | .txt .asc | yes | no | - | `spectra-io-usgs-aref` |
 | viavi-micronir-csv | VIAVI Solutions | .csv | yes | no | - | `spectra-io-viavi-micronir-csv` |
+| viavi-micronir-sam | VIAVI Solutions (MicroNIR) | .sam | yes | no | synthetic samples (experimental) | `spectra-io-viavi-micronir-sam` |
+| vamas-xps | VAMAS / ISO 14976 (surface chemical analysis) | .vms | yes | no | synthetic samples (experimental) | `spectra-io-vamas-xps` |
+| xrd-ascii | Bruker AXS / Rigaku / PANalytical (XRD ASCII exports) | .xy .xye .ras .uxd | yes | no | synthetic samples (experimental) | `spectra-io-xrd-ascii` |
+| xrdml | PANalytical (Malvern Panalytical) | .xrdml | yes | no | synthetic samples (experimental) | `spectra-io-xrdml` |
 
 `Evidence` 只在插件声明 `experimental=True` 时标注：这些格式目前只有合成样本覆盖；空白表示未声明 experimental，**不代表**已用真实样本验证。
 
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 68 项：已实现 60 项，已收口 5 项，开放 3 项（路线图 2 项，归档 1 项）。
+完整清单见 [catalogue.json](catalogue.json)，共 74 项：已实现 67 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
-| P1 | VIAVI MicroNIR | VIAVI Solutions (formerly JDSU) | native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked) | nirs4all-formats docs/formats/viavi-micronir.md |
 | P3 | Unscrambler revision 35 and labelled MAT export investigation | CAMO / The Unscrambler | .mat (export) | nirs4all-formats docs/formats/unscrambler-reverse-engineering.md |
 
 ## 已收口 / 拒绝 / 归档

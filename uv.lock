@@ -12,15 +12,18 @@ members = [
     "spectra-io",
     "spectra-io-agilent-cary",
     "spectra-io-agilent-uvprobe",
+    "spectra-io-agilent-varian-nmr",
     "spectra-io-allotrope-adf",
     "spectra-io-allotrope-asm",
     "spectra-io-animl",
     "spectra-io-asd",
     "spectra-io-avantes-ascii",
     "spectra-io-avantes-binary",
+    "spectra-io-bruker-bes3t",
     "spectra-io-bruker-brml",
     "spectra-io-bruker-dpt",
     "spectra-io-bruker-opus",
+    "spectra-io-bruker-topspin",
     "spectra-io-buchi-nircal",
     "spectra-io-cli",
     "spectra-io-csv",
@@ -72,8 +75,12 @@ members = [
     "spectra-io-trivista-tvf",
     "spectra-io-unscrambler",
     "spectra-io-usgs-aref",
+    "spectra-io-vamas-xps",
     "spectra-io-viavi-micronir-csv",
+    "spectra-io-viavi-micronir-sam",
     "spectra-io-workspace",
+    "spectra-io-xrd-ascii",
+    "spectra-io-xrdml",
 ]
 
 [[package]]
@@ -574,6 +581,22 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-agilent-varian-nmr"
+version = "1.1.0"
+source = { editable = "packages/formats/agilent/varian-nmr" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
 name = "spectra-io-allotrope-adf"
 version = "1.0.0"
 source = { editable = "packages/formats/allotrope/adf" }
@@ -677,6 +700,22 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-bruker-bes3t"
+version = "1.1.0"
+source = { editable = "packages/formats/bruker/bes3t" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
 name = "spectra-io-bruker-brml"
 version = "1.1.0"
 source = { editable = "packages/formats/bruker/brml" }
@@ -712,6 +751,22 @@ requires-dist = [
 name = "spectra-io-bruker-opus"
 version = "1.0.0"
 source = { editable = "packages/formats/bruker/opus" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-bruker-topspin"
+version = "1.1.0"
+source = { editable = "packages/formats/bruker/topspin" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
@@ -1576,9 +1631,41 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-vamas-xps"
+version = "1.0.0"
+source = { editable = "packages/formats/xps/vamas" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
 name = "spectra-io-viavi-micronir-csv"
 version = "1.0.0"
 source = { editable = "packages/formats/viavi/micronir-csv" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-viavi-micronir-sam"
+version = "1.0.0"
+source = { editable = "packages/formats/viavi/micronir-sam" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
@@ -1607,6 +1694,38 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.24" },
     { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = ">=0.6" },
+]
+
+[[package]]
+name = "spectra-io-xrd-ascii"
+version = "1.0.0"
+source = { editable = "packages/formats/xrd/ascii" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-xrdml"
+version = "1.0.0"
+source = { editable = "packages/formats/xrd/xrdml" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
 ]
 
 [[package]]

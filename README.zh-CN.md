@@ -112,8 +112,10 @@ spectra-io convert sample.spc sample.jdx
 | **FT-IR** | 透射、ATR、动力学与仪器导出 | Bruker OPUS / DPT、Thermo OMNIC 与 GRAMS SPC、PerkinElmer Spectrum、JASCO JWS |
 | **Raman** | 色散与 FT-Raman、mapping、仪器导出 | Renishaw WDF、Horiba LabSpec / L6M、Princeton TriVista TVF、Raman Open Database |
 | **UV-Vis** | 分光光度计动力学、二极管阵列与二进制导出、太阳光度计 | Agilent UV-Probe、Varian/Agilent Cary DSW/BSW、Shimadzu UVProbe、Ocean Optics、Avantes、Solar Light |
-| **NIR** | 台式与手持 NIR、定标包、地物光谱 | BUCHI NIRCal、FOSS WinISI / NSAS、ASD FieldSpec、VIAVI MicroNIR CSV、Si-Ware NeoSpectra CSV、Metrohm Vision CSV |
-| **XRD** | 衍射仪导出的粉末图谱 | Bruker BRML |
+| **NIR** | 台式与手持 NIR、定标包、地物光谱 | BUCHI NIRCal、FOSS WinISI / NSAS、ASD FieldSpec、VIAVI MicroNIR `.sam` / CSV、Si-Ware NeoSpectra CSV、Metrohm Vision CSV |
+| **XRD** | 衍射仪导出的粉末图谱 | Bruker BRML、PANalytical `.xrdml`、ASCII 导出（`.xy`、`.xye`、`.ras`、`.uxd`） |
+| **XPS** | 表面分析 | VAMAS / ISO 14976（`.vms`） |
+| **NMR 与 EPR** | 时域与处理后谱，含目录型数据集 | Bruker TopSpin（`.d/`）、Agilent/Varian（`fid` + `procpar`）、Bruker BES3T / ESP |
 | **成像** | 高光谱立方体与整景，读成单条 3 维信号 | ENVI 立方体（`.img`/`.dat` + `.hdr`）、ERDAS LAN |
 | **质谱** | 开放质谱数据 | mzML（MS1）；ANDI/MS 已识别但拒绝 |
 | **容器与通用标准** | 科学容器、开放标准、表格兜底 | MATLAB MAT / RData、HDF5、NetCDF、Parquet、Excel、CSV/TSV、JCAMP-DX、AnIML、Allotrope ASM |

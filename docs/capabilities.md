@@ -75,6 +75,13 @@
 | ERDAS LAN | .lan | ✅ | — | HEAD74 + 128 字节头，uint16 BIL | 合成样本 |
 | Bruker BRML | .brml | ✅ | — | ZIP + RawData*.xml / 单 XML 文本 / 单 XML base64 | 合成样本 |
 | Varian/Agilent Cary | .dsw .bsw | ✅ | — | 单谱 / 批谱，递减扫描归一 | 合成样本 |
+| XRD ASCII | .xy .xye .ras .uxd | ✅ | — | 两列/三列、Rigaku`.ras` 双块、DIFFRAC `.uxd` | 合成样本 |
+| PANalytical XRDML | .xrdml | ✅ | — | 命名空间剥离，多扫描多 Signal | 合成样本 |
+| VAMAS / ISO 14976 | .vms | ✅ | — | REGULAR / IRREGULAR，包含/排除列表，按块拆区 | 合成样本 |
+| Bruker BES3T / ESP | .par（`.DSC` 按内容） | ✅ | — | `.DSC`+`.DTA`、`.par`+`.spc` 成对 | 合成样本 |
+| Bruker TopSpin | `.d/` 目录 | ✅ | — | acqus/procs，处理后谱 + `fid` | 合成样本 |
+| Agilent/Varian NMR | `.fid/` 目录 | ✅ | — | `fid` + `procpar`，浮点/int32/int16 | 合成样本 |
+| VIAVI MicroNIR `.sam` | .sam | ✅ | — | 125 通道 absorbance + 128 原生像素 | 合成样本 + header 反向工程 |
 
 ## 逐格式明细
 
@@ -479,3 +486,50 @@
   多条；256 字节文本元数据保留为 `cary.*`；递减扫描归一为升序。
 - **不支持**：谱块定位是启发式（8 字节对齐 + 波长/吸光度/步长约束），极端非单调或
   强噪声文件会明确报错而不是猜；仅合成样本，`experimental=True`。
+### XRD ASCII（`spectra-io-xrd-ascii`）
+
+- **读**：`.xy` / `.xye` / `.ras` / `.uxd` 的数值角度-强度表；三列时第三列为 esd；
+  Rigaku `.ras` 的 `*RAS_HEADER_*` / `*RAS_DATA_*` 记录与双数据块；Bruker `.uxd` 的
+  `_` 头记录。内容探测先于扩展名，但只在这四个扩展名内竞争，不抢 `.csv`/`.txt`。
+- **不支持**：非数值表、少于阈值行数的碎片文件（明确 `FormatError`）；仅合成样本。
+
+### PANalytical XRDML（`spectra-io-xrdml`）
+
+- **读**：`xrdMeasurements`/`xrdMeasurement`/`scan`/`dataPoints` 结构，剥离命名空间；
+  `positions axis="2Theta"` 与 `intensities` 逐点配对；多扫描各出一条 Signal。
+- **不支持**：只有 `2Theta` 以外的轴（如 Q）时按声明轴读但不做单位换算；仅合成样本。
+
+### VAMAS / ISO 14976（`spectra-io-vamas-xps`）
+
+- **读**：`experiment`/`block`/`region` 记录；`REGULAR`（起点+步长）与 `IRREGULAR`
+  （逐点）两种采样；包含/排除列表；按 block 拆成多个区域信号，`position` 与
+  `energy` 列都保留。
+- **不支持**：ISO 正文未复制，字段置信度标 `reported`；仅合成样本。
+
+### Bruker BES3T / ESP（`spectra-io-bruker-bes3t`）
+
+- **读**：BES3T `.DSC`（`#DESC` + `IKKF`）配 `.DTA`，`BSEQ/IRFMT/XPTS/XMIN/XWID/XUNI`；
+  ESP `.par` 配 `.spc`，`DOS` 决定 float32 小端、否则 int32 大端；同目录成对文件自动配对。
+- **嗅探**：`.dsc` 不写进 `extensions`，只按内容认领，避免误判热分析；`.spc` 不认领，
+  留给 GRAMS / Shimadzu。仅合成样本，`experimental=True`。
+
+### Bruker TopSpin（`spectra-io-bruker-topspin`）
+
+- **读**：`.d/` 目录，要求 `acqus`（以 `##` 开头）与 `fid`/`ser`；`pdata/<n>/1r` +
+  `procs` 的处理后谱作为 `sample`（ppm 轴），时域 FID 作为 `fid` role（轴单位 `s`）；
+  `BYTORDA` 决定大小端，`NC_proc` 为 `2^n` 强度缩放。
+- **不支持**：2D/3D 处理谱与 `ser` 的完整重建；仅合成样本，`experimental=True`。
+
+### Agilent/Varian NMR（`spectra-io-agilent-varian-nmr`）
+
+- **读**：`fid` + `procpar` 目录；`VDataFileHead` 32 字节 + `VDataBlockHead` 28 字节；
+  `status` 位区分 float32 / int32 / int16 与 Motorola 字节序；输出 `fid` role，轴 `s`。
+- **不支持**：`procpar` 中相位/窗函数不参与处理；仅合成样本，`experimental=True`。
+
+### VIAVI MicroNIR `.sam`（`spectra-io-viavi-micronir-sam`）
+
+- **读**：长度前缀 + `\x04MNIR` 容器；`absorbance`（125 校准通道）与
+  `raw_single_beam`（128 原始像素）两条 Signal；波长由首末波长线性插值，metadata 标
+  `wavelength_source="interpolated_from_endpoints"`。
+- **不支持**：`.pri` 工程文件仍 blocked；头部布局来自社区反向工程，`experimental=True`，
+  文档不宣称「已验证」。

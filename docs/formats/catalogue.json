@@ -3,11 +3,11 @@
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
-    "total": 68,
-    "implemented": 60,
-    "planned": 1,
+    "total": 74,
+    "implemented": 67,
+    "planned": 0,
     "closed": 5,
-    "open": 3,
+    "open": 2,
     "rejected": 2,
     "covered": 3,
     "research": 1,
@@ -27,16 +27,16 @@
       "notes": "已按设计完成：FormatRejection 抛 KnownButRejectedError，并提示导出 TXT/CSV。"
     },
     {
-      "key": "viavi-micronir",
+      "key": "viavi-micronir-sam",
       "name": "VIAVI MicroNIR",
       "vendor": "VIAVI Solutions (formerly JDSU)",
       "extensions": "native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked)",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-viavi-micronir-sam",
       "priority": "P1",
       "reference_doc": "nirs4all-formats docs/formats/viavi-micronir.md",
-      "notes": "CSV 已由 viavi-micronir-csv 覆盖；仅 native .sam 是 1.1.0 真缺口，.pri 仍 blocked。"
+      "notes": "合成样本 / header 反向工程；absorbance（125）+ raw_single_beam（128）两条 Signal；无真实样本，experimental=True；`.pri` 仍 blocked。"
     },
     {
       "key": "usgs-speclib",
@@ -795,6 +795,75 @@
       "priority": "P1",
       "reference_doc": "parseuv (BSD-3) as isolated oracle only",
       "notes": "1.1.0 新增，UV-Vis 二进制。Pascal 字符串魔数，内容优先于扩展名；单谱 .DSW / 批谱 .BSW；递减扫描归一为升序。谱块定位为启发式，仅合成样本，experimental。"
+    },
+    {
+      "key": "bruker-bes3t",
+      "name": "Bruker BES3T / ESP (EPR)",
+      "vendor": "Bruker",
+      "extensions": "`.par` (ESP parameters); BES3T `.DSC` descriptor by content",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-bruker-bes3t",
+      "priority": "P1",
+      "reference_doc": "BES3T public description; DeerLab (MIT) as behaviour oracle",
+      "notes": "EPR 成对文件：`.DSC`+`.DTA` 与 ESP `.par`+`.spc`。`.dsc` 不写进 extensions，靠 `#DESC`+`IKKF` 内容识别，避免误判热分析；`.spc` 不认领以免抢 GRAMS/Shimadzu。仅合成样本，experimental。"
+    },
+    {
+      "key": "bruker-topspin",
+      "name": "Bruker TopSpin NMR (`.d/`)",
+      "vendor": "Bruker",
+      "extensions": "`.d` directory (`acqus`, `procpar`/`procs`, `fid`/`ser`)",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-bruker-topspin",
+      "priority": "P0",
+      "reference_doc": "TopSpin data layout (public); nmrglue (BSD-3) as behaviour oracle",
+      "notes": "首个目录型插件：处理后谱为 `sample`，FID 为 `fid` role（轴单位 s）。目录嗅探要求 acqus + fid/ser 且 acqus 以 ## 开头。仅合成样本，experimental。"
+    },
+    {
+      "key": "agilent-varian-nmr",
+      "name": "Agilent/Varian NMR (`fid` + `procpar`)",
+      "vendor": "Agilent / Varian",
+      "extensions": "`.fid` directory (`fid`, `procpar`)",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-agilent-varian-nmr",
+      "priority": "P1",
+      "reference_doc": "Varian VNMR data layout (public); nmrglue (BSD-3) as behaviour oracle",
+      "notes": "目录型：procpar 首键命中 VNMR 标记才认领；FID 用 `fid` role，处理谱为 `sample`。仅合成样本，experimental。"
+    },
+    {
+      "key": "xrd-ascii",
+      "name": "XRD ASCII Exports (.xy/.xye/.ras/.uxd)",
+      "vendor": "Bruker AXS / Rigaku / PANalytical",
+      "extensions": "`.xy`, `.xye`, `.ras`, `.uxd`",
+      "our_status": "implemented",
+      "our_package": "spectra-io-xrd-ascii",
+      "priority": "P1",
+      "reference_doc": "docs/formats/xrd/ascii.md",
+      "notes": "合成样本；内容探测 + 结构判定，不抢 .csv/.txt 与 spectral-table；仅合成样本，experimental=True。"
+    },
+    {
+      "key": "xrdml",
+      "name": "PANalytical XRDML",
+      "vendor": "PANalytical (Malvern Panalytical)",
+      "extensions": "`.xrdml`",
+      "our_status": "implemented",
+      "our_package": "spectra-io-xrdml",
+      "priority": "P1",
+      "reference_doc": "docs/formats/xrd/xrdml.md",
+      "notes": "合成样本；命名空间剥离 + 多扫描各出一条 Signal；仅合成样本，experimental=True。"
+    },
+    {
+      "key": "vamas-xps",
+      "name": "VAMAS / ISO 14976 (XPS)",
+      "vendor": "VAMAS / ISO 14976",
+      "extensions": "`.vms`",
+      "our_status": "implemented",
+      "our_package": "spectra-io-vamas-xps",
+      "priority": "P1",
+      "reference_doc": "docs/formats/xps/vamas.md",
+      "notes": "合成样本；REGULAR/IRREGULAR + 包含/排除列表 + 按块区域拆分；ISO 正文未复制，置信度 reported，experimental=True。"
     }
   ]
 }
