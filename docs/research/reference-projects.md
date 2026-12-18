@@ -85,8 +85,9 @@
 ## 格式覆盖对比
 
 我们在格式**数量**上不是最多的（nirs4all-formats 有 56 个含已验证变体的格式，
-我们是 8 个），但在**单格式深度、插件化架构、许可与零第三方依赖**上领先。
-完整对比与补齐路线见 [format-coverage-comparison.md](format-coverage-comparison.md)。
+我们当前实现 20 个），但在**单格式深度、插件化架构、许可与零第三方依赖**上领先。
+完整覆盖对比见 [支持矩阵](../formats/README.md)，逐格式能力见
+[能力清单](../capabilities.md)。
 
 ## 许可红线
 

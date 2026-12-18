@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-spectral-evolution-sed"
-version = "0.0.1"
+version = "0.1.0"
 description = "Spectral Evolution .sed reader for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }

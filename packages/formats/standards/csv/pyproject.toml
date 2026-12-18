@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-csv"
-version = "0.0.1"
+version = "0.1.0"
 description = "CSV/TSV table reader and writer for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }

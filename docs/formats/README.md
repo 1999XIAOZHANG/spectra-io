@@ -52,7 +52,7 @@
 | P1 | Foss / WinISI | Foss (NIRSystems) | native `.cal`, `.nir`; `.txt`, `.csv` (exports); legacy `.DA` through the separate NSAS reader; `.eqa` unsampled | nirs4all-formats docs/formats/foss-winisi.md |
 | P1 | Metrohm Vision / Vision Air | Metrohm | `.csv` (export); native project database (blocked) | nirs4all-formats docs/formats/metrohm-vision.md |
 | P1 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | nirs4all-formats docs/formats/ocean-optics.md |
-| P1 | OpenSpecy Raman / (FT)IR `.rds` | OpenSpecy (R) | **Extensions:** `.rds` | **Feature flag:** `fmt-openspecy` | `.rds` | **Feature flag:** `fmt-openspecy` | nirs4all-formats docs/formats/openspecy.md |
+| P1 | OpenSpecy Raman / (FT)IR .rds | OpenSpecy (R) | .rds | nirs4all-formats docs/formats/openspecy.md |
 | P1 | PP Systems UniSpec SC / DC | PP Systems | `.SPT` (UniSpec SC), `.SPU` (UniSpec DC) | nirs4all-formats docs/formats/pp-systems-unispec.md |
 | P1 | Princeton TriVista TVF | Princeton Instruments | `.tvf` | nirs4all-formats docs/formats/trivista-tvf.md |
 | P1 | SVC / GER SIG | Spectra Vista (SVC) / GER | `.sig` | nirs4all-formats docs/formats/svc-ger-sig.md |

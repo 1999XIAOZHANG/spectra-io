@@ -6,7 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-18
+
 ### Added
+- 数据接口 v2：新增 §Signal§（§dims§ / §coords§ / §role§ / §name§ / §axis_dim§），
+  §Dataset§ 可承载多条信号（样品谱、背景谱、干涉图）与多维坐标（高光谱立方体）；
+  §select§ / §mean§ / §to_table§ 支持按名称、role 或索引选择信号。
+- 检测层：§Probe§（容器/魔数事实）与 §Detection§（格式判定）分离，新增
+  §PRIORITY_*§ 语义与 §AmbiguousFormatError§，容器魔数不再被当成格式魔数。
+- 注册契约：新增 §tests/conformance/test_registration.py§，强制 entry point、
+  生成器、支持矩阵与插件集一致；残缺注册会让 CI 直接失败。
+- Thermo OMNIC §.spa§：目录 key 102/103 的样品/背景干涉图作为额外 §Signal§ 暴露。
 - 核心：§Dataset§ 模型、插件注册表（entry points）、格式嗅探（魔数支持带偏移）、
   §read_dataset§ / §write_dataset§ / §convert§ / §list_formats§。
 - 核心：§Dataset§ 数据操作 —— §to_table§、§to_dataframe§、§select§、§mean§、§normalized§。
@@ -42,9 +52,25 @@ All notable changes to this project are documented here. The format follows
 - 核心新增通用轴优先表格解析（`spectra_io.table`），多个厂商插件共用。
 - 文档：架构说明、每格式字节级规格、格式知识溯源表、参考实现调研报告。
 
+### Changed
+- 检测层与插件注册重构：插件包目录成为单一注册源，根 §pyproject.toml§ 不再逐插件
+  维护 §tool.uv.sources§ / §pythonpath§；§GENERATORS§ 改为按命名约定自动发现，
+  §tests/conftest.py§ 扫描全部包源码。
+- §FormatPlugin§ 的 §priority§ 在所有插件中显式赋值；内容证据同分时不再按字母序
+  决胜，纯扩展名同分仍由 priority 兜底。
+- OMNIC §.spg§ / §.srs§ 已补入插件扩展名与文件签名，支持矩阵与文档同步。
+
+### Fixed
+- 修复 Agilent §.kin§ 被 §jasco-jws§ 抢走：OLE2 容器只作为 §container§，不再写成
+  JASCO 的格式魔数；合法 §.kin§ 不再报 “the .jws file has no DataInfo stream”。
+- 修复 Horiba/USGS 风格 §.txt§ 被 §avantes-ascii§ 抢占：弱探测器降级，同分场景由
+  priority 决定。
+- 修复 OMNIC §.spg§ / §.srs§ 扩展名缺失，以及 Agilent 生成器未注册导致 CI 仍全绿的问题。
+
 ### Docs
 - 格式目录 §docs/formats/catalogue.json§ 与支持矩阵对齐：ISO 22029 的 §.msa§ 已由
   §spectra-io-emsa-msa§ 实现，计数改为 20 已实现 / 36 待实现。
+- 数据模型文档升级为 Signal/Dataset 双层结构；补充兼容层、多维坐标与多信号选择说明。
 
 ### Notes
 - 所有测试样本都是**合成**的，仓库不包含任何厂商原始文件。

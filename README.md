@@ -4,7 +4,7 @@
 
 一个 API 读懂各仪器厂商的私有二进制格式，读出来都是同一个 `Dataset` 对象。
 
-> 状态：**pre-alpha (0.0.x)**，API 未冻结。
+> 状态：**v0.1.0**，数据接口与插件契约已稳定，API 仍可能小幅演进。
 >
 > 仓库：<https://github.com/1999XIAOZHANG/spectra-io>（MIT）。
 
@@ -88,14 +88,22 @@ spectra-io/
 ├─ packages/
 │  ├─ core/                      → spectra-io            模型/注册表/嗅探/API
 │  ├─ cli/                       → spectra-io-cli        命令行
-│  └─ formats/                   厂商 → 格式（源码树主结构）
-│     ├─ standards/jcamp-dx/
-│     ├─ bruker/opus/
-│     ├─ thermo/grams/
-│     ├─ thermo/omnic/
+│  └─ formats/                   厂商 → 格式（20 个独立插件）
+│     ├─ standards/{csv,jcamp-dx,npy,spectral-table}/
+│     ├─ bruker/{opus,dpt}/
+│     ├─ thermo/{grams,omnic}/
 │     ├─ perkinelmer/sp/
 │     ├─ jasco/jws/
-│     └─ renishaw/wdf/
+│     ├─ renishaw/wdf/
+│     ├─ agilent/uvprobe/
+│     ├─ shimadzu/uvprobe/
+│     ├─ horiba/labspec/
+│     ├─ avantes/ascii/
+│     ├─ spectral-evolution/sed/
+│     ├─ consumer-physics/scio/
+│     ├─ emsa/msa/
+│     ├─ envi/sli/
+│     └─ usgs/aref/
 ├─ packages/bundles/thermo/       → spectra-io-thermo    厂商合集（无代码）
 ├─ tools/                        → fixtures-gen / new-plugin / support-matrix
 ├─ tests/                        → conformance 跨插件一致性
@@ -124,7 +132,7 @@ uv run spectra-io formats
 
 **运行时只依赖 numpy**（核心与全部插件），没有其它第三方包。
 连 OLE2 复合文档（JASCO .jws 用）都是我们自己实现的，见
-§packages/formats/jasco/jws/src/spectra_io_jasco_jws/ole.py§。
+§packages/core/src/spectra_io/ole.py§。
 
 这样整个库可以直接嵌进闭源商业工具，供应链也小到可以逐行审。
 这条约束由 §tests/conformance/test_plugin_contract.py§ 里的测试守着：

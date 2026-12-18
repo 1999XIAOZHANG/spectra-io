@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "spectra-io-renishaw-wdf"
 description = "Renishaw WDF reader for spectra-io"
-version = "0.0.1"
+version = "0.1.0"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "spectra-io contributors" }]

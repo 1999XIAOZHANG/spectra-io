@@ -11,7 +11,6 @@
 | [formats/](formats/) | 每种格式的字节级规格与置信度 |
 | [provenance.md](provenance.md) | 每条格式断言的来源与置信度 |
 | [research/reference-projects.md](research/reference-projects.md) | 参考实现的调研与许可红线 |
-| [research/format-coverage-comparison.md](research/format-coverage-comparison.md) | 我们与 nirs4all / spectrochempy 的覆盖对比 |
 | [contributing/adding-a-format.md](contributing/adding-a-format.md) | 怎么写一个新格式插件 |
 | [contributing/independent-implementation.md](contributing/independent-implementation.md) | 独立实现原则：什么可参考、什么必须自己写 |
 | [contributing/fixtures-policy.md](contributing/fixtures-policy.md) | 测试样本的合规政策 |
