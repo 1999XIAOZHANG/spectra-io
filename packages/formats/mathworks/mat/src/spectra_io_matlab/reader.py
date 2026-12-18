@@ -37,18 +37,16 @@ from .constants import (
     R_VECSXP,
     RDATA_SIGNATURES,
 )
+from .mat73 import read_mat_v73
 
 
 def read_matlab(path: Path | str) -> Dataset:
-    """Read a MAT v5/v7 or RData file into a Dataset."""
+    """Read a MAT v5/v7, MAT v7.3 or RData file into a Dataset."""
     path = Path(path)
     buffer = path.read_bytes()
     if buffer.startswith(HDF5_SIGNATURE):
-        raise FormatError(
-            "MAT v7.3 is HDF5 and is not supported by this batch; "
-            "install the future spectra-io-matlab[hdf5] extra",
-            format_name="matlab",
-        )
+        # MAT v7.3 is HDF5; identification stays here, parsing lives in mat73.
+        return read_mat_v73(path)
     if buffer.startswith(GZIP_SIGNATURE) or buffer.startswith(RDATA_SIGNATURES):
         return _read_rdata(buffer, source_path=str(path))
     if not buffer.startswith(MAT_SIGNATURE):

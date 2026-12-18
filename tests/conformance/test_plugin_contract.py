@@ -43,12 +43,20 @@ def _read_or_skip(path, registry):
         pytest.skip(str(exc))
 
 
+def _generate_or_skip(format_key, path):
+    """A fixture for a container format needs the same extra the reader needs."""
+    try:
+        generate(format_key, path)
+    except MissingDependencyError as exc:
+        pytest.skip(str(exc))
+
+
 @pytest.mark.parametrize("format_key", FORMAT_KEYS)
 def test_reader_returns_a_valid_dataset(format_key, tmp_path):
     registry = _registry()
     plugin = registry.get(format_key)
     path = tmp_path / ("sample" + plugin.extensions[0])
-    generate(format_key, path)
+    _generate_or_skip(format_key, path)
 
     dataset = _read_or_skip(path, registry)
 
@@ -68,7 +76,7 @@ def test_every_format_survives_the_table_format(format_key, tmp_path):
     registry = _registry()
     plugin = registry.get(format_key)
     path = tmp_path / ("sample" + plugin.extensions[0])
-    generate(format_key, path)
+    _generate_or_skip(format_key, path)
 
     dataset = _read_or_skip(path, registry)
 
@@ -85,7 +93,7 @@ def test_reading_is_deterministic(format_key, tmp_path):
     registry = _registry()
     plugin = registry.get(format_key)
     path = tmp_path / ("sample" + plugin.extensions[0])
-    generate(format_key, path)
+    _generate_or_skip(format_key, path)
 
     first = _read_or_skip(path, registry)
     second = _read_or_skip(path, registry)
