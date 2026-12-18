@@ -136,3 +136,13 @@
 1. 把对应行改成 `verified`，补上来源与日期；
 2. 在对应插件的 `tests/` 里加一条断言具体数值的测试；
 3. 在格式文档里记录这次确认。
+
+### 1.1.0 UV-Vis 二进制：agilent-cary
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| Cary DSW/BSW | 偏移 0 为 Pascal 字符串：长度 `0x11` + `Varian UV-VIS-NIR` | reported | parseuv 公开 README「Varian / Agilent Cary Binary Format」章节 | 2026-12 |
+| Cary DSW/BSW | 全局头 `0x5D` 终止波长、`0x61` 起始波长（float32 LE）、`0x6D` 点数（int32 LE） | reported | parseuv README + `parser.py` 的 `_parse_header` 行为 | 2026-12 |
+| Cary DSW/BSW | 每个谱块前 256 字节为 ASCII 元数据；数据为 little-endian float32 `(wavelength, absorbance)` 对 | reported | 同上 | 2026-12 |
+| Cary DSW/BSW | 波长 190–1100 nm、步长 0.001–30 nm 的连续游程可定位谱块 | verified | 合成 fixture + 8 对齐扫描实现；包内测试 | 2026-12 |
+| Cary DSW/BSW | 单谱 `.DSW` / 批谱 `.BSW` 的 Signal 拆分与升序归一 | verified | 合成样本测试 | 2026-12 |

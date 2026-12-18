@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-agilent-cary"
+version = "1.1.0"
+description = "Varian/Agilent Cary .DSW and .BSW UV-Vis reader for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+agilent_cary = "spectra_io_agilent_cary:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_agilent_cary"]
