@@ -113,7 +113,7 @@ spectra-io convert sample.spc sample.jdx
 | **Raman** | 色散与 FT-Raman、mapping、仪器导出 | Renishaw WDF、Horiba LabSpec / L6M、Princeton TriVista TVF、Raman Open Database |
 | **UV-Vis** | 分光光度计动力学、二极管阵列导出、太阳光度计 | Agilent UV-Probe、Shimadzu UVProbe、Ocean Optics、Avantes、Solar Light |
 | **NIR** | 台式与手持 NIR、定标包、地物光谱 | BUCHI NIRCal、FOSS WinISI / NSAS、ASD FieldSpec、VIAVI MicroNIR CSV、Si-Ware NeoSpectra CSV、Metrohm Vision CSV |
-| **质谱** | 开放质谱数据 | mzML（MS1）；ANDI/MS 在路线图中 |
+| **质谱** | 开放质谱数据 | mzML（MS1）；ANDI/MS 已识别但拒绝 |
 | **容器与通用标准** | 科学容器、开放标准、表格兜底 | MATLAB MAT / RData、HDF5、NetCDF、Parquet、Excel、CSV/TSV、JCAMP-DX、AnIML、Allotrope ASM |
 
 这是一张地图，不是完整清单；精确盘点以支持矩阵为准。

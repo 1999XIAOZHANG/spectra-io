@@ -72,16 +72,23 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 56 项。
+完整清单见 [catalogue.json](catalogue.json)，共 65 项：已实现 56 项，已收口 5 项，开放 4 项（路线图 3 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
-| P1 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | nirs4all-formats docs/formats/ocean-optics.md |
 | P1 | VIAVI MicroNIR | VIAVI Solutions (formerly JDSU) | native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked) | nirs4all-formats docs/formats/viavi-micronir.md |
-| P1 | WiTec WIP / WID | WiTec | `.wip`, `.wid` | nirs4all-formats docs/formats/witec-wip.md |
 | P2 | ERDAS LAN / AVIRIS (Indian Pines) | ERDAS Imagine / AVIRIS (NASA JPL) | `.lan` (+ `.spc`, `.GIS` sidecars) | nirs4all-formats docs/formats/erdas-lan.md |
-| P2 | Sun Photometer Text Exports | Solar Light / YES Inc. | `.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`) | nirs4all-formats docs/formats/sun-photometers.md |
-| P3 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | nirs4all-formats docs/formats/andi-ms.md |
-| P3 | NSAS binary research, 2026-11-18 | FOSS NIRSystems | binary | nirs4all-formats docs/formats/foss-nsas-binary-research.md |
-| P3 | Rapitec / NSAS calibration workflow | FOSS NIRSystems | .DA .CN | nirs4all-formats docs/formats/foss-nsas-workflow.md |
 | P3 | Unscrambler revision 35 and labelled MAT export investigation | CAMO / The Unscrambler | .mat (export) | nirs4all-formats docs/formats/unscrambler-reverse-engineering.md |
+
+## 已收口 / 拒绝 / 归档
+
+这些条目不再占用路线图：已覆盖的由现有插件承担，已拒绝的会给出导出建议，已归档的只保留研究结论。
+
+| 状态 | 格式 | 厂商 | 扩展名 | 说明 |
+|---|---|---|---|---|
+| 已覆盖 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | 主体由文本与 ProcSpec 两个包覆盖；QE Pro/Maya/Apex 等无样本变体待补。 |
+| 已覆盖 | Sun Photometer Text Exports | Solar Light / YES Inc. | `.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`) | 主体由 MFR + Microtops 两个包覆盖；仅厂商专有 .nc 变体待样本。 |
+| 已拒绝 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | 已按设计完成：按 mass_values/intensity_values/scan_acquisition_time 判定并拒绝。 |
+| 已归档 | NSAS binary research, 2026-11-18 | FOSS NIRSystems | binary | 研究结论已吸收进 foss-nsas-da；独立条目归档，不再排期。 |
+| 已覆盖 | Rapitec / NSAS calibration workflow | FOSS NIRSystems | .DA .CN | 由 foss-nsas-da 的 .DA 光谱 + 可选 .CN 参考实现覆盖。 |
+| 已拒绝 | WiTec WIP / WID | WiTec | `.wip`, `.wid` | 已按设计完成：FormatRejection 抛 KnownButRejectedError，并提示导出 TXT/CSV。 |
