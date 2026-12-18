@@ -31,6 +31,7 @@ dataset.n_series  # primary 除 axis_dim 外所有维度长度的乘积
 dataset.signals  # 全部信号
 dataset.primary  # 主信号
 dataset.sample / background / interferogram / reference
+dataset.fid / time_domain  # 时域信号（NMR/EPR）
 dataset.get_signal(name=..., role=...)
 dataset.with_signal(signal, primary=False)
 dataset.with_provenance(provenance)
@@ -42,6 +43,7 @@ dataset.with_provenance(provenance)
 ```python
 dataset.to_table(signal="background")
 dataset.select(0, signal="bg")
+dataset.select(role="fid")  # 按 role 直接取时域信号
 dataset.mean(signal=1)
 ```
 
@@ -76,8 +78,13 @@ Signal(
   `Signal.x`、`n_points`、`to_2d()` 都以它为准，因此高光谱立方体可以用
   `("x", "y", "wavelength")` 而不必把波长硬命名为 x。
 - `to_2d()` 把 `axis_dim` 移到最前，其余维度按 C 顺序展平成 series。
-- `role`：`sample`、`background`、`interferogram`、`reference`、`unknown`，
-  也允许厂商自定义字符串。`name` 用于同一 role 下的多个信号。
+- `role`：`sample`、`background`、`interferogram`、`reference`、`unknown`、
+  `fid`、`time_domain`，也允许厂商自定义字符串。`name` 用于同一 role 下的多个信号。
+  - `fid`（`ROLE_FID`）表示原始自由感应衰减，轴是**时间**，单位 `s`，必须升序。
+  - `time_domain`（`ROLE_TIME_DOMAIN`）是更宽泛的时域信号（瞬态、动力学曲线等）。
+  - 处理后的频域谱仍然是 `sample`，轴单位 `ppm` 或 `Hz`；**不要**用
+    `unknown` + `axis.unit="s"` 反推时域语义。
+  - role 仍是自由字符串，新增常量只是约定，不是闭集枚举。
 
 ### 常见形状
 

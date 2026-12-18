@@ -20,9 +20,11 @@ from .errors import (
 )
 from .model import (
     ROLE_BACKGROUND,
+    ROLE_FID,
     ROLE_INTERFEROGRAM,
     ROLE_REFERENCE,
     ROLE_SAMPLE,
+    ROLE_TIME_DOMAIN,
     ROLE_UNKNOWN,
     ROLES,
     Axis,
@@ -77,9 +79,11 @@ __all__ = [
     "Provenance",
     "REJECTION_ENTRY_POINT_GROUP",
     "ROLE_BACKGROUND",
+    "ROLE_FID",
     "ROLE_INTERFEROGRAM",
     "ROLE_REFERENCE",
     "ROLE_SAMPLE",
+    "ROLE_TIME_DOMAIN",
     "ROLE_UNKNOWN",
     "ROLES",
     "Registry",
