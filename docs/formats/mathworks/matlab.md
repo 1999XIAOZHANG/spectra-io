@@ -7,7 +7,8 @@
 - 扩展名：`.mat`、`.MAT`、`.rdata`、`.RData`、`.rda`
 - 读：MAT v5/v7（含 `miCOMPRESSED`）与 RData 数值数据
 - 写：不支持
-- 验证：合成样本；MAT v7.3 和真实仪器导出尚未验证
+- 验证：合成样本；MAT v5/v7 已与 scipy.io.loadmat 1.18 对拍；
+  MAT v7.3 和真实仪器导出尚未验证
 
 ## MAT v5/v7 布局
 
@@ -20,12 +21,14 @@
   - name：变量名；
   - 数据元素：double/single/有符号或无符号整数。
 - MATLAB 数组按列优先存储，读取后用 `order="F"` 还原。
-- `miCOMPRESSED`（类型 15）用 zlib 解压后递归解析。
+- `miCOMPRESSED`（类型 15）用 zlib 解压后递归解析。v7 压缩文件的头部版本仍为
+  `0x0100`；压缩元素的字节数**包含** 8 字节零填充，与 MATLAB 写出的文件一致。
 - 当前支持 numeric 与 char；cell、struct、sparse、table 未展开。
 
 ## RData 布局
 
-- gzip 包装（常见）后是 `RDX2\n` 或 `RDX3\n`，再是 `X\n` 与 XDR 序列化流。
+- gzip 包装（常见）后是 `RDX2\n` 或 `RDX3\n`，再是 `X\n`，随后是 3 个 big-endian
+  整数（序列化版本、写入方 R 版本、最低读取版本）和 XDR 序列化流。
 - 当前支持：
   - `REALSXP`、`INTSXP`、`LGLSXP`、`CPLXSXP`、`STRSXP`、`RAWSXP`；
   - `VECSXP` 列表与 `data.frame` 的 numeric 列；
@@ -46,14 +49,15 @@
 - RData 只覆盖数值向量/矩阵/data.frame；`saveRDS` 的单个对象与 `load()` 的 workspace
   都走同一解析器，但复杂对象不保证。
 - 变量选择是启发式；多变量 MAT 文件可能选错主矩阵，metadata 保留全部变量名供排查。
-- 真实 MATLAB/R 导出尚未交叉验证。
+- 真实 MATLAB/R 导出尚未验证；合成 MAT v5/v7 已与 scipy.io.loadmat 对拍，
+  RData 已与 MIT `rdata` 包对拍（R 实机待复核）。
 
 ## 来源与许可
 
 | 事实 | 来源 | 许可 | 置信度 |
 |---|---|---|---|
-| MAT v5/v7 头、元素标签、`miMATRIX` 布局 | MathWorks 公开的 MAT-File Format 说明 | 文档事实 | verified（合成样本） |
-| `miCOMPRESSED` 使用 zlib | MathWorks 公开说明 | 文档事实 | verified（合成样本） |
-| RData `RDX2/RDX3`、XDR、SEXP 类型码 | R 官方序列化格式说明 | 文档事实 | verified（合成样本） |
+| MAT v5/v7 头、元素标签、`miMATRIX` 布局 | MathWorks 公开的 MAT-File Format 说明 | 文档事实 | verified（合成样本 + scipy 对拍） |
+| `miCOMPRESSED` 使用 zlib；v7 头版本 `0x0100`，长度含 8 字节填充 | MathWorks 公开说明 + scipy.io.loadmat 1.18 | 文档事实 | verified（合成样本 + scipy 对拍） |
+| RData `RDX2/RDX3`、12 字节版本块、XDR、SEXP 类型码 | R 官方序列化格式说明 + `rdata` 1.0 | 文档事实 | verified（合成样本 + rdata 对拍） |
 
 未复制任何外部实现代码；测试样本由 `tools/fixtures-gen/src/fixtures_gen/matlab.py` 生成。

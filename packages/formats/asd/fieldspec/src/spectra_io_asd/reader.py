@@ -208,13 +208,13 @@ def _read_calibration(
     count = buffer[offset]
     offset += 1
     series: list[tuple[str, np.ndarray]] = []
+    header_format = "<b 20s i h h"
+    header_size = struct.calcsize(header_format)
     for _ in range(count):
-        if offset + 27 > len(buffer):
+        if offset + header_size > len(buffer):
             raise FormatError("truncated ASD calibration header", format_name="asd")
-        kind, name, _integration, _gain1, _gain2 = struct.unpack_from(
-            "<b 20s i h h", buffer, offset
-        )
-        offset += 27
+        kind, name, _integration, _gain1, _gain2 = struct.unpack_from(header_format, buffer, offset)
+        offset += header_size
         label = name.split(b"\x00", 1)[0].decode("latin-1", errors="replace").strip()
         label = f"calibration_{CALIBRATION_TYPES.get(kind, 'unknown')}"
         values, offset = _read_array(buffer, offset, channels, dtype, f"calibration {label}")

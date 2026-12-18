@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Oracle 对拍工具链：`tools/oracles/` 独立 venv + 子进程 probe，覆盖 MAT v5/v7、
+  RData、ASD、Excel；默认测试不 import 任何 oracle 依赖。
 - 1.0.0 集成基础设施：`release/1.0.0` 集成分支与 Wave patch 流程（`docs/contributing/integration.md`）、
   D1 依赖边界（核心/默认插件 numpy-only，重容器走插件 extras，GPL/AGPL 只做隔离 oracle）、
   `tests/corpus/public|external` 语料通道与逐文件 provenance 校验、
@@ -15,6 +17,14 @@ All notable changes to this project are documented here. The format follows
   并明确「代码许可 ≠ 样本许可」。
 - 批次 0 格式：MATLAB MAT v5/v7 + RData、BUCHI NIRCal `.nir`、ASD FieldSpec rev 1/6/7/8
   （含内嵌校准）、Excel XLSX（`openpyxl` 通过 `spectra-io-excel[xlsx]` 可选安装）。
+
+### Fixed
+- RData：消费 `RDX2\nX\n` 后的 12 字节版本块，真实 `save()` 文件不再把版本整数
+  当成 SEXP flags。
+- ASD：`CLASSIFIER_FIELDS` 由 21 修正为厂商布局的 20，校准块偏移不再差 2 字节；
+  样本生成器的 integration time / 参考 flag / 校准 IT 改为合法值。
+- MAT v7：样本头版本改为 `0x0100`，`miCOMPRESSED` 长度计入 8 字节填充，
+  scipy.io.loadmat 可直接读取。
 
 ## [0.1.0] - 2026-12-18
 

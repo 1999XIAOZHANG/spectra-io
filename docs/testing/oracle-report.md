@@ -253,3 +253,21 @@ CI 若希望跑该用例，需要显式安装 extra；不安装则保持 skip，
    这样仓库样本可直接被 scipy/Octave 读取，oracle 无需规范化。
 4. RData/ASD 的样本规范化逻辑在 reader 修复后应能删除，届时 oracle 测试会
    直接对原始 fixture 生效。
+
+## 6. 修复记录（release/1.0.0）
+
+三个确认问题已在 oracle patch 之后修复，oracle 测试从“记录差异”改为直接对拍原始 fixture：
+
+| 问题 | 修复侧 | 变更 | 回归测试 |
+|---|---|---|---|
+| RData 版本块 | reader + fixture | `_read_rdata()` 消费 `X\n` 后的 12 字节版本块并校验序列化版本（2/3），metadata 记录 writer / min reader 版本；生成器写入 `2 / R 4.3.1 / 3.5.0` | `test_rdata_numeric_vectors_and_matrix`、`test_rdata_without_version_block_is_rejected`、`test_repo_rdata_matches_the_oracle` |
+| ASD 校准偏移 | reader + fixture | `CLASSIFIER_FIELDS` 21→20；校准头 `<b 20s i h h` 实际 29 字节，reader 原来只前进 27 字节（这是 oracle 复核时发现的第二个 2 字节偏移）；生成器同步 20 个分类器字段，`integrationTime` 1000→17，参考 flag 1→-1，校准 IT 1000→1088 | `test_asd_revisions`、`test_asd_fixture_uses_vendor_header_values`、`test_calibration_series_matches_pyasdreader` |
+| MAT v7 头/填充 | fixture | 头版本 `0x0200`→`0x0100`；`miCOMPRESSED` 声明长度计入 8 字节零填充 | `test_mat_v7_compressed_elements`、`test_mat_v7_compressed_sizes_include_padding`、`test_mat_v7_matches_scipy` |
+
+`canonical_mat_v7` / `canonical_rdata` / `asd_for_oracle` /
+`asd_with_canonical_classifier` 已随修复删除；oracle 现在直接读取
+`tools/fixtures-gen` 的原始输出。R 实机仍不可用，RData 对拍继续使用 MIT `rdata`
+降级 oracle。
+
+复核结果：默认套件 `243 passed, 15 skipped`；`pytest -m oracle` 在
+`openpyxl` extra 下 `11 passed`（MAT v5/v7、RData、ASD rev 1/6/7/8、Excel）。
