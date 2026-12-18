@@ -13,6 +13,7 @@
 | Format | Vendor | Extensions | Read | Write | Package |
 |---|---|---|---|---|---|
 | agilent-uvprobe | Agilent | .kin | yes | no | `spectra-io-agilent-uvprobe` |
+| allotrope-asm | Allotrope Foundation | .asm.json .json | no | yes | `spectra-io-allotrope-asm` |
 | asd | ASD | .asd .ASD | yes | no | `spectra-io-asd` |
 | avantes-ascii | Avantes | .ttt .trt .tit .tat .irr .txt | yes | no | `spectra-io-avantes-ascii` |
 | avantes-binary | Avantes | .trm .abs .roh .drk .ref .raw8 .irr8 .rwd8 .abs8 .trm8 .rfl8 .rir8 .rmn8 .rmd8 | yes | no | `spectra-io-avantes-binary` |
@@ -29,6 +30,7 @@
 | foss-winisi-text | FOSS NIRSystems | .txt .csv | yes | no | `spectra-io-foss-winisi-text` |
 | horiba-l6m | Horiba | .l6m | yes | no | `spectra-io-horiba-l6m` |
 | horiba-labspec | Horiba | .txt .dat | yes | no | `spectra-io-horiba-labspec` |
+| mzml | HUPO PSI | .mzml | yes | no | `spectra-io-mzml` |
 | jasco-jws | JASCO | .jws | yes | no | `spectra-io-jasco-jws` |
 | matlab | MATLAB / R | .mat .MAT .rdata .RData .rda | yes | no | `spectra-io-matlab` |
 | metrohm-vision | Metrohm | .csv | yes | no | `spectra-io-metrohm-vision` |
@@ -36,6 +38,8 @@
 | ocean-optics-text | Ocean Optics / Ocean Insight | .txt .csv .jaz .jazirrad .transmission | yes | no | `spectra-io-ocean-optics-text` |
 | perkinelmer-sp | PerkinElmer | .sp | yes | no | `spectra-io-perkinelmer-sp` |
 | pp-systems-unispec | PP Systems | .spt .spu | yes | no | `spectra-io-pp-systems-unispec` |
+| trivista-tvf | Teledyne Princeton Instruments | .tvf | yes | no | `spectra-io-trivista-tvf` |
+| raman-open-database | Raman Open Database | .rod .txt | yes | no | `spectra-io-raman-open-database` |
 | renishaw-wdf | Renishaw | .wdf | yes | no | `spectra-io-renishaw-wdf` |
 | shimadzu-native | Shimadzu | .spc | yes | no | `spectra-io-shimadzu-native` |
 | shimadzu-uvprobe | Shimadzu | .txt | yes | no | `spectra-io-shimadzu-uvprobe` |
@@ -44,6 +48,7 @@
 | mfr-sun-photometer | Solar Light / YES Inc. | .out .csv | yes | no | `spectra-io-mfr-sun-photometer` |
 | microtops-sun-photometer | Solar Light / YES Inc. | .txt .csv .lev10 .lev15 .lev20 | yes | no | `spectra-io-microtops-sun-photometer` |
 | spectral-evolution-sed | Spectral Evolution | .sed | yes | no | `spectra-io-spectral-evolution-sed` |
+| animl | ASTM E13 / IUPAC | .animl | yes | no | `spectra-io-animl` |
 | csv | open standard | .csv .tsv .txt | yes | yes | `spectra-io-csv` |
 | excel | Microsoft | .xlsx .xlsm | yes | no | `spectra-io-excel` |
 | jcamp-dx | open standard | .jdx .dx | yes | yes | `spectra-io-jcamp-dx` |
@@ -59,19 +64,15 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 43 项。
+完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 48 项。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
 | P1 | Allotrope ADF | Allotrope Foundation | `.adf` | nirs4all-formats docs/formats/allotrope-adf.md |
-| P1 | Allotrope ASM JSON | Allotrope Foundation / Benchling | `.json` | nirs4all-formats docs/formats/allotrope-asm.md |
-| P1 | AnIML XML | IUPAC / ASTM | `.animl` | nirs4all-formats docs/formats/animl.md |
 | P1 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | nirs4all-formats docs/formats/ocean-optics.md |
 | P1 | OpenSpecy Raman / (FT)IR .rds | OpenSpecy (R) | .rds | nirs4all-formats docs/formats/openspecy.md |
-| P1 | Princeton TriVista TVF | Princeton Instruments | `.tvf` | nirs4all-formats docs/formats/trivista-tvf.md |
 | P1 | VIAVI MicroNIR | VIAVI Solutions (formerly JDSU) | native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked) | nirs4all-formats docs/formats/viavi-micronir.md |
 | P1 | WiTec WIP / WID | WiTec | `.wip`, `.wid` | nirs4all-formats docs/formats/witec-wip.md |
-| P1 | mzML | HUPO PSI / MS vendors | `.mzML`, `.mzMLb` | nirs4all-formats docs/formats/mzml.md |
 | P2 | DigitalSurf SUR / PRO | Digital Surf | `.sur`, `.pro` | nirs4all-formats docs/formats/digitalsurf.md |
 | P2 | ERDAS LAN / AVIRIS (Indian Pines) | ERDAS Imagine / AVIRIS (NASA JPL) | `.lan` (+ `.spc`, `.GIS` sidecars) | nirs4all-formats docs/formats/erdas-lan.md |
 | P2 | FGI HDF5 + XML | FGI | `.xml` (primary), `.h5`, `.hdf5` (payload) | nirs4all-formats docs/formats/fgi-hdf5-xml.md |
@@ -79,7 +80,6 @@
 | P2 | Generic NetCDF NIRS Datasets | Vendor-neutral | `.nc`, `.cdf` | nirs4all-formats docs/formats/netcdf.md |
 | P2 | Hamamatsu HPD-TA IMG | Hamamatsu | `.img` | nirs4all-formats docs/formats/hamamatsu-img.md |
 | P2 | Parquet NIRS Tables | Apache / generic | `.parquet` | nirs4all-formats docs/formats/parquet.md |
-| P2 | Raman Open Database | Raman Open Database | .txt | nirs4all-formats docs/formats/raman-open-database.md |
 | P2 | Sun Photometer Text Exports | Solar Light / YES Inc. | `.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`) | nirs4all-formats docs/formats/sun-photometers.md |
 | P3 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | nirs4all-formats docs/formats/andi-ms.md |
 | P3 | NSAS binary research, 2026-11-18 | FOSS NIRSystems | binary | nirs4all-formats docs/formats/foss-nsas-binary-research.md |

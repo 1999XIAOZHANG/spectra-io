@@ -108,11 +108,25 @@ def convert(
 
 
 def _plugin_for_output(registry: Registry, path: Path) -> FormatPlugin:
-    """Find a writer for the target path."""
-    suffix = path.suffix.lower()
+    """Find a writer for the target path.
+
+    Match the whole file name so a compound extension such as ``.asm.json``
+    wins over a plain ``.json`` writer. The longest matching extension wins.
+    """
+    name = path.name.lower()
+    matches: list[tuple[int, FormatPlugin]] = []
     for plugin in registry.all():
-        if plugin.can_write and suffix in plugin.extensions:
-            return plugin
+        if not plugin.can_write:
+            continue
+        for extension in plugin.extensions:
+            if name.endswith(extension.lower()):
+                matches.append((len(extension), plugin))
+
+    if matches:
+        matches.sort(key=lambda item: (-item[0], item[1].vendor, item[1].name))
+        return matches[0][1]
+
+    suffix = path.suffix.lower()
     raise UnknownFormatError(
         f"no plugin can write {suffix or path.name!r}",
         candidates=tuple(sorted(p.name for p in registry.all() if p.can_write)),

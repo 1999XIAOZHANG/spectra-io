@@ -9,13 +9,22 @@ library (``base64``, ``zlib``) plus numpy; no optional dependency is required.
 from __future__ import annotations
 
 import base64
+import re
 import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance, Signal
+from spectra_io import (
+    Axis,
+    Dataset,
+    FormatError,
+    KnownButRejectedError,
+    Metadata,
+    Provenance,
+    Signal,
+)
 
 from .constants import (
     CV_CENTROID,
@@ -73,6 +82,16 @@ def parse_mzml(root: ET.Element, *, source_path: str | None = None) -> Dataset:
             records.append(record)
 
     if not records:
+        levels = _document_ms_levels(root, groups)
+        if any(level > SUPPORTED_MS_LEVEL for level in levels):
+            highest = max(levels)
+            raise KnownButRejectedError(
+                f"the mzML file only contains MS{highest} spectra; spectra-io reads MS1 only",
+                format_name=FORMAT_NAME,
+                reason="MS2 and higher mzML spectra are out of scope for 1.0.0.",
+                suggestion="Use msconvert to export the MS1 spectra to CSV.",
+                candidates=("mzml-beyond-ms1",),
+            )
         raise FormatError(
             "the mzML file holds no MS1 spectrum",
             format_name=FORMAT_NAME,
@@ -126,10 +145,34 @@ def parse_mzml(root: ET.Element, *, source_path: str | None = None) -> Dataset:
 
 
 def detect(head: bytes, suffix: str = "") -> bool:
-    """True when the head looks like an mzML XML document."""
+    """True when the head looks like an mzML document with MS1 content.
+
+    A document whose visible spectra are all MS2 or higher is left to the
+    ``mzml-beyond-ms1`` rejection. When the head is too short to contain an MS
+    level, the reader still claims the file and decides after parsing.
+    """
     if suffix and suffix.lower() not in EXTENSIONS:
         return False
-    return any(token in head for token in ROOT_TOKENS)
+    if not any(token in head for token in ROOT_TOKENS):
+        return False
+    levels = _head_ms_levels(head)
+    return not levels or SUPPORTED_MS_LEVEL in levels
+
+
+def _head_ms_levels(head: bytes) -> set[int]:
+    """MS levels visible in the first bytes of an mzML document."""
+    levels: set[int] = set()
+    for tag in re.findall(rb"<cvParam\b[^>]*>", head, flags=re.IGNORECASE):
+        lowered = tag.lower()
+        if b"ms:1000511" not in lowered and b'name="ms level"' not in lowered:
+            continue
+        value = re.search(rb'value="([^"]+)"', tag)
+        if value is not None:
+            try:
+                levels.add(int(float(value.group(1))))
+            except ValueError:
+                pass
+    return levels
 
 
 def _spectrum(element: ET.Element, groups: dict[str, dict[str, str]]) -> dict[str, Any] | None:
@@ -280,6 +323,22 @@ def _direct_cv_params(element: ET.Element) -> dict[str, str]:
         if accession:
             params[accession] = child.attrib.get("value", "")
     return params
+
+
+def _document_ms_levels(root: ET.Element, groups: dict[str, dict[str, str]]) -> list[int]:
+    """Every declared MS level in the document, ignoring unparsable values."""
+    levels: list[int] = []
+    for element in root.iter():
+        if _local(element.tag) != "spectrum":
+            continue
+        value = _merged_params(element, groups).get(CV_MS_LEVEL)
+        if value is None:
+            continue
+        try:
+            levels.append(int(float(value)))
+        except ValueError:
+            continue
+    return levels
 
 
 def _metadata(records: list[dict[str, Any]]) -> Metadata:

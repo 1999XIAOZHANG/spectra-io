@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .errors import KnownButRejectedError, PluginError, UnknownFormatError
 from .model import Dataset
-from .sniff import DEFAULT_PRIORITY, HEAD_BYTES, sniff
+from .sniff import DEFAULT_PRIORITY, HEAD_BYTES, score, sniff
 
 #: Bumped whenever the plugin contract changes in a breaking way.
 PLUGIN_API_VERSION = 1
@@ -192,8 +192,11 @@ class Registry:
     def detect(self, path: Path | str) -> FormatPlugin:
         """Find the plugin that claims the given file.
 
-        Supported formats always win. Rejections are consulted only when no
-        reader matches, so adding a rejection cannot change existing reads.
+        A reader wins when its evidence is at least as strong as a rejection.
+        A rejection wins only when its content evidence is strictly stronger
+        than the reader's evidence; this lets a specific "MS2+ mzML" rejection
+        override the MS1 reader's extension-only claim, without letting a
+        rejection steal a file that a reader recognises by content.
         """
         path = Path(path)
         with open(path, "rb") as fh:
@@ -201,19 +204,24 @@ class Registry:
         suffix = path.suffix.lower()
 
         plugin = sniff(head, suffix, self.all())
-        if plugin is not None:
-            return plugin
-
         rejection = sniff(head, suffix, self.rejections())
         if rejection is not None:
-            label = f"{rejection.name} ({rejection.vendor})" if rejection.vendor else rejection.name
-            raise KnownButRejectedError(
-                f"{path.name} looks like {label}, which is known but not supported",
-                format_name=rejection.name,
-                reason=rejection.reason,
-                suggestion=rejection.suggestion,
-                candidates=tuple(item.name for item in self.rejections()),
-            )
+            plugin_score = score(plugin, head, suffix) if plugin is not None else 0
+            rejection_score = score(rejection, head, suffix)
+            if plugin is None or rejection_score > plugin_score:
+                label = (
+                    f"{rejection.name} ({rejection.vendor})" if rejection.vendor else rejection.name
+                )
+                raise KnownButRejectedError(
+                    f"{path.name} looks like {label}, which is known but not supported",
+                    format_name=rejection.name,
+                    reason=rejection.reason,
+                    suggestion=rejection.suggestion,
+                    candidates=tuple(item.name for item in self.rejections()),
+                )
+
+        if plugin is not None:
+            return plugin
 
         raise UnknownFormatError(
             f"cannot determine the format of {path.name}",

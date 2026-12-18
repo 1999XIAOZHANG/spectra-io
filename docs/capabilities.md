@@ -39,6 +39,11 @@
 | BUCHI NIRCal | .nir | ✅ | — | 光谱块 + 文本波数 | 合成样本 |
 | ASD FieldSpec | .asd .ASD | ✅ | — | rev 1/6/7/8 + 内嵌校准 | 合成样本 |
 | Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
+| Princeton TriVista TVF | .tvf | ✅ | — | 单谱 / 多帧时间序列 / 降序轴 | 合成样本 |
+| Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 合成样本 |
+| Allotrope ASM JSON | .asm.json .json | — | ✅ | 分光光度 ASM 信封，每系列一条 measurement | 合成样本 |
+| AnIML XML | .animl | ✅ | — | 单谱 / 共享轴多谱 / 异轴多谱 | 合成样本 |
+| mzML (MS1) | .mzml | ✅ | — | MS1 base64+zlib，32/64 位浮点 | 合成样本 |
 | FOSS WinISI 文本 | .txt .csv | ✅ | — | 文本矩阵 / 宽 CSV | 合成样本 |
 | 光谱矩阵导出 | .csv .txt | ✅ | — | 3 种宽矩阵布局 | 合成样本 |
 | VIAVI MicroNIR CSV | .csv | ✅ | — | MicroNIR CSV 矩阵 | 合成样本 |
@@ -213,6 +218,46 @@
 - **读**：活动工作表的 x 列 + 多个数值 y 列；表头识别波长/波数/axis；整列非数值忽略；
   空值转 NaN。`openpyxl` 通过 `spectra-io-excel[xlsx]` extra 安装，缺失时给明确提示。
 - **不支持**：多 sheet 选择、日期/公式/合并单元格、写出。
+
+### Princeton TriVista TVF（`spectra-io-trivista-tvf`）
+
+- **读**：VistaControl XML 的 `XmlMain/Documents/Document`；`Data` 帧按列堆叠，
+  带 `TimeStamp` 时形成时间序列；`xDim` 的 `ValueArray` 提供采样轴与单位；
+  `InfoSerialized` 的分组参数写入 `tvf.info`。
+- **不支持**：二进制 `.tvb`、Step & Glue 子数据集展开、map/line scan 导航轴、
+  完整 Hardware 树；仅合成样本。
+
+### Raman Open Database（`spectra-io-raman-open-database`）
+
+- **读**：CIF 2.0 文本，取第一个含 `_raman_spectrum.raman_shift` 与
+  `_raman_spectrum.intensity` 的 `loop_`；引号值、分号文本块、注释与列对齐；
+  矿物/化学式/设备/激光/测量条件写入 `rod.*` 与 `sample.*`。
+- **不支持**：多个 `data_` 块、多个谱 loop、晶体学内容；位移单位按 cm⁻¹ 假定；
+  仅合成样本与公开条目结构对照。
+
+### Allotrope ASM JSON（`spectra-io-allotrope-asm`）
+
+- **写**：分光光度 ASM 信封，含 `$asm.manifest`、`$asm.tfl`、measurement/data system/
+  sample/device 文档与 `spectrum data cube`；每个系列一条 measurement；
+  `.asm.json` 与 `.json` 按扩展名选择，任意文件名可显式 `format="allotrope-asm"`。
+- **不支持**：读取、其他技术类型、审计/签名块；字段名按公开词表手写，
+  未与官方校验器对照。
+
+### AnIML XML（`spectra-io-animl`）
+
+- **读**：`AnIML` 根下的 `SampleSet/Sample` 与 `Experiment/SeriesSet/Series`；
+  `IndividualResults/ResultSet/Data` 的前两个数值数组作为 x/y；共享轴堆叠为二维信号，
+  异轴拆成独立信号；`Float64/32`、`Int64/32` 数组与 `Unit`/`SIUnit` 标签。
+- **不支持**：reference/derived 数组、审计/签名、多维数据立方体；仅合成样本。
+
+### mzML MS1（`spectra-io-mzml`）
+
+- **读**：`mzML`/`indexedmzML` 的 `spectrumList`，只取 `ms level=1`；base64+zlib
+  解码，32/64 位浮点；`referenceableParamGroupRef` 展开；扫描起始时间由分钟转秒；
+  共享 m/z 轴堆叠为二维信号，异轴拆成独立信号。
+- **拒绝**：只有 MS2 及更高等级的文档抛 `KnownButRejectedError`，CLI 给出 `hint`；
+  混合 MS1+MS2 文档读取 MS1 并跳过 MS2。
+- **不支持**：色谱 `chromatogramList`、`.mzMLb` HDF5 容器；仅合成样本。
 
 ### FOSS WinISI 文本（`spectra-io-foss-winisi-text`）
 
