@@ -52,6 +52,27 @@ def read_acm(path: Path | str) -> Dataset:
 同时从 `spectra_io` 导入合适的 `PRIORITY_*` 常量。所有插件都必须显式声明
 priority，否则注册契约测试会失败。
 
+### 目录型格式（NMR、色谱等）
+
+如果一次测量是一个目录而不是单个文件：
+
+```python
+plugin = FormatPlugin(
+    ...,
+    reader=read_dataset_dir,  # 仍然接收 Path，只是路径是目录
+    supports_directories=True,
+    supports_files=False,  # 目录专用，避免 .d/.raw 抢普通文件
+    directory_entries=("acqus", ("fid", "ser")),
+)
+```
+
+- 先声明 `directory_entries`（字符串=必须存在，元组=至少一个存在）；
+  嵌套布局用 `directory_detector=facts -> bool`。
+- `supports_files=False` 是纯目录格式的默认建议；它让同一个扩展名在文件路径上
+  不参与判定。
+- 目录插件同样要在 `tests/conformance` 里补合成目录样本、误判反例和
+  `AmbiguousFormatError` 用例。
+
 ## 4. 写合成样本
 
 ```bash
