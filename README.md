@@ -1,196 +1,247 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="spectra-io — one API for spectroscopy and instrument data" width="100%">
+</p>
+
 # spectra-io
 
-**厂商无关的光谱/仪器数据读写层。**
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-一个 API 读懂各仪器厂商的私有二进制格式，读出来都是同一个 `Dataset` 对象。
+[![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
+[![Status: 1.0.0](https://img.shields.io/badge/status-1.0.0-2ea44f.svg)](CHANGELOG.md)
 
-> 状态：**v0.1.0**，数据接口与插件契约已稳定，API 仍可能小幅演进。
->
-> 仓库：<https://github.com/1999XIAOZHANG/spectra-io>（MIT）。
+**Vendor-agnostic I/O for spectroscopy and instrument data.** Read Bruker, Thermo Fisher, PerkinElmer, JASCO, Renishaw, Agilent, FOSS, BUCHI and other proprietary files into a single `Dataset`; write the open formats your analysis pipeline already speaks.
 
-## 独立实现
+`spectra-io` is an independent, from-scratch implementation. Published format documentation and open-source readers are used only to verify objective file-format facts — magic numbers, field offsets, type codes, byte order. No code is copied, translated, vendored, or linked from those projects. See [NOTICE](NOTICE) and [docs/provenance.md](docs/provenance.md).
 
-这是一个**从零实现的独立开源库**，不是任何现有库的整合、封装或再发行。
-我们阅读公开的格式说明与开源实现来交叉验证**文件格式的客观事实**（魔数、
-字段偏移、类型码、端序），但**不复制任何人的代码**。
+> **Status:** 1.0.0. The `Dataset` and plugin contracts are stable. The packages are **not yet published on PyPI** — install from a checkout.
 
-- 每条格式断言的出处与置信度都记在 [docs/provenance.md](docs/provenance.md)；
-- 写新插件的方法见 [docs/contributing/independent-implementation.md](docs/contributing/independent-implementation.md)；
-- 默认运行时第三方依赖只有 **numpy**；可选能力走插件 extras（Excel 的 openpyxl）。
+## Why spectra-io
 
-## 设计要点
+- **MIT, with no vendor strings attached.** No SDK, no proprietary runtime, no per-seat dependency. Use it in open tools, internal pipelines, or closed-source products.
+- **numpy-only by default.** The core and every default plugin depend on `numpy` and the Python standard library. Heavy containers (Excel, HDF5, NetCDF-4, Parquet) sit behind plugin extras, so the default install stays small and auditable.
+- **One format, one package.** `spectra-io-bruker-opus`, `spectra-io-thermo-omnic`, `spectra-io-renishaw-wdf`: install only what you need, version each plugin independently, and keep one failing reader from blocking the rest.
+- **Plugins are found through entry points.** A third party can publish a format package without changing core code. The core never imports a plugin, and plugins never import each other.
+- **Format claims are auditable.** Each plugin's `constants.py` is the single source of truth for its file layout, `docs/provenance.md` records where every fact came from, and a conformance suite enforces the shared contract.
 
-- **源码树按厂商分组**：找 Bruker 的代码只需要看 `packages/formats/bruker/`。
-- **每个格式一个独立发行包**：`pip install spectra-io-thermo-grams`，版本独立演进。
-- **厂商合集包**：`pip install spectra-io-thermo` 一次装齐该厂商全部格式。
-- **插件发现用 entry points**：第三方可以自己发格式包，核心代码一行不改。
-- **core 不含任何厂商知识**：core 只认 `Dataset`、魔数、扩展名。
-- **合成样本**：仓库不存放任何厂商原始样本，测试数据由生成器造。
+## Install
 
-## 安装
+The project is 1.0.0 and not yet on PyPI. Install from a checkout.
+
+### With uv
 
 ```bash
-pip install spectra-io                 # 核心：模型 + 注册表 + 嗅探 + API
-pip install spectra-io-jcamp-dx        # 单个格式插件
-pip install spectra-io-thermo          # 厂商合集（grams + omnic）
-```
+git clone https://github.com/1999XIAOZHANG/spectra-io.git
+cd spectra-io
 
-## 快速上手
-
-```python
-from spectra_io import read_dataset, convert
-
-ds = read_dataset("sample.spc")  # 自动识别格式
-print(ds.x.unit, ds.x.size)  # 坐标轴单位与点数
-print(ds.y.shape)  # (n,) 或 (n, n_series)
-print(ds.metadata.get_path("acq.method"))
-
-convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
-```
-
-## 已支持的格式
-
-| 格式 | 厂商 | 扩展名 | 读 | 写 | 插件 |
-|---|---|---|---|---|---|
-| JCAMP-DX | 开放标准 | .jdx .dx | ✅ | ✅ | `spectra-io-jcamp-dx` |
-| CSV/TSV | 开放标准 | .csv .tsv .txt | ✅ | ✅ | `spectra-io-csv` |
-| Bruker OPUS | Bruker | .0 .1 .2 ... | ✅ | — | `spectra-io-bruker-opus` |
-| Thermo GRAMS | Thermo Fisher | .spc .spn | ✅ | ✅ | `spectra-io-thermo-grams` |
-| Thermo OMNIC | Thermo Fisher | .spa .spg .srs | ✅ | — | `spectra-io-thermo-omnic` |
-| PerkinElmer | PerkinElmer | .sp | ✅ | — | `spectra-io-perkinelmer-sp` |
-| JASCO | JASCO | .jws | ✅ | — | `spectra-io-jasco-jws` |
-| Renishaw WDF | Renishaw | .wdf | ✅ | — | `spectra-io-renishaw-wdf` |
-| Agilent UV-Probe | Agilent | .kin | ✅ | — | `spectra-io-agilent-uvprobe` |
-| 轴优先光谱表格 | 通用 | .csv .tsv .txt .dat .asc | ✅ | — | `spectra-io-spectral-table` |
-| Spectral Evolution | Spectral Evolution | .sed | ✅ | — | `spectra-io-spectral-evolution-sed` |
-| Consumer Physics SCiO | Consumer Physics | .csv | ✅ | — | `spectra-io-scio` |
-| NumPy | NumPy | .npy | ✅ | ✅ | `spectra-io-npy` |
-| Bruker OPUS DPT | Bruker | .dpt | ✅ | — | `spectra-io-bruker-dpt` |
-| EMSA/MAS MSA | EMSA/MAS | .msa | ✅ | — | `spectra-io-emsa-msa` |
-| Avantes ASCII | Avantes | .ttt .trt .irr .txt | ✅ | — | `spectra-io-avantes-ascii` |
-| Horiba LabSpec | Horiba | .txt .dat | ✅ | — | `spectra-io-horiba-labspec` |
-| USGS AREF | USGS | .txt .asc | ✅ | — | `spectra-io-usgs-aref` |
-| Shimadzu UVProbe | Shimadzu | .txt | ✅ | — | `spectra-io-shimadzu-uvprobe` |
-| ENVI 光谱库 | ENVI | .sli | ✅ | — | `spectra-io-envi-sli` |
-| MATLAB MAT v5/v7/v7.3 + RData | MathWorks / R | .mat .rdata .rda | ✅ | — | `spectra-io-matlab` |
-| HDF5 | HDF Group / vendor-neutral | .h5 .hdf5 .hdf .he5 | ✅ | — | `spectra-io-hdf5` |
-| NetCDF classic / NC4 | vendor-neutral | .nc .nc4 .cdf .netcdf | ✅ | — | `spectra-io-netcdf` |
-| Parquet | Apache / generic | .parquet .pq | ✅ | — | `spectra-io-parquet` |
-| BUCHI NIRCal | BUCHI | .nir | ✅ | — | `spectra-io-buchi-nircal` |
-| ASD FieldSpec | ASD / Malvern | .asd | ✅ | — | `spectra-io-asd` |
-| Excel XLSX | Microsoft | .xlsx .xlsm | ✅ | — | `spectra-io-excel` |
-| Princeton TriVista TVF | Teledyne Princeton Instruments | .tvf | ✅ | — | `spectra-io-trivista-tvf` |
-| Raman Open Database | Raman Open Database | .rod .txt | ✅ | — | `spectra-io-raman-open-database` |
-| OpenSpecy `.rds` | OpenSpecy (R) | .rds .RDS | ✅ | — | `spectra-io-openspecy-rds` |
-| Allotrope ASM JSON | Allotrope Foundation | .asm.json .json | — | ✅ | `spectra-io-allotrope-asm` |
-| Allotrope ADF | Allotrope Foundation | .adf | ✅ | — | `spectra-io-allotrope-adf` |
-| DigitalSurf SUR / PRO | Digital Surf | .sur .pro | ✅ | — | `spectra-io-digitalsurf` |
-| FGI XML + HDF5 | FGI | .xml + .h5/.hdf5 | ✅ | — | `spectra-io-fgi-hdf5-xml` |
-| Hamamatsu HPD-TA IMG | Hamamatsu | .img | ✅ | — | `spectra-io-hamamatsu-img` |
-| AnIML XML | ASTM E13 / IUPAC | .animl | ✅ | — | `spectra-io-animl` |
-| mzML (MS1) | HUPO PSI | .mzml | ✅ | — | `spectra-io-mzml` |
-| FOSS WinISI 文本 | FOSS | .txt .csv | ✅ | — | `spectra-io-foss-winisi-text` |
-| 光谱矩阵导出 | 通用 / Foss / Metrohm / VIAVI | .csv .txt | ✅ | — | `spectra-io-spectral-matrix` |
-| VIAVI MicroNIR CSV | VIAVI | .csv | ✅ | — | `spectra-io-viavi-micronir-csv` |
-| SVC / GER SIG | Spectra Vista / GER | .sig | ✅ | — | `spectra-io-svc-ger-sig` |
-| Si-Ware NeoSpectra | Si-Ware | .csv | ✅ | — | `spectra-io-siware-neospectra` |
-| Metrohm Vision | Metrohm | .csv | ✅ | — | `spectra-io-metrohm-vision` |
-| Felix F-750 | Felix Instruments | .csv | ✅ | — | `spectra-io-felix-f750` |
-| Si-Ware API | Spectro / Si-Ware | .json .csv | ✅ | — | `spectra-io-siware-api` |
-| MFR 太阳光度计 | Solar Light | .out .csv | ✅ | — | `spectra-io-mfr-sun-photometer` |
-| Microtops 太阳光度计 | Solar Light | .txt .csv .lev10 .lev15 .lev20 | ✅ | — | `spectra-io-microtops-sun-photometer` |
-| Unscrambler CSV | CAMO | .csv | ✅ | — | `spectra-io-unscrambler` |
-| Ocean Optics 文本 | Ocean Optics | .txt .csv .jaz .jazirrad .transmission | ✅ | — | `spectra-io-ocean-optics-text` |
-| Avantes 二进制 | Avantes | .trm .abs .roh .drk .ref .raw8 .irr8 ... | ✅ | — | `spectra-io-avantes-binary` |
-| FOSS WinISI 原生 | FOSS | .nir .cal | ✅ | — | `spectra-io-foss-winisi` |
-| FOSS NSAS DA/CN | FOSS | .da (.cn) | ✅ | — | `spectra-io-foss-nsas-da` |
-| PP Systems UniSpec | PP Systems | .spt .spu | ✅ | — | `spectra-io-pp-systems-unispec` |
-| Ocean Optics ProcSpec | Ocean Optics | .procspec | ✅ | — | `spectra-io-ocean-optics-procspec` |
-| Shimadzu UVProbe 原生 | Shimadzu | .spc | ✅ | — | `spectra-io-shimadzu-native` |
-| Horiba LabSpec 6 L6M | Horiba | .l6m | ✅ | — | `spectra-io-horiba-l6m` |
-
-Excel 读取需要可选依赖：`pip install "spectra-io-excel[xlsx]"`。
-MAT v7.3 需要 `spectra-io-matlab[hdf5]`；HDF5 / NetCDF-4 / ADF / FGI 需要
-`hdf5` extra；Parquet 需要 `spectra-io-parquet[parquet]`。
-Allotrope ASM 只写不读；mzML 只读 MS1，MS2 及更高等级会被明确拒绝并给出导出建议。
-
-支持矩阵由 `tools/support-matrix/generate.py` 自动生成到
-[docs/formats/README.md](docs/formats/README.md)。
-
-**实际能解析到什么程度**（逐格式的变体覆盖、明确不支持的部分、验证程度）见
-[docs/capabilities.md](docs/capabilities.md)。每个格式的字节级规格与置信度见
-`docs/formats/`，来源见 [docs/provenance.md](docs/provenance.md)，
-参考实现调研见 [docs/research/reference-projects.md](docs/research/reference-projects.md)。
-
-## 仓库结构
-
-```
-spectra-io/
-├─ packages/
-│  ├─ core/                      → spectra-io            模型/注册表/嗅探/API
-│  ├─ cli/                       → spectra-io-cli        命令行
-│  └─ formats/                   厂商 → 格式（56 个独立插件）
-│     ├─ standards/{csv,jcamp-dx,npy,spectral-table,excel}/
-│     ├─ bruker/{opus,dpt}/
-│     ├─ thermo/{grams,omnic}/
-│     ├─ perkinelmer/sp/
-│     ├─ jasco/jws/
-│     ├─ renishaw/wdf/
-│     ├─ agilent/uvprobe/
-│     ├─ shimadzu/uvprobe/
-│     ├─ horiba/labspec/
-│     ├─ avantes/ascii/
-│     ├─ spectral-evolution/sed/
-│     ├─ consumer-physics/scio/
-│     ├─ emsa/msa/
-│     ├─ envi/sli/
-│     ├─ usgs/aref/
-│     ├─ mathworks/mat/
-│     ├─ buchi/nircal/
-│     └─ asd/fieldspec/
-├─ packages/bundles/thermo/       → spectra-io-thermo    厂商合集（无代码）
-├─ tools/                        → fixtures-gen / new-plugin / support-matrix
-├─ tests/                        → conformance 跨插件一致性
-└─ docs/                         → 架构 / 格式规格 / 能力清单 / 调研 / 贡献指南
-```
-
-## 加一个格式
-
-```bash
-python tools/new-plugin.py --vendor acme --format acm
-```
-
-脚手架会生成包骨架、合成样本生成器骨架、格式文档骨架和测试骨架，然后你只需要填
-`constants.py` 和 `reader.py`。完整流程见
-[docs/contributing/adding-a-format.md](docs/contributing/adding-a-format.md)。
-
-## 开发
-
-```bash
+# Every workspace package, including all format plugins and the CLI.
 uv sync --all-packages
-uv run pytest
+
 uv run spectra-io formats
 ```
 
-## 依赖
+### With pip
 
-**默认安装只依赖 numpy**（核心与全部插件），没有其它第三方包；Excel 通过
-`spectra-io-excel[xlsx]` 可选安装 openpyxl。
-连 OLE2 复合文档（JASCO .jws 用）都是我们自己实现的，见
-§packages/core/src/spectra_io/ole.py§。
+Install the core first, then the plugins you need. This set covers the quick start below — core, JCAMP-DX, CSV, Thermo GRAMS, and the CLI:
 
-这样整个库可以直接嵌进闭源商业工具，供应链也小到可以逐行审。
-这条约束由 §tests/conformance/test_plugin_contract.py§ 里的测试守着：
-任何新引入的第三方运行时依赖都会让 CI 失败。
+```bash
+git clone https://github.com/1999XIAOZHANG/spectra-io.git
+cd spectra-io
 
-开发依赖只有 pytest 与 ruff。
+python -m pip install -e packages/core \
+  -e packages/formats/standards/jcamp-dx \
+  -e packages/formats/standards/csv \
+  -e packages/formats/thermo/grams \
+  -e packages/cli
+```
 
-## 合规
+Vendor bundles collect a vendor's plugins: `python -m pip install -e packages/bundles/thermo` installs both Thermo readers.
 
-各厂商格式均为专有格式。本项目只做**格式互操作**：不分发厂商样本文件、不捆绑厂商
-SDK 代码、不模拟厂商软件。样本合规政策见
-[docs/contributing/fixtures-policy.md](docs/contributing/fixtures-policy.md)。
+Each plugin is a normal distribution. Its import name is namespaced (`spectra_io_thermo_grams`), its distribution name is stable (`spectra-io-thermo-grams`), and it registers itself in the `spectra_io.formats` entry-point group.
 
-## 许可
+### Optional extras
 
-MIT，见 [LICENSE](LICENSE)；独立实现声明见 [NOTICE](NOTICE)。
+Heavy container support is opt-in so that `numpy` remains the only default runtime dependency:
+
+| Extra | Enables | Adds |
+|---|---|---|
+| `spectra-io-excel[xlsx]` | Excel `.xlsx` / `.xlsm` tables | `openpyxl>=3.1` |
+| `spectra-io-matlab[hdf5]` | MATLAB MAT v7.3 (HDF5) | `h5py>=3.8` |
+| `spectra-io-hdf5[hdf5]` | Generic HDF5 | `h5py>=3.8` |
+| `spectra-io-netcdf[nc4]` | NetCDF-4 | `h5py>=3.8` |
+| `spectra-io-parquet[parquet]` | Parquet tables | `pyarrow>=14` |
+
+```bash
+python -m pip install -e "packages/formats/standards/excel[xlsx]"
+python -m pip install -e "packages/formats/mathworks/mat[hdf5]"
+```
+
+If an extra is missing, the plugin raises a dedicated dependency error (`MissingExtraError`, or `MissingDependencyError` for Excel's `openpyxl`) with the exact install hint, instead of failing deep inside a parser.
+
+## 30-second quick start
+
+```python
+from spectra_io import read_dataset, write_dataset
+
+ds = read_dataset("sample.spc")  # content sniffing; extension is only a hint
+print(ds.provenance.format_name)  # "thermo-grams"
+print(ds.x.unit, ds.n_points, ds.n_series)  # "cm-1" 256 1
+print(ds.y.shape)  # (256,)
+
+write_dataset("sample.jdx", ds)  # write JCAMP-DX
+```
+
+The same operations from the command line:
+
+```bash
+spectra-io formats
+spectra-io info sample.spc
+spectra-io export sample.spc --to csv --out sample.csv
+spectra-io convert sample.spc sample.jdx
+```
+
+Every reader returns the same `Dataset`: one or more `Signal` objects, a dot-path `Metadata` mapping, and `Provenance` filled in by the core. `dataset.x`, `dataset.y`, `dataset.n_points`, and `dataset.n_series` address the primary signal; multi-signal files keep sample, background, reference, and interferogram traces separately. The contract is documented in [docs/architecture/data-model.md](docs/architecture/data-model.md).
+
+## Supported vendors and formats
+
+The format catalogue is the source of truth for coverage and priority: [docs/formats/catalogue.json](docs/formats/catalogue.json). The human-readable support matrix is generated from the installed plugins and that catalogue by `tools/support-matrix/generate.py` — never edited by hand — at [docs/formats/README.md](docs/formats/README.md). That page lists every implemented plugin, its extensions, read/write capability, package name, and the remaining roadmap.
+
+| Family | What is covered | Representative formats and vendors |
+|---|---|---|
+| **FT-IR** | Transmission, ATR, kinetics, and instrument exports | Bruker OPUS / DPT, Thermo OMNIC and GRAMS SPC, PerkinElmer Spectrum, JASCO JWS |
+| **Raman** | Dispersive and FT-Raman, mapping, instrument exports | Renishaw WDF, Horiba LabSpec / L6M, Princeton TriVista TVF, Raman Open Database |
+| **UV-Vis** | Spectrophotometer kinetics, diode-array exports, sun photometers | Agilent UV-Probe, Shimadzu UVProbe, Ocean Optics, Avantes, Solar Light |
+| **NIR** | Benchtop and handheld NIR, calibration packages, field spectroscopy | BUCHI NIRCal, FOSS WinISI / NSAS, ASD FieldSpec, VIAVI MicroNIR CSV, Si-Ware NeoSpectra CSV, Metrohm Vision CSV |
+| **Mass spectrometry** | Open mass-spec data | mzML (MS1); ANDI/MS is on the roadmap |
+| **Containers and standards** | Scientific containers, open standards, tabular fallbacks | MATLAB MAT / RData, HDF5, NetCDF, Parquet, Excel, CSV/TSV, JCAMP-DX, AnIML, Allotrope ASM |
+
+This is a map, not an exhaustive list. The matrix is the exact inventory.
+
+Coverage is deliberately uneven, and the documentation says so. Allotrope ASM is write-only; mzML currently covers MS1; MAT v7.3 needs the `hdf5` extra; some formats have several firmware variants while others have one. Per-format scope, explicit gaps, and validation level live in [docs/capabilities.md](docs/capabilities.md), with byte-level notes under [docs/formats/](docs/formats/).
+
+## Architecture
+
+```mermaid
+flowchart TB
+    CLIENT["Your code<br/>Python API or CLI"]
+    API["core: read_dataset<br/>write_dataset<br/>convert"]
+    SNIFF["core: probe + sniff<br/>container, magic,<br/>detector, extension"]
+    REG["core: registry<br/>entry points: spectra_io.formats"]
+    STD["plugin: open standards<br/>JCAMP-DX, CSV,<br/>AnIML, ASM"]
+    VENDOR["plugin: vendor readers<br/>Bruker, Thermo,<br/>Renishaw, ..."]
+    HEAVY["plugin: heavy containers<br/>HDF5, NetCDF,<br/>Parquet, Excel"]
+    MODEL["Dataset contract<br/>Signal, Metadata, Provenance"]
+
+    CLIENT --> API --> SNIFF --> REG
+    REG --> STD
+    REG --> VENDOR
+    REG --> HEAVY
+    STD --> MODEL
+    VENDOR --> MODEL
+    HEAVY --> MODEL
+
+    classDef core fill:#eef2ff,stroke:#6366f1,color:#1e1b4b
+    classDef plugin fill:#ecfdf5,stroke:#10b981,color:#064e3b
+    classDef contract fill:#fff7ed,stroke:#f59e0b,color:#78350f
+    class API,SNIFF,REG core
+    class STD,VENDOR,HEAVY plugin
+    class MODEL contract
+```
+
+The dependency direction is strict: `spectra-io-cli → plugin → spectra-io → numpy`. The core knows nothing about vendors; plugins never import each other; shared parsing code lives in core. OLE2 compound documents — used by JASCO, Agilent, Shimadzu, and others — are parsed by the core's own reader, not by a third-party dependency.
+
+The core keeps the source tree readable by vendor (`packages/formats/bruker/opus`) while the package boundary stays per format (`spectra-io-bruker-opus`). The directory tree is for humans; the distribution boundary is for pip.
+
+## Plugin model
+
+A plugin is a `FormatPlugin` value exported as `plugin` from its package:
+
+```python
+from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
+from .constants import SIGNATURE_SPA, SIGNATURE_SRS
+from .reader import read_omnic
+
+plugin = FormatPlugin(
+    name="thermo-omnic",
+    vendor="Thermo Fisher",
+    extensions=(".spa", ".spg", ".srs"),
+    magic=(SIGNATURE_SPA, SIGNATURE_SRS),
+    reader=read_omnic,
+    description="OMNIC single spectra, groups and series (.spa, .spg, .srs)",
+    priority=PRIORITY_FORMAT_MAGIC,
+)
+```
+
+The package declares its entry point, and that is all the core needs:
+
+```toml
+[project.entry-points."spectra_io.formats"]
+spectra_io_thermo_omnic = "spectra_io_thermo_omnic:plugin"
+```
+
+Detection is evidence-based, not extension guessing:
+
+- `magic` is a format-specific signature. A generic container signature never belongs here.
+- `container` is a precondition, such as `"ole2"`. It is never sufficient on its own, because many vendors share the same container.
+- `detector` inspects content and suffix for formats that share `.csv` or `.txt`.
+- `priority` is a tie-breaker only; it never overrides stronger content evidence. Ambiguous content raises `AmbiguousFormatError` instead of silently picking a reader.
+
+Formats that are recognized but intentionally unsupported use a separate `spectra_io.rejections` entry-point group. They raise `KnownButRejectedError` with a reason and an export suggestion — for example WiTec `.wip`, ANDI/MS NetCDF, and mzML documents above MS1. They do not pretend to be plugins and do not appear in the support matrix.
+
+The full contract, including registration tests and the `PRIORITY_*` constants, is in [docs/architecture/plugin-model.md](docs/architecture/plugin-model.md).
+
+## Validation and sample policy
+
+No vendor sample files are committed to this repository. Validation rests on three layers plus an optional local layer:
+
+| Layer | Location | Committed | Purpose |
+|---|---|---|---|
+| Synthetic fixtures | `tools/fixtures-gen/` → `tests/fixtures/` | yes | Byte-exact files built from the format specification; deterministic and reproducible |
+| Public corpus | `tests/corpus/public/` | yes, with `PROVENANCE.json` | Real or public samples whose licenses permit redistribution |
+| External manifest | `tests/corpus/external/` | manifest only | Samples that cannot be redistributed; records source, license, and SHA-256 |
+| Local vendor files | `tests/fixtures/local/` (gitignored) | no | Your own instrument files, exercised through `SPECTRA_IO_LOCAL_FIXTURES` |
+
+Public corpus files are checked against a per-file SHA-256, and the external directory is checked to contain no payload. The [fixtures policy](docs/contributing/fixtures-policy.md) states the rules, including the distinction between a code license and a sample license.
+
+CI runs the conformance suite on Python 3.10–3.13, lints and format-checks with Ruff, exercises the plugin scaffolder, and fails if the generated support matrix is out of date. The conformance suite checks the plugin contract, entry-point registration, and corpus provenance.
+
+Be precise about what that proves. The current validation baseline is synthetic fixtures generated from the same specification notes as the reader; [docs/capabilities.md](docs/capabilities.md) records the validation level for every format. A passing synthetic fixture shows internal consistency and code-path coverage, not independent proof against real instrument files or every firmware and software revision. Real instrument files stay local unless their license explicitly allows redistribution.
+
+## Contributing
+
+The most useful contribution is a new format plugin.
+
+```bash
+git clone https://github.com/1999XIAOZHANG/spectra-io.git
+cd spectra-io
+uv sync --all-packages
+uv run pytest
+
+uv run python tools/new-plugin.py --vendor acme --format acm
+```
+
+The scaffolder creates the plugin package, a fixture generator, a format document, and a test skeleton. Then you fill in `constants.py` and `reader.py`; the workspace wildcard installs the package and the entry point makes it discoverable.
+
+Ground rules: MIT or Apache-2.0 code only; no vendor sample files; every non-obvious offset recorded with its source and confidence; the core stays vendor-neutral; new plugins ship with a synthetic fixture, assertions, and a support-matrix row. Start with [CONTRIBUTING.md](CONTRIBUTING.md), then [docs/contributing/adding-a-format.md](docs/contributing/adding-a-format.md), [docs/contributing/independent-implementation.md](docs/contributing/independent-implementation.md), and [docs/provenance.md](docs/provenance.md).
+
+Bug reports are most useful with the format, the vendor software version that produced the file, and a minimal reproduction. Do not attach confidential vendor data to a public issue.
+
+## License
+
+MIT. See [LICENSE](LICENSE). [NOTICE](NOTICE) records the independent-implementation statement. Vendor and product names are trademarks of their respective owners; spectra-io is not affiliated with or endorsed by any vendor.
+
+## Citation
+
+If you use spectra-io in academic work, cite the repository. No DOI has been assigned yet; one will be added when the 1.0 release is archived.
+
+```bibtex
+@misc{spectra_io,
+  title        = {spectra-io: vendor-agnostic I/O for spectroscopy and instrument data},
+  author       = {{spectra-io contributors}},
+  year         = {2026},
+  version      = {1.0.0},
+  url          = {https://github.com/1999XIAOZHANG/spectra-io},
+  note         = {Pre-1.0 software; no DOI assigned}
+}
+```
