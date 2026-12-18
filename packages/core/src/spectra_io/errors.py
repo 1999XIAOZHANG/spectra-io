@@ -22,6 +22,30 @@ class AmbiguousFormatError(UnknownFormatError):
         super().__init__(message, candidates=candidates)
 
 
+class KnownButRejectedError(SpectraIOError):
+    """The file is a known format, but this release deliberately rejects it.
+
+    This is distinct from :class:`UnknownFormatError`: the detector recognised
+    the format from content or extension, and the reader chose not to parse it.
+    ``reason`` explains why, and ``suggestion`` tells the user how to proceed.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        format_name: str | None = None,
+        reason: str = "",
+        suggestion: str = "",
+        candidates: tuple[str, ...] = (),
+    ) -> None:
+        super().__init__(message)
+        self.format_name = format_name
+        self.reason = reason
+        self.suggestion = suggestion
+        self.candidates = candidates
+
+
 class FormatError(SpectraIOError):
     """The file is not the format it claims to be, or is malformed."""
 

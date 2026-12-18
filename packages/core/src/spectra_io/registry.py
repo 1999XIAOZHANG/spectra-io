@@ -7,15 +7,19 @@ from dataclasses import dataclass
 from importlib.metadata import entry_points
 from pathlib import Path
 
-from .errors import PluginError, UnknownFormatError
+from .errors import KnownButRejectedError, PluginError, UnknownFormatError
 from .model import Dataset
-from .sniff import DEFAULT_PRIORITY, sniff_file
+from .sniff import DEFAULT_PRIORITY, HEAD_BYTES, sniff
 
 #: Bumped whenever the plugin contract changes in a breaking way.
 PLUGIN_API_VERSION = 1
 
 #: The entry-point group every format plugin publishes itself under.
 ENTRY_POINT_GROUP = "spectra_io.formats"
+
+#: Reject-only declarations live in a separate group, so they never become a
+#: FormatPlugin and never change the read/write contract.
+REJECTION_ENTRY_POINT_GROUP = "spectra_io.rejections"
 
 #: A magic signature: bytes at offset 0, or an (offset, bytes) pair.
 Magic = bytes | tuple[int, bytes]
@@ -77,14 +81,57 @@ class FormatPlugin:
         return False
 
 
-class Registry:
-    """A collection of format plugins."""
+@dataclass(frozen=True)
+class FormatRejection:
+    """A format the project recognises but deliberately does not read.
 
-    def __init__(self, plugins: Iterable[FormatPlugin] = ()) -> None:
+    The fields mirror the detection half of :class:`FormatPlugin`: extensions,
+    magic and an optional detector, all scored by the same Probe/Detection
+    chain. It has no reader or writer, so it cannot alter the read/write
+    contract; it only turns an otherwise ``UnknownFormatError`` into an
+    actionable :class:`KnownButRejectedError`.
+
+    ``reason`` is required: a rejection without an explanation is just an
+    unknown format with extra steps. ``suggestion`` should name an export path
+    or an alternative format the user can try.
+    """
+
+    name: str
+    reason: str
+    vendor: str = ""
+    extensions: tuple[str, ...] = ()
+    magic: tuple[Magic, ...] = ()
+    detector: Callable[[bytes, str], bool] | None = None
+    container: str | None = None
+    suggestion: str = ""
+    priority: int = DEFAULT_PRIORITY
+
+    def matches_magic(self, head: bytes) -> bool:
+        for entry in self.magic:
+            if isinstance(entry, tuple):
+                offset, signature = int(entry[0]), bytes(entry[1])
+            else:
+                offset, signature = 0, bytes(entry)
+            if signature and head[offset : offset + len(signature)] == signature:
+                return True
+        return False
+
+
+class Registry:
+    """A collection of format plugins and reject-only declarations."""
+
+    def __init__(
+        self,
+        plugins: Iterable[FormatPlugin] = (),
+        rejections: Iterable[FormatRejection] = (),
+    ) -> None:
         self._plugins: dict[str, FormatPlugin] = {}
+        self._rejections: dict[str, FormatRejection] = {}
         self.warnings: list[str] = []
         for plugin in plugins:
             self.register(plugin)
+        for rejection in rejections:
+            self.register_rejection(rejection)
 
     def register(self, plugin: FormatPlugin, *, override: bool = False) -> FormatPlugin:
         """Add a plugin to the registry."""
@@ -100,6 +147,25 @@ class Registry:
 
     def unregister(self, name: str) -> None:
         self._plugins.pop(name, None)
+
+    def register_rejection(
+        self, rejection: FormatRejection, *, override: bool = False
+    ) -> FormatRejection:
+        """Add a known-but-rejected format declaration."""
+        if not rejection.name:
+            raise PluginError("a format rejection must have a name")
+        if not rejection.reason:
+            raise PluginError(
+                f"format rejection {rejection.name!r} must explain why it is rejected"
+            )
+        if rejection.name in self._rejections and not override:
+            raise PluginError(f"format rejection {rejection.name!r} is already registered")
+        self._rejections[rejection.name] = rejection
+        return rejection
+
+    def rejections(self) -> tuple[FormatRejection, ...]:
+        """All reject-only declarations, ordered by vendor then name."""
+        return tuple(sorted(self._rejections.values(), key=lambda r: (r.vendor, r.name)))
 
     def get(self, name: str) -> FormatPlugin:
         try:
@@ -124,15 +190,35 @@ class Registry:
         return iter(self.all())
 
     def detect(self, path: Path | str) -> FormatPlugin:
-        """Find the plugin that claims the given file."""
+        """Find the plugin that claims the given file.
+
+        Supported formats always win. Rejections are consulted only when no
+        reader matches, so adding a rejection cannot change existing reads.
+        """
         path = Path(path)
-        plugin = sniff_file(path, self.all())
-        if plugin is None:
-            raise UnknownFormatError(
-                f"cannot determine the format of {path.name}",
-                candidates=tuple(sorted(self._plugins)),
+        with open(path, "rb") as fh:
+            head = fh.read(HEAD_BYTES)
+        suffix = path.suffix.lower()
+
+        plugin = sniff(head, suffix, self.all())
+        if plugin is not None:
+            return plugin
+
+        rejection = sniff(head, suffix, self.rejections())
+        if rejection is not None:
+            label = f"{rejection.name} ({rejection.vendor})" if rejection.vendor else rejection.name
+            raise KnownButRejectedError(
+                f"{path.name} looks like {label}, which is known but not supported",
+                format_name=rejection.name,
+                reason=rejection.reason,
+                suggestion=rejection.suggestion,
+                candidates=tuple(item.name for item in self.rejections()),
             )
-        return plugin
+
+        raise UnknownFormatError(
+            f"cannot determine the format of {path.name}",
+            candidates=tuple(sorted(self._plugins)),
+        )
 
 
 def discover_plugins(group: str = ENTRY_POINT_GROUP) -> list[FormatPlugin]:
@@ -147,3 +233,32 @@ def discover_plugins(group: str = ENTRY_POINT_GROUP) -> list[FormatPlugin]:
             raise PluginError(f"entry point {entry.name!r} did not provide a FormatPlugin")
         plugins.append(plugin)
     return plugins
+
+
+def discover_rejections(group: str = REJECTION_ENTRY_POINT_GROUP) -> list[FormatRejection]:
+    """Load reject-only declarations from their entry-point group.
+
+    An entry point may expose one :class:`FormatRejection` or a tuple/list of
+    them, which keeps one package from having to register a dozen entry points.
+    """
+    rejections: list[FormatRejection] = []
+    for entry in entry_points(group=group):
+        try:
+            value = entry.load()
+        except Exception as exc:
+            raise PluginError(f"cannot load format rejections {entry.name!r}: {exc}") from exc
+        if isinstance(value, FormatRejection):
+            items: Iterable[object] = (value,)
+        elif isinstance(value, (tuple, list)):
+            items = value
+        else:
+            raise PluginError(
+                f"entry point {entry.name!r} did not provide FormatRejection declarations"
+            )
+        for item in items:
+            if not isinstance(item, FormatRejection):
+                raise PluginError(
+                    f"entry point {entry.name!r} contains a non-FormatRejection value"
+                )
+            rejections.append(item)
+    return rejections

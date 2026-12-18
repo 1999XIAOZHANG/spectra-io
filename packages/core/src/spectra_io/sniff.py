@@ -21,7 +21,7 @@ from .errors import AmbiguousFormatError
 from .probe import probe
 
 if TYPE_CHECKING:
-    from .registry import FormatPlugin
+    from .registry import FormatPlugin, FormatRejection
 
 #: How many bytes the sniffer reads. Content detectors need enough of the
 #: head to see a whole header line, which can be longer than 64 bytes.
@@ -46,7 +46,7 @@ EXTENSION_SCORE = 100
 CONTAINER_SCORE = 10
 
 
-def score(plugin: FormatPlugin, head: bytes, suffix: str) -> int:
+def score(plugin: FormatPlugin | FormatRejection, head: bytes, suffix: str) -> int:
     """Return how strongly a plugin claims the given file head.
 
     The byte facts come from :func:`spectra_io.probe.probe`; this function only
@@ -73,8 +73,8 @@ def score(plugin: FormatPlugin, head: bytes, suffix: str) -> int:
 def sniff(
     head: bytes,
     suffix: str,
-    plugins: Iterable[FormatPlugin],
-) -> FormatPlugin | None:
+    plugins: Iterable[FormatPlugin | FormatRejection],
+) -> FormatPlugin | FormatRejection | None:
     """Pick the best plugin for a file head and extension, or None.
 
     Raises :class:`AmbiguousFormatError` when two plugins have the same score
@@ -102,7 +102,7 @@ def sniff(
     if len(tied) > 1 and best_score > EXTENSION_SCORE:
         names = tuple(sorted(plugin.name for plugin in tied))
         raise AmbiguousFormatError(
-            "several plugins claim the file with equal evidence: " + ", ".join(names),
+            "several formats claim the file with equal evidence: " + ", ".join(names),
             candidates=names,
         )
     return best

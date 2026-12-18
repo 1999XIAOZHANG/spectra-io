@@ -9,6 +9,7 @@ from .api import convert, default_registry, list_formats, read_dataset, write_da
 from .errors import (
     AmbiguousFormatError,
     FormatError,
+    KnownButRejectedError,
     MissingDependencyError,
     PluginError,
     SpectraIOError,
@@ -30,7 +31,14 @@ from .model import (
 )
 from .ole import CompoundFile
 from .probe import OLE2
-from .registry import ENTRY_POINT_GROUP, PLUGIN_API_VERSION, FormatPlugin, Registry
+from .registry import (
+    ENTRY_POINT_GROUP,
+    PLUGIN_API_VERSION,
+    REJECTION_ENTRY_POINT_GROUP,
+    FormatPlugin,
+    FormatRejection,
+    Registry,
+)
 from .sniff import (
     PRIORITY_CONTAINER,
     PRIORITY_EXTENSION_ONLY,
@@ -48,6 +56,8 @@ __all__ = [
     "ENTRY_POINT_GROUP",
     "FormatError",
     "FormatPlugin",
+    "FormatRejection",
+    "KnownButRejectedError",
     "Metadata",
     "MissingDependencyError",
     "OLE2",
@@ -60,6 +70,7 @@ __all__ = [
     "PRIORITY_WEAK_DETECTOR",
     "PluginError",
     "Provenance",
+    "REJECTION_ENTRY_POINT_GROUP",
     "ROLE_BACKGROUND",
     "ROLE_INTERFEROGRAM",
     "ROLE_REFERENCE",

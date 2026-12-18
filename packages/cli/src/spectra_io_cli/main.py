@@ -8,7 +8,14 @@ import json
 import sys
 from pathlib import Path
 
-from spectra_io import SpectraIOError, convert, list_formats, read_dataset
+from spectra_io import (
+    AmbiguousFormatError,
+    KnownButRejectedError,
+    SpectraIOError,
+    convert,
+    list_formats,
+    read_dataset,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -64,6 +71,18 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_convert(args)
         if args.command == "export":
             return cmd_export(args)
+    except KnownButRejectedError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        if exc.reason:
+            print(f"reason: {exc.reason}", file=sys.stderr)
+        if exc.suggestion:
+            print(f"hint: {exc.suggestion}", file=sys.stderr)
+        return 1
+    except AmbiguousFormatError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        if exc.candidates:
+            print("candidates: " + ", ".join(exc.candidates), file=sys.stderr)
+        return 1
     except SpectraIOError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

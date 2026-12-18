@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-rejections"
+version = "0.1.0"
+description = "Known-but-unsupported format declarations for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io"]
+
+[project.entry-points."spectra_io.rejections"]
+known_unsupported = "spectra_io_rejections:rejections"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_rejections"]
