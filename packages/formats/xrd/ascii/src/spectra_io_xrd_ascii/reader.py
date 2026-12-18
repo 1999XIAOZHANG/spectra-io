@@ -54,6 +54,10 @@ def parse_xrd_ascii(text: str, *, suffix: str = ".xy", source_path: str | None =
 
     if suffix == ".ras":
         header, blocks = _parse_ras(lines)
+        if not blocks:
+            # Detection is content-first: a ``.ras`` name does not guarantee
+            # Rigaku records, so a plain numeric table must still read.
+            header, blocks = _parse_columns(lines, suffix=suffix)
     else:
         header, blocks = _parse_columns(lines, suffix=suffix)
 

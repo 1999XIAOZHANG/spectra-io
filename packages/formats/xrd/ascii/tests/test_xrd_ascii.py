@@ -152,3 +152,12 @@ def test_the_committed_fixture_matches_the_generator():
     assert fixture.read_text(encoding="utf-8") == build_xy()
     dataset = plugin.reader(fixture)
     assert dataset.n_points > 600
+
+
+def test_a_plain_table_named_ras_still_reads(tmp_path):
+    """Detection is content-first, so a claimed file must not fail on its name."""
+    path = _write(tmp_path, build_xy(), suffix=".ras")
+
+    dataset = plugin.reader(path)
+
+    assert dataset.n_points > 600
