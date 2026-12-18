@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-parquet"
-version = "0.1.0"
+version = "1.0.0"
 description = "Parquet reader for spectra-io (pyarrow extra)"
 requires-python = ">=3.10"
 license = { text = "MIT" }

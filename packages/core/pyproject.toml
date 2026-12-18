@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io"
-version = "0.1.0"
+version = "1.0.0"
 description = "Vendor-agnostic I/O layer for spectroscopy and instrument data formats"
 readme = "README.md"
 requires-python = ">=3.10"

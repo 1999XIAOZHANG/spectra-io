@@ -4,9 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-19
 
 ### Added
+- 双语 README：英文默认 `README.md` + `README.zh-CN.md`，新增 `docs/assets/banner.svg`。
+- 数据接口 v2、检测/注册契约与格式目录收口：65 项格式，56 项已实现。
 - OpenSpecy `.rds` 读取：R `saveRDS()` 版本 2/3、gzip/bzip2/xz、XDR/native 字节序、
   OpenSpecy 三段式列表与 data.frame 兼容路径。
 - 剩余二进制格式：Allotrope ADF（h5py）、DigitalSurf SUR/PRO、FGI XML + HDF5
