@@ -69,6 +69,25 @@
 | BUCHI NIRCal | `NIRCAL Project File`、`begin/end`、`38/{`、`N Values`、float64 光谱 | reported | prospectr `read_nircal`（MIT，仅取事实）+ 合成样本 | 2026-12 |
 | ASD FieldSpec | `ASD`/`as2`…`as8`、481 字节头、484 偏移、参考/分类器/校准链；分类器 20 字段、校准头 29 字节、VB6 true=`-1` | verified | pyASDReader 1.2.3（MIT，仅取事实）对拍 + 合成样本 | 2026-12 |
 | Excel XLSX | OOXML ZIP 容器、Content Types、workbook/worksheet 关系 | verified | ECMA-376 / ISO 29500 + stdlib 合成样本 | 2026-12 |
+| FOSS WinISI 文本 | `Wavelengths:` 块与宽 CSV 布局 | reported | nirs4all-formats docs/formats/foss-winisi.md（AGPL，仅取事实）+ 合成样本 | 2026-12 |
+| 光谱矩阵导出 | 块 + `p` 前缀表头、数值表头矩阵 | reported | nirs4all-formats docs/formats/spectral-matrix.md + 合成样本 | 2026-12 |
+| VIAVI MicroNIR CSV | MicroNIR CSV 矩阵 | reported | nirs4all-formats docs/formats/viavi-micronir.md + 合成样本 | 2026-12 |
+| SVC / GER SIG | `.sig` 6 种导出布局 | reported | nirs4all-formats docs/formats/svc-ger-sig.md + 合成样本 | 2026-12 |
+| Si-Ware NeoSpectra | 轴优先 / 宽 OSSL CSV | reported | nirs4all-formats docs/formats/siware-neospectra.md + 合成样本 | 2026-12 |
+| Metrohm Vision | Vision Air CSV 矩阵 | reported | nirs4all-formats docs/formats/metrohm-vision.md + 合成样本 | 2026-12 |
+| Felix F-750 | DataViewer 宽 absorbance CSV | reported | nirs4all-formats docs/formats/felix-f750.md + 合成样本 | 2026-12 |
+| Si-Ware API | 单测量 JSON + 伴随 CSV | reported | nirs4all-formats docs/formats/siware-api.md + 合成样本 | 2026-12 |
+| MFR 太阳光度计 | MFR-7 `.OUT` 固定通道 | reported | nirs4all-formats docs/formats/mfr-sun-photometer.md + 合成样本 | 2026-12 |
+| Microtops 太阳光度计 | AOT 文本 + AERONET MAN | reported | nirs4all-formats docs/formats/microtops-sun-photometer.md + 合成样本 | 2026-12 |
+| Unscrambler CSV | CSV 导出布局 | reported | nirs4all-formats docs/formats/unscrambler.md + 合成样本 | 2026-12 |
+| Ocean Optics 文本 | SpectraSuite/OceanView/Jaz/CRAIC 文本布局 | reported | nirs4all-formats docs/formats/ocean-optics.md + 合成样本 | 2026-12 |
+| Avantes 二进制 | `AVS82/AVS84` 容器 + legacy version 70 | reported | nirs4all-formats docs/formats/avantes-binary.md + 合成样本 | 2026-12 |
+| FOSS WinISI 原生 | `0x380` 头、segment table、deleted blocks | reported | nirs4all-formats docs/formats/foss-winisi.md + 合成样本 | 2026-12 |
+| FOSS NSAS DA | 四种观测几何 + 可选 `.CN` | reported | nirs4all-formats docs/formats/foss-nsas-da.md + 合成样本 | 2026-12 |
+| PP Systems UniSpec | `.SPT` / `.SPU` 通道布局 | reported | nirs4all-formats docs/formats/pp-systems-unispec.md + 合成样本 | 2026-12 |
+| Ocean Optics ProcSpec | ZIP + `OOIVersion.txt` / `ps_*.xml` | reported | nirs4all-formats docs/formats/ocean-optics.md + 合成样本 | 2026-12 |
+| Shimadzu 原生 | OLE2 `.spc` + flat `0x78` 头 | reported | nirs4all-formats docs/formats/shimadzu-native.md + 合成样本 | 2026-12 |
+| Horiba L6M | LabSpec6 `typm/uni/count/data` 标签流 | reported | nirs4all-formats docs/formats/horiba-l6m.md + 合成样本 | 2026-12 |
 
 ## 许可证事实（为什么我们不抄代码）
 

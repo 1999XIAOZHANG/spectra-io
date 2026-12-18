@@ -39,6 +39,25 @@
 | BUCHI NIRCal | .nir | ✅ | — | 光谱块 + 文本波数 | 合成样本 |
 | ASD FieldSpec | .asd .ASD | ✅ | — | rev 1/6/7/8 + 内嵌校准 | 合成样本 |
 | Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
+| FOSS WinISI 文本 | .txt .csv | ✅ | — | 文本矩阵 / 宽 CSV | 合成样本 |
+| 光谱矩阵导出 | .csv .txt | ✅ | — | 3 种宽矩阵布局 | 合成样本 |
+| VIAVI MicroNIR CSV | .csv | ✅ | — | MicroNIR CSV 矩阵 | 合成样本 |
+| SVC / GER SIG | .sig | ✅ | — | 6 种导出布局 | 合成样本 |
+| Si-Ware NeoSpectra | .csv | ✅ | — | 轴优先 / 宽矩阵 | 合成样本 |
+| Metrohm Vision | .csv | ✅ | — | Vision Air CSV | 合成样本 |
+| Felix F-750 | .csv | ✅ | — | DataViewer 宽 absorbance | 合成样本 |
+| Si-Ware API | .json .csv | ✅ | — | 单测量 JSON + 伴随 CSV | 合成样本 |
+| MFR 太阳光度计 | .out .csv | ✅ | — | MFR-7 固定通道 | 合成样本 |
+| Microtops 太阳光度计 | .txt .csv .lev10 .lev15 .lev20 | ✅ | — | AOT + AERONET MAN | 合成样本 |
+| Unscrambler CSV | .csv | ✅ | — | CSV 导出 | 合成样本 |
+| Ocean Optics 文本 | .txt .csv .jaz .jazirrad .transmission | ✅ | — | 5 类文本布局 | 合成样本 |
+| Avantes 二进制 | .trm .abs .roh .drk .ref .raw8 ... | ✅ | — | AvaSoft 6/7/8 | 合成样本 |
+| FOSS WinISI 原生 | .nir .cal | ✅ | — | .nir/.cal + targets | 合成样本 |
+| FOSS NSAS DA/CN | .da (.cn) | ✅ | — | 4 种观测几何 | 合成样本 |
+| PP Systems UniSpec | .spt .spu | ✅ | — | SC / DC | 合成样本 |
+| Ocean Optics ProcSpec | .procspec | ✅ | — | ZIP + XML | 合成样本 |
+| Shimadzu UVProbe 原生 | .spc | ✅ | — | OLE2 + flat | 合成样本 |
+| Horiba LabSpec 6 L6M | .l6m | ✅ | — | 单一 map 布局 | 合成样本 |
 
 ## 逐格式明细
 
@@ -194,3 +213,117 @@
 - **读**：活动工作表的 x 列 + 多个数值 y 列；表头识别波长/波数/axis；整列非数值忽略；
   空值转 NaN。`openpyxl` 通过 `spectra-io-excel[xlsx]` extra 安装，缺失时给明确提示。
 - **不支持**：多 sheet 选择、日期/公式/合并单元格、写出。
+
+### FOSS WinISI 文本（`spectra-io-foss-winisi-text`）
+
+- **读**：`Wavelengths:` 文本矩阵导出；带 metadata/targets 的宽 CSV 导出。
+- **不支持**：原生 `.cal`/`.nir`（见 `spectra-io-foss-winisi`）、legacy NSAS `.DA`、`.eqa`；
+  目标缺失值规则未实现。
+
+### 光谱矩阵导出（`spectra-io-spectral-matrix`）
+
+- **读**：`Wavelengths:` 块 + `p` 前缀表头；前言后的纯数值表头矩阵；
+  Metrohm/VIAVI/NeoSpectra 的厂商矩阵切片走通用路径。
+- **不支持**：只有目标的报告（故意抛 `FormatError`）；单一未分型 `sample` 信号。
+
+### VIAVI MicroNIR CSV（`spectra-io-viavi-micronir-csv`）
+
+- **读**：MicroNIR CSV 宽矩阵导出。
+- **不支持**：MicroNIR `.xlsx`（Excel 插件）、原生 `.sam`、`.pri`。
+
+### SVC / GER SIG（`spectra-io-svc-ger-sig`）
+
+- **读**：Acer-PDA、laptop firmware、GER 3700 PDA、matched-overlap 头保留、
+  HR-1024i field/resampled 轴范围，共 6 种导出布局。
+- **不支持**：firmware ≥3.0 校验、逐探测器结构化设置、重叠区重算。
+
+### Si-Ware NeoSpectra（`spectra-io-siware-neospectra`）
+
+- **读**：轴优先 CSV；宽 OSSL CSV 矩阵。
+- **不支持**：首行波长的 `.xlsx`（Excel 插件）、原生 Scanner 单测量导出。
+
+### Metrohm Vision（`spectra-io-metrohm-vision`）
+
+- **读**：Vision Air CSV 矩阵导出。
+- **不支持**：原生 Vision 项目数据库、OMNIS NIR 导出、`.xlsx`（Excel 插件）。
+
+### Felix F-750（`spectra-io-felix-f750`）
+
+- **读**：F-750 DataViewer 宽 absorbance CSV。
+- **不支持**：Raw-Spectra reflectance、Interpolated-Spectra 二阶导数、
+  设备/SD 原生存储；不区分导出模式。
+
+### Si-Ware API（`spectra-io-siware-api`）
+
+- **读**：单测量 JSON；伴随的轴优先 CSV 流。
+- **不支持**：真实凭证 API 响应校验、schema drift；非数值 prediction 忽略。
+
+### MFR 太阳光度计（`spectra-io-mfr-sun-photometer`）
+
+- **读**：MFR-7 `.OUT` 固定通道文本。
+- **不支持**：ARM MFRSR NetCDF、MFR NetCDF。
+
+### Microtops 太阳光度计（`spectra-io-microtops-sun-photometer`）
+
+- **读**：Microtops AOT 文本/CSV；AERONET MAN ASCII（`.lev10/.lev15/.lev20`）。
+- **不支持**：Microtops MAN NetCDF；共享轴无法按记录省略缺失通道；STD 仅存 metadata。
+
+### Unscrambler CSV（`spectra-io-unscrambler`）
+
+- **读**：The Unscrambler CSV 导出。
+- **不支持**：原生 `.00D` revision 35 二进制、MATLAB VarLabels0/ObjLabels 导出、
+  design/model 文件。
+
+### Ocean Optics 文本（`spectra-io-ocean-optics-text`）
+
+- **读**：SpectraSuite / OceanView 文本；OOIBase32 `Master.Transmission`；
+  Jaz `.jaz/.JazIrrad` 的 W/D/R/S/P；CRAIC 两列文本（需要 banner）；
+  特殊后缀的无表头两列文本。
+- **不支持**：`.ProcSpec`（见 `spectra-io-ocean-optics-procspec`）、Ocean `.spc`、
+  Ocean JCAMP `.jdx`（JCAMP 插件）。
+
+### Avantes 二进制（`spectra-io-avantes-binary`）
+
+- **读**：AvaSoft 6/7 processed `TRM/ABS`（scope+white+dark 三元组）、raw `ROH/DRK/REF`；
+  AvaSoft 8 单/多子文件容器（`AVS82/AVS84`）。
+- **不支持**：legacy integration time、探测器温度、AvaSoft 8 SPC 日期偏移未解码；
+  仅合成样本。
+
+### FOSS WinISI 原生（`spectra-io-foss-winisi`）
+
+- **读**：`0x380` 字节头、`ISIscan/NIRSystems` ASCII 标记、`NIRS DS` 型号；
+  原生 `.nir` 光谱、`.cal` 光谱与 constituent targets；segment table 波长轴；
+  删除块跳过。
+- **不支持**：无尾部索引文件的 stride 回退会在 metadata 标记；仅合成样本。
+
+### FOSS NSAS DA/CN（`spectra-io-foss-nsas-da`）
+
+- **读**：四种观测几何（700/1050/1700/4200 点）；可选同 basename `.CN` targets；
+  记录对齐与 padding 保留。
+- **不支持**：3101 点 Vision 文件明确拒绝；仅四种观测几何。
+
+### PP Systems UniSpec（`spectra-io-pp-systems-unispec`）
+
+- **读**：UniSpec SC `.SPT` 通道；UniSpec DC `.SPU` 两通道；显式波长列 +
+  preamble key/value 提示。
+- **定位**：按内容优先于通用 `spectral-table`。
+
+### Ocean Optics ProcSpec（`spectra-io-ocean-optics-procspec`）
+
+- **读**：ZIP 容器 + `OOIVersion.txt` / `ps_*.xml`；`channelWavelengths`、
+  `sourceSpectra`、`darkSpectrum`、`referenceSpectrum`、`processedPixels`；
+  处理类型取 core processor 名称；SHA-512 签名状态。
+- **不支持**：ASCII SpectraSuite/Jaz 导出（见 `spectra-io-ocean-optics-text`）。
+
+### Shimadzu UVProbe 原生（`spectra-io-shimadzu-native`）
+
+- **读**：OLE2 容器 `.spc` 的 UVProbe 数据集（降序 X 排序）；flat 仪器记录
+  （`0x78` 字节头）。
+- **不支持**：Galactic `.spc`（由 `spectra-io-thermo-grams` 处理）；
+  flat record 模式 2/3 未分型。
+
+### Horiba LabSpec 6 L6M（`spectra-io-horiba-l6m`）
+
+- **读**：LabSpec6 签名；`typm/uni/count/data` 标签流；单一 map 布局
+  （`Spectr` 轴、`Intens` 矩阵、X/Y 空间轴）。
+- **不支持**：`.l6s` 及其他 LabSpec 6 布局；仅合成样本。

@@ -3,9 +3,9 @@
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
-    "total": 56,
-    "implemented": 24,
-    "planned": 32
+    "total": 65,
+    "implemented": 43,
+    "planned": 22
   },
   "entries": [
     {
@@ -47,10 +47,11 @@
       "vendor": "CAMO / The Unscrambler",
       "extensions": ".csv (export)",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/unscrambler.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-unscrambler",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/unscrambler.md",
+      "notes": "Unscrambler CSV 导出；原生 .00D 仍待独立批次。"
     },
     {
       "key": "unscrambler-reverse-engineering",
@@ -91,10 +92,11 @@
       "vendor": "Spectra Vista (SVC) / GER",
       "extensions": "`.sig`",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/svc-ger-sig.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-svc-ger-sig",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/svc-ger-sig.md",
+      "notes": "SVC/GER .sig 五种导出布局；重叠区断点未解析。"
     },
     {
       "key": "sun-photometers",
@@ -113,10 +115,11 @@
       "vendor": "Generic / Foss / Metrohm / VIAVI exports",
       "extensions": "`.csv`, `.txt`",
       "nirs4all_status": "Supported",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/spectral-matrix.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-spectral-matrix",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/spectral-matrix.md",
+      "notes": "宽矩阵导出；目标-only 报告故意 FormatError。"
     },
     {
       "key": "spectral-evolution-sed",
@@ -135,10 +138,11 @@
       "vendor": "Si-Ware",
       "extensions": "`.csv`, `.xlsx`",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/siware-neospectra.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-siware-neospectra",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/siware-neospectra.md",
+      "notes": "NeoSpectra 轴优先/宽矩阵 CSV。"
     },
     {
       "key": "siware-api",
@@ -146,10 +150,11 @@
       "vendor": "Spectro Inc. / Si-Ware",
       "extensions": "`.json`, `.csv`",
       "nirs4all_status": "Partial",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/siware-api.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-siware-api",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/siware-api.md",
+      "notes": "单测量 JSON + 伴随 CSV；仅合成响应。"
     },
     {
       "key": "shimadzu-uvprobe",
@@ -212,10 +217,11 @@
       "vendor": "PP Systems",
       "extensions": "`.SPT` (UniSpec SC), `.SPU` (UniSpec DC)",
       "nirs4all_status": "Experimental",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/pp-systems-unispec.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-pp-systems-unispec",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/pp-systems-unispec.md",
+      "notes": "UniSpec SC .SPT / DC .SPU。"
     },
     {
       "key": "perkin-elmer",
@@ -322,10 +328,11 @@
       "vendor": "Metrohm",
       "extensions": "`.csv` (export); native project database (blocked)",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/metrohm-vision.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-metrohm-vision",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/metrohm-vision.md",
+      "notes": "Vision Air CSV 矩阵导出；原生数据库仍 blocked。"
     },
     {
       "key": "matlab",
@@ -410,10 +417,11 @@
       "vendor": "Foss (NIRSystems)",
       "extensions": "native `.cal`, `.nir`; `.txt`, `.csv` (exports); legacy `.DA` through the separate NSAS reader; `.eqa` unsampled",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/foss-winisi.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-foss-winisi",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/foss-winisi.md",
+      "notes": "原生 .nir/.cal；文本导出见 foss-winisi-text。"
     },
     {
       "key": "foss-nsas-workflow",
@@ -432,10 +440,11 @@
       "vendor": "FOSS NIRSystems /",
       "extensions": "`.DA` spectra, optional `.CN` references",
       "nirs4all_status": "Experimental, observed layouts",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-da.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-foss-nsas-da",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-da.md",
+      "notes": "四种观测几何 + 可选 .CN 目标；3101 点 Vision 文件明确拒绝。"
     },
     {
       "key": "foss-nsas-binary-research",
@@ -465,10 +474,11 @@
       "vendor": "Felix Instruments / CID Bio-Science",
       "extensions": "`.csv`",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/felix-f750.md"
+      "our_status": "implemented",
+      "our_package": "spectra-io-felix-f750",
+      "priority": "done",
+      "reference_doc": "nirs4all-formats docs/formats/felix-f750.md",
+      "notes": "F-750 DataViewer 宽 absorbance CSV。"
     },
     {
       "key": "excel",
@@ -623,6 +633,114 @@
       "our_package": "spectra-io-csv",
       "priority": "done",
       "reference_doc": "nirs4all-formats docs/formats/text-readers-001.md"
+    },
+    {
+      "key": "foss-winisi-text",
+      "name": "FOSS WinISI Text / CSV Exports",
+      "vendor": "FOSS NIRSystems",
+      "extensions": "`.txt`, `.csv`",
+      "nirs4all_status": "Supported",
+      "our_status": "implemented",
+      "our_package": "spectra-io-foss-winisi-text",
+      "priority": "done",
+      "reference_doc": "docs/formats/foss/winisi-text.md",
+      "notes": "WinISI/DS 文本矩阵；原生 .cal/.nir 见 foss-winisi。"
+    },
+    {
+      "key": "viavi-micronir-csv",
+      "name": "VIAVI MicroNIR CSV",
+      "vendor": "VIAVI Solutions",
+      "extensions": "`.csv`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-viavi-micronir-csv",
+      "priority": "done",
+      "reference_doc": "docs/formats/viavi/micronir-csv.md",
+      "notes": "MicroNIR CSV 导出；原生 .sam/.pri 仍 planned。"
+    },
+    {
+      "key": "mfr-sun-photometer",
+      "name": "MFR Sun Photometer",
+      "vendor": "Solar Light / YES Inc.",
+      "extensions": "`.out`, `.csv`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-mfr-sun-photometer",
+      "priority": "done",
+      "reference_doc": "docs/formats/solar-light/mfr-sun-photometer.md",
+      "notes": "MFR-7 .OUT 固定通道文本；NetCDF 不在本包。"
+    },
+    {
+      "key": "microtops-sun-photometer",
+      "name": "Microtops Sun Photometer",
+      "vendor": "Solar Light / YES Inc.",
+      "extensions": "`.txt`, `.csv`, `.lev10`, `.lev15`, `.lev20`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-microtops-sun-photometer",
+      "priority": "done",
+      "reference_doc": "docs/formats/solar-light/microtops-sun-photometer.md",
+      "notes": "Microtops AOT + AERONET MAN 文本；NetCDF 不在本包。"
+    },
+    {
+      "key": "ocean-optics-text",
+      "name": "Ocean Optics Text Exports",
+      "vendor": "Ocean Optics / Ocean Insight",
+      "extensions": "`.txt`, `.csv`, `.jaz`, `.jazirrad`, `.transmission`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-ocean-optics-text",
+      "priority": "done",
+      "reference_doc": "docs/formats/ocean-optics/text.md",
+      "notes": "SpectraSuite/OceanView/Jaz/CRAIC 文本；ProcSpec 见 ocean-optics-procspec。"
+    },
+    {
+      "key": "avantes-binary",
+      "name": "Avantes AvaSoft Binary",
+      "vendor": "Avantes",
+      "extensions": "`.trm`, `.abs`, `.roh`, `.drk`, `.ref`, `.raw8`, `.irr8`, `.rwd8`, `.abs8`, `.trm8`, `.rfl8`, `.rir8`, `.rmn8`, `.rmd8`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-avantes-binary",
+      "priority": "done",
+      "reference_doc": "docs/formats/avantes/binary.md",
+      "notes": "AvaSoft 6/7 processed/raw 与 AvaSoft 8 单/多子文件；部分时间/温度字段未解码。"
+    },
+    {
+      "key": "ocean-optics-procspec",
+      "name": "Ocean Optics ProcSpec",
+      "vendor": "Ocean Optics",
+      "extensions": "`.procspec`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-ocean-optics-procspec",
+      "priority": "done",
+      "reference_doc": "docs/formats/ocean-optics/procspec.md",
+      "notes": "ZIP + OOIVersion/ps_*.xml；ASCII 导出见 ocean-optics-text。"
+    },
+    {
+      "key": "shimadzu-native",
+      "name": "Shimadzu UVProbe Native",
+      "vendor": "Shimadzu",
+      "extensions": "`.spc`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-shimadzu-native",
+      "priority": "done",
+      "reference_doc": "docs/formats/shimadzu/native.md",
+      "notes": "UVProbe OLE2 数据集 + flat 记录；Galactic .spc 仍由 thermo-grams 处理。"
+    },
+    {
+      "key": "horiba-l6m",
+      "name": "Horiba LabSpec 6 L6M",
+      "vendor": "Horiba",
+      "extensions": "`.l6m`",
+      "nirs4all_status": "Supported (scoped)",
+      "our_status": "implemented",
+      "our_package": "spectra-io-horiba-l6m",
+      "priority": "done",
+      "reference_doc": "docs/formats/horiba/l6m.md",
+      "notes": "单一 map 布局；.l6s 等其他 LabSpec 6 布局不在范围。"
     }
   ]
 }
