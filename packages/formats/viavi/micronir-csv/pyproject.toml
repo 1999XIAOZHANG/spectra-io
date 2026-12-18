@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-viavi-micronir-csv"
+version = "0.1.0"
+description = "VIAVI MicroNIR CSV spectral exports for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+viavi_micronir_csv = "spectra_io_viavi_micronir_csv:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_viavi_micronir_csv"]

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-siware-neospectra"
+version = "0.1.0"
+description = "Si-Ware NeoSpectra CSV exports for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+siware_neospectra = "spectra_io_siware_neospectra:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_siware_neospectra"]
