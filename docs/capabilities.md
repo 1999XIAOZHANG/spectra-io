@@ -45,6 +45,10 @@
 | Princeton TriVista TVF | .tvf | ✅ | — | 单谱 / 多帧时间序列 / 降序轴 | 合成样本 |
 | Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 合成样本 |
 | Allotrope ASM JSON | .asm.json .json | — | ✅ | 分光光度 ASM 信封，每系列一条 measurement | 合成样本 |
+| Allotrope ADF | .adf | ✅ | — | HDF5 data-cube 子集 | 合成样本 |
+| DigitalSurf SUR / PRO | .sur .pro | ✅ | — | 光谱/高光谱/轮廓/表面对象 | 合成样本 |
+| FGI XML + HDF5 | .xml + .h5/.hdf5 | ✅ | — | XML sidecar + HDF5 payload | 合成样本 |
+| Hamamatsu HPD-TA IMG | .img | ✅ | — | ITEX 二维时间分辨 | 合成样本 |
 | AnIML XML | .animl | ✅ | — | 单谱 / 共享轴多谱 / 异轴多谱 | 合成样本 |
 | mzML (MS1) | .mzml | ✅ | — | MS1 base64+zlib，32/64 位浮点 | 合成样本 |
 | FOSS WinISI 文本 | .txt .csv | ✅ | — | 文本矩阵 / 宽 CSV | 合成样本 |
@@ -270,6 +274,34 @@
   `.asm.json` 与 `.json` 按扩展名选择，任意文件名可显式 `format="allotrope-asm"`。
 - **不支持**：读取、其他技术类型、审计/签名块；字段名按公开词表手写，
   未与官方校验器对照。
+
+### Allotrope ADF（`spectra-io-allotrope-adf`）
+
+- **读**：`.adf` HDF5 容器；要求 `/data-cubes`、`/data-description`、`/data-package`、
+  `/named-graphs` 四个顶层组，解码 data-cube 数值子集；RDF 只做存在性校验，不展开语义。
+- **可选依赖**：`h5py`，通过 `spectra-io-allotrope-adf[hdf5]` 安装。
+- **不支持**：data-package/audit/signature 内容、RDF 标题/组件类型/quantity kind、
+  非 data-cube 技术；仅合成样本。
+
+### DigitalSurf SUR / PRO（`spectra-io-digitalsurf`）
+
+- **读**：`DIGITAL SURF` / `DSCOMPRESSED` 魔数、512 字节对象头、zlib 流目录；
+  光谱、高光谱、轮廓与表面对象转成 Dataset。
+- **不支持**：单位换算（如 mm→nm）、未支持对象类型抛 `FormatError`；仅合成样本，
+  未用真实 MountainsMap 导出验证。
+
+### FGI XML + HDF5（`spectra-io-fgi-hdf5-xml`）
+
+- **读**：`.xml` 入口中的 `<FGIMeasurement>`、`<Metadata>` 与 `<DataReference path=...>`；
+  相对/绝对路径解析 HDF5 载荷，元数据递归进 `fgi.xml.metadata`。
+- **可选依赖**：`h5py`，通过 `spectra-io-fgi-hdf5-xml[hdf5]` 安装。
+- **不支持**：完整 FGI schema、一个 XML 多个 HDF5 载荷、缺失载荷；仅合成样本。
+
+### Hamamatsu HPD-TA IMG（`spectra-io-hamamatsu-img`）
+
+- **读**：ITEX 64 字节固定头（`IM`）、注释块 `[Application]`/`HPD-TA`、文件类型
+  0/2/3（8/16/32 位）、`#offset,count` 标定；二维时间分辨数据表示为 x/y 两维信号。
+- **不支持**：压缩 file_type=1、多图/多通道展开、旧注释格式仅有像素轴；仅合成样本。
 
 ### AnIML XML（`spectra-io-animl`）
 

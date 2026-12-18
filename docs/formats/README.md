@@ -13,6 +13,7 @@
 | Format | Vendor | Extensions | Read | Write | Package |
 |---|---|---|---|---|---|
 | agilent-uvprobe | Agilent | .kin | yes | no | `spectra-io-agilent-uvprobe` |
+| allotrope-adf | Allotrope Foundation | .adf | yes | no | `spectra-io-allotrope-adf` |
 | allotrope-asm | Allotrope Foundation | .asm.json .json | no | yes | `spectra-io-allotrope-asm` |
 | asd | ASD | .asd .ASD | yes | no | `spectra-io-asd` |
 | avantes-ascii | Avantes | .ttt .trt .tit .tat .irr .txt | yes | no | `spectra-io-avantes-ascii` |
@@ -22,12 +23,15 @@
 | buchi-nircal | BUCHI | .nir | yes | no | `spectra-io-buchi-nircal` |
 | unscrambler | CAMO / The Unscrambler | .csv | yes | no | `spectra-io-unscrambler` |
 | scio | Consumer Physics | .csv | yes | no | `spectra-io-scio` |
+| digitalsurf | Digital Surf | .sur .pro | yes | no | `spectra-io-digitalsurf` |
 | emsa-msa | EMSA / MAS | .msa | yes | no | `spectra-io-emsa-msa` |
 | envi-sli | ENVI | .sli | yes | no | `spectra-io-envi-sli` |
 | felix-f750 | Felix Instruments / CID Bio-Science | .csv | yes | no | `spectra-io-felix-f750` |
+| fgi-hdf5-xml | FGI | .xml | yes | no | `spectra-io-fgi-hdf5-xml` |
 | foss-nsas-da | FOSS | .da | yes | no | `spectra-io-foss-nsas-da` |
 | foss-winisi | FOSS | .nir .cal | yes | no | `spectra-io-foss-winisi` |
 | foss-winisi-text | FOSS NIRSystems | .txt .csv | yes | no | `spectra-io-foss-winisi-text` |
+| hamamatsu-img | Hamamatsu | .img | yes | no | `spectra-io-hamamatsu-img` |
 | horiba-l6m | Horiba | .l6m | yes | no | `spectra-io-horiba-l6m` |
 | horiba-labspec | Horiba | .txt .dat | yes | no | `spectra-io-horiba-labspec` |
 | mzml | HUPO PSI | .mzml | yes | no | `spectra-io-mzml` |
@@ -67,19 +71,15 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 51 项。
+完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 55 项。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
-| P1 | Allotrope ADF | Allotrope Foundation | `.adf` | nirs4all-formats docs/formats/allotrope-adf.md |
 | P1 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | nirs4all-formats docs/formats/ocean-optics.md |
 | P1 | OpenSpecy Raman / (FT)IR .rds | OpenSpecy (R) | .rds | nirs4all-formats docs/formats/openspecy.md |
 | P1 | VIAVI MicroNIR | VIAVI Solutions (formerly JDSU) | native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked) | nirs4all-formats docs/formats/viavi-micronir.md |
 | P1 | WiTec WIP / WID | WiTec | `.wip`, `.wid` | nirs4all-formats docs/formats/witec-wip.md |
-| P2 | DigitalSurf SUR / PRO | Digital Surf | `.sur`, `.pro` | nirs4all-formats docs/formats/digitalsurf.md |
 | P2 | ERDAS LAN / AVIRIS (Indian Pines) | ERDAS Imagine / AVIRIS (NASA JPL) | `.lan` (+ `.spc`, `.GIS` sidecars) | nirs4all-formats docs/formats/erdas-lan.md |
-| P2 | FGI HDF5 + XML | FGI | `.xml` (primary), `.h5`, `.hdf5` (payload) | nirs4all-formats docs/formats/fgi-hdf5-xml.md |
-| P2 | Hamamatsu HPD-TA IMG | Hamamatsu | `.img` | nirs4all-formats docs/formats/hamamatsu-img.md |
 | P2 | Sun Photometer Text Exports | Solar Light / YES Inc. | `.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`) | nirs4all-formats docs/formats/sun-photometers.md |
 | P3 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | nirs4all-formats docs/formats/andi-ms.md |
 | P3 | NSAS binary research, 2026-11-18 | FOSS NIRSystems | binary | nirs4all-formats docs/formats/foss-nsas-binary-research.md |

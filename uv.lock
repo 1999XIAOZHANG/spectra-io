@@ -11,6 +11,7 @@ resolution-markers = [
 members = [
     "spectra-io",
     "spectra-io-agilent-uvprobe",
+    "spectra-io-allotrope-adf",
     "spectra-io-allotrope-asm",
     "spectra-io-animl",
     "spectra-io-asd",
@@ -21,14 +22,17 @@ members = [
     "spectra-io-buchi-nircal",
     "spectra-io-cli",
     "spectra-io-csv",
+    "spectra-io-digitalsurf",
     "spectra-io-emsa-msa",
     "spectra-io-envi-sli",
     "spectra-io-excel",
     "spectra-io-felix-f750",
+    "spectra-io-fgi-hdf5-xml",
     "spectra-io-fixtures-gen",
     "spectra-io-foss-nsas-da",
     "spectra-io-foss-winisi",
     "spectra-io-foss-winisi-text",
+    "spectra-io-hamamatsu-img",
     "spectra-io-hdf5",
     "spectra-io-horiba-l6m",
     "spectra-io-horiba-labspec",
@@ -550,6 +554,29 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-allotrope-adf"
+version = "0.1.0"
+source = { editable = "packages/formats/allotrope/adf" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.optional-dependencies]
+hdf5 = [
+    { name = "h5py" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "h5py", marker = "extra == 'hdf5'", specifier = ">=3.8" },
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+provides-extras = ["hdf5"]
+
+[[package]]
 name = "spectra-io-allotrope-asm"
 version = "0.1.0"
 source = { editable = "packages/formats/allotrope/asm" }
@@ -711,6 +738,22 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-digitalsurf"
+version = "0.1.0"
+source = { editable = "packages/formats/digitalsurf/sur-pro" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
 name = "spectra-io-emsa-msa"
 version = "0.1.0"
 source = { editable = "packages/formats/emsa/msa" }
@@ -782,6 +825,29 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-fgi-hdf5-xml"
+version = "0.1.0"
+source = { editable = "packages/formats/fgi/hdf5-xml" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.optional-dependencies]
+hdf5 = [
+    { name = "h5py" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "h5py", marker = "extra == 'hdf5'", specifier = ">=3.8" },
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+provides-extras = ["hdf5"]
+
+[[package]]
 name = "spectra-io-fixtures-gen"
 version = "0.1.0"
 source = { editable = "tools/fixtures-gen" }
@@ -828,6 +894,22 @@ requires-dist = [
 name = "spectra-io-foss-winisi-text"
 version = "0.1.0"
 source = { editable = "packages/formats/foss/winisi-text" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-hamamatsu-img"
+version = "0.1.0"
+source = { editable = "packages/formats/hamamatsu/img" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },

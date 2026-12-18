@@ -71,6 +71,10 @@
 | NetCDF classic | `CDF\x01/\x02/\x05`、header tag `NC_DIMENSION/NC_VARIABLE`、record variable、`_FillValue`/`missing_value` | reported | NetCDF Classic Format Specification + netCDF-C 生成文件交叉验证 + 合成样本 | 2026-12 |
 | NetCDF-4 | HDF5 容器、dimension scale、NetCDF-4 变量/属性映射 | reported | NetCDF-4 规范 + h5py 合成样本 | 2026-12 |
 | Parquet | leading/trailing `PAR1`、Thrift footer、column chunk 编码 | reported | Apache Parquet 规范 + pyarrow 合成样本 | 2026-12 |
+| Allotrope ADF | HDF5 容器、`/data-cubes`/`/data-description`/`/data-package`/`/named-graphs`、data cube 布局 | reported | Allotrope ADF 公开说明 + h5py 合成样本；RDF 语义未展开 | 2026-12 |
+| DigitalSurf SUR/PRO | 512 字节对象头、`DIGITAL SURF`/`DSCOMPRESSED`、zlib 流目录 | reported | Digital Surf 公开格式说明 + RosettaSciIO 文档（仅取结构事实）+ 合成样本 | 2026-12 |
+| FGI XML + HDF5 | `<FGIMeasurement>`/`<Metadata>`/`<DataReference path>` 与 HDF5 载荷 | reported | FGI 公开导出结构 + h5py 合成样本 | 2026-12 |
+| Hamamatsu IMG | ITEX 64 字节头、`IM`、file_type 0/2/3、`#offset,count` 标定 | reported | Hamamatsu HPD-TA/HiPic 公开文档 + 合成样本 | 2026-12 |
 | BUCHI NIRCal | `NIRCAL Project File`、`begin/end`、`38/{`、`N Values`、float64 光谱 | reported | prospectr `read_nircal`（MIT，仅取事实）+ 合成样本 | 2026-12 |
 | ASD FieldSpec | `ASD`/`as2`…`as8`、481 字节头、484 偏移、参考/分类器/校准链；分类器 20 字段、校准头 29 字节、VB6 true=`-1` | verified | pyASDReader 1.2.3（MIT，仅取事实）对拍 + 合成样本 | 2026-12 |
 | Excel XLSX | OOXML ZIP 容器、Content Types、workbook/worksheet 关系 | verified | ECMA-376 / ISO 29500 + stdlib 合成样本 | 2026-12 |

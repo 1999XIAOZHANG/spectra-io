@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- 剩余二进制格式：Allotrope ADF（h5py）、DigitalSurf SUR/PRO、FGI XML + HDF5
+  （h5py）、Hamamatsu HPD-TA/HiPic IMG。
 - 批次 C1 容器格式：通用 HDF5、NetCDF classic（CDF-1/2/5，标准库）与 NetCDF-4
   （h5py extra）、Parquet（pyarrow extra），以及 MAT v7.3 HDF5 识别与路由；
   缺 extra 时抛 `MissingExtraError`。

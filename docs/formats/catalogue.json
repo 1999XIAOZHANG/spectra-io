@@ -4,8 +4,8 @@
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
     "total": 65,
-    "implemented": 51,
-    "planned": 14
+    "implemented": 55,
+    "planned": 10
   },
   "entries": [
     {
@@ -397,10 +397,10 @@
       "vendor": "Hamamatsu",
       "extensions": "`.img`",
       "nirs4all_status": "Experimental",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-hamamatsu-img",
       "priority": "P2",
-      "reference_doc": "nirs4all-formats docs/formats/hamamatsu-img.md"
+      "reference_doc": "docs/formats/hamamatsu/img.md"
     },
     {
       "key": "galactic-spc",
@@ -465,10 +465,10 @@
       "vendor": "FGI",
       "extensions": "`.xml` (primary), `.h5`, `.hdf5` (payload)",
       "nirs4all_status": "Experimental",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-fgi-hdf5-xml",
       "priority": "P2",
-      "reference_doc": "nirs4all-formats docs/formats/fgi-hdf5-xml.md"
+      "reference_doc": "docs/formats/fgi/hdf5-xml.md"
     },
     {
       "key": "felix-f750",
@@ -521,10 +521,10 @@
       "vendor": "Digital Surf",
       "extensions": "`.sur`, `.pro`",
       "nirs4all_status": "Supported",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-digitalsurf",
       "priority": "P2",
-      "reference_doc": "nirs4all-formats docs/formats/digitalsurf.md"
+      "reference_doc": "docs/formats/digitalsurf/sur-pro.md"
     },
     {
       "key": "buchi-nircal",
@@ -609,10 +609,10 @@
       "vendor": "Allotrope Foundation",
       "extensions": "`.adf`",
       "nirs4all_status": "Experimental",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-allotrope-adf",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/allotrope-adf.md"
+      "reference_doc": "docs/formats/allotrope/adf.md"
     },
     {
       "key": "agilent-uvprobe",
