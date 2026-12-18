@@ -9,8 +9,38 @@ EXTENSIONS = (".mat", ".MAT", ".rdata", ".RData", ".rda")
 MAT_SIGNATURE = b"MATLAB 5.0 MAT-file"
 
 #: HDF5 signature used by MAT v7.3. It is a container signature, not a format
-#: magic; the plugin rejects it explicitly until the extras-based reader lands.
+#: magic: the plugin claims a v7.3 file through its detector, which also needs
+#: the ``.mat`` extension.
 HDF5_SIGNATURE = b"\x89HDF\r\n\x1a\n"
+
+#: Offsets where the HDF5 superblock can start (byte 0 or a 512 byte user block).
+HDF5_SIGNATURE_OFFSETS = (0, 512)
+
+#: Version reported in metadata for a v7.3 file.
+MAT73_VERSION = 7.3
+
+#: The optional extra that installs h5py for MAT v7.3.
+HDF5_EXTRA = "hdf5"
+
+#: The third party package the extra installs.
+HDF5_DEPENDENCY_PACKAGE = "h5py"
+
+#: Hint appended to MissingExtraError messages.
+HDF5_DEPENDENCY_HINT = "install spectra-io-matlab[hdf5] (h5py>=3.8)"
+
+#: ``MATLAB_class`` values that carry numeric arrays in a v7.3 file.
+MAT73_NUMERIC_CLASSES = (
+    "double",
+    "single",
+    "int8",
+    "uint8",
+    "int16",
+    "uint16",
+    "int32",
+    "uint32",
+    "int64",
+    "uint64",
+)
 
 #: RData serialization headers (after optional gzip decompression).
 RDATA_SIGNATURES = (b"RDX2\n", b"RDX3\n")

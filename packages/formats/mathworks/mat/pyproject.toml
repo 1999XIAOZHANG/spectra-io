@@ -5,11 +5,14 @@ build-backend = "hatchling.build"
 [project]
 name = "spectra-io-matlab"
 version = "0.1.0"
-description = "MATLAB MAT v5/v7 and RData reader for spectra-io"
+description = "MATLAB MAT v5/v7/v7.3 and RData reader for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "spectra-io contributors" }]
 dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.optional-dependencies]
+hdf5 = ["h5py>=3.8"]
 
 [project.entry-points."spectra_io.formats"]
 matlab = "spectra_io_matlab:plugin"
