@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- 1.0.0 集成基础设施：`release/1.0.0` 集成分支与 Wave patch 流程（`docs/contributing/integration.md`）、
+  D1 依赖边界（核心/默认插件 numpy-only，重容器走插件 extras，GPL/AGPL 只做隔离 oracle）、
+  `tests/corpus/public|external` 语料通道与逐文件 provenance 校验、
+  `tools/integration/merge_catalogue.py` 目录合并工具。
+- 参考实现调研扩展到 34 个项目，补充 MIT/BSD/Apache/GPL/AGPL/LGPL/EPL 许可红线，
+  并明确「代码许可 ≠ 样本许可」。
 - 批次 0 格式：MATLAB MAT v5/v7 + RData、BUCHI NIRCal `.nir`、ASD FieldSpec rev 1/6/7/8
   （含内嵌校准）、Excel XLSX（`openpyxl` 通过 `spectra-io-excel[xlsx]` 可选安装）。
 

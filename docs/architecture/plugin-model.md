@@ -103,19 +103,55 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
 
 漏注册 Agilent 的生成器、漏写 OMNIC 的 `.spg/.srs` 扩展名，都会让这些测试失败。
 
-## 可选依赖
+## 依赖边界（D1）
 
-默认安装仍然只有 numpy。需要第三方解析器的格式把依赖放进**插件自己的 extra**，
-例如：
+一条硬规则：**核心与默认插件只依赖 numpy**。
 
-```toml
-[project.optional-dependencies]
-xlsx = ["openpyxl>=3.1"]
-```
+| 层 | 允许的依赖 | 说明 |
+|---|---|---|
+| `spectra-io`（core） | `numpy>=1.24` | 数据模型、注册、嗅探、OLE2/二进制/表格解析 |
+| 默认插件 | `spectra-io` + `numpy` | 纯 Python + 标准库解析器；检测层不 import 任何可选依赖 |
+| 重容器插件 | 自己的 extra | 只有显式安装 extra 时才 import 第三方解析器 |
 
-reader 内部懒加载，缺失时抛 `MissingDependencyError` 并在消息里给出
-`spectra-io-excel[xlsx]` 这类安装命令。核心不 import 可选依赖，检测层也不 import；
-conformance 遇到 `MissingDependencyError` 会跳过该格式的可选路径，而不是让全量测试失败。
+### 重容器能力走插件 extras
+
+重型容器格式（HDF5、NetCDF、Parquet、OOXML）不把依赖塞进默认安装，而是由
+**插件自己的 extra** 承担：
+
+| 能力 | 包 | extra | 依赖 | 状态 |
+|---|---|---|---|---|
+| MAT v7.3（HDF5） | `spectra-io-matlab` | `hdf5` | `h5py>=3.8` | 预留；当前遇到 v7.3 明确报错 |
+| Excel XLSX | `spectra-io-excel` | `xlsx` | `openpyxl>=3.1` | 已实现（唯一的真实 extra） |
+| 未来 HDF5 插件 | 待定 | `hdf5` | `h5py>=3.8` | 预留 |
+| 未来 NetCDF 插件 | 待定 | `netcdf` | `netCDF4>=1.6` | 预留 |
+| 未来 Parquet 插件 | 待定 | `parquet` | `pyarrow>=12` | 预留 |
+
+规则：
+
+1. extra 名字描述**能力**而不是厂商名：`hdf5`、`xlsx`、`netcdf`、`parquet`。
+2. reader 内部懒加载：`import h5py` 只能出现在真正读取该容器的函数里；缺失时抛
+   `MissingDependencyError`，消息里给出 `spectra-io-<plugin>[<extra>]` 安装命令。
+3. 核心与检测层永远不 import 可选依赖；`probe.py` / `sniff.py` 只看字节。
+4. conformance 遇到 `MissingDependencyError` 会 skip 该格式的可选路径，而不是让全量测试失败。
+5. 新增 extra 必须同步 `uv.lock`，锁文件只允许 pypi.org 源（见
+   [contributing/integration.md](../contributing/integration.md)）。
+6. 默认套件必须在**没有安装任何 extra** 的环境下通过；`uv sync --all-packages`
+   只安装默认依赖，装了 extra 才跑可选路径。
+
+### GPL / AGPL：只做隔离 oracle
+
+GPL、AGPL、LGPL 实现**不进入** `dependencies`、`optional-dependencies`、workspace
+members 或默认测试路径。它们只能放在 `tools/oracles/` 作为隔离对照：
+
+- 独立环境、独立进程运行，不 import 进 core/插件；
+- 输出只允许可观察的格式事实（偏移、字段、数值），不产出可复制代码；
+- oracle 结论要回到 `docs/formats/` 与 `docs/provenance.md` 登记，并注明“仅结构事实”；
+- 不把 oracle 的样本或生成器搬进仓库。
+
+`tools/oracles/` 由测试工程师维护，插件作者与核心维护者不修改它。
+
+判断标准很简单：**移除某个包后 `uv sync --all-packages` 仍能安装、默认 `pytest`
+仍能通过，它就是可选能力；否则它是默认依赖，不能引入。**
 
 ## 插件作者须知
 
