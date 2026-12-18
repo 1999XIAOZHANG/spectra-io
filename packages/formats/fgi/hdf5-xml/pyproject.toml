@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-fgi-hdf5-xml"
+version = "0.1.0"
+description = "FGI XML metadata + HDF5 payload reader for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.optional-dependencies]
+hdf5 = ["h5py>=3.8"]
+
+[project.entry-points."spectra_io.formats"]
+fgi_hdf5_xml = "spectra_io_fgi_hdf5_xml:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_fgi_hdf5_xml"]
