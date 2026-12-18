@@ -12,6 +12,13 @@ All notable changes to this project are documented here. The format follows
   核心继续接受 v1 文件插件。
 - 1.1.0 调研报告 [docs/research/v1.1-format-candidates.md](docs/research/v1.1-format-candidates.md)，
   含 9 个候选的批次、许可与样本红线，以及批次 1/2 分工建议。
+- 1.1.0 XRD/XPS/IR 文本与 XML 批次四个插件：
+  - `xrd-ascii`（`.xy/.xye/.ras/.uxd`）：内容探测先于扩展名，纯列文本按行数、单调性、
+    2θ 范围做结构判定，不抢通用 CSV 与 `spectral-table` 表格读取器；
+  - `xrdml`（PANalytical XML）：按命名空间解析，多扫描各出一条 Signal；
+  - `vamas-xps`（`.vms`）：严格状态机读 REGULAR/IRREGULAR，包含/排除列表与按块拆分的谱区；
+  - `viavi-micronir-sam`（`.sam`）：吸光度 + 单光束两条 Signal，波长由首末插值。
+  四个插件均为合成样本、`experimental=True`；`.sam` 的头部布局为社区逆向结论。
 
 ### Changed
 - 格式目录状态收口：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、
