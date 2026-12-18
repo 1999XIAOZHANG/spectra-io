@@ -25,7 +25,7 @@ from spectra_io_csv import read_table, write_table
 FORMAT_KEYS = sorted(
     plugin.name
     for plugin in default_registry().all()
-    if plugin.magic or plugin.detector or plugin.container
+    if plugin.magic or plugin.detector or plugin.container or plugin.supports_directories
 )
 
 #: The only third party runtime dependency the project is allowed to have.
