@@ -1,0 +1,343 @@
+{
+  "batch": "A",
+  "theme": "text and tabular formats (UV-Vis/NIR)",
+  "baseline": {
+    "branch": "trae/agent-6eeaf6ed74fedc6b",
+    "commit": "c90d1621d8a036c226f04716ccbf9d2493482488"
+  },
+  "date": "2026-12-18",
+  "format_count": 12,
+  "runtime_dependencies": ["spectra-io", "numpy>=1.24"],
+  "notes": [
+    "所有插件均为独立 hatchling 包，通过 spectra_io.formats entry point 发现。",
+    "宽矩阵插件各自内置同一份私有 _matrix.py；共享 table.py 未改动，建议后续提升为核心共享解析器。",
+    "docs/formats/README.md 与 docs/formats/catalogue.json 按约束未改动；集成阶段需运行 python tools/support-matrix/generate.py 重新生成矩阵。",
+    "FOSS WinISI 原生二进制与 Ocean Optics 二进制由批次 B 独立包负责，本批次未触碰。"
+  ],
+  "formats": [
+    {
+      "id": "foss-winisi-text",
+      "vendor": "FOSS NIRSystems",
+      "extensions": [".txt", ".csv"],
+      "nirs4all_row": {
+        "name": "Foss / WinISI / DS exports",
+        "vendor": "Foss",
+        "extensions": "`.txt`, `.csv`",
+        "variants": 2,
+        "nirs4all_status": "Supported"
+      },
+      "variants": ["Wavelengths: text matrix export", "wide CSV export with metadata/targets"],
+      "variants_not_implemented": ["native .cal", "native .nir", "native DS-series .nir", "legacy NSAS .DA", ".eqa"],
+      "status": "implemented",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/foss/winisi-text",
+      "entry_point": "spectra_io_foss_winisi_text:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/foss_winisi_text.py",
+        "keys": ["foss-winisi-text"],
+        "builders": ["build_foss_winisi_text", "build_foss_winisi_csv"]
+      },
+      "doc": "docs/formats/foss/winisi-text.md",
+      "tests": "packages/formats/foss/winisi-text/tests/test_foss_winisi_text.py",
+      "gaps": ["目标缺失值规则未实现", "仅合成样本"]
+    },
+    {
+      "id": "spectral-matrix",
+      "vendor": "Generic / Foss / Metrohm / VIAVI",
+      "extensions": [".csv", ".txt"],
+      "nirs4all_row": {
+        "name": "Spectral matrices",
+        "vendor": "Generic / Foss / Metrohm / VIAVI",
+        "extensions": "`.csv`, `.txt`",
+        "variants": 3,
+        "nirs4all_status": "Supported"
+      },
+      "variants": ["Wavelengths: block + p-prefixed headers", "numeric-header matrix after metadata preamble", "vendor matrix slices (Metrohm/VIAVI/NeoSpectra) through the generic path"],
+      "variants_not_implemented": ["target-only reports (deliberate FormatError)"],
+      "status": "implemented",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/standards/spectral-matrix",
+      "entry_point": "spectra_io_spectral_matrix:plugin",
+      "priority": "PRIORITY_GENERIC_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/spectral_matrix.py",
+        "keys": ["spectral-matrix"],
+        "builders": ["build_spectral_matrix"]
+      },
+      "doc": "docs/formats/standards/spectral-matrix.md",
+      "tests": "packages/formats/standards/spectral-matrix/tests/test_spectral_matrix.py",
+      "gaps": ["单一未分型 sample 信号", "光谱列必须在行尾"]
+    },
+    {
+      "id": "viavi-micronir-csv",
+      "vendor": "VIAVI Solutions",
+      "extensions": [".csv"],
+      "nirs4all_row": {
+        "name": "VIAVI MicroNIR",
+        "vendor": "VIAVI / JDSU",
+        "extensions": "`.csv`, `.xlsx`, `.sam`, `.pri`",
+        "variants": 4,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["MicroNIR CSV matrix export"],
+      "variants_not_implemented": ["MicroNIR .xlsx export (Excel plugin)", "native .sam", "native .pri"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/viavi/micronir-csv",
+      "entry_point": "spectra_io_viavi_micronir_csv:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/viavi_micronir_csv.py",
+        "keys": ["viavi-micronir-csv"],
+        "builders": ["build_viavi_micronir_csv"]
+      },
+      "doc": "docs/formats/viavi/micronir-csv.md",
+      "tests": "packages/formats/viavi/micronir-csv/tests/test_viavi_micronir_csv.py",
+      "gaps": ["无原生 .sam raw single-beam", "无 .pri"]
+    },
+    {
+      "id": "svc-ger-sig",
+      "vendor": "Spectra Vista (SVC) / GER",
+      "extensions": [".sig"],
+      "nirs4all_row": {
+        "name": "SVC / GER SIG",
+        "vendor": "Spectra Vista / GER",
+        "extensions": "`.sig`",
+        "variants": 6,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["Acer-PDA export", "laptop-firmware export", "GER 3700 PDA", "matched-overlap header preservation", "HR-1024i field/resampled axis range"],
+      "variants_not_implemented": ["firmware >= 3.0 validation", "per-detector structured settings", "overlap recomputation"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/svc/ger-sig",
+      "entry_point": "spectra_io_svc_ger_sig:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/svc_ger_sig.py",
+        "keys": ["svc-ger-sig"],
+        "builders": ["build_svc_ger_sig"]
+      },
+      "doc": "docs/formats/svc/ger-sig.md",
+      "tests": "packages/formats/svc/ger-sig/tests/test_svc_ger_sig.py",
+      "gaps": ["不解析重叠区断点", "仅合成样本"]
+    },
+    {
+      "id": "siware-neospectra",
+      "vendor": "Si-Ware",
+      "extensions": [".csv"],
+      "nirs4all_row": {
+        "name": "Si-Ware NeoSpectra",
+        "vendor": "Si-Ware",
+        "extensions": "`.csv`, `.xlsx`",
+        "variants": 3,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["axis-first CSV export", "wide OSSL CSV matrix"],
+      "variants_not_implemented": ["first-row-wavelength .xlsx (Excel plugin)", "native single-measurement Scanner export"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/siware/neospectra",
+      "entry_point": "spectra_io_siware_neospectra:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/siware_neospectra.py",
+        "keys": ["siware-neospectra"],
+        "builders": ["build_neospectra_wide", "build_neospectra_axis"]
+      },
+      "doc": "docs/formats/siware/neospectra.md",
+      "tests": "packages/formats/siware/neospectra/tests/test_siware_neospectra.py",
+      "gaps": ["未接入真实 OSSL 切片", "无 Scanner 单测量样本"]
+    },
+    {
+      "id": "metrohm-vision",
+      "vendor": "Metrohm",
+      "extensions": [".csv"],
+      "nirs4all_row": {
+        "name": "Metrohm Vision / Vision Air",
+        "vendor": "Metrohm",
+        "extensions": "`.csv`, `.xlsx`, native project base",
+        "variants": 3,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["Vision Air CSV matrix export"],
+      "variants_not_implemented": ["native Vision project database", "OMNIS NIR export", ".xlsx (Excel plugin)"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/metrohm/vision",
+      "entry_point": "spectra_io_metrohm_vision:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/metrohm_vision.py",
+        "keys": ["metrohm-vision"],
+        "builders": ["build_metrohm_vision"]
+      },
+      "doc": "docs/formats/metrohm/vision.md",
+      "tests": "packages/formats/metrohm/vision/tests/test_metrohm_vision.py",
+      "gaps": ["无真实 Vision Air 导出", "原生数据库 blocked"]
+    },
+    {
+      "id": "felix-f750",
+      "vendor": "Felix Instruments / CID Bio-Science",
+      "extensions": [".csv"],
+      "nirs4all_row": {
+        "name": "Felix Instruments F-750",
+        "vendor": "Felix Instruments / CID Bio-Science",
+        "extensions": "`.csv` (DataViewer)",
+        "variants": 4,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["DataViewer wide absorbance CSV"],
+      "variants_not_implemented": ["Raw-Spectra reflectance CSV", "Interpolated-Spectra 2nd derivative CSV", "native on-device/SD store"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/felix/f750",
+      "entry_point": "spectra_io_felix_f750:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/felix_f750.py",
+        "keys": ["felix-f750"],
+        "builders": ["build_felix_f750"]
+      },
+      "doc": "docs/formats/felix/f750.md",
+      "tests": "packages/formats/felix/f750/tests/test_felix_f750.py",
+      "gaps": ["不区分 absorbance/reflectance/derivative 导出模式", "仅合成样本"]
+    },
+    {
+      "id": "siware-api",
+      "vendor": "Spectro Inc. / Si-Ware",
+      "extensions": [".json", ".csv"],
+      "nirs4all_row": {
+        "name": "Spectro Inc. SiWare API",
+        "vendor": "Spectro Inc.",
+        "extensions": "`.json`, `.csv`",
+        "variants": 3,
+        "nirs4all_status": "Partial"
+      },
+      "variants": ["single-measurement JSON", "companion axis-first CSV stream"],
+      "variants_not_implemented": ["real credentialed API response validation", "schema drift"],
+      "status": "partial",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/siware/api",
+      "entry_point": "spectra_io_siware_api:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/siware_api.py",
+        "keys": ["siware-api"],
+        "builders": ["build_siware_api_json", "build_siware_api_csv"]
+      },
+      "doc": "docs/formats/siware/api.md",
+      "tests": "packages/formats/siware/api/tests/test_siware_api.py",
+      "gaps": ["仅合成响应", "非数值 prediction 忽略"]
+    },
+    {
+      "id": "mfr-sun-photometer",
+      "vendor": "Solar Light / YES Inc.",
+      "extensions": [".out", ".csv"],
+      "nirs4all_row": {
+        "name": "MFR Sun Photometer",
+        "vendor": "Solar Light / YES Inc.",
+        "extensions": "`.OUT`, `.nc` local",
+        "variants": 3,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["MFR-7 .OUT fixed-channel text"],
+      "variants_not_implemented": ["ARM MFRSR NetCDF", "MFR NetCDF"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/solar-light/mfr-sun-photometer",
+      "entry_point": "spectra_io_mfr_sun_photometer:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/mfr_sun_photometer.py",
+        "keys": ["mfr-sun-photometer"],
+        "builders": ["build_mfr_sun_photometer"]
+      },
+      "doc": "docs/formats/solar-light/mfr-sun-photometer.md",
+      "tests": "packages/formats/solar-light/mfr-sun-photometer/tests/test_mfr_sun_photometer.py",
+      "gaps": ["无真实 .OUT", "NetCDF 不在本包"]
+    },
+    {
+      "id": "microtops-sun-photometer",
+      "vendor": "Solar Light / YES Inc.",
+      "extensions": [".txt", ".csv", ".lev10", ".lev15", ".lev20"],
+      "nirs4all_row": {
+        "name": "Microtops Sun Photometer",
+        "vendor": "Solar Light",
+        "extensions": "`.TXT`, `.nc`, `.lev10/.lev15/.lev20`",
+        "variants": 4,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["Microtops AOT text/CSV", "AERONET MAN ASCII (.lev10/.lev15/.lev20)"],
+      "variants_not_implemented": ["Microtops MAN NetCDF"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/solar-light/microtops-sun-photometer",
+      "entry_point": "spectra_io_microtops_sun_photometer:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/microtops_sun_photometer.py",
+        "keys": ["microtops-sun-photometer"],
+        "builders": ["build_microtops", "build_aeronet_man"]
+      },
+      "doc": "docs/formats/solar-light/microtops-sun-photometer.md",
+      "tests": "packages/formats/solar-light/microtops-sun-photometer/tests/test_microtops_sun_photometer.py",
+      "gaps": ["共享轴无法按记录省略缺失通道", "STD 仅存 metadata", "NetCDF 不在本包"]
+    },
+    {
+      "id": "unscrambler",
+      "vendor": "CAMO / The Unscrambler",
+      "extensions": [".csv"],
+      "nirs4all_row": {
+        "name": "Unscrambler non-design data",
+        "vendor": "CAMO / The Unscrambler",
+        "extensions": "`.00D`",
+        "variants": 1,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["The Unscrambler CSV export"],
+      "variants_not_implemented": ["native .00D revision 35 binary", "MATLAB VarLabels0/ObjLabels export", "design/model files"],
+      "status": "partial",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/camo/unscrambler",
+      "entry_point": "spectra_io_unscrambler:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/unscrambler.py",
+        "keys": ["unscrambler"],
+        "builders": ["build_unscrambler"]
+      },
+      "doc": "docs/formats/camo/unscrambler.md",
+      "tests": "packages/formats/camo/unscrambler/tests/test_unscrambler.py",
+      "gaps": ["nirs4all 当前行是 .00D 二进制，本批次按文本范围只做 CSV；原生 .00D 需独立批次"]
+    },
+    {
+      "id": "ocean-optics-text",
+      "vendor": "Ocean Optics / Ocean Insight",
+      "extensions": [".txt", ".csv", ".jaz", ".jazirrad", ".transmission"],
+      "nirs4all_row": {
+        "name": "Ocean Optics SpectraSuite / OceanView / Jaz / CRAIC",
+        "vendor": "Ocean Optics / Ocean Insight",
+        "extensions": "`.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec`, `.jdx`, `.spc`",
+        "variants": 11,
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": ["SpectraSuite / OceanView text", "OOIBase32 Master.Transmission", "Jaz .jaz/.JazIrrad W/D/R/S/P", "CRAIC two-column text (banner required)", "headerless two-column for special suffixes"],
+      "variants_not_implemented": [".ProcSpec ZIP (batch B)", "Ocean .spc", "Ocean JCAMP .jdx (JCAMP plugin)"],
+      "status": "scoped",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/ocean-optics/text",
+      "entry_point": "spectra_io_ocean_optics_text:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/ocean_optics_text.py",
+        "keys": ["ocean-optics-text"],
+        "builders": ["build_ocean_text", "build_ocean_jaz", "build_ocean_transmission"]
+      },
+      "doc": "docs/formats/ocean-optics/text.md",
+      "tests": "packages/formats/ocean-optics/text/tests/test_ocean_optics_text.py",
+      "gaps": ["无 ProcSpec 签名校验", "无 banner 两列文本需通用 CSV 读取器"]
+    }
+  ]
+}
