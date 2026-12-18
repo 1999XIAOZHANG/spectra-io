@@ -41,14 +41,6 @@ def test_andi_ms_cdf_is_rejected(tmp_path):
     assert "mzML" in info.value.suggestion
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "the generic NetCDF detector claims .nc ANDI files with the same detector "
-        "score as the rejection, and Registry.detect only lets a rejection win when "
-        "it is strictly stronger; the reader excludes ANDI markers for .cdf only"
-    ),
-)
 def test_andi_ms_nc_hits_the_same_rejection_path_as_cdf(tmp_path):
     """An ANDI/MS file is still ANDI/MS when a tool renames it to .nc."""
     path = tmp_path / "scan.nc"
