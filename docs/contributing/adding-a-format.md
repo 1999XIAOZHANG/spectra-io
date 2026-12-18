@@ -96,6 +96,10 @@ python tools/support-matrix/generate.py
 
 不要手改；CI 会检查它是否过期。
 
+没有真实样本、只靠公开结构事实写的插件必须声明 `experimental=True`，矩阵的
+`Evidence` 列会自动标成 `synthetic samples (experimental)`。没有这个标记就不
+会在矩阵里出现「合成样本」提示，等于对外宣称和已验证格式同级。
+
 ## 6. 测试
 
 - 合成样本能读出预期数值；

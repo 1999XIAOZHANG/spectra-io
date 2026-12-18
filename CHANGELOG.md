@@ -12,6 +12,13 @@ All notable changes to this project are documented here. The format follows
   核心继续接受 v1 文件插件。
 - 1.1.0 调研报告 [docs/research/v1.1-format-candidates.md](docs/research/v1.1-format-candidates.md)，
   含 9 个候选的批次、许可与样本红线，以及批次 1/2 分工建议。
+- 1.1.0 验收清单与脚本：`tools/acceptance/check_1_1_0.py` 共 37 项检查（D1–D7、N1–N6、
+  E1–E9、X1–X3、V1–V7、C1–C2、G1–G3），依赖未集成时记 PENDING；`--strict` 与
+  `--regression` 用于发版门禁，并有 conformance 自检。
+- `Dataset.to_table()` / `to_dataframe()` 新增常量 `role` 列，表格离开数据集后仍能
+  说明信号来源；`x`、`y0..yn` 列保持不变。
+- 支持矩阵新增 `Evidence` 列：声明 `experimental=True` 的插件显示
+  `synthetic samples (experimental)`（当前为 Horiba L6M、OpenSpecy `.rds`）。
 
 ### Changed
 - 格式目录状态收口：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、
@@ -19,6 +26,11 @@ All notable changes to this project are documented here. The format follows
   支持矩阵区分「路线图」与「已收口 / 拒绝 / 归档」。
 - 目录计数改为 65 项 = 已实现 56 + 已收口 5 + 开放 4；`merge_catalogue.py` 与
   支持矩阵生成器同步新状态。
+
+### Fixed
+- ANDI/MS `.nc` 边界：通用 NetCDF detector 对 ANDI 变量名的排除从 `.cdf` 扩展到
+  `.nc`，被改名的 ANDI/MS 文件同样走 `KnownButRejectedError`，不再被通用 reader 认领；
+  AERONET 与普通 NetCDF 不受影响。
 
 ## [1.0.0] - 2026-12-19
 

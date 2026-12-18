@@ -20,6 +20,10 @@ OUTPUT = ROOT / "docs" / "formats" / "README.md"
 ROADMAP_STATUSES = {"planned", "partial", "unsupported", "research"}
 CLOSED_STATUSES = {"rejected", "covered", "archived"}
 
+#: Cell rendered for a plugin declared ``experimental=True``. Keep the word
+#: "experimental" here: the acceptance checklist greps the matrix row for it.
+EXPERIMENTAL_EVIDENCE = "synthetic samples (experimental)"
+
 HEADER = """
 # Format support matrix
 
@@ -66,20 +70,27 @@ def render(entries: list[object]) -> str:
     lines = [HEADER]
     lines.append("## 已实现")
     lines.append("")
-    lines.append("| Format | Vendor | Extensions | Read | Write | Package |")
-    lines.append("|---|---|---|---|---|---|")
+    lines.append("| Format | Vendor | Extensions | Read | Write | Evidence | Package |")
+    lines.append("|---|---|---|---|---|---|---|")
     for plugin in entries:
         lines.append(
-            "| {} | {} | {} | {} | {} | `spectra-io-{}` |".format(
+            "| {} | {} | {} | {} | {} | {} | `spectra-io-{}` |".format(
                 plugin.name,
                 plugin.vendor,
                 " ".join(plugin.extensions),
                 "yes" if plugin.can_read else "no",
                 "yes" if plugin.can_write else "no",
+                EXPERIMENTAL_EVIDENCE if plugin.experimental else "-",
                 plugin.name.replace("-", "-"),
             )
         )
     lines.append("")
+    if any(plugin.experimental for plugin in entries):
+        lines.append(
+            "`Evidence` 只在插件声明 `experimental=True` 时标注：这些格式目前只有合成样本覆盖；"
+            "空白表示未声明 experimental，**不代表**已用真实样本验证。"
+        )
+        lines.append("")
 
     catalogue = load_catalogue()
     if catalogue:
