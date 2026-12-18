@@ -108,6 +108,9 @@
 | Bruker TopSpin | 目录布局 `acqus` + `fid`/`ser` + `pdata/<n>/{procs,1r}` | reported | Bruker TopSpin 公开手册 + nmrglue 文档（BSD-3，仅取事实）+ 合成样本 | 2026-12 |
 | Bruker TopSpin | FID 为 int32 实/虚交错，`TD` 为总点数，时域 `t=i/SW_h` | reported | 同上；`BYTORDA` 0/1 决定大小端 | 2026-12 |
 | Bruker TopSpin | ppm 轴 `step=SW_p/(SI·SF)`、`ppm_i=OFFSET−i·step`，`NC_proc` 为 `2^n` 强度缩放 | reported | Bruker TopSpin Processing 手册 + 社区实现交叉印证 + 合成样本 | 2026-12 |
+| Agilent/Varian NMR | 目录布局 `fid` + `procpar`；`VDataFileHead` 32 字节、`VDataBlockHead` 28 字节 | reported | Waters Varian NMR 数据表 + nmrglue 文档（BSD-3，仅取事实）+ 合成样本 | 2026-12 |
+| Agilent/Varian NMR | `status` 位：0x80 float、0x20 int32、0x400 int16、0x800 Motorola 大端 | reported | 社区实现交叉印证；未用厂商公开文档逐位确认 | 2026-12 |
+| Agilent/Varian NMR | `procpar` 每行 `name value ...`，时域 `t=i/sw` | reported | VnmrJ 公开手册 + 合成样本；未用真实文件 | 2026-12 |
 
 ## 许可证事实（为什么我们不抄代码）
 
