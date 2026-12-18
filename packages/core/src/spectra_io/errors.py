@@ -41,5 +41,13 @@ class WriteNotSupportedError(SpectraIOError):
     """The plugin can read this format but not write it."""
 
 
+class MissingDependencyError(SpectraIOError):
+    """An optional dependency is needed to read or write this format."""
+
+    def __init__(self, message: str, *, package: str | None = None) -> None:
+        super().__init__(message)
+        self.package = package
+
+
 class PluginError(SpectraIOError):
     """A plugin could not be loaded or is incompatible with the core."""

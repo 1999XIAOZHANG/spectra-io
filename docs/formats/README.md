@@ -13,19 +13,23 @@
 | Format | Vendor | Extensions | Read | Write | Package |
 |---|---|---|---|---|---|
 | agilent-uvprobe | Agilent | .kin | yes | no | `spectra-io-agilent-uvprobe` |
+| asd | ASD | .asd .ASD | yes | no | `spectra-io-asd` |
 | avantes-ascii | Avantes | .ttt .trt .tit .tat .irr .txt | yes | no | `spectra-io-avantes-ascii` |
 | bruker-dpt | Bruker | .dpt | yes | no | `spectra-io-bruker-dpt` |
 | bruker-opus | Bruker | .0 .1 .2 .3 .4 .5 .6 .7 .8 .9 | yes | no | `spectra-io-bruker-opus` |
+| buchi-nircal | BUCHI | .nir | yes | no | `spectra-io-buchi-nircal` |
 | scio | Consumer Physics | .csv | yes | no | `spectra-io-scio` |
 | emsa-msa | EMSA / MAS | .msa | yes | no | `spectra-io-emsa-msa` |
 | envi-sli | ENVI | .sli | yes | no | `spectra-io-envi-sli` |
 | horiba-labspec | Horiba | .txt .dat | yes | no | `spectra-io-horiba-labspec` |
 | jasco-jws | JASCO | .jws | yes | no | `spectra-io-jasco-jws` |
+| matlab | MATLAB / R | .mat .MAT .rdata .RData .rda | yes | no | `spectra-io-matlab` |
 | perkinelmer-sp | PerkinElmer | .sp | yes | no | `spectra-io-perkinelmer-sp` |
 | renishaw-wdf | Renishaw | .wdf | yes | no | `spectra-io-renishaw-wdf` |
 | shimadzu-uvprobe | Shimadzu | .txt | yes | no | `spectra-io-shimadzu-uvprobe` |
 | spectral-evolution-sed | Spectral Evolution | .sed | yes | no | `spectra-io-spectral-evolution-sed` |
 | csv | open standard | .csv .tsv .txt | yes | yes | `spectra-io-csv` |
+| excel | Microsoft | .xlsx .xlsm | yes | no | `spectra-io-excel` |
 | jcamp-dx | open standard | .jdx .dx | yes | yes | `spectra-io-jcamp-dx` |
 | npy | NumPy | .npy | yes | yes | `spectra-io-npy` |
 | spectral-table | generic | .csv .tsv .txt .dat .asc .spt .spu | yes | no | `spectra-io-spectral-table` |
@@ -36,17 +40,13 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 56 项，已实现 20 项。
+完整清单见 [catalogue.json](catalogue.json)，共 56 项，已实现 24 项。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
-| P0 | BUCHI NIRCal | BUCHI / Bühler | `.nir` | nirs4all-formats docs/formats/buchi-nircal.md |
-| P0 | MATLAB MAT / R RData Datasets | MATLAB / R ecosystem | `.mat`, `.MAT`, `.RData`, `.rda` | nirs4all-formats docs/formats/matlab.md |
-| P1 | ASD FieldSpec | ASD / Malvern Panalytical | `.asd` (also extension-less numeric files such as `.000`) | nirs4all-formats docs/formats/asd.md |
 | P1 | Allotrope ADF | Allotrope Foundation | `.adf` | nirs4all-formats docs/formats/allotrope-adf.md |
 | P1 | Allotrope ASM JSON | Allotrope Foundation / Benchling | `.json` | nirs4all-formats docs/formats/allotrope-asm.md |
 | P1 | AnIML XML | IUPAC / ASTM | `.animl` | nirs4all-formats docs/formats/animl.md |
-| P1 | Excel Spectral Tables | Generic / lab & handheld exports | `.xlsx`, `.xlsm` | nirs4all-formats docs/formats/excel.md |
 | P1 | FOSS NSAS / Rapitec DA and CN | FOSS NIRSystems / | `.DA` spectra, optional `.CN` references | nirs4all-formats docs/formats/foss-nsas-da.md |
 | P1 | Felix Instruments F-750 | Felix Instruments / CID Bio-Science | `.csv` | nirs4all-formats docs/formats/felix-f750.md |
 | P1 | Foss / WinISI | Foss (NIRSystems) | native `.cal`, `.nir`; `.txt`, `.csv` (exports); legacy `.DA` through the separate NSAS reader; `.eqa` unsampled | nirs4all-formats docs/formats/foss-winisi.md |

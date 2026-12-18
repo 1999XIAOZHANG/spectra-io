@@ -103,10 +103,24 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
 
 漏注册 Agilent 的生成器、漏写 OMNIC 的 `.spg/.srs` 扩展名，都会让这些测试失败。
 
+## 可选依赖
+
+默认安装仍然只有 numpy。需要第三方解析器的格式把依赖放进**插件自己的 extra**，
+例如：
+
+```toml
+[project.optional-dependencies]
+xlsx = ["openpyxl>=3.1"]
+```
+
+reader 内部懒加载，缺失时抛 `MissingDependencyError` 并在消息里给出
+`spectra-io-excel[xlsx]` 这类安装命令。核心不 import 可选依赖，检测层也不 import；
+conformance 遇到 `MissingDependencyError` 会跳过该格式的可选路径，而不是让全量测试失败。
+
 ## 插件作者须知
 
 1. **不要 import 别的插件**。共用代码请放进 core，CI 会检查。
 2. **不要改 core**。需要新字段就用 metadata。
-3. **不要提交厂商样本**，用合成样本。
+3. **不要提交厂商样本**，用合成样本；公开授权语料要逐文件登记来源、许可与 sha256。
 4. **把偏移量写进文档**，每条都要有出处和置信度。
 5. **出错要响**：文件损坏时抛 `FormatError` 并带上偏移量，不要返回半截数据。

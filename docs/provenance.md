@@ -47,6 +47,11 @@
 | Renishaw WDF | XLST 载荷：u32 数据类型 + u32 单位码 + float32 轴；DATA 为连续 float32 光谱 | verified | 同上 | 2026-12 |
 | Renishaw WDF | ORGN 导航轴步长依赖容量，布局未完全确定 | reported | 同上 | 2026-12 |
 | CSV/TSV | 通用表格格式（本项目自有约定） | spec | docs/formats/standards/csv.md | 2026-12 |
+| MATLAB MAT v5/v7 | 128 字节头、端序指示、元素标签、`miMATRIX`、`miCOMPRESSED` | verified | MathWorks 公开 MAT-File Format 说明 + 合成样本 | 2026-12 |
+| RData | `RDX2/RDX3`、`X\n`、XDR SEXP、`dim`/`names` 属性 | verified | R 官方序列化格式说明 + 合成样本 | 2026-12 |
+| BUCHI NIRCal | `NIRCAL Project File`、`begin/end`、`38/{`、`N Values`、float64 光谱 | reported | prospectr `read_nircal`（MIT，仅取事实）+ 合成样本 | 2026-12 |
+| ASD FieldSpec | `ASD`/`as2`…`as8`、481 字节头、484 偏移、参考/分类器/校准链 | reported | pyASDReader（MIT，仅取事实）+ prospectr `readASD` + 合成样本 | 2026-12 |
+| Excel XLSX | OOXML ZIP 容器、Content Types、workbook/worksheet 关系 | verified | ECMA-376 / ISO 29500 + stdlib 合成样本 | 2026-12 |
 
 ## 许可证事实（为什么我们不抄代码）
 
@@ -57,6 +62,9 @@
 | kogens/spcfile | LGPL-3.0 | 同上 |
 | spectrochempy-omnic | CeCILL-B | 同上 |
 | brukeropus / spc-spectra / spc-parser | MIT | 可参考；我们仍以格式事实为准 |
+| prospectr | MIT（DESCRIPTION 明确） | NIRCal/ASD 规格参考；NIRsoil 数据集仍需单独确认再分发 |
+| pyASDReader | MIT | ASD 规格参考；不复制解析代码 |
+| openpyxl | MIT | 仅 Excel 可选运行时依赖 |
 
 ## 如何升级为 verified
 

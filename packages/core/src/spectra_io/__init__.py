@@ -9,6 +9,7 @@ from .api import convert, default_registry, list_formats, read_dataset, write_da
 from .errors import (
     AmbiguousFormatError,
     FormatError,
+    MissingDependencyError,
     PluginError,
     SpectraIOError,
     UnknownFormatError,
@@ -48,6 +49,7 @@ __all__ = [
     "FormatError",
     "FormatPlugin",
     "Metadata",
+    "MissingDependencyError",
     "OLE2",
     "PLUGIN_API_VERSION",
     "PRIORITY_CONTAINER",

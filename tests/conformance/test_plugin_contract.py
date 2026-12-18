@@ -12,6 +12,7 @@ from fixtures_gen import generate
 from spectra_io import (
     PLUGIN_API_VERSION,
     Dataset,
+    MissingDependencyError,
     default_registry,
     list_formats,
     read_dataset,
@@ -35,6 +36,13 @@ def _registry():
     return default_registry()
 
 
+def _read_or_skip(path, registry):
+    try:
+        return read_dataset(path, registry=registry)
+    except MissingDependencyError as exc:
+        pytest.skip(str(exc))
+
+
 @pytest.mark.parametrize("format_key", FORMAT_KEYS)
 def test_reader_returns_a_valid_dataset(format_key, tmp_path):
     registry = _registry()
@@ -42,7 +50,7 @@ def test_reader_returns_a_valid_dataset(format_key, tmp_path):
     path = tmp_path / ("sample" + plugin.extensions[0])
     generate(format_key, path)
 
-    dataset = read_dataset(path, registry=registry)
+    dataset = _read_or_skip(path, registry)
 
     assert isinstance(dataset, Dataset)
     assert dataset.n_points > 0
@@ -62,7 +70,7 @@ def test_every_format_survives_the_table_format(format_key, tmp_path):
     path = tmp_path / ("sample" + plugin.extensions[0])
     generate(format_key, path)
 
-    dataset = read_dataset(path, registry=registry)
+    dataset = _read_or_skip(path, registry)
 
     table_path = tmp_path / "table.csv"
     write_table(table_path, dataset)
@@ -79,8 +87,8 @@ def test_reading_is_deterministic(format_key, tmp_path):
     path = tmp_path / ("sample" + plugin.extensions[0])
     generate(format_key, path)
 
-    first = read_dataset(path, registry=registry)
-    second = read_dataset(path, registry=registry)
+    first = _read_or_skip(path, registry)
+    second = _read_or_skip(path, registry)
 
     assert np.allclose(first.x.values, second.x.values)
     assert np.allclose(first.y, second.y, equal_nan=True)

@@ -16,7 +16,7 @@
 
 - 每条格式断言的出处与置信度都记在 [docs/provenance.md](docs/provenance.md)；
 - 写新插件的方法见 [docs/contributing/independent-implementation.md](docs/contributing/independent-implementation.md)；
-- 运行时第三方依赖只有 **numpy**（有测试守着这条策略）。
+- 默认运行时第三方依赖只有 **numpy**；可选能力走插件 extras（Excel 的 openpyxl）。
 
 ## 设计要点
 
@@ -72,6 +72,12 @@ convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
 | USGS AREF | USGS | .txt .asc | ✅ | — | `spectra-io-usgs-aref` |
 | Shimadzu UVProbe | Shimadzu | .txt | ✅ | — | `spectra-io-shimadzu-uvprobe` |
 | ENVI 光谱库 | ENVI | .sli | ✅ | — | `spectra-io-envi-sli` |
+| MATLAB MAT v5/v7 + RData | MathWorks / R | .mat .rdata .rda | ✅ | — | `spectra-io-matlab` |
+| BUCHI NIRCal | BUCHI | .nir | ✅ | — | `spectra-io-buchi-nircal` |
+| ASD FieldSpec | ASD / Malvern | .asd | ✅ | — | `spectra-io-asd` |
+| Excel XLSX | Microsoft | .xlsx .xlsm | ✅ | — | `spectra-io-excel` |
+
+Excel 读取需要可选依赖：`pip install "spectra-io-excel[xlsx]"`。
 
 支持矩阵由 `tools/support-matrix/generate.py` 自动生成到
 [docs/formats/README.md](docs/formats/README.md)。
@@ -88,8 +94,8 @@ spectra-io/
 ├─ packages/
 │  ├─ core/                      → spectra-io            模型/注册表/嗅探/API
 │  ├─ cli/                       → spectra-io-cli        命令行
-│  └─ formats/                   厂商 → 格式（20 个独立插件）
-│     ├─ standards/{csv,jcamp-dx,npy,spectral-table}/
+│  └─ formats/                   厂商 → 格式（24 个独立插件）
+│     ├─ standards/{csv,jcamp-dx,npy,spectral-table,excel}/
 │     ├─ bruker/{opus,dpt}/
 │     ├─ thermo/{grams,omnic}/
 │     ├─ perkinelmer/sp/
@@ -103,7 +109,10 @@ spectra-io/
 │     ├─ consumer-physics/scio/
 │     ├─ emsa/msa/
 │     ├─ envi/sli/
-│     └─ usgs/aref/
+│     ├─ usgs/aref/
+│     ├─ mathworks/mat/
+│     ├─ buchi/nircal/
+│     └─ asd/fieldspec/
 ├─ packages/bundles/thermo/       → spectra-io-thermo    厂商合集（无代码）
 ├─ tools/                        → fixtures-gen / new-plugin / support-matrix
 ├─ tests/                        → conformance 跨插件一致性
@@ -130,7 +139,8 @@ uv run spectra-io formats
 
 ## 依赖
 
-**运行时只依赖 numpy**（核心与全部插件），没有其它第三方包。
+**默认安装只依赖 numpy**（核心与全部插件），没有其它第三方包；Excel 通过
+`spectra-io-excel[xlsx]` 可选安装 openpyxl。
 连 OLE2 复合文档（JASCO .jws 用）都是我们自己实现的，见
 §packages/core/src/spectra_io/ole.py§。
 

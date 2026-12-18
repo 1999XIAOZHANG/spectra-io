@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- 批次 0 格式：MATLAB MAT v5/v7 + RData、BUCHI NIRCal `.nir`、ASD FieldSpec rev 1/6/7/8
+  （含内嵌校准）、Excel XLSX（`openpyxl` 通过 `spectra-io-excel[xlsx]` 可选安装）。
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

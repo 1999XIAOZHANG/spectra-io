@@ -34,6 +34,11 @@
 | PerkinElmer | .sp | ✅ | — | 二进制 PEPE + ASCII PEDS | 合成样本 |
 | JASCO | .jws | ✅ | — | 单通道 / 多通道 / 迷你流容器 | 合成样本 |
 | Renishaw WDF | .wdf | ✅ | — | 单谱 / 多谱 | 合成样本 |
+| MATLAB MAT v5/v7 | .mat .MAT | ✅ | — | numeric 数组、压缩元素 | 合成样本 |
+| RData | .rdata .RData .rda | ✅ | — | numeric 向量/矩阵/data.frame | 合成样本 |
+| BUCHI NIRCal | .nir | ✅ | — | 光谱块 + 文本波数 | 合成样本 |
+| ASD FieldSpec | .asd .ASD | ✅ | — | rev 1/6/7/8 + 内嵌校准 | 合成样本 |
+| Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
 
 ## 逐格式明细
 
@@ -160,3 +165,32 @@
 - **多谱**：一次 DATA 块里连续存放多条光谱 → 2D 数据，序列轴为谱序号。
 - **不支持**：写出；`ORGN` 导航轴（空间 X/Y/Z、采集时间）与 `WMAP` 地图描述符的数值解码；
   `WHTL` 白光图像像素。
+
+### MATLAB MAT v5/v7 + RData（`spectra-io-matlab`）
+
+- **读**：MAT 128 字节头、端序、`miMATRIX`、numeric/char、`miCOMPRESSED`；
+  RData `RDX2/RDX3` + XDR 的 numeric 向量、矩阵和 data.frame。
+- **选择**：优先轴名 `wavelength`/`wavenumber`/`x`/`axis`；二维矩阵按轴长度转置；
+  三维数组展平为 `(n_points, n_series)`；轴递减时翻转。
+- **不支持**：MAT v7.3（HDF5，留给 extras）；cell/struct/table/sparse；RData 的 factor、
+  S4、环境、闭包、ASCII 序列化；写出。
+
+### BUCHI NIRCal（`spectra-io-buchi-nircal`）
+
+- **读**：`NIRCAL Project File`、`begin/end` float64 光谱块、`38/{` 光谱计数、
+  `N Values` 文本波数。按块长度众数确定点数，按标记数确定光谱数。
+- **不支持**：样本 ID、温度、增益、响应变量、校准模型等元数据；大端/压缩布局；
+  写出。
+
+### ASD FieldSpec（`spectra-io-asd`）
+
+- **读**：`ASD`/`as2`…`as8`、481 字节公共头、484 偏移、目标光谱、白参考、
+  rev ≥6 分类器/依赖变量跳过、rev ≥7 内嵌校准序列。
+- **角色**：目标=`sample`，白参考=`reference`，校准=`reference` + `calibration_*` 名称。
+- **不支持**：ASCII 导出、独立 `.cal`、分类器内容、rev 8 审计/签名、写出。
+
+### Excel XLSX（`spectra-io-excel`）
+
+- **读**：活动工作表的 x 列 + 多个数值 y 列；表头识别波长/波数/axis；整列非数值忽略；
+  空值转 NaN。`openpyxl` 通过 `spectra-io-excel[xlsx]` extra 安装，缺失时给明确提示。
+- **不支持**：多 sheet 选择、日期/公式/合并单元格、写出。

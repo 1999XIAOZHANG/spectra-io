@@ -1,0 +1,59 @@
+# MATLAB MAT v5/v7 与 RData
+
+## 状态
+
+- 插件：`spectra-io-matlab`
+- 格式键：`matlab`
+- 扩展名：`.mat`、`.MAT`、`.rdata`、`.RData`、`.rda`
+- 读：MAT v5/v7（含 `miCOMPRESSED`）与 RData 数值数据
+- 写：不支持
+- 验证：合成样本；MAT v7.3 和真实仪器导出尚未验证
+
+## MAT v5/v7 布局
+
+- 文件头 128 字节：116 字节描述、8 字节子系统偏移、2 字节版本（`0x0100`）、
+  2 字节端序指示（`IM` 小端 / `MI` 大端）。
+- 数据元素：8 字节标签（类型 u32、字节数 u32），数据按 8 字节对齐。
+- 顶层 `miMATRIX`（类型 14）包含：
+  - array flags：class 与 complex 位；
+  - dimensions：int32 数组；
+  - name：变量名；
+  - 数据元素：double/single/有符号或无符号整数。
+- MATLAB 数组按列优先存储，读取后用 `order="F"` 还原。
+- `miCOMPRESSED`（类型 15）用 zlib 解压后递归解析。
+- 当前支持 numeric 与 char；cell、struct、sparse、table 未展开。
+
+## RData 布局
+
+- gzip 包装（常见）后是 `RDX2\n` 或 `RDX3\n`，再是 `X\n` 与 XDR 序列化流。
+- 当前支持：
+  - `REALSXP`、`INTSXP`、`LGLSXP`、`CPLXSXP`、`STRSXP`、`RAWSXP`；
+  - `VECSXP` 列表与 `data.frame` 的 numeric 列；
+  - `dim` 属性还原矩阵。
+- 不支持：ASCII RData、factor、S4、环境、闭包、外部指针。
+- 只从顶层 pairlist / data.frame 中挑选数值数组；非数值对象忽略。
+
+## 轴与序列选择
+
+1. 优先找名为 `wavelength`、`wavenumber`、`x`、`axis`、`lambda`、`wn` 的一维数组；
+2. 若没有，找长度与二维矩阵某一维相同的唯一一维数组；
+3. 二维矩阵按轴长度决定是否转置；三维数组展平为 `(n_points, n_series)`；
+4. 轴递减时翻转轴与数据，保证 `Axis.is_increasing()`。
+
+## 已知缺口
+
+- MAT v7.3 是 HDF5，本批明确报错并提示未来的 `spectra-io-matlab[hdf5]` extra。
+- RData 只覆盖数值向量/矩阵/data.frame；`saveRDS` 的单个对象与 `load()` 的 workspace
+  都走同一解析器，但复杂对象不保证。
+- 变量选择是启发式；多变量 MAT 文件可能选错主矩阵，metadata 保留全部变量名供排查。
+- 真实 MATLAB/R 导出尚未交叉验证。
+
+## 来源与许可
+
+| 事实 | 来源 | 许可 | 置信度 |
+|---|---|---|---|
+| MAT v5/v7 头、元素标签、`miMATRIX` 布局 | MathWorks 公开的 MAT-File Format 说明 | 文档事实 | verified（合成样本） |
+| `miCOMPRESSED` 使用 zlib | MathWorks 公开说明 | 文档事实 | verified（合成样本） |
+| RData `RDX2/RDX3`、XDR、SEXP 类型码 | R 官方序列化格式说明 | 文档事实 | verified（合成样本） |
+
+未复制任何外部实现代码；测试样本由 `tools/fixtures-gen/src/fixtures_gen/matlab.py` 生成。

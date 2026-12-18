@@ -10,7 +10,9 @@
 
 | 项目 | 语言 | 许可 | 解析格式 | 样本数据 |
 |---|---|---|---|---|
-| GBeurier/nirs4all-formats | Rust + Py/R/WASM 绑定 | AGPL-3.0 | OPUS、OMNIC、SPC、JASCO、PerkinElmer、BUCHI、JCAMP，以及 NIR 专有格式 | **不入库**，用脚本生成 |
+| GBeurier/nirs4all-formats | Rust + Py/R/WASM 绑定 | AGPL-3.0 | ≥40 个 native reader、约 58 个格式族；含 OPUS、OMNIC、SPC、JASCO、PerkinElmer、BUCHI、JCAMP | **有 committed fixture corpus**；逐文件许可与来源需确认 |
+| l-ramirez-lopez/prospectr | R | MIT | BUCHI NIRCal `.nir`、ASD `.asd` | `NIRsoil` 光谱数据集；需署名并确认再分发条款 |
+| KaiTastic/pyASDReader | Python | MIT | ASD v1–v8 | 自带测试数据；未复制入库 |
 | rohanisaac/spc | Python 2 | GPL-3.0 | SPC（.spc） | **入库 30+ 个真实文件**，来源未声明 |
 | m-ad/spc | Python | GPL-3.0 | 同上（fork） | 随上游 |
 | kogens/spcfile | Python | LGPL-3.0 | SPC 0x4B/0x4C | **无真实样本**，自带合成生成器 |
@@ -27,10 +29,11 @@
 
 - **方法**：Rust 核心 + Python/R/WASM 三套绑定；每种格式一个模块；统一的 records 模型；
   有 conformance 测试套件（`tests/conformance/`，含 `tolerances.toml` 与 `known_skips.toml`）。
-- **样本**：`tests/fixtures/README.md` 明确不放厂商文件，合成样本由 `scripts/gen_synthetic.py` 等
-  生成；`tests/golden/` 存放黄金数据。
+- **样本**：仓库确实提交了 fixture corpus，规模与覆盖范围超过早期判断；但 AGPL 只覆盖代码，
+  厂商样本的版权与再分发权仍需逐文件确认，不能直接批量搬入本仓库。
 - **许可**：AGPL-3.0，不能拷贝代码；商用闭源无法链接。这也是我们的机会点。
-- **可借鉴**：合成样本脚本的思路、conformance 思路、vendor/ 子模块用 `PROVENANCE.json` 标注上游的做法。
+- **可借鉴**：合成样本脚本、conformance、`PROVENANCE.json` 标注上游、公开征集厂商文件的做法；
+  我们只吸收“公开语料 + 逐文件许可登记”的机制，不复制其代码或样本。
 
 ### rohanisaac/spc
 
@@ -85,7 +88,7 @@
 ## 格式覆盖对比
 
 我们在格式**数量**上不是最多的（nirs4all-formats 有 56 个含已验证变体的格式，
-我们当前实现 20 个），但在**单格式深度、插件化架构、许可与零第三方依赖**上领先。
+我们当前实现 24 个），但在**单格式深度、插件化架构、许可与默认零第三方依赖**上领先。
 完整覆盖对比见 [支持矩阵](../formats/README.md)，逐格式能力见
 [能力清单](../capabilities.md)。
 
