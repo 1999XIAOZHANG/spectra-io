@@ -1,0 +1,12 @@
+# Oracle-only dependencies. They are installed into tools/oracles/.venv and
+# never imported by the test process or by any spectra-io package.
+#
+# License review (all permissive, no GPL/AGPL):
+#   scipy        BSD-3-Clause
+#   openpyxl     MIT
+#   pyasdreader  MIT
+#   rdata        MIT
+scipy>=1.11
+openpyxl>=3.1
+pyasdreader>=1.2
+rdata>=1.0
