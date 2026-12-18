@@ -201,6 +201,18 @@ def test_dat_does_not_conflict_with_envi_sli_or_text_tables(tmp_path):
     assert registry.detect(library).name == "envi-sli"
 
 
+def test_plain_text_dat_stays_with_the_text_plugins(tmp_path):
+    from spectra_io_horiba_labspec import plugin as horiba_plugin
+    from spectra_io_spectral_table import plugin as table_plugin
+
+    registry = Registry([plugin, table_plugin, horiba_plugin])
+
+    plain = tmp_path / "export.dat"
+    plain.write_text("400,0.1\n500,0.2\n600,0.3\n", encoding="utf-8")
+
+    assert registry.detect(plain).name == "horiba-labspec"
+
+
 def test_detects_the_lan_magic_from_content(tmp_path):
     path = tmp_path / "mystery.bin"
     path.write_bytes(build_lan(rows=2, cols=2, bands=2))

@@ -10,12 +10,17 @@ from .reader import detect, parse_header, read_cube, read_envi, read_lan
 plugin = FormatPlugin(
     name="envi-cube",
     vendor="ENVI / ERDAS",
-    extensions=(".dat", ".img", ".lan"),
+    # ``.dat`` is deliberately absent: it is shared with text exports, so the
+    # detector claims only binary payloads instead of competing on the suffix.
+    extensions=(".img", ".lan"),
     magic=(LAN_MAGIC,),
     detector=detect,
     reader=read_cube,
     writer=None,
-    description="ENVI hyperspectral cubes (.dat/.img with .hdr) and ERDAS LAN images",
+    description=(
+        "ENVI hyperspectral cubes (binary .dat/.img payloads with a sibling .hdr) "
+        "and ERDAS LAN images"
+    ),
     priority=PRIORITY_VENDOR_DETECTOR,
     experimental=True,
 )

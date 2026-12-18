@@ -109,7 +109,7 @@ def read_envi(path: Path | str) -> Dataset:
             format_name="envi-cube",
         )
 
-    interleave = str(header.get(KEY_INTERLEAVE) or DEFAULT_INTERLEAVE).strip().lower()
+    interleave = (_text_value(header, KEY_INTERLEAVE) or DEFAULT_INTERLEAVE).strip().lower()
     if interleave not in INTERLEAVES:
         raise FormatError(
             f"unsupported ENVI interleave {interleave!r}; expected bsq, bil or bip",
@@ -312,8 +312,31 @@ def parse_header(text: str) -> dict:
 
 
 def detect(head: bytes, suffix: str = "") -> bool:
-    """True when the head carries the ERDAS LAN signature."""
-    return head[: len(LAN_MAGIC)] == LAN_MAGIC
+    """True for the ERDAS LAN signature and for binary ENVI ``.dat`` payloads.
+
+    An ENVI payload carries no signature of its own: only the sibling ``.hdr``
+    describes it, and detection never sees that file. ``.dat`` is shared with
+    text exports (Horiba LabSpec, axis-first tables), so the payload is claimed
+    only when its head is not text; a text ``.dat`` therefore keeps reaching the
+    text plugins. ``.img`` and ``.lan`` stay extension and magic claims because
+    no text format competes for them.
+    """
+    if head[: len(LAN_MAGIC)] == LAN_MAGIC:
+        return True
+    if suffix.lower() != ".dat":
+        return False
+    return not _looks_like_text(head)
+
+
+def _looks_like_text(head: bytes) -> bool:
+    """True when the head has no NUL bytes and decodes as UTF-8."""
+    if b"\x00" in head:
+        return False
+    try:
+        head.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
 
 
 def _header_path(path: Path) -> Path | None:
@@ -385,6 +408,9 @@ def _positive_int(header: dict, key: str) -> int | None:
 
 
 def _int_value(value: object, *, default: int | None) -> int | None:
+    if isinstance(value, list) and len(value) == 1:
+        # ENVI headers may wrap a single scalar in braces: ``data type = {4}``.
+        value = value[0]
     if value is None:
         return default
     if isinstance(value, bool):
@@ -407,6 +433,9 @@ def _float(value: str) -> float | None:
 
 def _text_value(header: dict, key: str) -> str | None:
     value = header.get(key)
+    if isinstance(value, list) and len(value) == 1:
+        # ``interleave = { bsq }`` is legal ENVI for a single token.
+        value = value[0]
     if isinstance(value, str) and value.strip():
         return value.strip()
     return None
