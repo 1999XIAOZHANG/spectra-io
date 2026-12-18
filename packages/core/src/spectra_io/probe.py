@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .registry import FormatPlugin
+    from .registry import FormatPlugin, FormatRejection
 
 #: The OLE2 compound document signature (Microsoft Compound File).
 OLE2_SIGNATURE = bytes.fromhex("d0cf11e0a1b11ae1")
@@ -88,7 +88,7 @@ def signature_offset(entry: bytes | tuple[int, bytes]) -> tuple[int, bytes]:
     return 0, bytes(entry)
 
 
-def probe(plugin: FormatPlugin, head: bytes, suffix: str) -> ProbeResult:
+def probe(plugin: FormatPlugin | FormatRejection, head: bytes, suffix: str) -> ProbeResult:
     """Collect the evidence one plugin has for a file head and extension."""
     container = identify_container(head)
     container_ok = plugin.container is None or plugin.container == container

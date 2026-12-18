@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .errors import FormatError, UnknownFormatError, WriteNotSupportedError
 from .model import Dataset, Provenance
-from .registry import FormatPlugin, Registry, discover_plugins
+from .registry import FormatPlugin, Registry, discover_plugins, discover_rejections
 
 
 @lru_cache(maxsize=1)
@@ -19,6 +19,11 @@ def default_registry() -> Registry:
             registry.register(plugin, override=True)
         except Exception as exc:
             registry.warnings.append(f"{plugin.name}: {exc}")
+    for rejection in discover_rejections():
+        try:
+            registry.register_rejection(rejection, override=True)
+        except Exception as exc:
+            registry.warnings.append(f"{rejection.name}: {exc}")
     return registry
 
 
