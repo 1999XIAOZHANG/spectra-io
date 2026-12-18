@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- 1.1.0 目录探测契约（Plugin API v2）：`supports_directories` / `supports_files` /
+  `directory_entries` / `directory_detector`，目录型数据集可复用 `read_dataset` 与 CLI；
+  核心继续接受 v1 文件插件。
+- 1.1.0 调研报告 [docs/research/v1.1-format-candidates.md](docs/research/v1.1-format-candidates.md)，
+  含 9 个候选的批次、许可与样本红线，以及批次 1/2 分工建议。
+
+### Changed
+- 格式目录状态收口：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、
+  Sun Photometer、FOSS NSAS workflow 标记为已覆盖；NSAS binary research 归档；
+  支持矩阵区分「路线图」与「已收口 / 拒绝 / 归档」。
+- 目录计数改为 65 项 = 已实现 56 + 已收口 5 + 开放 4；`merge_catalogue.py` 与
+  支持矩阵生成器同步新状态。
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

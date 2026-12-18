@@ -205,6 +205,19 @@ def test_rejections_explain_themselves_and_declare_a_priority():
             )
 
 
+def test_directory_plugins_declare_their_layout():
+    for source in SOURCE_PLUGINS:
+        plugin = load_plugin(source)
+        if plugin.supports_directories:
+            assert plugin.directory_entries or plugin.directory_detector, (
+                f"{plugin.name} opts into directories but declares no layout"
+            )
+        if plugin.directory_entries or plugin.directory_detector:
+            assert plugin.supports_directories, (
+                f"{plugin.name} declares directory fields without supports_directories"
+            )
+
+
 def test_every_self_identifying_plugin_has_a_fixture_generator():
     missing = []
     for source in SOURCE_PLUGINS:
@@ -251,7 +264,7 @@ def test_support_matrix_is_generated_from_the_same_set_of_plugins():
 
 
 def _needs_generator(plugin: FormatPlugin) -> bool:
-    return bool(plugin.magic or plugin.detector or plugin.container)
+    return bool(plugin.magic or plugin.detector or plugin.container or plugin.supports_directories)
 
 
 def _load_support_matrix():
