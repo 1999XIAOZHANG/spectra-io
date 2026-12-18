@@ -45,6 +45,10 @@ dataset.select(0, signal="bg")
 dataset.mean(signal=1)
 ```
 
+`to_table()` 一次只导出一条信号：数值列仍是 `x` 与 `y0..yn`，另加一列常量
+`role`（`sample` / `background` / `fid` / ...），让表格离开数据集后仍能说明来源；
+`to_dataframe()` 同样带这一列。
+
 `select()` / `mean()` 返回只含所选信号结果的单信号 Dataset，不会保留其他信号；
 需要保留时先用 `get_signal()` 取出目标信号再构造新 Dataset。
 

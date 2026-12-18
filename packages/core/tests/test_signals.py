@@ -170,6 +170,26 @@ def test_to_table_can_select_a_signal():
     assert np.array_equal(table["y0"], [10.0, 20.0])
 
 
+def test_to_table_keeps_the_signal_role_as_a_column():
+    x = Axis([1.0, 2.0])
+    sample = Signal(values=[1.0, 2.0], dims=("x",), coords={"x": x})
+    background = Signal(
+        values=[10.0, 20.0],
+        dims=("x",),
+        coords={"x": x},
+        role=ROLE_BACKGROUND,
+        name="bg",
+    )
+    dataset = Dataset.from_signals([sample, background])
+
+    table = dataset.to_table()
+    assert set(table) == {"x", "y0", "role"}
+    assert list(table["role"]) == [ROLE_SAMPLE, ROLE_SAMPLE]
+
+    background_table = dataset.to_table(signal="bg")
+    assert list(background_table["role"]) == [ROLE_BACKGROUND, ROLE_BACKGROUND]
+
+
 def test_legacy_dataset_is_a_single_sample_signal():
     dataset = Dataset.from_arrays([1.0, 2.0, 3.0], [4.0, 5.0, 6.0], unit="cm-1")
     assert len(dataset.signals) == 1

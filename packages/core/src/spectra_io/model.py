@@ -267,11 +267,18 @@ class Signal:
         )
 
     def to_table(self) -> dict[str, np.ndarray]:
-        """The signal as a mapping of column name to values."""
+        """The signal as a mapping of column name to values.
+
+        The numeric columns are ``x`` plus ``y0``..``yn``. ``role`` is a
+        constant text column, so a table still says which signal it came
+        from (``sample``, ``background``, ``fid``, ...) once it leaves the
+        dataset.
+        """
         matrix = self.to_2d()
         table: dict[str, np.ndarray] = {"x": self.x.values}
         for index in range(matrix.shape[1]):
             table[f"y{index}"] = matrix[:, index]
+        table["role"] = np.full(self.x.values.shape[0], self.role)
         return table
 
     def __repr__(self) -> str:
@@ -486,7 +493,11 @@ class Dataset:
         )
 
     def to_table(self, signal: Signal | str | int | None = None) -> dict[str, np.ndarray]:
-        """The selected signal as a mapping of column name to values."""
+        """The selected signal as a mapping of column name to values.
+
+        One signal per table: ``x``, ``y0``..``yn``, plus a constant ``role``
+        column naming the signal it came from.
+        """
         return self._resolve_signal(signal).to_table()
 
     def to_dataframe(self, signal: Signal | str | int | None = None):
