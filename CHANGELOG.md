@@ -15,6 +15,11 @@ All notable changes to this project are documented here. The format follows
   `tools/integration/merge_catalogue.py` 目录合并工具。
 - 参考实现调研扩展到 34 个项目，补充 MIT/BSD/Apache/GPL/AGPL/LGPL/EPL 许可红线，
   并明确「代码许可 ≠ 样本许可」。
+- 批次 A 文本/表格格式（12 个）：FOSS WinISI 文本、光谱矩阵、VIAVI MicroNIR CSV、
+  SVC/GER SIG、Si-Ware NeoSpectra、Metrohm Vision、Felix F-750、Si-Ware API、
+  MFR / Microtops 太阳光度计、Unscrambler CSV、Ocean Optics 文本。
+- 批次 B 二进制格式（7 个）：Avantes 二进制、FOSS WinISI 原生、FOSS NSAS DA/CN、
+  PP Systems UniSpec、Ocean Optics ProcSpec、Shimadzu UVProbe 原生、Horiba LabSpec 6 L6M。
 - 批次 0 格式：MATLAB MAT v5/v7 + RData、BUCHI NIRCal `.nir`、ASD FieldSpec rev 1/6/7/8
   （含内嵌校准）、Excel XLSX（`openpyxl` 通过 `spectra-io-excel[xlsx]` 可选安装）。
 

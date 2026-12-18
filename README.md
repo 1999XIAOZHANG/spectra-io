@@ -76,6 +76,25 @@ convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
 | BUCHI NIRCal | BUCHI | .nir | ✅ | — | `spectra-io-buchi-nircal` |
 | ASD FieldSpec | ASD / Malvern | .asd | ✅ | — | `spectra-io-asd` |
 | Excel XLSX | Microsoft | .xlsx .xlsm | ✅ | — | `spectra-io-excel` |
+| FOSS WinISI 文本 | FOSS | .txt .csv | ✅ | — | `spectra-io-foss-winisi-text` |
+| 光谱矩阵导出 | 通用 / Foss / Metrohm / VIAVI | .csv .txt | ✅ | — | `spectra-io-spectral-matrix` |
+| VIAVI MicroNIR CSV | VIAVI | .csv | ✅ | — | `spectra-io-viavi-micronir-csv` |
+| SVC / GER SIG | Spectra Vista / GER | .sig | ✅ | — | `spectra-io-svc-ger-sig` |
+| Si-Ware NeoSpectra | Si-Ware | .csv | ✅ | — | `spectra-io-siware-neospectra` |
+| Metrohm Vision | Metrohm | .csv | ✅ | — | `spectra-io-metrohm-vision` |
+| Felix F-750 | Felix Instruments | .csv | ✅ | — | `spectra-io-felix-f750` |
+| Si-Ware API | Spectro / Si-Ware | .json .csv | ✅ | — | `spectra-io-siware-api` |
+| MFR 太阳光度计 | Solar Light | .out .csv | ✅ | — | `spectra-io-mfr-sun-photometer` |
+| Microtops 太阳光度计 | Solar Light | .txt .csv .lev10 .lev15 .lev20 | ✅ | — | `spectra-io-microtops-sun-photometer` |
+| Unscrambler CSV | CAMO | .csv | ✅ | — | `spectra-io-unscrambler` |
+| Ocean Optics 文本 | Ocean Optics | .txt .csv .jaz .jazirrad .transmission | ✅ | — | `spectra-io-ocean-optics-text` |
+| Avantes 二进制 | Avantes | .trm .abs .roh .drk .ref .raw8 .irr8 ... | ✅ | — | `spectra-io-avantes-binary` |
+| FOSS WinISI 原生 | FOSS | .nir .cal | ✅ | — | `spectra-io-foss-winisi` |
+| FOSS NSAS DA/CN | FOSS | .da (.cn) | ✅ | — | `spectra-io-foss-nsas-da` |
+| PP Systems UniSpec | PP Systems | .spt .spu | ✅ | — | `spectra-io-pp-systems-unispec` |
+| Ocean Optics ProcSpec | Ocean Optics | .procspec | ✅ | — | `spectra-io-ocean-optics-procspec` |
+| Shimadzu UVProbe 原生 | Shimadzu | .spc | ✅ | — | `spectra-io-shimadzu-native` |
+| Horiba LabSpec 6 L6M | Horiba | .l6m | ✅ | — | `spectra-io-horiba-l6m` |
 
 Excel 读取需要可选依赖：`pip install "spectra-io-excel[xlsx]"`。
 
@@ -94,7 +113,7 @@ spectra-io/
 ├─ packages/
 │  ├─ core/                      → spectra-io            模型/注册表/嗅探/API
 │  ├─ cli/                       → spectra-io-cli        命令行
-│  └─ formats/                   厂商 → 格式（24 个独立插件）
+│  └─ formats/                   厂商 → 格式（43 个独立插件）
 │     ├─ standards/{csv,jcamp-dx,npy,spectral-table,excel}/
 │     ├─ bruker/{opus,dpt}/
 │     ├─ thermo/{grams,omnic}/
