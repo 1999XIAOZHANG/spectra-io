@@ -103,6 +103,8 @@
 | Allotrope ASM | `$asm.manifest`、`$asm.tfl`、spectrophotometry aggregate/measurement/data cube 字段名 | reported | Allotrope 公开词表 + 合成样本；未用官方校验器 | 2026-12 |
 | AnIML XML | `AnIML/SampleSet`、`Experiment/SeriesSet`、`IndividualResults/ResultSet/Data` 与数组单位 | reported | ASTM E13 AnIML 公开规范 + 合成样本；未用官方 schema 校验器 | 2026-12 |
 | mzML | `mzML`/`indexedmzML`、`spectrumList`、`MS:1000511/1000514/1000515/1000521/1000523/1000574/1000016`、base64+zlib | reported | HUPO PSI mzML 1.1 公开规范 + 合成样本；仅 MS1 | 2026-12 |
+| Bruker BES3T | `#DESC/#SPL/#DSL` 层、`BSEQ/IKKF/IRFMT`、`XPTS/XMIN/XWID/XUNI`、`.DTA` 裸数组 | reported | DeerLab 公开文档（MIT，仅取格式事实）+ 合成样本；未用真实文件 | 2026-12 |
+| Bruker ESP/WinEPR | `.par` `KEY value` 行、`DOS` → float32 LE 否则 int32 BE、`ANZ/JSS/XPTS/XMIN/XWID` | reported | Waters Varian/ESP 数据表 + spc-parser 格式调查（仅取事实）+ 合成样本 | 2026-12 |
 
 ## 许可证事实（为什么我们不抄代码）
 
