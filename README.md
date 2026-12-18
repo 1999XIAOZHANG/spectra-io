@@ -81,6 +81,7 @@ convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
 | Excel XLSX | Microsoft | .xlsx .xlsm | ✅ | — | `spectra-io-excel` |
 | Princeton TriVista TVF | Teledyne Princeton Instruments | .tvf | ✅ | — | `spectra-io-trivista-tvf` |
 | Raman Open Database | Raman Open Database | .rod .txt | ✅ | — | `spectra-io-raman-open-database` |
+| OpenSpecy `.rds` | OpenSpecy (R) | .rds .RDS | ✅ | — | `spectra-io-openspecy-rds` |
 | Allotrope ASM JSON | Allotrope Foundation | .asm.json .json | — | ✅ | `spectra-io-allotrope-asm` |
 | Allotrope ADF | Allotrope Foundation | .adf | ✅ | — | `spectra-io-allotrope-adf` |
 | DigitalSurf SUR / PRO | Digital Surf | .sur .pro | ✅ | — | `spectra-io-digitalsurf` |
@@ -128,7 +129,7 @@ spectra-io/
 ├─ packages/
 │  ├─ core/                      → spectra-io            模型/注册表/嗅探/API
 │  ├─ cli/                       → spectra-io-cli        命令行
-│  └─ formats/                   厂商 → 格式（55 个独立插件）
+│  └─ formats/                   厂商 → 格式（56 个独立插件）
 │     ├─ standards/{csv,jcamp-dx,npy,spectral-table,excel}/
 │     ├─ bruker/{opus,dpt}/
 │     ├─ thermo/{grams,omnic}/

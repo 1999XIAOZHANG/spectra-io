@@ -44,6 +44,7 @@
 | Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
 | Princeton TriVista TVF | .tvf | ✅ | — | 单谱 / 多帧时间序列 / 降序轴 | 合成样本 |
 | Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 合成样本 |
+| OpenSpecy `.rds` | .rds .RDS | ✅ | — | OpenSpecy 三段式列表 / data.frame | 合成样本 + 1 真实文件对拍 |
 | Allotrope ASM JSON | .asm.json .json | — | ✅ | 分光光度 ASM 信封，每系列一条 measurement | 合成样本 |
 | Allotrope ADF | .adf | ✅ | — | HDF5 data-cube 子集 | 合成样本 |
 | DigitalSurf SUR / PRO | .sur .pro | ✅ | — | 光谱/高光谱/轮廓/表面对象 | 合成样本 |
@@ -266,6 +267,17 @@
   矿物/化学式/设备/激光/测量条件写入 `rod.*` 与 `sample.*`。
 - **不支持**：多个 `data_` 块、多个谱 loop、晶体学内容；位移单位按 cm⁻¹ 假定；
   仅合成样本与公开条目结构对照。
+
+### OpenSpecy `.rds`（`spectra-io-openspecy-rds`）
+
+- **读**：R `saveRDS()` 单对象流；支持 gzip/bzip2/xz/无压缩、XDR 与 native 字节序、
+  版本 2/3 头；OpenSpecy 的 `wavenumber` / `spectra` / `metadata` 三段式列表，
+  以及带 wavenumber 列的普通 data.frame；`data.table` 外部指针属性跳过。
+- **验证**：合成样本与 MIT `rdata` 1.0 对拍；另用 OpenSpecy 自带
+  `inst/extdata/raman_hdpe.rds` 做真实文件对拍（样本不入库，本地回归走
+  `SPECTRA_IO_LOCAL_FIXTURES`）。
+- **不支持**：ASCII `A\n` 序列化、部分 ALTREP、环境/闭包/S4/弱引用/外部指针语义、
+  多光谱库级 `.rds`；detector 要求 `.rds`/`.RDS` 后缀。
 
 ### Allotrope ASM JSON（`spectra-io-allotrope-asm`）
 

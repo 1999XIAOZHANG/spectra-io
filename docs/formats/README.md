@@ -40,6 +40,7 @@
 | metrohm-vision | Metrohm | .csv | yes | no | `spectra-io-metrohm-vision` |
 | ocean-optics-procspec | Ocean Optics | .procspec | yes | no | `spectra-io-ocean-optics-procspec` |
 | ocean-optics-text | Ocean Optics / Ocean Insight | .txt .csv .jaz .jazirrad .transmission | yes | no | `spectra-io-ocean-optics-text` |
+| openspecy-rds | OpenSpecy (R) | .rds .RDS | yes | no | `spectra-io-openspecy-rds` |
 | perkinelmer-sp | PerkinElmer | .sp | yes | no | `spectra-io-perkinelmer-sp` |
 | pp-systems-unispec | PP Systems | .spt .spu | yes | no | `spectra-io-pp-systems-unispec` |
 | trivista-tvf | Teledyne Princeton Instruments | .tvf | yes | no | `spectra-io-trivista-tvf` |
@@ -71,12 +72,11 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 55 项。
+完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 56 项。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
 | P1 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | nirs4all-formats docs/formats/ocean-optics.md |
-| P1 | OpenSpecy Raman / (FT)IR .rds | OpenSpecy (R) | .rds | nirs4all-formats docs/formats/openspecy.md |
 | P1 | VIAVI MicroNIR | VIAVI Solutions (formerly JDSU) | native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked) | nirs4all-formats docs/formats/viavi-micronir.md |
 | P1 | WiTec WIP / WID | WiTec | `.wip`, `.wid` | nirs4all-formats docs/formats/witec-wip.md |
 | P2 | ERDAS LAN / AVIRIS (Indian Pines) | ERDAS Imagine / AVIRIS (NASA JPL) | `.lan` (+ `.spc`, `.GIS` sidecars) | nirs4all-formats docs/formats/erdas-lan.md |

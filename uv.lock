@@ -47,6 +47,7 @@ members = [
     "spectra-io-npy",
     "spectra-io-ocean-optics-procspec",
     "spectra-io-ocean-optics-text",
+    "spectra-io-openspecy-rds",
     "spectra-io-parquet",
     "spectra-io-perkinelmer-sp",
     "spectra-io-pp-systems-unispec",
@@ -1155,6 +1156,22 @@ requires-dist = [
 name = "spectra-io-ocean-optics-text"
 version = "0.1.0"
 source = { editable = "packages/formats/ocean-optics/text" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-openspecy-rds"
+version = "0.1.0"
+source = { editable = "packages/formats/openspecy/rds" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },

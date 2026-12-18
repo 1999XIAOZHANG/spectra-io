@@ -66,6 +66,7 @@
 | MATLAB MAT v5/v7 | 128 字节头、端序指示、元素标签、`miMATRIX`、`miCOMPRESSED` | verified | MathWorks 公开 MAT-File Format 说明 + scipy.io.loadmat 1.18 对拍 + 合成样本 | 2026-12 |
 | MATLAB MAT v7 | 压缩文件头仍声明 `0x0100`；`miCOMPRESSED` 长度含 8 字节零填充 | verified | MathWorks 公开说明 + scipy.io.loadmat 1.18 对拍 + 合成样本 | 2026-12 |
 | RData | `RDX2/RDX3`、`X\n`、12 字节版本块、XDR SEXP、`dim`/`names` 属性 | verified | R 官方序列化格式说明 + `rdata` 1.0 对拍 + 合成样本 | 2026-12 |
+| OpenSpecy `.rds` | `saveRDS()` 单对象流、版本 2/3 头、XDR/native、`REFSXP`、ALTREP compact seq、OpenSpecy 三段式列表 | verified | R 官方序列化说明 + MIT `rdata` 1.0 对拍 + OpenSpecy `raman_hdpe.rds` 真实文件（不入库） | 2026-12 |
 | MAT v7.3 | HDF5 容器、`MATLAB_class` 属性、MATLAB 与 HDF5 维度顺序相反 | reported | MathWorks 公开 MAT-File Format 说明 + h5py 合成样本；未用真实 MATLAB 导出 | 2026-12 |
 | HDF5 | superblock 签名 `\x89HDF\r\n\x1a\n` 可位于 offset 0 或 512；容器签名不等于格式 | reported | HDF5 File Format Specification + h5py 合成样本 | 2026-12 |
 | NetCDF classic | `CDF\x01/\x02/\x05`、header tag `NC_DIMENSION/NC_VARIABLE`、record variable、`_FillValue`/`missing_value` | reported | NetCDF Classic Format Specification + netCDF-C 生成文件交叉验证 + 合成样本 | 2026-12 |
@@ -115,6 +116,7 @@
 | prospectr | MIT（DESCRIPTION 明确） | NIRCal/ASD 规格参考；NIRsoil 数据集仍需单独确认再分发 |
 | pyASDReader | MIT | ASD 规格参考；不复制解析代码 |
 | openpyxl | MIT | 仅 Excel 可选运行时依赖 |
+| rdata | MIT | RData / OpenSpecy `.rds` 对拍解析器，不是运行时依赖 |
 | h5py | BSD-3-Clause | HDF5 / MAT v7.3 / NetCDF-4 可选运行时依赖 |
 | pyarrow | Apache-2.0 | 仅 Parquet 可选运行时依赖 |
 | netCDF-C | BSD-3-Clause | 仅用于生成交叉验证样本，不是运行时依赖 |
