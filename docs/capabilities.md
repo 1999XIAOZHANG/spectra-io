@@ -34,8 +34,11 @@
 | PerkinElmer | .sp | ✅ | — | 二进制 PEPE + ASCII PEDS | 合成样本 |
 | JASCO | .jws | ✅ | — | 单通道 / 多通道 / 迷你流容器 | 合成样本 |
 | Renishaw WDF | .wdf | ✅ | — | 单谱 / 多谱 | 合成样本 |
-| MATLAB MAT v5/v7 | .mat .MAT | ✅ | — | numeric 数组、压缩元素 | 合成样本 |
+| MATLAB MAT v5/v7/v7.3 | .mat .MAT | ✅ | — | numeric 数组、压缩元素、v7.3 HDF5 路由 | 合成样本 |
 | RData | .rdata .RData .rda | ✅ | — | numeric 向量/矩阵/data.frame | 合成样本 |
+| HDF5 | .h5 .hdf5 .hdf .he5 | ✅ | — | 通用数值块 + 一维轴，offset 0/512 | 合成样本 |
+| NetCDF classic / NC4 | .nc .nc4 .cdf .netcdf | ✅ | — | CDF-1/2/5 标准库解析，NC4 走 h5py | 合成样本 |
+| Parquet | .parquet .pq | ✅ | — | 数值列选轴，其余数值列为谱 | 合成样本 |
 | BUCHI NIRCal | .nir | ✅ | — | 光谱块 + 文本波数 | 合成样本 |
 | ASD FieldSpec | .asd .ASD | ✅ | — | rev 1/6/7/8 + 内嵌校准 | 合成样本 |
 | Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
@@ -190,14 +193,39 @@
 - **不支持**：写出；`ORGN` 导航轴（空间 X/Y/Z、采集时间）与 `WMAP` 地图描述符的数值解码；
   `WHTL` 白光图像像素。
 
-### MATLAB MAT v5/v7 + RData（`spectra-io-matlab`）
+### MATLAB MAT v5/v7/v7.3 + RData（`spectra-io-matlab`）
 
 - **读**：MAT 128 字节头、端序、`miMATRIX`、numeric/char、`miCOMPRESSED`；
-  RData `RDX2/RDX3` + XDR 的 numeric 向量、矩阵和 data.frame。
+  RData `RDX2/RDX3` + XDR 的 numeric 向量、矩阵和 data.frame；
+  MAT v7.3（HDF5）识别后路由到 `mat73.py`，`MATLAB_class` 与反向维度约定还原。
 - **选择**：优先轴名 `wavelength`/`wavenumber`/`x`/`axis`；二维矩阵按轴长度转置；
   三维数组展平为 `(n_points, n_series)`；轴递减时翻转。
-- **不支持**：MAT v7.3（HDF5，留给 extras）；cell/struct/table/sparse；RData 的 factor、
-  S4、环境、闭包、ASCII 序列化；写出。
+- **可选依赖**：MAT v7.3 需要 `h5py`，通过 `spectra-io-matlab[hdf5]` 安装。
+- **不支持**：MATLAB `table`/`string`/`datetime`/`categorical`、复数 v7.3、sparse；
+  RData 的 factor、S4、环境、闭包、ASCII 序列化；写出。
+
+### HDF5（`spectra-io-hdf5`）
+
+- **读**：HDF5 superblock（offset 0 或 512）、最大数值块 + 一维轴 dataset；
+  3-D 块展平为 `(points, series)`；轴/单位属性映射。
+- **可选依赖**：`h5py`，通过 `spectra-io-hdf5[hdf5]` 安装。
+- **不支持**：soft/external link、virtual dataset、复合 dtype、DIMENSION_SCALE
+  语义；多块同尺寸时主块选择是启发式。
+
+### NetCDF classic / NC4（`spectra-io-netcdf`）
+
+- **读**：CDF-1/CDF-2/CDF-5 用标准库解析 header、record variable、`_FillValue`/
+  `missing_value` → NaN、streaming numrecs 推断；NetCDF-4 是 HDF5，走 h5py
+  dimension scale；轴单位与降序翻转。
+- **可选依赖**：NetCDF-4 需要 `h5py`，通过 `spectra-io-netcdf[nc4]` 安装。
+- **不支持**：`NC_STRING`、用户自定义类型、共享多块 dataset、写出。
+
+### Parquet（`spectra-io-parquet`）
+
+- **读**：`PAR1` 魔数 + 后缀；按列名或 schema metadata 找轴列，其余数值列作为谱；
+  非数值列忽略；降序轴翻转。
+- **可选依赖**：`pyarrow`，通过 `spectra-io-parquet[parquet]` 安装。
+- **不支持**：dataset/partition 目录、列裁剪、嵌套/timestamp 列、写出。
 
 ### BUCHI NIRCal（`spectra-io-buchi-nircal`）
 

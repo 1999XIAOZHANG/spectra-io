@@ -51,8 +51,11 @@
 | animl | ASTM E13 / IUPAC | .animl | yes | no | `spectra-io-animl` |
 | csv | open standard | .csv .tsv .txt | yes | yes | `spectra-io-csv` |
 | excel | Microsoft | .xlsx .xlsm | yes | no | `spectra-io-excel` |
+| hdf5 | HDF Group | .h5 .hdf5 .hdf .he5 | yes | no | `spectra-io-hdf5` |
 | jcamp-dx | open standard | .jdx .dx | yes | yes | `spectra-io-jcamp-dx` |
+| netcdf | Vendor-neutral | .nc .nc4 .cdf .netcdf | yes | no | `spectra-io-netcdf` |
 | npy | NumPy | .npy | yes | yes | `spectra-io-npy` |
+| parquet | Apache | .parquet .pq | yes | no | `spectra-io-parquet` |
 | spectral-matrix | Generic / Foss / Metrohm / VIAVI | .csv .txt | yes | no | `spectra-io-spectral-matrix` |
 | spectral-table | generic | .csv .tsv .txt .dat .asc .spt .spu | yes | no | `spectra-io-spectral-table` |
 | svc-ger-sig | Spectra Vista (SVC) / GER | .sig | yes | no | `spectra-io-svc-ger-sig` |
@@ -64,7 +67,7 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 48 项。
+完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 51 项。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
@@ -76,10 +79,7 @@
 | P2 | DigitalSurf SUR / PRO | Digital Surf | `.sur`, `.pro` | nirs4all-formats docs/formats/digitalsurf.md |
 | P2 | ERDAS LAN / AVIRIS (Indian Pines) | ERDAS Imagine / AVIRIS (NASA JPL) | `.lan` (+ `.spc`, `.GIS` sidecars) | nirs4all-formats docs/formats/erdas-lan.md |
 | P2 | FGI HDF5 + XML | FGI | `.xml` (primary), `.h5`, `.hdf5` (payload) | nirs4all-formats docs/formats/fgi-hdf5-xml.md |
-| P2 | Generic HDF5 NIRS Datasets | Vendor-neutral | `.h5`, `.hdf5` | nirs4all-formats docs/formats/hdf5.md |
-| P2 | Generic NetCDF NIRS Datasets | Vendor-neutral | `.nc`, `.cdf` | nirs4all-formats docs/formats/netcdf.md |
 | P2 | Hamamatsu HPD-TA IMG | Hamamatsu | `.img` | nirs4all-formats docs/formats/hamamatsu-img.md |
-| P2 | Parquet NIRS Tables | Apache / generic | `.parquet` | nirs4all-formats docs/formats/parquet.md |
 | P2 | Sun Photometer Text Exports | Solar Light / YES Inc. | `.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`) | nirs4all-formats docs/formats/sun-photometers.md |
 | P3 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | nirs4all-formats docs/formats/andi-ms.md |
 | P3 | NSAS binary research, 2026-11-18 | FOSS NIRSystems | binary | nirs4all-formats docs/formats/foss-nsas-binary-research.md |
