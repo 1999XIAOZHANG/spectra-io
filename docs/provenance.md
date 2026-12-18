@@ -88,6 +88,11 @@
 | Ocean Optics ProcSpec | ZIP + `OOIVersion.txt` / `ps_*.xml` | reported | nirs4all-formats docs/formats/ocean-optics.md + 合成样本 | 2026-12 |
 | Shimadzu 原生 | OLE2 `.spc` + flat `0x78` 头 | reported | nirs4all-formats docs/formats/shimadzu-native.md + 合成样本 | 2026-12 |
 | Horiba L6M | LabSpec6 `typm/uni/count/data` 标签流 | reported | nirs4all-formats docs/formats/horiba-l6m.md + 合成样本 | 2026-12 |
+| Princeton TriVista TVF | `XmlMain/Documents/Document`、`Data@TimeStamp`、`xDim` 的 `ValueArray`、`InfoSerialized` 分组 | reported | RosettaSciIO 的 TriVista 文档（仅取结构事实）+ 合成样本；未用真实文件 | 2026-12 |
+| Raman Open Database | CIF 2.0 `data_`/`loop_`，`_raman_spectrum.raman_shift` 与 `.intensity` 两列 | reported | Raman Open Database 公开条目结构 + 合成样本；未提交真实样本 | 2026-12 |
+| Allotrope ASM | `$asm.manifest`、`$asm.tfl`、spectrophotometry aggregate/measurement/data cube 字段名 | reported | Allotrope 公开词表 + 合成样本；未用官方校验器 | 2026-12 |
+| AnIML XML | `AnIML/SampleSet`、`Experiment/SeriesSet`、`IndividualResults/ResultSet/Data` 与数组单位 | reported | ASTM E13 AnIML 公开规范 + 合成样本；未用官方 schema 校验器 | 2026-12 |
+| mzML | `mzML`/`indexedmzML`、`spectrumList`、`MS:1000511/1000514/1000515/1000521/1000523/1000574/1000016`、base64+zlib | reported | HUPO PSI mzML 1.1 公开规范 + 合成样本；仅 MS1 | 2026-12 |
 
 ## 许可证事实（为什么我们不抄代码）
 
@@ -107,6 +112,7 @@
 | opusreader2 | MIT | OPUS 块布局参考 |
 | py-wdf-reader | MIT | Renishaw WDF 布局参考 |
 | horiba-raman | MIT | Horiba 导出文本参考 |
+| RosettaSciIO | BSD-3-Clause | TriVista TVF 结构参考；不复制代码 |
 | OpenChrom / ChemClipse | EPL-1.0/2.0 | 只读格式行为；不复制代码、不引入依赖 |
 
 ## 如何升级为 verified

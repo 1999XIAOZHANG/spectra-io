@@ -126,15 +126,27 @@ def test_ms2_mzml_is_rejected(tmp_path):
     assert info.value.format_name == "mzml-beyond-ms1"
 
 
-def test_ms1_only_mzml_stays_unknown(tmp_path):
+def test_ms1_mzml_is_claimed_by_the_reader(tmp_path):
     path = tmp_path / "spectrum.mzml"
     path.write_text(
         '<?xml version="1.0"?><mzML><cvParam name="ms level" value="1"/></mzML>',
         encoding="utf-8",
     )
 
-    with pytest.raises(UnknownFormatError):
-        default_registry().detect(path)
+    assert default_registry().detect(path).name == "mzml"
+
+
+def test_mixed_ms1_and_ms2_mzml_is_claimed_by_the_reader(tmp_path):
+    path = tmp_path / "spectrum.mzml"
+    path.write_text(
+        '<?xml version="1.0"?><mzML>'
+        '<cvParam name="ms level" value="1"/>'
+        '<cvParam name="ms level" value="2"/>'
+        "</mzML>",
+        encoding="utf-8",
+    )
+
+    assert default_registry().detect(path).name == "mzml"
 
 
 def test_cli_prints_a_hint_without_a_traceback(tmp_path, capsys):
@@ -147,4 +159,20 @@ def test_cli_prints_a_hint_without_a_traceback(tmp_path, capsys):
     assert code == 1
     assert "Traceback" not in captured.err
     assert "known but not supported" in captured.err
+    assert "hint:" in captured.err
+
+
+def test_cli_reports_ms2_mzml_with_a_hint(tmp_path, capsys):
+    path = tmp_path / "spectrum.mzml"
+    path.write_text(
+        '<?xml version="1.0"?><mzML><cvParam name="ms level" value="2"/></mzML>',
+        encoding="utf-8",
+    )
+
+    code = main(["info", str(path)])
+
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "Traceback" not in captured.err
+    assert "mzml-beyond-ms1" in captured.err
     assert "hint:" in captured.err
