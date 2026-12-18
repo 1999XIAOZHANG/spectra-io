@@ -14,3 +14,8 @@ Real vendor files are **never committed**. If you own such a file, put it in
 `tests/fixtures/local/` (gitignored) and point `SPECTRA_IO_LOCAL_FIXTURES` at
 the directory; those tests skip when the variable is unset. See
 [../../docs/contributing/fixtures-policy.md](../../docs/contributing/fixtures-policy.md).
+
+Public samples with a redistribution-safe license go to `tests/corpus/public/`
+with a per-file provenance record; samples that cannot be committed are listed
+in `tests/corpus/external/manifest.json` only. See
+[../corpus/README.md](../corpus/README.md).
