@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-avantes-binary"
+version = "0.1.0"
+description = "Avantes AvaSoft binary spectra (legacy and AvaSoft 8) for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+avantes_binary = "spectra_io_avantes_binary:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_avantes_binary"]
