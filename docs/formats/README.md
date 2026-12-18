@@ -15,50 +15,60 @@
 | agilent-uvprobe | Agilent | .kin | yes | no | `spectra-io-agilent-uvprobe` |
 | asd | ASD | .asd .ASD | yes | no | `spectra-io-asd` |
 | avantes-ascii | Avantes | .ttt .trt .tit .tat .irr .txt | yes | no | `spectra-io-avantes-ascii` |
+| avantes-binary | Avantes | .trm .abs .roh .drk .ref .raw8 .irr8 .rwd8 .abs8 .trm8 .rfl8 .rir8 .rmn8 .rmd8 | yes | no | `spectra-io-avantes-binary` |
 | bruker-dpt | Bruker | .dpt | yes | no | `spectra-io-bruker-dpt` |
 | bruker-opus | Bruker | .0 .1 .2 .3 .4 .5 .6 .7 .8 .9 | yes | no | `spectra-io-bruker-opus` |
 | buchi-nircal | BUCHI | .nir | yes | no | `spectra-io-buchi-nircal` |
+| unscrambler | CAMO / The Unscrambler | .csv | yes | no | `spectra-io-unscrambler` |
 | scio | Consumer Physics | .csv | yes | no | `spectra-io-scio` |
 | emsa-msa | EMSA / MAS | .msa | yes | no | `spectra-io-emsa-msa` |
 | envi-sli | ENVI | .sli | yes | no | `spectra-io-envi-sli` |
+| felix-f750 | Felix Instruments / CID Bio-Science | .csv | yes | no | `spectra-io-felix-f750` |
+| foss-nsas-da | FOSS | .da | yes | no | `spectra-io-foss-nsas-da` |
+| foss-winisi | FOSS | .nir .cal | yes | no | `spectra-io-foss-winisi` |
+| foss-winisi-text | FOSS NIRSystems | .txt .csv | yes | no | `spectra-io-foss-winisi-text` |
+| horiba-l6m | Horiba | .l6m | yes | no | `spectra-io-horiba-l6m` |
 | horiba-labspec | Horiba | .txt .dat | yes | no | `spectra-io-horiba-labspec` |
 | jasco-jws | JASCO | .jws | yes | no | `spectra-io-jasco-jws` |
 | matlab | MATLAB / R | .mat .MAT .rdata .RData .rda | yes | no | `spectra-io-matlab` |
+| metrohm-vision | Metrohm | .csv | yes | no | `spectra-io-metrohm-vision` |
+| ocean-optics-procspec | Ocean Optics | .procspec | yes | no | `spectra-io-ocean-optics-procspec` |
+| ocean-optics-text | Ocean Optics / Ocean Insight | .txt .csv .jaz .jazirrad .transmission | yes | no | `spectra-io-ocean-optics-text` |
 | perkinelmer-sp | PerkinElmer | .sp | yes | no | `spectra-io-perkinelmer-sp` |
+| pp-systems-unispec | PP Systems | .spt .spu | yes | no | `spectra-io-pp-systems-unispec` |
 | renishaw-wdf | Renishaw | .wdf | yes | no | `spectra-io-renishaw-wdf` |
+| shimadzu-native | Shimadzu | .spc | yes | no | `spectra-io-shimadzu-native` |
 | shimadzu-uvprobe | Shimadzu | .txt | yes | no | `spectra-io-shimadzu-uvprobe` |
+| siware-api | Spectro Inc. / Si-Ware | .json .csv | yes | no | `spectra-io-siware-api` |
+| siware-neospectra | Si-Ware | .csv | yes | no | `spectra-io-siware-neospectra` |
+| mfr-sun-photometer | Solar Light / YES Inc. | .out .csv | yes | no | `spectra-io-mfr-sun-photometer` |
+| microtops-sun-photometer | Solar Light / YES Inc. | .txt .csv .lev10 .lev15 .lev20 | yes | no | `spectra-io-microtops-sun-photometer` |
 | spectral-evolution-sed | Spectral Evolution | .sed | yes | no | `spectra-io-spectral-evolution-sed` |
 | csv | open standard | .csv .tsv .txt | yes | yes | `spectra-io-csv` |
 | excel | Microsoft | .xlsx .xlsm | yes | no | `spectra-io-excel` |
 | jcamp-dx | open standard | .jdx .dx | yes | yes | `spectra-io-jcamp-dx` |
 | npy | NumPy | .npy | yes | yes | `spectra-io-npy` |
+| spectral-matrix | Generic / Foss / Metrohm / VIAVI | .csv .txt | yes | no | `spectra-io-spectral-matrix` |
 | spectral-table | generic | .csv .tsv .txt .dat .asc .spt .spu | yes | no | `spectra-io-spectral-table` |
+| svc-ger-sig | Spectra Vista (SVC) / GER | .sig | yes | no | `spectra-io-svc-ger-sig` |
 | thermo-grams | Thermo Fisher | .spc .spn | yes | yes | `spectra-io-thermo-grams` |
 | thermo-omnic | Thermo Fisher | .spa .spg .srs | yes | no | `spectra-io-thermo-omnic` |
 | usgs-aref | USGS | .txt .asc | yes | no | `spectra-io-usgs-aref` |
+| viavi-micronir-csv | VIAVI Solutions | .csv | yes | no | `spectra-io-viavi-micronir-csv` |
 
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 56 项，已实现 24 项。
+完整清单见 [catalogue.json](catalogue.json)，共 65 项，已实现 43 项。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
 | P1 | Allotrope ADF | Allotrope Foundation | `.adf` | nirs4all-formats docs/formats/allotrope-adf.md |
 | P1 | Allotrope ASM JSON | Allotrope Foundation / Benchling | `.json` | nirs4all-formats docs/formats/allotrope-asm.md |
 | P1 | AnIML XML | IUPAC / ASTM | `.animl` | nirs4all-formats docs/formats/animl.md |
-| P1 | FOSS NSAS / Rapitec DA and CN | FOSS NIRSystems / | `.DA` spectra, optional `.CN` references | nirs4all-formats docs/formats/foss-nsas-da.md |
-| P1 | Felix Instruments F-750 | Felix Instruments / CID Bio-Science | `.csv` | nirs4all-formats docs/formats/felix-f750.md |
-| P1 | Foss / WinISI | Foss (NIRSystems) | native `.cal`, `.nir`; `.txt`, `.csv` (exports); legacy `.DA` through the separate NSAS reader; `.eqa` unsampled | nirs4all-formats docs/formats/foss-winisi.md |
-| P1 | Metrohm Vision / Vision Air | Metrohm | `.csv` (export); native project database (blocked) | nirs4all-formats docs/formats/metrohm-vision.md |
 | P1 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | nirs4all-formats docs/formats/ocean-optics.md |
 | P1 | OpenSpecy Raman / (FT)IR .rds | OpenSpecy (R) | .rds | nirs4all-formats docs/formats/openspecy.md |
-| P1 | PP Systems UniSpec SC / DC | PP Systems | `.SPT` (UniSpec SC), `.SPU` (UniSpec DC) | nirs4all-formats docs/formats/pp-systems-unispec.md |
 | P1 | Princeton TriVista TVF | Princeton Instruments | `.tvf` | nirs4all-formats docs/formats/trivista-tvf.md |
-| P1 | SVC / GER SIG | Spectra Vista (SVC) / GER | `.sig` | nirs4all-formats docs/formats/svc-ger-sig.md |
-| P1 | Si-Ware API JSON / CSV | Spectro Inc. / Si-Ware | `.json`, `.csv` | nirs4all-formats docs/formats/siware-api.md |
-| P1 | Spectral Matrix Exports | Generic / Foss / Metrohm / VIAVI exports | `.csv`, `.txt` | nirs4all-formats docs/formats/spectral-matrix.md |
-| P1 | Unscrambler non-design data | CAMO / The Unscrambler | .csv (export) | nirs4all-formats docs/formats/unscrambler.md |
 | P1 | VIAVI MicroNIR | VIAVI Solutions (formerly JDSU) | native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked) | nirs4all-formats docs/formats/viavi-micronir.md |
 | P1 | WiTec WIP / WID | WiTec | `.wip`, `.wid` | nirs4all-formats docs/formats/witec-wip.md |
 | P1 | mzML | HUPO PSI / MS vendors | `.mzML`, `.mzMLb` | nirs4all-formats docs/formats/mzml.md |
@@ -74,5 +84,4 @@
 | P3 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | nirs4all-formats docs/formats/andi-ms.md |
 | P3 | NSAS binary research, 2026-11-18 | FOSS NIRSystems | binary | nirs4all-formats docs/formats/foss-nsas-binary-research.md |
 | P3 | Rapitec / NSAS calibration workflow | FOSS NIRSystems | .DA .CN | nirs4all-formats docs/formats/foss-nsas-workflow.md |
-| P3 | Si-Ware NeoSpectra | Si-Ware | `.csv`, `.xlsx` | nirs4all-formats docs/formats/siware-neospectra.md |
 | P3 | Unscrambler revision 35 and labelled MAT export investigation | CAMO / The Unscrambler | .mat (export) | nirs4all-formats docs/formats/unscrambler-reverse-engineering.md |
