@@ -9,13 +9,13 @@
 [![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![Status: 1.0.0](https://img.shields.io/badge/status-1.0.0-2ea44f.svg)](CHANGELOG.md)
+[![Status: 1.1.0](https://img.shields.io/badge/status-1.1.0-2ea44f.svg)](CHANGELOG.md)
 
 **Vendor-agnostic I/O for spectroscopy and instrument data.** Read Bruker, Thermo Fisher, PerkinElmer, JASCO, Renishaw, Agilent, FOSS, BUCHI and other proprietary files into a single `Dataset`; write the open formats your analysis pipeline already speaks.
 
 `spectra-io` is an independent, from-scratch implementation. Published format documentation and open-source readers are used only to verify objective file-format facts — magic numbers, field offsets, type codes, byte order. No code is copied, translated, vendored, or linked from those projects. See [NOTICE](NOTICE) and [docs/provenance.md](docs/provenance.md).
 
-> **Status:** 1.0.0. The `Dataset` and plugin contracts are stable. The packages are **not yet published on PyPI** — install from a checkout.
+> **Status:** 1.1.0. The `Dataset` and plugin contracts are stable. The packages are **not yet published on PyPI** — install from a checkout.
 
 ## Why spectra-io
 
@@ -27,7 +27,7 @@
 
 ## Install
 
-The project is 1.0.0 and not yet on PyPI. Install from a checkout.
+The project is 1.1.0 and not yet on PyPI. Install from a checkout.
 
 ### With uv
 
@@ -244,7 +244,7 @@ If you use spectra-io in academic work, cite the repository. No DOI has been ass
   title        = {spectra-io: vendor-agnostic I/O for spectroscopy and instrument data},
   author       = {{spectra-io contributors}},
   year         = {2026},
-  version      = {1.0.0},
+  version      = {1.1.0},
   url          = {https://github.com/1999XIAOZHANG/spectra-io},
   note         = {Pre-1.0 software; no DOI assigned}
 }

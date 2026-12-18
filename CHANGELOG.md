@@ -8,7 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 1.1.0 补的是**模态与契约**，不是扩展名数量：新增目录型输入（Plugin API v2）、NMR
 时域 `fid` role，以及 XRD、XPS、NMR、EPR、高光谱立方体、UV-Vis 二进制六类模态。
-新增 12 个插件、7 个格式 key，catalogue 74 项 = 已实现 67 + 已收口 5 + 开放 2。
+新增 10 个插件、11 个格式 key（9 个新条目 + `erdas-lan` 转正 + `viavi-micronir-sam`
+统一命名），catalogue 从 65 增至 74 项 = 已实现 67 + 已收口 5 + 开放 2。
 所有新格式都是 numpy + 标准库，没有新增运行时依赖；没有真实样本的一律
 `experimental=True`，支持矩阵的 `Evidence` 列如实标注。
 
