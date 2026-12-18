@@ -4,8 +4,8 @@
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
     "total": 65,
-    "implemented": 43,
-    "planned": 22
+    "implemented": 48,
+    "planned": 17
   },
   "entries": [
     {
@@ -70,10 +70,10 @@
       "vendor": "Princeton Instruments",
       "extensions": "`.tvf`",
       "nirs4all_status": "Supported",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-trivista-tvf",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/trivista-tvf.md"
+      "reference_doc": "docs/formats/princeton-instruments/trivista-tvf.md"
     },
     {
       "key": "text-readers-001",
@@ -204,12 +204,12 @@
       "key": "raman-open-database",
       "name": "Raman Open Database",
       "vendor": "Raman Open Database",
-      "extensions": ".txt",
+      "extensions": "`.rod`, `.txt`",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-raman-open-database",
       "priority": "P2",
-      "reference_doc": "nirs4all-formats docs/formats/raman-open-database.md"
+      "reference_doc": "docs/formats/raman-open-database/rod.md"
     },
     {
       "key": "pp-systems-unispec",
@@ -304,12 +304,13 @@
       "key": "mzml",
       "name": "mzML",
       "vendor": "HUPO PSI / MS vendors",
-      "extensions": "`.mzML`, `.mzMLb`",
+      "extensions": "`.mzml`",
       "nirs4all_status": "Detected / refused",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-mzml",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/mzml.md"
+      "reference_doc": "docs/formats/hupo-psi/mzml.md",
+      "our_scope": "MS1 only"
     },
     {
       "key": "msa-iso22029",
@@ -574,10 +575,10 @@
       "vendor": "IUPAC / ASTM",
       "extensions": "`.animl`",
       "nirs4all_status": "Experimental",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-animl",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/animl.md"
+      "reference_doc": "docs/formats/standards/animl.md"
     },
     {
       "key": "andi-ms",
@@ -594,12 +595,12 @@
       "key": "allotrope-asm",
       "name": "Allotrope ASM JSON",
       "vendor": "Allotrope Foundation / Benchling",
-      "extensions": "`.json`",
+      "extensions": "`.asm.json`, `.json`",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "implemented",
+      "our_package": "spectra-io-allotrope-asm",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/allotrope-asm.md"
+      "reference_doc": "docs/formats/allotrope/asm.md"
     },
     {
       "key": "allotrope-adf",

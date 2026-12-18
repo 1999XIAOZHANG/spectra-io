@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- 批次 D 格式：Princeton TriVista TVF、Raman Open Database CIF、AnIML XML、
+  mzML MS1（MS2+ 明确拒绝），以及 Allotrope ASM 只写插件（`.asm.json`）。
 - 通用「检测 + 拒绝」机制：新增 `KnownButRejectedError` 与 `FormatRejection`，
   通过独立的 `spectra_io.rejections` entry-point 声明 WiTec `.wip`、ANDI/MS NetCDF、
   MS2+ mzML 等已知但不支持的格式；CLI 打印 `reason` 与 `hint`，不显示 traceback。

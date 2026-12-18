@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from fixtures_gen.mzml import build_mzml, build_mzml_uneven, intensities, mz_values
-from spectra_io import FormatError
+from spectra_io import FormatError, KnownButRejectedError
 from spectra_io_mzml import plugin
 
 
@@ -74,8 +74,14 @@ def test_uneven_axes_become_separate_signals(tmp_path):
 def test_a_document_without_ms1_is_rejected(tmp_path):
     path = _write(tmp_path, build_mzml(n_spectra=0, include_ms2=True))
 
-    with pytest.raises(FormatError):
+    with pytest.raises(KnownButRejectedError):
         plugin.reader(path)
+
+
+def test_an_ms2_only_document_is_not_claimed_by_the_reader(tmp_path):
+    head = _write(tmp_path, build_mzml(n_spectra=0, include_ms2=True)).read_bytes()[:4096]
+
+    assert not plugin.detector(head, ".mzml")
 
 
 def test_a_broken_binary_array_is_rejected(tmp_path):

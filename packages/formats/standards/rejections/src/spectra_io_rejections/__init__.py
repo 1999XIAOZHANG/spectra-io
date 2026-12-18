@@ -7,6 +7,8 @@ export path, without adding anything to the ``FormatPlugin`` contract.
 
 from __future__ import annotations
 
+import re
+
 from spectra_io import (
     PRIORITY_EXTENSION_ONLY,
     PRIORITY_FORMAT_MAGIC,
@@ -14,14 +16,28 @@ from spectra_io import (
 )
 
 
+def _ms_levels(head: bytes) -> set[int]:
+    """MS levels visible in the first bytes of an mzML document."""
+    levels: set[int] = set()
+    for tag in re.findall(rb"<cvParam\b[^>]*>", head, flags=re.IGNORECASE):
+        lowered = tag.lower()
+        if b"ms:1000511" not in lowered and b'name="ms level"' not in lowered:
+            continue
+        value = re.search(rb'value="([^"]+)"', tag)
+        if value is not None:
+            try:
+                levels.add(int(float(value.group(1))))
+            except ValueError:
+                pass
+    return levels
+
+
 def _beyond_ms1(head: bytes, suffix: str) -> bool:
-    """True for mzML documents that declare MS2 or higher spectra."""
+    """True for mzML documents whose visible spectra are all MS2 or higher."""
     if suffix != ".mzml":
         return False
-    lowered = head.lower()
-    if b"ms level" not in lowered:
-        return False
-    return b'value="2"' in lowered or b"value='2'" in lowered or b"ms2" in lowered
+    levels = _ms_levels(head)
+    return bool(levels) and min(levels) > 1
 
 
 rejections = (

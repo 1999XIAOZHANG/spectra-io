@@ -107,7 +107,9 @@ rejections = (
 - 声明通过 `spectra_io.rejections` entry-point group 发布，**不进入**
   `spectra_io.formats`，所以不改变 `FormatPlugin` 契约，也不会出现在支持矩阵里。
 - 判定复用同一套 Probe/Detection 证据链：扩展名、magic、detector、容器；
-  支持格式优先，只有没有任何 reader 命中时才检查 rejection。
+  reader 与 rejection 各算一次分，**reader 同分优先**；只有 rejection 的内容证据
+  严格强于 reader 时才拒绝。这样 MS2-only `.mzml` 会压过 MS1 reader 的
+  “仅扩展名”声明，而 MS1 或 MS1+MS2 混合文档仍由 reader 认领。
 - 命中后抛 `KnownButRejectedError`，带 `format_name`、`reason`、`suggestion`；
   与 `UnknownFormatError` 是不同类型。
 - 多个 rejection 同分时仍抛 `AmbiguousFormatError`，不按字母序猜。

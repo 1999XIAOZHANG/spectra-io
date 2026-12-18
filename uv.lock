@@ -11,6 +11,8 @@ resolution-markers = [
 members = [
     "spectra-io",
     "spectra-io-agilent-uvprobe",
+    "spectra-io-allotrope-asm",
+    "spectra-io-animl",
     "spectra-io-asd",
     "spectra-io-avantes-ascii",
     "spectra-io-avantes-binary",
@@ -35,11 +37,13 @@ members = [
     "spectra-io-metrohm-vision",
     "spectra-io-mfr-sun-photometer",
     "spectra-io-microtops-sun-photometer",
+    "spectra-io-mzml",
     "spectra-io-npy",
     "spectra-io-ocean-optics-procspec",
     "spectra-io-ocean-optics-text",
     "spectra-io-perkinelmer-sp",
     "spectra-io-pp-systems-unispec",
+    "spectra-io-raman-open-database",
     "spectra-io-rejections",
     "spectra-io-renishaw-wdf",
     "spectra-io-scio",
@@ -54,6 +58,7 @@ members = [
     "spectra-io-thermo",
     "spectra-io-thermo-grams",
     "spectra-io-thermo-omnic",
+    "spectra-io-trivista-tvf",
     "spectra-io-unscrambler",
     "spectra-io-usgs-aref",
     "spectra-io-viavi-micronir-csv",
@@ -356,6 +361,38 @@ provides-extras = ["dev"]
 name = "spectra-io-agilent-uvprobe"
 version = "0.1.0"
 source = { editable = "packages/formats/agilent/uvprobe" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-allotrope-asm"
+version = "0.1.0"
+source = { editable = "packages/formats/allotrope/asm" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-animl"
+version = "0.1.0"
+source = { editable = "packages/formats/standards/animl" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -756,6 +793,22 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-mzml"
+version = "0.1.0"
+source = { editable = "packages/formats/hupo-psi/mzml" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
 name = "spectra-io-npy"
 version = "0.1.0"
 source = { editable = "packages/formats/standards/npy" }
@@ -823,6 +876,22 @@ requires-dist = [
 name = "spectra-io-pp-systems-unispec"
 version = "0.1.0"
 source = { editable = "packages/formats/pp-systems/unispec" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-raman-open-database"
+version = "0.1.0"
+source = { editable = "packages/formats/raman-open-database/rod" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -1043,6 +1112,22 @@ requires-dist = [
 name = "spectra-io-thermo-omnic"
 version = "0.1.0"
 source = { editable = "packages/formats/thermo/omnic" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-trivista-tvf"
+version = "0.1.0"
+source = { editable = "packages/formats/princeton-instruments/trivista-tvf" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },

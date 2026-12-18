@@ -76,6 +76,11 @@ convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
 | BUCHI NIRCal | BUCHI | .nir | ✅ | — | `spectra-io-buchi-nircal` |
 | ASD FieldSpec | ASD / Malvern | .asd | ✅ | — | `spectra-io-asd` |
 | Excel XLSX | Microsoft | .xlsx .xlsm | ✅ | — | `spectra-io-excel` |
+| Princeton TriVista TVF | Teledyne Princeton Instruments | .tvf | ✅ | — | `spectra-io-trivista-tvf` |
+| Raman Open Database | Raman Open Database | .rod .txt | ✅ | — | `spectra-io-raman-open-database` |
+| Allotrope ASM JSON | Allotrope Foundation | .asm.json .json | — | ✅ | `spectra-io-allotrope-asm` |
+| AnIML XML | ASTM E13 / IUPAC | .animl | ✅ | — | `spectra-io-animl` |
+| mzML (MS1) | HUPO PSI | .mzml | ✅ | — | `spectra-io-mzml` |
 | FOSS WinISI 文本 | FOSS | .txt .csv | ✅ | — | `spectra-io-foss-winisi-text` |
 | 光谱矩阵导出 | 通用 / Foss / Metrohm / VIAVI | .csv .txt | ✅ | — | `spectra-io-spectral-matrix` |
 | VIAVI MicroNIR CSV | VIAVI | .csv | ✅ | — | `spectra-io-viavi-micronir-csv` |
@@ -97,6 +102,7 @@ convert("sample.spc", "sample.jdx")  # 转成 JCAMP-DX
 | Horiba LabSpec 6 L6M | Horiba | .l6m | ✅ | — | `spectra-io-horiba-l6m` |
 
 Excel 读取需要可选依赖：`pip install "spectra-io-excel[xlsx]"`。
+Allotrope ASM 只写不读；mzML 只读 MS1，MS2 及更高等级会被明确拒绝并给出导出建议。
 
 支持矩阵由 `tools/support-matrix/generate.py` 自动生成到
 [docs/formats/README.md](docs/formats/README.md)。
@@ -113,7 +119,7 @@ spectra-io/
 ├─ packages/
 │  ├─ core/                      → spectra-io            模型/注册表/嗅探/API
 │  ├─ cli/                       → spectra-io-cli        命令行
-│  └─ formats/                   厂商 → 格式（43 个独立插件）
+│  └─ formats/                   厂商 → 格式（48 个独立插件）
 │     ├─ standards/{csv,jcamp-dx,npy,spectral-table,excel}/
 │     ├─ bruker/{opus,dpt}/
 │     ├─ thermo/{grams,omnic}/
