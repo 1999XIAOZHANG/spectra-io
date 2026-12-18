@@ -155,3 +155,12 @@
 | Bruker BRML | `DataRoutes/DataRoute/ScanInformation@MeasurementPoints` 指示扫描形态；`Datum` 为逗号分隔列，2-theta 在索引 2、计数在索引 3/4 | reported | 同上 | 2026-12 |
 | Bruker BRML | 无 `MeasurementPoints` 时用 `ScaleAxes/ScaleAxisInfo` 的 Start/Stop/Increment，计数从 `Datum` 索引 3 开始 | reported | 同上 | 2026-12 |
 | Bruker BRML | 二进制容器的 `encoding`/`dtype`/`endian` 自描述契约 | unknown | 公开资料未给字节级规范；本项目合成契约，待真实样本确认 | 2026-12 |
+### 1.1.0 成像立方体（envi-cube / erdas-lan）
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| ENVI cube | 头首行 `ENVI`，其后为 `key = value`；`samples`/`lines`/`bands`/`data type`/`interleave`/`byte order` 语义 | reported | 公开 ENVI 头格式描述 + 仓库既有 `envi-sli` 实现 | 2026-12 |
+| ENVI cube | data type 1/2/3/4/5/12 与 byte order 0/1 的 numpy 映射 | verified | 合成样本 + 参数化包内测试 | 2026-12 |
+| ENVI cube | BSQ/BIL/BIP 三种磁盘顺序与 `(line, sample, band)` 逻辑形状 | verified | 同一条合成立方体三种交错逐元素对拍 | 2026-12 |
+| ENVI cube | `wavelength` 缺失或数量不符时退化为 0..bands-1 | verified | 合成样本 + E6 测试 | 2026-12 |
+| ERDAS LAN | `HEAD74` + 128 字节头；bands@8、rows@16、cols@20 为小端 u32；uint16 BIL | reported | nirs4all-formats 公开格式页 §2.2 + 合成样本测试 | 2026-12 |
