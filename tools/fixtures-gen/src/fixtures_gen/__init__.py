@@ -7,51 +7,34 @@ verifies that they match.
 
 from __future__ import annotations
 
+import importlib
 from collections.abc import Callable
 from pathlib import Path
 
-from .avantes_ascii import generate_avantes_ascii
-from .bruker_dpt import generate_bruker_dpt
-from .bruker_opus import generate_bruker_opus
-from .emsa_msa import generate_emsa_msa
-from .envi_sli import generate_envi_sli
-from .horiba_labspec import generate_horiba_labspec
-from .jasco_jws import generate_jasco_jws
-from .jcamp_dx import generate_jcamp_dx
-from .npy import generate_npy
-from .perkinelmer_sp import generate_perkinelmer_sp
-from .renishaw_wdf import generate_renishaw_wdf
-from .scio import generate_scio
-from .shimadzu_uvprobe import generate_shimadzu_uvprobe
-from .spectral_evolution_sed import generate_spectral_evolution_sed
-from .spectral_table import generate_spectral_table
-from .thermo_grams import generate_thermo_grams
-from .thermo_omnic import generate_thermo_omnic
-from .usgs_aref import generate_usgs_aref
-
 Generator = Callable[[Path], None]
 
-#: Format key -> generator.
-GENERATORS: dict[str, Generator] = {
-    "avantes-ascii": generate_avantes_ascii,
-    "bruker-dpt": generate_bruker_dpt,
-    "emsa-msa": generate_emsa_msa,
-    "bruker-opus": generate_bruker_opus,
-    "envi-sli": generate_envi_sli,
-    "horiba-labspec": generate_horiba_labspec,
-    "shimadzu-uvprobe": generate_shimadzu_uvprobe,
-    "jcamp-dx": generate_jcamp_dx,
-    "jasco-jws": generate_jasco_jws,
-    "npy": generate_npy,
-    "perkinelmer-sp": generate_perkinelmer_sp,
-    "renishaw-wdf": generate_renishaw_wdf,
-    "spectral-evolution-sed": generate_spectral_evolution_sed,
-    "spectral-table": generate_spectral_table,
-    "scio": generate_scio,
-    "thermo-grams": generate_thermo_grams,
-    "thermo-omnic": generate_thermo_omnic,
-    "usgs-aref": generate_usgs_aref,
-}
+
+def _discover_generators() -> dict[str, Generator]:
+    """Find generators by convention instead of a hand-maintained table.
+
+    A generator lives in ``fixtures_gen/<key_with_underscores>.py`` and is
+    called ``generate_<key_with_underscores>``. Adding a fixture therefore
+    means adding one module, never editing this package.
+    """
+    generators: dict[str, Generator] = {}
+    for path in sorted(Path(__file__).parent.glob("*.py")):
+        stem = path.stem
+        if stem.startswith("_") or stem == "cfb":
+            continue
+        module = importlib.import_module(f"{__name__}.{stem}")
+        generator = getattr(module, f"generate_{stem}", None)
+        if callable(generator):
+            generators[stem.replace("_", "-")] = generator
+    return generators
+
+
+#: Format key -> generator, discovered from the modules in this package.
+GENERATORS: dict[str, Generator] = _discover_generators()
 
 
 def generate(format_key: str, path: Path | str) -> Path:

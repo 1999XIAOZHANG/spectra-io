@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import OLE2, PRIORITY_CONTAINER, FormatPlugin
 
-from .constants import OLE_MAGIC
 from .reader import read_jws
 
 plugin = FormatPlugin(
     name="jasco-jws",
     vendor="JASCO",
     extensions=(".jws",),
-    magic=(OLE_MAGIC,),
+    magic=(),
+    container=OLE2,
     reader=read_jws,
     writer=None,
     description="JASCO .jws measurements (OLE2 compound document)",
+    priority=PRIORITY_CONTAINER,
 )
 
 __all__ = ["plugin", "read_jws"]

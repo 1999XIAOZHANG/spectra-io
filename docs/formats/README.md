@@ -30,7 +30,7 @@
 | npy | NumPy | .npy | yes | yes | `spectra-io-npy` |
 | spectral-table | generic | .csv .tsv .txt .dat .asc .spt .spu | yes | no | `spectra-io-spectral-table` |
 | thermo-grams | Thermo Fisher | .spc .spn | yes | yes | `spectra-io-thermo-grams` |
-| thermo-omnic | Thermo Fisher | .spa | yes | no | `spectra-io-thermo-omnic` |
+| thermo-omnic | Thermo Fisher | .spa .spg .srs | yes | no | `spectra-io-thermo-omnic` |
 | usgs-aref | USGS | .txt .asc | yes | no | `spectra-io-usgs-aref` |
 
 ## 路线图（尚未实现）

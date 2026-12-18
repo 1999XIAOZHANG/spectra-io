@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 
-from .constants import SIGNATURE_SPA
+from .constants import SIGNATURE_SPA, SIGNATURE_SRS
 from .reader import read_omnic
 
 plugin = FormatPlugin(
     name="thermo-omnic",
     vendor="Thermo Fisher",
-    extensions=(".spa",),
-    magic=(SIGNATURE_SPA,),
+    extensions=(".spa", ".spg", ".srs"),
+    magic=(SIGNATURE_SPA, SIGNATURE_SRS),
     reader=read_omnic,
     writer=None,
-    description="OMNIC single spectrum files (.spa)",
+    description="OMNIC single spectra, groups and series (.spa, .spg, .srs)",
+    priority=PRIORITY_FORMAT_MAGIC,
 )
 
 __all__ = ["plugin", "read_omnic"]

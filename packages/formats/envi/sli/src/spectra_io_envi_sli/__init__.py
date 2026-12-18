@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
 
 from .reader import detect, parse_header, read_sli
 
@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_sli,
     writer=None,
     description="ENVI spectral libraries (.sli with .hdr)",
+    priority=PRIORITY_VENDOR_DETECTOR,
 )
 
 __all__ = ["detect", "parse_header", "plugin", "read_sli"]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
 
 from .reader import detect, parse_dpt, read_dpt
 
@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_dpt,
     writer=None,
     description="Bruker OPUS ASCII exports (.dpt)",
+    priority=PRIORITY_VENDOR_DETECTOR,
 )
 
 __all__ = ["detect", "parse_dpt", "plugin", "read_dpt"]

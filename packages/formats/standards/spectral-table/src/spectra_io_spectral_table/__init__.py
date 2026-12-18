@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_GENERIC_DETECTOR, FormatPlugin
 
 from .constants import EXTENSIONS
 from .reader import detect, parse_spectral_table, read_spectral_table, signal_kind
@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     reader=read_spectral_table,
     writer=None,
     description="axis-first spectral text tables (vendor neutral)",
+    priority=PRIORITY_GENERIC_DETECTOR,
 )
 
 __all__ = [

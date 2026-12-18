@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
 
 from .reader import detect, parse_uvprobe, read_uvprobe
 
@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_uvprobe,
     writer=None,
     description="Shimadzu UVProbe ASCII exports",
+    priority=PRIORITY_VENDOR_DETECTOR,
 )
 
 __all__ = ["detect", "parse_uvprobe", "plugin", "read_uvprobe"]

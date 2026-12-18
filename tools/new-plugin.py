@@ -42,9 +42,7 @@ INIT = """
 
 from __future__ import annotations
 
-from pathlib import Path
-
-from spectra_io import FormatError, FormatPlugin
+from spectra_io import FormatPlugin, PRIORITY_EXTENSION_ONLY
 
 from .constants import EXTENSIONS, MAGIC
 from .reader import read_{format}
@@ -57,6 +55,7 @@ plugin = FormatPlugin(
     reader=read_{format},
     writer=None,
     description="{vendor_name} {format} files",
+    priority=PRIORITY_EXTENSION_ONLY,
     experimental=True,
 )
 """
@@ -103,7 +102,7 @@ from __future__ import annotations
 def test_plugin_is_registered():
     from {module} import plugin
 
-    assert plugin.name == "{key}"
+    assert plugin.name == "{plugin_name}"
     assert plugin.vendor == "{vendor_name}"
 """
 
@@ -149,9 +148,9 @@ _Describe the file layout here: blocks, headers, offsets._
 
 def scaffold(vendor: str, fmt: str, vendor_name: str, root: Path) -> list[Path]:
     """Create the skeleton for one new format. Returns the written paths."""
-    key = fmt.replace("-", "_")
     plugin_name = f"{vendor}-{fmt}"
-    module = "spectra_io_{}_{}".format(vendor.replace("-", "_"), key)
+    key = plugin_name.replace("-", "_")
+    module = f"spectra_io_{key}"
     package_dir = root / "packages" / "formats" / vendor / fmt
     source_dir = package_dir / "src" / module
 
@@ -192,19 +191,25 @@ def scaffold(vendor: str, fmt: str, vendor_name: str, root: Path) -> list[Path]:
     write(source_dir / "reader.py", READER.format(vendor_name=vendor_name, format=fmt))
     write(
         package_dir / "tests" / "test_reader.py",
-        TEST.format(module=module, key=key, vendor_name=vendor_name, format=fmt),
+        TEST.format(
+            module=module,
+            key=key,
+            plugin_name=plugin_name,
+            vendor_name=vendor_name,
+            format=fmt,
+        ),
     )
     write(
         root / "docs" / "formats" / vendor / (fmt + ".md"),
-        DOC.format(vendor_name=vendor_name, format=fmt, key=key, vendor_slug=vendor),
+        DOC.format(
+            vendor_name=vendor_name,
+            format=fmt,
+            key=plugin_name,
+            vendor_slug=vendor,
+        ),
     )
     write(
-        root
-        / "tools"
-        / "fixtures-gen"
-        / "src"
-        / "fixtures_gen"
-        / (vendor.replace("-", "_") + "_" + key + ".py"),
+        root / "tools" / "fixtures-gen" / "src" / "fixtures_gen" / (key + ".py"),
         GENERATOR.format(vendor_name=vendor_name, format=fmt, key=key),
     )
     return written

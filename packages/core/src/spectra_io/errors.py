@@ -15,6 +15,13 @@ class UnknownFormatError(SpectraIOError):
         self.candidates = candidates
 
 
+class AmbiguousFormatError(UnknownFormatError):
+    """Several plugins claim a file with equally strong evidence."""
+
+    def __init__(self, message: str, *, candidates: tuple[str, ...] = ()) -> None:
+        super().__init__(message, candidates=candidates)
+
+
 class FormatError(SpectraIOError):
     """The file is not the format it claims to be, or is malformed."""
 

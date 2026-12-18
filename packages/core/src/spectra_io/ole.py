@@ -15,8 +15,10 @@ import struct
 
 from spectra_io import FormatError
 
+from .probe import OLE2_SIGNATURE
+
 #: The compound document signature.
-MAGIC = bytes.fromhex("d0cf11e0a1b11ae1")
+MAGIC = OLE2_SIGNATURE
 
 #: Directory entry object types.
 TYPE_STORAGE = 1

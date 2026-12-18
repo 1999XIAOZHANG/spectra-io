@@ -8,19 +8,30 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from fixtures_gen import GENERATORS, generate
-from spectra_io import PLUGIN_API_VERSION, Dataset, list_formats, read_dataset
+from fixtures_gen import generate
+from spectra_io import (
+    PLUGIN_API_VERSION,
+    Dataset,
+    default_registry,
+    list_formats,
+    read_dataset,
+)
 from spectra_io_csv import read_table, write_table
 
-FORMAT_KEYS = sorted(GENERATORS)
+#: Every plugin that identifies itself from content must be covered by the
+#: shared conformance suite. Plugins that only match an extension (the generic
+#: CSV reader) are covered by the registration tests instead.
+FORMAT_KEYS = sorted(
+    plugin.name
+    for plugin in default_registry().all()
+    if plugin.magic or plugin.detector or plugin.container
+)
 
 #: The only third party runtime dependency the project is allowed to have.
 ALLOWED_THIRD_PARTY = {"numpy"}
 
 
 def _registry():
-    from spectra_io import default_registry
-
     return default_registry()
 
 

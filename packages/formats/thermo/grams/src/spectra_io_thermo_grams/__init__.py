@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 
 from .constants import VERSION_NEW_BIG_ENDIAN, VERSION_NEW_LITTLE_ENDIAN, VERSION_OLD
 from .reader import read_spc
@@ -23,6 +23,7 @@ plugin = FormatPlugin(
     reader=read_spc,
     writer=write_spc,
     description="GRAMS/AI SPC spectra (.spc, .spn)",
+    priority=PRIORITY_FORMAT_MAGIC,
 )
 
 __all__ = ["MAGIC", "plugin", "read_spc", "render_spc", "write_spc"]

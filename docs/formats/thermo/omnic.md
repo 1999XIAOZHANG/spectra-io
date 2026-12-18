@@ -1,14 +1,14 @@
 # Thermo Fisher OMNIC
 
-Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa)**
+Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa/.spg/.srs)**
 
 ## 文件家族
 
 | 扩展名 | 含义 | 状态 |
 |---|---|---|
 | `.spa` | 单条光谱 | **已实现** |
-| `.spg` | 光谱组 | 未实现 |
-| `.srs` | 时间序列 | 未实现 |
+| `.spg` | 光谱组 | **已实现** |
+| `.srs` | 时间序列 | **已实现** |
 
 ## .spa 结构
 
@@ -60,5 +60,7 @@ OMNIC 通常是**递减**波数（实测 6000.04 → 649.90），我们规范为
 
 ## 已知缺口
 
-- `.spg`（自包含的光谱组，键表里出现多个 key 02）与 `.srs`（靠锚点特征串定位）未实现。
+- `.spa/.spg/.srs` 已接入注册表：插件同时声明三种扩展名与两种文件签名
+  （`Spectral Data File` / `Spectral Exte File`）。
 - 谱头 +0 的 u32 实测为 3，含义未知。
+- `.srsx`、背景干涉图和 `ORGN`/`WMAP` 导航轴数值仍未实现。

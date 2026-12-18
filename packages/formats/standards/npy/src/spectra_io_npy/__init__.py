@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 
 from .constants import MAGIC
 from .reader import parse_npy, read_npy
@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     reader=read_npy,
     writer=write_npy,
     description="NumPy .npy arrays",
+    priority=PRIORITY_FORMAT_MAGIC,
 )
 
 __all__ = ["MAGIC", "parse_npy", "plugin", "read_npy", "render_npy", "write_npy"]

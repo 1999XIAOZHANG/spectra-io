@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .errors import PluginError, UnknownFormatError
 from .model import Dataset
-from .sniff import sniff_file
+from .sniff import DEFAULT_PRIORITY, sniff_file
 
 #: Bumped whenever the plugin contract changes in a breaking way.
 PLUGIN_API_VERSION = 1
@@ -27,12 +27,21 @@ class FormatPlugin:
 
     reader: called with a path, returns a Dataset.
     writer: optional; called with (path, dataset).
-    magic: signatures matched against the first bytes of the file. Use
-        (offset, bytes) when the signature does not start at byte 0.
+    container: the physical envelope the format lives in, for example
+        ``"ole2"``. It is a precondition, not format evidence: an OLE2 file is
+        shared by many vendors, so a plugin must still match a magic signature,
+        a detector or an extension.
+    magic: format-specific signatures matched against the first bytes of the
+        file. Use (offset, bytes) when the signature does not start at byte 0.
+        Never put a generic container signature here; declare ``container``
+        instead.
     detector: optional content check, for formats that share an extension
         with other vendors (for example a .csv that is really a SCiO export).
         It receives the file head and the file suffix, so a plugin can require
         both before claiming a file.
+    priority: tie-breaker only. Lower wins, and it is consulted only when two
+        plugins have the same evidence score. Use one of the PRIORITY_*
+        constants from :mod:`spectra_io.sniff`.
     """
 
     name: str
@@ -42,10 +51,11 @@ class FormatPlugin:
     reader: Callable[[Path], Dataset] | None = None
     writer: Callable[[Path, Dataset], None] | None = None
     description: str = ""
-    priority: int = 100
+    priority: int = DEFAULT_PRIORITY
     experimental: bool = False
     api_version: int = PLUGIN_API_VERSION
     detector: Callable[[bytes, str], bool] | None = None
+    container: str | None = None
 
     @property
     def can_read(self) -> bool:

@@ -9,12 +9,17 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-for candidate in (
+#: Source roots are discovered from the tree instead of being listed in the
+#: root pyproject. Adding a plugin package must not require editing test config.
+SOURCE_ROOTS = [
     ROOT / "packages" / "core" / "src",
     ROOT / "packages" / "cli" / "src",
-    ROOT / "packages" / "formats" / "standards" / "jcamp-dx" / "src",
     ROOT / "tools" / "fixtures-gen" / "src",
-):
+    *sorted((ROOT / "packages" / "formats").glob("*/*/src")),
+    *sorted((ROOT / "packages" / "bundles").glob("*/src")),
+]
+
+for candidate in SOURCE_ROOTS:
     if candidate.exists():
         entry = str(candidate)
         if entry not in sys.path:

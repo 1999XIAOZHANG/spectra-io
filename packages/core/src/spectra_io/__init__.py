@@ -7,6 +7,7 @@ entry-point group.
 
 from .api import convert, default_registry, list_formats, read_dataset, write_dataset
 from .errors import (
+    AmbiguousFormatError,
     FormatError,
     PluginError,
     SpectraIOError,
@@ -15,9 +16,19 @@ from .errors import (
 )
 from .model import Axis, Dataset, Metadata, Provenance
 from .ole import CompoundFile
+from .probe import OLE2
 from .registry import ENTRY_POINT_GROUP, PLUGIN_API_VERSION, FormatPlugin, Registry
+from .sniff import (
+    PRIORITY_CONTAINER,
+    PRIORITY_EXTENSION_ONLY,
+    PRIORITY_FORMAT_MAGIC,
+    PRIORITY_GENERIC_DETECTOR,
+    PRIORITY_VENDOR_DETECTOR,
+    PRIORITY_WEAK_DETECTOR,
+)
 
 __all__ = [
+    "AmbiguousFormatError",
     "Axis",
     "CompoundFile",
     "Dataset",
@@ -25,7 +36,14 @@ __all__ = [
     "FormatError",
     "FormatPlugin",
     "Metadata",
+    "OLE2",
     "PLUGIN_API_VERSION",
+    "PRIORITY_CONTAINER",
+    "PRIORITY_EXTENSION_ONLY",
+    "PRIORITY_FORMAT_MAGIC",
+    "PRIORITY_GENERIC_DETECTOR",
+    "PRIORITY_VENDOR_DETECTOR",
+    "PRIORITY_WEAK_DETECTOR",
     "PluginError",
     "Provenance",
     "Registry",

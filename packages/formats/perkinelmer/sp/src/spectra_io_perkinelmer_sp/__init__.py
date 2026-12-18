@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 
 from .constants import MAGIC_ASCII, MAGIC_BINARY
 from .reader import read_perkinelmer_sp
@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_perkinelmer_sp,
     writer=None,
     description="PerkinElmer Spectrum .sp files (binary and ASCII variants)",
+    priority=PRIORITY_FORMAT_MAGIC,
 )
 
 __all__ = ["plugin", "read_perkinelmer_sp"]

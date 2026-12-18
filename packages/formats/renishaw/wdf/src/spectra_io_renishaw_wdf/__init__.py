@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 
 from .constants import MAGIC
 from .reader import read_wdf
@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_wdf,
     writer=None,
     description="Renishaw WiRE .wdf containers (single spectra and maps)",
+    priority=PRIORITY_FORMAT_MAGIC,
 )
 
 __all__ = ["MAGIC", "plugin", "read_wdf"]

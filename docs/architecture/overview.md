@@ -57,6 +57,14 @@ GRAMS（.spc/.spn）和 OMNIC（.spa/.spg/.srs）是两代完全不同的软件�
 每个插件的 `constants.py` 是该格式结构的唯一真源：reader、writer、fixture
 generator、文档表格都从它派生。文档与代码因此不会各说各话。
 
+插件的注册同样只有一个真源：`packages/formats/<vendor>/<format>` 这个包本身。
+workspace 通配符负责安装，entry point 负责发现，`fixtures_gen` 按包名约定查找
+样本生成器，支持矩阵扫描包生成。根 `pyproject.toml` 不再维护逐格式的 source /
+pythonpath 清单。
+
+检测也分成两层：`probe.py` 只判断容器（如 OLE2），`sniff.py` 再用格式魔数、
+内容探测器和扩展名判定具体插件。容器魔数不会被当成厂商格式魔数。
+
 ## 相关文档
 
 - [data-model.md](data-model.md)

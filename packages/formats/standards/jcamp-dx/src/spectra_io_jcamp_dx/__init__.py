@@ -7,7 +7,7 @@ spectroscopy tool.
 
 from __future__ import annotations
 
-from spectra_io import FormatPlugin
+from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 
 from .constants import EXTENSIONS, MAGIC
 from .reader import parse_jcamp_dx, read_jcamp_dx
@@ -21,6 +21,7 @@ plugin = FormatPlugin(
     reader=read_jcamp_dx,
     writer=write_jcamp_dx,
     description="JCAMP-DX spectra (open standard)",
+    priority=PRIORITY_FORMAT_MAGIC,
 )
 
 __all__ = [
