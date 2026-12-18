@@ -66,6 +66,11 @@
 | MATLAB MAT v5/v7 | 128 字节头、端序指示、元素标签、`miMATRIX`、`miCOMPRESSED` | verified | MathWorks 公开 MAT-File Format 说明 + scipy.io.loadmat 1.18 对拍 + 合成样本 | 2026-12 |
 | MATLAB MAT v7 | 压缩文件头仍声明 `0x0100`；`miCOMPRESSED` 长度含 8 字节零填充 | verified | MathWorks 公开说明 + scipy.io.loadmat 1.18 对拍 + 合成样本 | 2026-12 |
 | RData | `RDX2/RDX3`、`X\n`、12 字节版本块、XDR SEXP、`dim`/`names` 属性 | verified | R 官方序列化格式说明 + `rdata` 1.0 对拍 + 合成样本 | 2026-12 |
+| MAT v7.3 | HDF5 容器、`MATLAB_class` 属性、MATLAB 与 HDF5 维度顺序相反 | reported | MathWorks 公开 MAT-File Format 说明 + h5py 合成样本；未用真实 MATLAB 导出 | 2026-12 |
+| HDF5 | superblock 签名 `\x89HDF\r\n\x1a\n` 可位于 offset 0 或 512；容器签名不等于格式 | reported | HDF5 File Format Specification + h5py 合成样本 | 2026-12 |
+| NetCDF classic | `CDF\x01/\x02/\x05`、header tag `NC_DIMENSION/NC_VARIABLE`、record variable、`_FillValue`/`missing_value` | reported | NetCDF Classic Format Specification + netCDF-C 生成文件交叉验证 + 合成样本 | 2026-12 |
+| NetCDF-4 | HDF5 容器、dimension scale、NetCDF-4 变量/属性映射 | reported | NetCDF-4 规范 + h5py 合成样本 | 2026-12 |
+| Parquet | leading/trailing `PAR1`、Thrift footer、column chunk 编码 | reported | Apache Parquet 规范 + pyarrow 合成样本 | 2026-12 |
 | BUCHI NIRCal | `NIRCAL Project File`、`begin/end`、`38/{`、`N Values`、float64 光谱 | reported | prospectr `read_nircal`（MIT，仅取事实）+ 合成样本 | 2026-12 |
 | ASD FieldSpec | `ASD`/`as2`…`as8`、481 字节头、484 偏移、参考/分类器/校准链；分类器 20 字段、校准头 29 字节、VB6 true=`-1` | verified | pyASDReader 1.2.3（MIT，仅取事实）对拍 + 合成样本 | 2026-12 |
 | Excel XLSX | OOXML ZIP 容器、Content Types、workbook/worksheet 关系 | verified | ECMA-376 / ISO 29500 + stdlib 合成样本 | 2026-12 |
@@ -106,6 +111,9 @@
 | prospectr | MIT（DESCRIPTION 明确） | NIRCal/ASD 规格参考；NIRsoil 数据集仍需单独确认再分发 |
 | pyASDReader | MIT | ASD 规格参考；不复制解析代码 |
 | openpyxl | MIT | 仅 Excel 可选运行时依赖 |
+| h5py | BSD-3-Clause | HDF5 / MAT v7.3 / NetCDF-4 可选运行时依赖 |
+| pyarrow | Apache-2.0 | 仅 Parquet 可选运行时依赖 |
+| netCDF-C | BSD-3-Clause | 仅用于生成交叉验证样本，不是运行时依赖 |
 | nzhagen/jcamp | MIT | JCAMP-DX 行为参考；不复制代码 |
 | allotropy | Apache-2.0 | ADF/ASM 结构参考；保留 NOTICE |
 | specio | MIT | ASD/OPUS/SPC/MATLAB 读取范围参考 |

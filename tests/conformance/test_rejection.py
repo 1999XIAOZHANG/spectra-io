@@ -149,6 +149,23 @@ def test_mixed_ms1_and_ms2_mzml_is_claimed_by_the_reader(tmp_path):
     assert default_registry().detect(path).name == "mzml"
 
 
+def test_andi_ms_netcdf_is_rejected(tmp_path):
+    path = tmp_path / "scan.cdf"
+    path.write_bytes(b"CDF\x01" + b"\x00" * 64 + b"mass_values intensity_values")
+
+    with pytest.raises(KnownButRejectedError) as info:
+        default_registry().detect(path)
+
+    assert info.value.format_name == "andi-ms-netcdf"
+
+
+def test_generic_classic_netcdf_is_claimed_by_the_reader(tmp_path):
+    path = tmp_path / "spectrum.cdf"
+    path.write_bytes(b"CDF\x01" + b"\x00" * 64)
+
+    assert default_registry().detect(path).name == "netcdf"
+
+
 def test_cli_prints_a_hint_without_a_traceback(tmp_path, capsys):
     path = tmp_path / "measurement.wip"
     path.write_bytes(b"not a real WiTec project")

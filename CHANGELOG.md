@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- 批次 C1 容器格式：通用 HDF5、NetCDF classic（CDF-1/2/5，标准库）与 NetCDF-4
+  （h5py extra）、Parquet（pyarrow extra），以及 MAT v7.3 HDF5 识别与路由；
+  缺 extra 时抛 `MissingExtraError`。
 - 批次 D 格式：Princeton TriVista TVF、Raman Open Database CIF、AnIML XML、
   mzML MS1（MS2+ 明确拒绝），以及 Allotrope ASM 只写插件（`.asm.json`）。
 - 通用「检测 + 拒绝」机制：新增 `KnownButRejectedError` 与 `FormatRejection`，

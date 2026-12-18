@@ -7,6 +7,11 @@ from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 from .constants import CDF_MAGIC, EXTENSIONS, HDF5_SIGNATURE, HDF5_SIGNATURE_OFFSETS
 from .reader import read_netcdf
 
+#: Variable names that identify an ANDI/MS mass-spectrometry file. The generic
+#: NetCDF reader must not claim those: the dedicated ANDI/MS rejection explains
+#: that MS semantics are not implemented yet.
+ANDI_MS_MARKERS = (b"mass_values", b"intensity_values", b"scan_acquisition_time")
+
 
 def _detect(head: bytes, suffix: str) -> bool:
     """Claim classic NetCDF by its magic and NetCDF-4 by HDF5 plus the suffix.
@@ -15,6 +20,8 @@ def _detect(head: bytes, suffix: str) -> bool:
     extension is what separates it from a MAT v7.3 file or a plain HDF5 file.
     """
     if head.startswith(CDF_MAGIC):
+        if suffix.lower() == ".cdf" and any(marker in head for marker in ANDI_MS_MARKERS):
+            return False
         return True
     if suffix.lower() not in EXTENSIONS:
         return False
