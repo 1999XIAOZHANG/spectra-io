@@ -6,10 +6,12 @@ reader documents: ``wavelength`` is the axis and ``spectra`` is the matrix.
 
 from __future__ import annotations
 
+import struct
+
 import numpy as np
 import pytest
 from fixtures_gen.matlab import build_mat, build_mat_v7
-from helpers import assert_close, canonical_mat_v7
+from helpers import assert_close
 from spectra_io_matlab import read_matlab
 
 pytestmark = pytest.mark.oracle
@@ -34,9 +36,9 @@ def test_mat_v5_matches_scipy(oracle, tmp_path):
     assert_close("series", dataset.y, variables["spectra"]["values"])
 
 
-def test_mat_v7_canonical_matches_scipy(oracle, tmp_path):
+def test_mat_v7_matches_scipy(oracle, tmp_path):
     path = tmp_path / "v7.mat"
-    path.write_bytes(canonical_mat_v7(points=8, series=2))
+    path.write_bytes(build_mat_v7(points=8, series=2))
 
     payload = oracle.probe("scipy", "mat_scipy.py", path)
     assert payload["ok"], payload.get("error")
@@ -48,19 +50,18 @@ def test_mat_v7_canonical_matches_scipy(oracle, tmp_path):
     assert_close("series", dataset.y, variables["spectra"]["values"])
 
 
-def test_documented_difference_repo_v7_fixture_is_not_a_v73_file(oracle, tmp_path):
-    """The repo v7 fixture declares version 0x0200, which scipy reads as v7.3.
-
-    The reader is lenient and parses the payload; scipy insists on HDF5 for that
-    version. See docs/testing/oracle-report.md, section "MAT v7".
-    """
-    path = tmp_path / "v7.mat"
-    path.write_bytes(build_mat_v7(points=8, series=2))
-
-    payload = oracle.probe("scipy", "mat_scipy.py", path)
-    assert payload["ok"] is False
-    assert "v7.3" in payload["error"]
-
-    dataset = read_matlab(path)
-    assert dataset.metadata["mat.version"] == 0x0200
-    assert dataset.n_points == 8
+def test_mat_v7_fixture_declares_padded_compressed_sizes():
+    """MATLAB counts the 8-byte zero padding in miCOMPRESSED sizes."""
+    raw = build_mat_v7(points=8, series=2)
+    position = 128
+    count = 0
+    while position + 8 <= len(raw):
+        data_type, size = struct.unpack_from("<II", raw, position)
+        if data_type == 0:
+            break
+        assert data_type == 15
+        assert size % 8 == 0
+        position += 8 + size
+        count += 1
+    assert count == 2
+    assert position == len(raw)

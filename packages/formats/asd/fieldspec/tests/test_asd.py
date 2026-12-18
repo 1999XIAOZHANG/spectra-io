@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import struct
+
+import numpy as np
 import pytest
-from fixtures_gen.asd import build_asd
+from fixtures_gen.asd import _spectrum, build_asd
 from spectra_io_asd import read_asd
 
 
@@ -26,3 +29,18 @@ def test_asd_revisions(tmp_path, version):
         calibration = dataset.get_signal(name="calibration_absolute")
         assert calibration.role == "reference"
         assert calibration.values.shape == (16,)
+        assert np.allclose(calibration.values, _spectrum(16, 2))
+        assert dataset.metadata["asd.calibration_series"] == ["calibration_absolute"]
+
+
+def test_asd_fixture_uses_vendor_header_values(tmp_path):
+    raw = build_asd(version=7, channels=16)
+    assert struct.unpack_from("<L", raw, 3 + 387)[0] == 17
+    assert struct.unpack_from("<h", raw, 484 + 16 * 8)[0] == -1
+
+    path = tmp_path / "rev7.asd"
+    path.write_bytes(raw)
+
+    dataset = read_asd(path)
+
+    assert dataset.metadata["asd.integration_ms"] == 17
