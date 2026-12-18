@@ -5,6 +5,8 @@
 一个 API 读懂各仪器厂商的私有二进制格式，读出来都是同一个 `Dataset` 对象。
 
 > 状态：**pre-alpha (0.0.x)**，API 未冻结。
+>
+> 仓库：<https://github.com/1999XIAOZHANG/spectra-io>（MIT）。
 
 ## 独立实现
 

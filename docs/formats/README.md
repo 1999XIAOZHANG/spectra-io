@@ -36,7 +36,7 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 56 项，已实现 19 项。
+完整清单见 [catalogue.json](catalogue.json)，共 56 项，已实现 20 项。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
@@ -72,7 +72,6 @@
 | P2 | Raman Open Database | Raman Open Database | .txt | nirs4all-formats docs/formats/raman-open-database.md |
 | P2 | Sun Photometer Text Exports | Solar Light / YES Inc. | `.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`) | nirs4all-formats docs/formats/sun-photometers.md |
 | P3 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | nirs4all-formats docs/formats/andi-ms.md |
-| P3 | EMSA/MAS MSA (ISO 22029) | EMSA / MAS / ISO | `.msa` | nirs4all-formats docs/formats/msa-iso22029.md |
 | P3 | NSAS binary research, 2026-11-18 | FOSS NIRSystems | binary | nirs4all-formats docs/formats/foss-nsas-binary-research.md |
 | P3 | Rapitec / NSAS calibration workflow | FOSS NIRSystems | .DA .CN | nirs4all-formats docs/formats/foss-nsas-workflow.md |
 | P3 | Si-Ware NeoSpectra | Si-Ware | `.csv`, `.xlsx` | nirs4all-formats docs/formats/siware-neospectra.md |
