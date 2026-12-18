@@ -195,13 +195,102 @@ def build_netcdf_classic(*, version: int = 1, points: int = 8, series: int = 2) 
     return header + bytes(body)
 
 
+def build_netcdf_andi_ms(*, version: int = 1, points: int = 6) -> bytes:
+    """Build a classic NetCDF file shaped like an ASTM ANDI/MS export.
+
+    The file is structurally valid, but its variable names are the ones that
+    identify mass spectrometry semantics. The project rejects that layout, so
+    this fixture exists to pin the rejection boundary rather than to be read.
+    """
+    dimensions = [("point_number", points)]
+    axis = np.arange(points, dtype=np.float64)
+    variables = [
+        _VariableSpec(
+            name=name,
+            dimids=(0,),
+            type_code=NC_DOUBLE,
+            data=axis,
+            attributes=[_char_attribute("units", "s")],
+            vsize=int(axis.nbytes),
+        )
+        for name in ("scan_acquisition_time", "mass_values", "intensity_values")
+    ]
+    attributes = [
+        _char_attribute("title", "synthetic ANDI/MS export"),
+        _char_attribute("dataset_completeness", "C1+C2"),
+    ]
+    return _classic_payload(dimensions, variables, version=version, attributes=attributes)
+
+
+def build_netcdf_aeronet(*, version: int = 1, points: int = 5) -> bytes:
+    """Build a classic NetCDF file shaped like an AERONET AOD product.
+
+    AERONET distributes ``.nc`` products whose variables are aerosol optical
+    depth per wavelength. They share the suffix with ANDI/MS but carry no mass
+    spectrometry semantics, so the rejection must never claim them.
+    """
+    dimensions = [("time", points)]
+    time = np.arange(points, dtype=np.float64)
+    variables = [
+        _VariableSpec(
+            name="time",
+            dimids=(0,),
+            type_code=NC_DOUBLE,
+            data=time,
+            attributes=[_char_attribute("units", "days since 1993-01-01 00:00:00")],
+            vsize=int(time.nbytes),
+        )
+    ]
+    for name, base in (("AOD_440nm", 0.12), ("AOD_500nm", 0.10), ("AOD_675nm", 0.08)):
+        values = base + 0.01 * np.arange(points, dtype=np.float64)
+        variables.append(
+            _VariableSpec(
+                name=name,
+                dimids=(0,),
+                type_code=NC_DOUBLE,
+                data=values,
+                attributes=[
+                    _char_attribute("units", "1"),
+                    _double_attribute("_FillValue", -999.0),
+                ],
+                vsize=int(values.nbytes),
+            )
+        )
+    attributes = [
+        _char_attribute("title", "AERONET Level 2.0 AOD"),
+        _char_attribute("institution", "NASA GSFC"),
+    ]
+    return _classic_payload(dimensions, variables, version=version, attributes=attributes)
+
+
+def _classic_payload(
+    dimensions: list[tuple[str, int]],
+    variables: list[_VariableSpec],
+    *,
+    version: int,
+    numrecs: int = 0,
+    attributes: list[_Attribute] | None = None,
+) -> bytes:
+    """Lay out a classic NetCDF header plus the body of fixed variables."""
+    header = _build_header(version, dimensions, numrecs, variables, attributes)
+    for variable, begin in zip(variables, _resolve_begins(len(header), variables), strict=True):
+        variable.begin = begin
+    header = _build_header(version, dimensions, numrecs, variables, attributes)
+    body = bytearray()
+    for variable in variables:
+        if not variable.record:
+            body += _fixed_data(variable)
+    return header + bytes(body)
+
+
 def _build_header(
     version: int,
     dimensions: list[tuple[str, int]],
     numrecs: int,
     variables: list[_VariableSpec],
+    attributes: list[_Attribute] | None = None,
 ) -> bytes:
-    global_attributes = [
+    global_attributes = attributes or [
         _char_attribute("title", "synthetic NetCDF spectrum"),
         _char_attribute("source", "spectra-io fixtures"),
     ]
