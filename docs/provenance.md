@@ -63,10 +63,11 @@
 | Renishaw WDF | XLST 载荷：u32 数据类型 + u32 单位码 + float32 轴；DATA 为连续 float32 光谱 | verified | 同上 | 2026-12 |
 | Renishaw WDF | ORGN 导航轴步长依赖容量，布局未完全确定 | reported | 同上 | 2026-12 |
 | CSV/TSV | 通用表格格式（本项目自有约定） | spec | docs/formats/standards/csv.md | 2026-12 |
-| MATLAB MAT v5/v7 | 128 字节头、端序指示、元素标签、`miMATRIX`、`miCOMPRESSED` | verified | MathWorks 公开 MAT-File Format 说明 + 合成样本 | 2026-12 |
-| RData | `RDX2/RDX3`、`X\n`、XDR SEXP、`dim`/`names` 属性 | verified | R 官方序列化格式说明 + 合成样本 | 2026-12 |
+| MATLAB MAT v5/v7 | 128 字节头、端序指示、元素标签、`miMATRIX`、`miCOMPRESSED` | verified | MathWorks 公开 MAT-File Format 说明 + scipy.io.loadmat 1.18 对拍 + 合成样本 | 2026-12 |
+| MATLAB MAT v7 | 压缩文件头仍声明 `0x0100`；`miCOMPRESSED` 长度含 8 字节零填充 | verified | MathWorks 公开说明 + scipy.io.loadmat 1.18 对拍 + 合成样本 | 2026-12 |
+| RData | `RDX2/RDX3`、`X\n`、12 字节版本块、XDR SEXP、`dim`/`names` 属性 | verified | R 官方序列化格式说明 + `rdata` 1.0 对拍 + 合成样本 | 2026-12 |
 | BUCHI NIRCal | `NIRCAL Project File`、`begin/end`、`38/{`、`N Values`、float64 光谱 | reported | prospectr `read_nircal`（MIT，仅取事实）+ 合成样本 | 2026-12 |
-| ASD FieldSpec | `ASD`/`as2`…`as8`、481 字节头、484 偏移、参考/分类器/校准链 | reported | pyASDReader（MIT，仅取事实）+ prospectr `readASD` + 合成样本 | 2026-12 |
+| ASD FieldSpec | `ASD`/`as2`…`as8`、481 字节头、484 偏移、参考/分类器/校准链；分类器 20 字段、校准头 29 字节、VB6 true=`-1` | verified | pyASDReader 1.2.3（MIT，仅取事实）对拍 + 合成样本 | 2026-12 |
 | Excel XLSX | OOXML ZIP 容器、Content Types、workbook/worksheet 关系 | verified | ECMA-376 / ISO 29500 + stdlib 合成样本 | 2026-12 |
 
 ## 许可证事实（为什么我们不抄代码）

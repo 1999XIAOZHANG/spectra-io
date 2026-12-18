@@ -49,7 +49,7 @@ def _header(version: int, channels: int) -> bytes:
         channels,
         b"\x00" * 128,
         b"\x00" * 56,
-        1000,
+        17,
         0,
         0,
         1 if version >= 7 else 0,
@@ -93,13 +93,13 @@ def build_asd(*, version: int = 7, channels: int = 16) -> bytes:
     out = bytearray(tag + _header(version, channels))
     out += struct.pack(f"<{channels}d", *_spectrum(channels, 0))
     if version >= 2:
-        out += struct.pack("<h", 1)
+        out += struct.pack("<h", -1)
         out += struct.pack("<d d", 0.0, 0.0)
         out += _bstr("white reference")
         out += struct.pack(f"<{channels}d", *_spectrum(channels, 1))
     if version >= 6:
         out += b"\x00\x00"
-        for _ in range(21):
+        for _ in range(20):
             out += _bstr()
         out += struct.pack("<H", 0)
         out += b"\x00\x00"
@@ -108,7 +108,7 @@ def build_asd(*, version: int = 7, channels: int = 16) -> bytes:
         out += b"\x00" * 4
     if version >= 7:
         out += b"\x01"
-        out += struct.pack("<b 20s i h h", 0, b"ABS", 1000, 0, 0)
+        out += struct.pack("<b 20s i h h", 0, b"ABS", 1088, 0, 0)
         out += struct.pack(f"<{channels}d", *_spectrum(channels, 2))
     return bytes(out)
 

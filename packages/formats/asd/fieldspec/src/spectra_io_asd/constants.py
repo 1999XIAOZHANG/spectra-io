@@ -52,4 +52,4 @@ CALIBRATION_TYPES = {
 }
 
 #: Classifier metadata fields preceding the constituent count.
-CLASSIFIER_FIELDS = 21
+CLASSIFIER_FIELDS = 20

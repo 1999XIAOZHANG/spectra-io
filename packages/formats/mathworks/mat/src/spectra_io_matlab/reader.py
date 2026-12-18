@@ -407,7 +407,26 @@ def _read_rdata(buffer: bytes, *, source_path: str) -> Dataset:
     if raw[5:7] != b"X\n":
         raise FormatError("ASCII RData is not supported", format_name="matlab")
 
-    reader = _RReader(raw[7:])
+    # R writes three big-endian integers after "RDX2\nX\n": the serialization
+    # format version, the writer's R version and the minimum reader version.
+    version_block = 7
+    if len(raw) < version_block + 12:
+        raise FormatError(
+            "truncated RData version block",
+            offset=version_block,
+            format_name="matlab",
+        )
+    serialization_version, writer_version, min_reader_version = struct.unpack_from(
+        ">iii", raw, version_block
+    )
+    if serialization_version not in (2, 3):
+        raise FormatError(
+            f"unsupported RData serialization version {serialization_version}",
+            offset=version_block,
+            format_name="matlab",
+        )
+
+    reader = _RReader(raw[version_block + 12 :])
     root = reader.parse()
     arrays: dict[str, np.ndarray] = {}
     _collect_rdata(root, "data", arrays)
@@ -420,6 +439,9 @@ def _read_rdata(buffer: bytes, *, source_path: str) -> Dataset:
         raise FormatError("RData contains no numeric vectors or matrices", format_name="matlab")
 
     metadata = Metadata()
+    metadata["rdata.serialization_version"] = serialization_version
+    metadata["rdata.writer_version"] = _r_version(writer_version)
+    metadata["rdata.min_reader_version"] = _r_version(min_reader_version)
     metadata["mat.variables"] = sorted(numeric)
     x, y, x_name, y_name, unit = _select_arrays(numeric, metadata)
     metadata["mat.x_variable"] = x_name
@@ -438,6 +460,11 @@ def _read_rdata(buffer: bytes, *, source_path: str) -> Dataset:
         metadata=metadata,
         provenance=provenance,
     )
+
+
+def _r_version(value: int) -> str:
+    """Decode R's packed version integer (for example 0x040301 -> 4.3.1)."""
+    return f"{(value >> 16) & 0xFF}.{(value >> 8) & 0xFF}.{value & 0xFF}"
 
 
 def _collect_rdata(value: Any, name: str, out: dict[str, np.ndarray]) -> None:

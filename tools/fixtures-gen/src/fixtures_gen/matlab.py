@@ -56,13 +56,20 @@ def build_mat(*, points: int = 8, series: int = 2) -> bytes:
 
 def build_mat_v7(*, points: int = 8, series: int = 2) -> bytes:
     """Build a MAT v7 file whose matrices use miCOMPRESSED elements."""
-    header = _mat_header(0x0200)
+    header = _mat_header(0x0100)
     axis = _mat_matrix("wavelength", points, 1, _axis(points))
     spectra_values: list[float] = []
     for series_index in range(series):
         spectra_values.extend(_spectrum(series_index, points))
     spectra = _mat_matrix("spectra", points, series, spectra_values)
-    return header + _mat_element(15, zlib.compress(axis)) + _mat_element(15, zlib.compress(spectra))
+    return header + _mat_compressed(axis) + _mat_compressed(spectra)
+
+
+def _mat_compressed(payload: bytes) -> bytes:
+    """Wrap a matrix in miCOMPRESSED, counting the zero padding in the size."""
+    compressed = zlib.compress(payload)
+    padding = (-len(compressed)) % 8
+    return struct.pack("<II", 15, len(compressed) + padding) + compressed + b"\x00" * padding
 
 
 def _r_int(value: int) -> bytes:
@@ -115,7 +122,10 @@ def build_rdata(*, points: int = 8, series: int = 2) -> bytes:
             ("spectra", matrix),
         ]
     )
-    return b"RDX2\nX\n" + root
+    # R's save() writes the serialization version, writer version and minimum
+    # reader version as three big-endian integers after the magic bytes.
+    versions = struct.pack(">iii", 2, 0x040301, 0x030500)  # 2, R 4.3.1, min 3.5.0
+    return b"RDX2\nX\n" + versions + root
 
 
 def generate_matlab(path: Path | str) -> None:
