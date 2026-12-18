@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-raman-open-database"
+version = "0.1.0"
+description = "Raman Open Database (ROD) reader for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+raman_open_database = "spectra_io_raman_open_database:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_raman_open_database"]
