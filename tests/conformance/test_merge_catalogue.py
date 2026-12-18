@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -49,7 +51,17 @@ def test_merge_updates_existing_entries_and_recounts() -> None:
 
     assert [entry["key"] for entry in merged["entries"]] == ["alpha", "beta"]
     assert merged["entries"][0]["our_status"] == "implemented"
-    assert merged["counts"] == {"total": 2, "implemented": 1, "planned": 1}
+    assert merged["counts"] == {
+        "total": 2,
+        "implemented": 1,
+        "planned": 1,
+        "closed": 0,
+        "open": 1,
+        "rejected": 0,
+        "covered": 0,
+        "research": 0,
+        "archived": 0,
+    }
 
 
 def test_merge_rejects_duplicate_or_incomplete_entries() -> None:
@@ -61,3 +73,28 @@ def test_merge_rejects_duplicate_or_incomplete_entries() -> None:
 
     with pytest.raises(ValueError, match="need our_package"):
         merge(catalogue, {"entries": [_entry("gamma", "implemented")]})
+
+
+def test_shipped_catalogue_counts_match_statuses() -> None:
+    catalogue = json.loads(
+        (ROOT / "docs" / "formats" / "catalogue.json").read_text(encoding="utf-8")
+    )
+    statuses = Counter(entry["our_status"] for entry in catalogue["entries"])
+
+    assert catalogue["counts"] == {
+        "total": len(catalogue["entries"]),
+        "implemented": statuses["implemented"],
+        "planned": statuses["planned"],
+        "closed": statuses["rejected"] + statuses["covered"],
+        "open": (
+            statuses["planned"]
+            + statuses["partial"]
+            + statuses["unsupported"]
+            + statuses["research"]
+            + statuses["archived"]
+        ),
+        "rejected": statuses["rejected"],
+        "covered": statuses["covered"],
+        "research": statuses["research"],
+        "archived": statuses["archived"],
+    }

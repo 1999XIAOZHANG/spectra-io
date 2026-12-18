@@ -17,6 +17,9 @@ FORMATS_DIR = ROOT / "packages" / "formats"
 CATALOGUE = ROOT / "docs" / "formats" / "catalogue.json"
 OUTPUT = ROOT / "docs" / "formats" / "README.md"
 
+ROADMAP_STATUSES = {"planned", "partial", "unsupported", "research"}
+CLOSED_STATUSES = {"rejected", "covered", "archived"}
+
 HEADER = """
 # Format support matrix
 
@@ -80,14 +83,25 @@ def render(entries: list[object]) -> str:
 
     catalogue = load_catalogue()
     if catalogue:
-        planned = [e for e in catalogue["entries"] if e.get("our_status") != "implemented"]
+        entries = catalogue["entries"]
+        planned = [e for e in entries if e.get("our_status") in ROADMAP_STATUSES]
         planned.sort(key=lambda e: (e.get("priority", "P9"), e.get("name", "")))
+        closed = [e for e in entries if e.get("our_status") in CLOSED_STATUSES]
+        closed.sort(key=lambda e: (e.get("priority", "P9"), e.get("name", "")))
+
+        counts = catalogue["counts"]
         lines.append("## 路线图（尚未实现）")
         lines.append("")
         lines.append("")
         lines.append(
-            "完整清单见 [catalogue.json](catalogue.json)，共 {} 项，已实现 {} 项。".format(
-                catalogue["counts"]["total"], catalogue["counts"]["implemented"]
+            "完整清单见 [catalogue.json](catalogue.json)，共 {} 项：已实现 {} 项，"
+            "已收口 {} 项，开放 {} 项（路线图 {} 项，归档 {} 项）。".format(
+                counts["total"],
+                counts["implemented"],
+                counts.get("closed", 0),
+                counts.get("open", 0),
+                len(planned),
+                counts.get("archived", 0),
             )
         )
         lines.append("")
@@ -104,6 +118,30 @@ def render(entries: list[object]) -> str:
                 )
             )
         lines.append("")
+
+        if closed:
+            lines.append("## 已收口 / 拒绝 / 归档")
+            lines.append("")
+            lines.append(
+                "这些条目不再占用路线图：已覆盖的由现有插件承担，已拒绝的会给出导出建议，"
+                "已归档的只保留研究结论。"
+            )
+            lines.append("")
+            lines.append("| 状态 | 格式 | 厂商 | 扩展名 | 说明 |")
+            lines.append("|---|---|---|---|---|")
+            labels = {"rejected": "已拒绝", "covered": "已覆盖", "archived": "已归档"}
+            for entry in closed:
+                status = entry.get("our_status", "")
+                lines.append(
+                    "| {} | {} | {} | {} | {} |".format(
+                        labels.get(status, status),
+                        entry.get("name", ""),
+                        entry.get("vendor", ""),
+                        entry.get("extensions", ""),
+                        entry.get("notes", "-"),
+                    )
+                )
+            lines.append("")
 
     return "\n".join(lines)
 
