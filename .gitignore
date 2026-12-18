@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# 本地真实样本不入库（见 docs/contributing/fixtures-policy.md）
+tests/fixtures/local/
+fixtures/private/
+
+.idea/
+.vscode/
+.DS_Store

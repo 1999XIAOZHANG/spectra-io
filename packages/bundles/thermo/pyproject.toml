@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-thermo"
+version = "0.0.1"
+description = "All Thermo Fisher formats (GRAMS .spc/.spn and OMNIC .spa/.spg/.srs)"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = [
+    "spectra-io",
+    "spectra-io-thermo-grams",
+    "spectra-io-thermo-omnic",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_thermo"]

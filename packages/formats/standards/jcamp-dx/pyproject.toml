@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-jcamp-dx"
+version = "0.0.1"
+description = "JCAMP-DX reader and writer for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+jcamp_dx = "spectra_io_jcamp_dx:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_jcamp_dx"]

@@ -1,0 +1,26 @@
+# Documentation
+
+| Document | What it answers |
+|---|---|
+| [capabilities.md](capabilities.md) | **到底能解析哪些文件**，逐格式的覆盖范围与缺口 |
+| [architecture/overview.md](architecture/overview.md) | 仓库怎么组织的，为什么这么分 |
+| [architecture/data-model.md](architecture/data-model.md) | `Dataset` 是什么，插件必须返回什么 |
+| [architecture/plugin-model.md](architecture/plugin-model.md) | 插件怎么注册、怎么被识别 |
+| [formats/README.md](formats/README.md) | 支持矩阵（自动生成）与完整路线图 |
+| [formats/catalogue.json](formats/catalogue.json) | 机器可读的格式目录与我们的实现状态 |
+| [formats/](formats/) | 每种格式的字节级规格与置信度 |
+| [provenance.md](provenance.md) | 每条格式断言的来源与置信度 |
+| [research/reference-projects.md](research/reference-projects.md) | 参考实现的调研与许可红线 |
+| [research/format-coverage-comparison.md](research/format-coverage-comparison.md) | 我们与 nirs4all / spectrochempy 的覆盖对比 |
+| [contributing/adding-a-format.md](contributing/adding-a-format.md) | 怎么写一个新格式插件 |
+| [contributing/independent-implementation.md](contributing/independent-implementation.md) | 独立实现原则：什么可参考、什么必须自己写 |
+| [contributing/fixtures-policy.md](contributing/fixtures-policy.md) | 测试样本的合规政策 |
+
+## 三条贯穿全局的规则
+
+1. **核心不认识任何厂商。** `packages/core/` 只认 `Dataset`、魔数、扩展名；
+   厂商知识一律在插件包里，插件之间互不依赖。
+2. **每条格式事实都要有出处。** 偏移量、类型码、端序都写进 `docs/formats/`，
+   并在 `docs/provenance.md` 登记来源与置信度。
+3. **不复制别人的代码。** 可以读别人的实现来核对文件格式的客观事实，
+   但实现必须自己写，运行时第三方依赖只允许 numpy。

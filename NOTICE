@@ -1,0 +1,29 @@
+spectra-io
+Copyright 2026 spectra-io contributors
+
+This is an independent, from-scratch implementation. It is not a fork, a
+wrapper, a re-distribution, or an integration of any other library.
+
+What the project does take from the outside world:
+
+1. Published format descriptions and vendor documentation, to learn the
+   objective structure of a file format (magic numbers, field offsets, type
+   codes, byte order). Facts about a file format are not the format owner code.
+
+2. Independent open source implementations of the same formats, read to
+   cross-check those facts. No code from those projects is copied, translated,
+   vendored, or linked. The implementations in this repository were written
+   from the format specifications.
+
+3. The Python standard library and numpy. numpy is the only third party
+   runtime dependency; a test in tests/conformance enforces that policy.
+
+Vendor file formats (Bruker OPUS, Thermo Fisher GRAMS and OMNIC, PerkinElmer
+SP, JASCO JWS, Renishaw WDF, Horiba LabSpec, Avantes, Shimadzu, ENVI, Agilent
+UV-Probe, Consumer Physics SCiO and others) remain the property of their
+respective owners. This project implements interoperability only: it
+redistributes no vendor sample data, bundles no vendor SDK code, and does not
+emulate vendor software.
+
+The provenance of every format fact used here, with its source and a confidence
+level, is recorded in docs/provenance.md.

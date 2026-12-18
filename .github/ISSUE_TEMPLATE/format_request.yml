@@ -1,0 +1,37 @@
+name: Format request
+description: Ask for a vendor format to be supported
+labels: ["enhancement"]
+body:
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor
+      description: Who writes the file
+    validations:
+      required: true
+  - type: input
+    id: extensions
+    attributes:
+      label: Extensions
+      description: For example .spc .spn
+    validations:
+      required: true
+  - type: textarea
+    id: structure
+    attributes:
+      label: What you know about the structure
+      description: >
+        Magic bytes, header layout, block structure, where the values live.
+        A public specification or a hex dump is ideal. Please do not attach
+        vendor files.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I can share a file privately for verification
+          required: false
+        - label: A public specification or third-party description exists
+          required: false

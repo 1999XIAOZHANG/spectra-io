@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-fixtures-gen"
+version = "0.0.1"
+description = "Deterministic synthetic fixture generators for the spectra-io test suite"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["spectra-io-jcamp-dx"]
+
+[project.scripts]
+fixtures-gen = "fixtures_gen:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fixtures_gen"]

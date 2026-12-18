@@ -1,0 +1,38 @@
+"""Exception hierarchy."""
+
+from __future__ import annotations
+
+
+class SpectraIOError(Exception):
+    """Base class for every error raised by spectra-io."""
+
+
+class UnknownFormatError(SpectraIOError):
+    """No registered plugin claims the file."""
+
+    def __init__(self, message: str, *, candidates: tuple[str, ...] = ()) -> None:
+        super().__init__(message)
+        self.candidates = candidates
+
+
+class FormatError(SpectraIOError):
+    """The file is not the format it claims to be, or is malformed."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        offset: int | None = None,
+        format_name: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.offset = offset
+        self.format_name = format_name
+
+
+class WriteNotSupportedError(SpectraIOError):
+    """The plugin can read this format but not write it."""
+
+
+class PluginError(SpectraIOError):
+    """A plugin could not be loaded or is incompatible with the core."""

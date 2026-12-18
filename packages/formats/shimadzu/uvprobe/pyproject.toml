@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-shimadzu-uvprobe"
+version = "0.0.1"
+description = "Shimadzu UVProbe ASCII export reader for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+shimadzu_uvprobe = "spectra_io_shimadzu_uvprobe:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_shimadzu_uvprobe"]

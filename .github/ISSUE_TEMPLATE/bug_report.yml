@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in a reader or writer does not work as expected
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options:
+        - bruker-opus
+        - thermo-grams
+        - thermo-omnic
+        - perkinelmer-sp
+        - jasco-jws
+        - renishaw-wdf
+        - agilent-uvprobe
+        - horiba-labspec
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample
+      description: >
+        The producer and version of the file, the extension, and the first bytes
+        as a hex dump. Do not attach vendor files to a public issue; a
+        description is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Minimal example
+      description: The smallest snippet that reproduces the problem
+    validations:
+      required: false

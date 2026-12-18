@@ -1,0 +1,67 @@
+# 格式知识的来源
+
+这是本项目格式知识的审计记录。`docs/formats/` 里的每条断言都应该在这里有一行出处。
+
+## 规则
+
+1. 没有出处的断言标记为 `unknown`，对应插件保持 experimental。
+2. 出处只有三种：**公开的格式说明**、**厂商公开的 SDK 结构说明**（只取结构，不抄代码）、
+   **贡献者的独立逆向**（记录确认日期）。
+3. 绝不复制厂商源码。结构与偏移是文件格式的事实，实现是我们自己的。
+4. 厂商样本文件不入库，见 [contributing/fixtures-policy.md](contributing/fixtures-policy.md)。
+
+## 置信度
+
+| 级别 | 含义 |
+|---|---|
+| `spec` | 官方或厂商公开的格式说明中写明 |
+| `reported` | 多个独立社区来源互相印证，尚未用真实文件确认 |
+| `verified` | 用真实文件或按规格构造的样本确认，并有对应测试 |
+| `unknown` | 知道存在，布局未定 |
+
+## 登记表
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| Bruker OPUS | 文件头 24 字节：魔数 `0A 0A FE FE`、版本、目录起点、目录容量、块数 | verified | joshduran/brukeropus (MIT) 的 parse.py，并经其实例文件实测 | 2026-12 |
+| Bruker OPUS | 目录项 12 字节：类型位域、长度（32 位字数）、绝对偏移 | verified | 同上 + qedsoftware/brukeropusreader (LGPLv3+) | 2026-12 |
+| Bruker OPUS | 参数条目：3 字节键 + 1 字节保留 + 类型 + 长度（16 位字）+ 值 | verified | 同上 | 2026-12 |
+| Bruker OPUS | 数据块为裸 float32 小端；元素数由 data-status 的 NPT 决定，常多一个 0.0 尾值 | verified | 同上 | 2026-12 |
+| Bruker OPUS | y = CSF × raw[:NPT]；X 轴由 FXV/LXV/NPT 重建，文件不存 X 轴 | verified | 同上 | 2026-12 |
+| Bruker OPUS | DXU 取值 WN/MI/LGW/PNT | reported | 同上 | 2026-12 |
+| Bruker OPUS | .dpt 文本格式 | unknown | 两个参考实现均不支持 | — |
+| Thermo GRAMS (.spc) | 新格式头 512 字节，字段偏移与含义 | verified | Galactic 1997 UDF 原文（经 cheminfo/spc-parser 的 docs/spc_format.pdf 转载）+ bsenkel/spc-spectra + kogens/spcfile | 2026-12 |
+| Thermo GRAMS (.spc) | 版本字节在偏移 1：0x4B 小端 / 0x4C 大端 / 0x4D 旧格式（256 字节头） | verified | 同上 | 2026-12 |
+| Thermo GRAMS (.spc) | 浮点与否由 fexp 决定（0x80 = -128 表示 IEEE float32），不存在「浮点类型字节」 | verified | 同上 | 2026-12 |
+| Thermo GRAMS (.spc) | 子头 32 字节；子文件目录 SSFSTC 每条 12 字节（位置/大小/时间） | verified | 同上 | 2026-12 |
+| Thermo GRAMS (.spc) | 定点 Y：int32 × 2^(exp-32)；16 位时 int16 × 2^(exp-16) | verified | 同上 | 2026-12 |
+| Thermo GRAMS (.spc) | 均匀 X：ffirst + i×(flast-ffirst)/(fnpts-1)，末点取 flast | verified | 同上 | 2026-12 |
+| Thermo GRAMS (.spc) | 旧格式 32 位 Y 的两个 16 位字交换 | reported | cheminfo/spc-parser | 2026-12 |
+| Thermo OMNIC (.spa) | 文件签名 "Spectral Data File"；偏移 30 为原始文件名，296 为时间戳，304 起为 16 字节目录 | verified | spectrochempy-omnic (CeCILL-B) 的 read_omnic.py | 2026-12 |
+| Thermo OMNIC (.spa) | 目录键：2=光谱头位置、3=强度数据、4=用户文本、27=历史、102/103=样品/背景干涉图 | verified | 同上 | 2026-12 |
+| Thermo OMNIC (.spa) | 光谱头内 nx@+4、x 单位@+8、数据单位@+12、firstx@+16、lastx@+20 | verified | 同上 | 2026-12 |
+| Thermo OMNIC (.spg/.srs) | 目录与序列轴布局 | reported | 同上 + spectrochempy 的 .srs 互操作文档 | 2026-12 |
+| JCAMP-DX | `XYDATA` / `XYPOINTS` / `XUNITS` 语义 | spec | JCAMP-DX 标准 v6 | 2026-01 |
+| Renishaw WDF | 文件头 512 字节，块头 16 字节（name[4]/uid u32/size u64） | verified | nirs4all-formats 的 renishaw_wdf.rs（AGPL，仅取结构事实）+ cheminfo/wdf-parser 的 FORMAT.md（MIT） | 2026-12 |
+| Renishaw WDF | 文件头字段偏移（点数 0x3C、容量 0x40、光谱数 0x48、测量类型 0x84 …） | verified | 同上 | 2026-12 |
+| Renishaw WDF | XLST 载荷：u32 数据类型 + u32 单位码 + float32 轴；DATA 为连续 float32 光谱 | verified | 同上 | 2026-12 |
+| Renishaw WDF | ORGN 导航轴步长依赖容量，布局未完全确定 | reported | 同上 | 2026-12 |
+| CSV/TSV | 通用表格格式（本项目自有约定） | spec | docs/formats/standards/csv.md | 2026-12 |
+
+## 许可证事实（为什么我们不抄代码）
+
+| 项目 | 许可 | 影响 |
+|---|---|---|
+| nirs4all-formats | AGPL-3.0 | 不能复制代码进入本项目 |
+| rohanisaac/spc | GPL-3.0 | 同上 |
+| kogens/spcfile | LGPL-3.0 | 同上 |
+| spectrochempy-omnic | CeCILL-B | 同上 |
+| brukeropus / spc-spectra / spc-parser | MIT | 可参考；我们仍以格式事实为准 |
+
+## 如何升级为 verified
+
+贡献者用真实文件确认结构后：
+
+1. 把对应行改成 `verified`，补上来源与日期；
+2. 在对应插件的 `tests/` 里加一条断言具体数值的测试；
+3. 在格式文档里记录这次确认。

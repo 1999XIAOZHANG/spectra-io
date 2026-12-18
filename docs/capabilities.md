@@ -1,0 +1,162 @@
+# 能力清单：到底能解析哪些文件
+
+按格式逐个列出**实际实现范围**、**明确不支持的部分**和**验证程度**。
+支持矩阵（按插件）见 [formats/README.md](formats/README.md)。
+
+验证程度说明：
+
+- **合成样本**：我们的生成器按规格逐字节构造，测试覆盖全部代码路径；
+  但**没有**用真实仪器文件交叉验证过。
+- **真实样本**：用真实仪器文件验证过（当前所有格式都还没有，因为仓库不收厂商文件；
+  本地验证走 `SPECTRA_IO_LOCAL_FIXTURES`）。
+
+## 汇总
+
+| 格式 | 扩展名 | 读 | 写 | 变体覆盖 | 验证 |
+|---|---|---|---|---|---|
+| JCAMP-DX | .jdx .dx | ✅ | ✅ | XY（多块） | 合成样本 |
+| CSV/TSV | .csv .tsv .txt | ✅ | ✅ | 逗号/制表符/分号/空格 | 合成样本 |
+| NumPy | .npy | ✅ | ✅ | v1/v2/v3，一维与二维 | 合成样本 |
+| Agilent UV-Probe | .kin | ✅ | — | OLE2，多数据集 | 合成样本 |
+| 轴优先光谱表格 | .csv .tsv .txt .dat .asc .spt .spu | ✅ | — | 通用，前言+表头+数值区 | 合成样本 |
+| Spectral Evolution | .sed | ✅ | — | key:value 头 + Data: 表 | 合成样本 |
+| Consumer Physics SCiO | .csv | ✅ | — | band 导出 / developer 导出 | 合成样本 |
+| Bruker OPUS DPT | .dpt | ✅ | — | 两列 ASCII 文本导出 | 合成样本 |
+| EMSA/MAS MSA | .msa | ✅ | — | ISO 22029，XY 与仅 Y 两种数据 | 合成样本 |
+| Avantes ASCII | .ttt .trt .tit .tat .irr .txt | ✅ | — | Wave 表 / 两列 IRR | 合成样本 |
+| Horiba LabSpec | .txt .dat | ✅ | — | 两列 / 逐谱行 / 地图行 三种布局 | 合成样本 |
+| USGS AREF | .txt .asc | ✅ | — | 单列反射率（索引轴） | 合成样本 |
+| Shimadzu UVProbe | .txt | ✅ | — | Spectrum Data 标题 + 轴优先表 | 合成样本 |
+| ENVI 光谱库 | .sli + .hdr | ✅ | — | 文本头 + float32 载荷，9 种数据类型 | 合成样本 |
+| Bruker OPUS | .0–.9 | ✅ | — | 常规块 + 数据块配对 | 合成样本 |
+| Thermo GRAMS | .spc .spn | ✅ | ✅ | 0x4B / 0x4C / 0x4D | 合成样本 |
+| Thermo OMNIC | .spa .spg .srs | ✅ | — | 单谱 / 光谱组 / 时间序列 | 合成样本 |
+| PerkinElmer | .sp | ✅ | — | 二进制 PEPE + ASCII PEDS | 合成样本 |
+| JASCO | .jws | ✅ | — | 单通道 / 多通道 / 迷你流容器 | 合成样本 |
+| Renishaw WDF | .wdf | ✅ | — | 单谱 / 多谱 | 合成样本 |
+
+## 逐格式明细
+
+### JCAMP-DX（`spectra-io-jcamp-dx`）
+
+- **读**：`XYDATA=XY`（一个文件多块即多序列）、`XYPOINTS` 范围、`XUNITS`/`YUNITS`、
+  `XFACTOR`/`YFACTOR`/`XOFFSET`/`YOFFSET`、`TITLE`/`DATATYPE`；
+  未识别的 `##XXX=` 记录原样保留在 metadata。
+- **写**：XY 编码，多序列各写一块并附 `XYPOINTS` 范围；写出 `XUNITS`/`YUNITS`/`TITLE`/`##END`；
+  浮点用 `repr` 级精度，float64 无损往返。
+- **不支持**：`XYXY`、`XYM`（多路复用）、`XYIR`（红外）编码；`XINCR`/`YINCR` 增量编码。
+  遇到这些编码抛明确错误，不猜着解析。
+
+### CSV/TSV（`spectra-io-csv`）
+
+- **读**：首行表头；列名 `x`/`wavenumber`/`wavelength`/`nm`… 识别为 X 轴，其余数值列各成一条序列；
+  分隔符自动嗅探；空单元格读作 NaN；没有可识别 X 列时用点序号。
+- **写**：首列 x，其余 y0/y1/…；repr 精度。
+- **定位**：这是框架的**通用交换格式**——任何格式都能转成它，任何格式都能从它转出。
+
+### NumPy .npy（`spectra-io-npy`）
+
+- **读**：`\x93NUMPY` 魔数、版本 1/2/3、长度前缀的头部（Python 字面量，安全解析）、
+  `descr`/`fortran_order`/`shape`；数据按 `dtype` 解析。
+- **写出**：float64，头部长度按 numpy 约定（含填充与换行），数据 64 字节对齐。
+- **映射**：一维数组 → 一条谱（X 为点序号）；二维数组 → 每行一条谱。
+
+### Agilent UV-Probe .kin（`spectra-io-agilent-uvprobe`）
+
+- **读**：OLE2 复合文档（用 core 的 `spectra_io.ole`，支持嵌套存储与迷你流）。
+  数据集路径形如 `DataStorage<K>/DataSetGroup/DataSet<J>/DataSpectrumStorage/Data/`；
+  `X Data.1`/`Y Data.1` 是 float64 数组，`Data Header.1` 是 u32 点数 + u32 测量模式
+  （1=透过率 %、2=吸光度、4=反射率 %）。X 为波长（nm），读取时按升序排列。
+- **元数据**：`DataSetHeaderInfo`、`DataSetHistory` 的可读部分。
+- **不支持**：写出；`MethodStorage/PageTextsN` 方法元数据；.NET 序列化结构的完整解码。
+
+### 轴优先光谱表格（`spectra-io-spectral-table`）
+
+- **读**：可选前言（注释行或 `key: value` 元数据）、一行表头（首列是轴）、数值区。
+  轴单位从表头后缀（`_nm`/`_um`/`_cm-1`）或 `X Units` 类元数据推断。
+  分隔符自动嗅探（逗号/制表符/空白）；非数值行跳过并记进 metadata。
+- **定位**：厂商中立的通用读取器，Si-Ware、PP Systems、JASCO、Shimadzu、
+  ENVI/ECOSTRESS、USGS、WiTec 等厂商的文本导出都能走这里。
+- **按内容识别**：靠 `First Column: X`、轴名表头等特征抢在通用 CSV 之前被选中。
+
+### Spectral Evolution .sed（`spectra-io-spectral-evolution-sed`）
+
+- **读**：`key: value` 头 → `Data:` 行 → 列名行（首列 `Wvl`）→ 每点一行。
+  列语义按名字推断（`Reflect. %` → reflectance，`DN` → raw counts）。
+
+### Consumer Physics SCiO（`spectra-io-scio`）
+
+- **读**：band 导出（≥32 个 `band<波长>` 列，每行一条谱）与 developer 导出
+  （`num_wavelengths`/`wavelengths_start` 标记，`spectrum_*`/`wr_raw_*`/`sample_raw_*` 分组）。
+- **按内容识别**：同为 .csv，靠内容与通用 CSV 区分。
+
+### Bruker OPUS（`spectra-io-bruker-opus`）
+
+- **读**：24 字节文件头（魔数 `0A0AFEFE`、版本、目录起点、目录容量、块数）；
+  12 字节目录项（类型位域、长度按 32 位字计、绝对偏移）；参数块（3 字节键 + 类型 + 长度 + 值）；
+  数据块为裸 float32 小端。
+- **正确性要点**：元素个数取 data-status 的 `NPT`（不是块长度，常多一个 0.0 尾值）；
+  `y = CSF × raw[:NPT]`；数据块与 data-status 按类型位域配对，同类型多份时用 `MNY`/`MXY` 数值校验；
+  **按目录定位，不顺序扫描**（块之间有旧数据空洞）。
+- **X 轴**：文件不存 X 轴，用 `linspace(FXV, LXV, NPT)` 重建；单位取 `DXU`（WN/MI/LGW/PNT）；
+  波数常为递减，已规范为升序并在 metadata 记 `x.reversed`。
+- **元数据**：仪器/采集/光学/FT/样品来源参数、History 文本、块清单。
+- **不支持**：`.dpt` 文本导出格式（两个参考实现都不支持，缺少权威规格）；
+  Compact 数据块（`pos5==4`）；3D 数据系列块（`pos5==2`）；报告块。
+
+### Thermo GRAMS / Galactic SPC（`spectra-io-thermo-grams`）
+
+- **读**：
+  - 新格式 512 字节头全部字段（`ffirst`/`flast`/`fnpts`/`fnsub`/`fxtype`/`fytype`/`fztype`/
+    `fdate`/`fcmnt`/`fcatxt`/`fmethod`/`fzinc`/`fwplanes`/`flogoff`…）；
+  - 三个版本：`0x4B` 小端、`0x4C` 大端、`0x4D` 旧格式（256 字节头、32 位定点值两字交换）；
+  - 子头 32 字节（`subexp`/`subtime`/`subnpts`/`subwlevel`…）；
+  - 唯一目录 `SSFSTC`（每条 12 字节：位置/大小/时间）；
+  - 日志块 `LOGSTC`（64 字节头，文本首个 NUL 终止）；
+  - Y 值编码：IEEE float32（`fexp`=−128）、int32 定点 ×2^(exp−32)、int16 定点 ×2^(exp−16)（`TSPREC`）；
+  - X 轴三种来源：均匀重建、`TXVALS` 显式数组、`TXYXYS` 逐子文件自带；
+  - Z 轴：`TMULTI` 均匀（`fzinc`）或有序/随机（`subtime`）。
+- **写**：`0x4B`（单谱与多谱）、float32、单位码、日期、轴标签、`XYPOINTS` 等价信息。
+- **不支持**：W 平面（4D）映射；旧格式写出；`TXYXYS` 写出；日志块写出。
+
+### Thermo OMNIC（`spectra-io-thermo-omnic`）
+
+- **读**：
+  - `.spa`：签名 `Spectral Data File\r\n`、原始文件名、采集时间戳（1899 纪元秒）、
+    16 字节目录（键码 + 载荷偏移 + 长度）、谱头（点数/单位/首末 X/扫描数/ZPD…）、
+    强度块（float32 小端）、用户注释、History。
+  - `.spg`：自包含的光谱组，逐谱各有谱头与数据块，Z 轴为采集时间，谱标题来自 key 107。
+  - `.srs`：时间序列，靠锚点特征串定位（数据头=锚点1−152、背景头=锚点2−152、数据区=锚点3+60），
+    序列轴为分钟。
+- **不支持**：写出；`ORGN`/`WMAP` 导航轴数值解码；背景干涉图；`.srsx`。
+
+### PerkinElmer（`spectra-io-perkinelmer-sp`）
+
+- **读**：
+  - 二进制（`PEPE`）：40 字节定长描述 + 递归块树（u16 id + i32 len + 负载）；
+    成员块覆盖 `ABSCISSA_RANGE`（首末 X）、`INTERVAL`（步长）、`NUM_POINTS`、
+    `X/Y_AXIS_LABEL`、`FILE_TYPE`、`DATA`（f64 数组）、`NAME` 等；
+    载荷类型码 `0x7515`/`0x7516`/`0x751D`/`0x7523`/`0x752B`/`0x752C` 等。
+  - ASCII（PEDS）：`#GR` 段给单位/首值/步长/点数，`#DATA` 段给 x/y。
+- **坐标**：X = `first_x + interval × i`（步长为 0 时退化为 linspace）。
+- **不支持**：写出；事件标记块（35714）与历史块载荷解码；多数据集块文件。
+
+### JASCO（`spectra-io-jasco-jws`）
+
+- **读**：文件是 OLE2 复合文档，由**我们自研**的最小 OLE2 读取器解析（`ole.py`：
+  文件头、DIFAT/FAT 链、目录项、迷你流 mini FAT 全支持，不依赖任何第三方包）。
+  `DataInfo` 给通道数、每通道点数、首末 X；`Y-Data` 为 float32，**通道优先**切分；
+  `BaseInfo` 给仪器路径（UTF-16BE）；`ModuleInfo`/`SampleInfo`/`UserInfo`/`MeasParam` 进 metadata。
+- **单位**：按轴范围启发式（150–2500 判 nm，否则 cm⁻¹）——来自参考实现，未经厂商文档确认。
+- **不支持**：写出；替代流布局（`Data`/`Header`/`XdataValue`）；通道语义的完整推断。
+
+### Renishaw WDF（`spectra-io-renishaw-wdf`）
+
+- **读**：`WDF1` 512 字节文件头（点数 0x3C、容量 0x40、光谱数 0x48、累加次数、x/y 尺寸、
+  导航轴数量、应用名与版本、扫描类型、测量类型、激光波数、用户名、标题）；
+  块链（16 字节块头：name[4] + uid + size）；`DATA` 为 float32 光谱，
+  `XLST` 为 X 轴（数据类型码 + 单位码 + float32 数组），`YLST` 给 Y 单位。
+- **单位**：X 轴单位码 1=cm⁻¹、2/3=nm、4=eV…；Y 轴单位码 16=counts。
+- **多谱**：一次 DATA 块里连续存放多条光谱 → 2D 数据，序列轴为谱序号。
+- **不支持**：写出；`ORGN` 导航轴（空间 X/Y/Z、采集时间）与 `WMAP` 地图描述符的数值解码；
+  `WHTL` 白光图像像素。

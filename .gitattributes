@@ -1,0 +1,22 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.txt text eol=lf
+
+# Binary fixtures and payloads are stored as they are
+*.spc binary
+*.spn binary
+*.spa binary
+*.spg binary
+*.srs binary
+*.raw binary
+*.dpt binary
+*.sli binary
+*.hdr binary
+*.kin binary
+*.wdf binary
+*.0 binary
+*.1 binary
+*.npy binary

@@ -1,0 +1,81 @@
+[project]
+name = "spectra-io-workspace"
+version = "0.0.0"
+description = "Development workspace for the spectra-io packages"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.uv.workspace]
+members = [
+    "packages/core",
+    "packages/cli",
+    "packages/formats/*/*",
+    "packages/bundles/*",
+    "tools/fixtures-gen",
+]
+
+[tool.uv.sources]
+spectra-io = { workspace = true }
+spectra-io-cli = { workspace = true }
+spectra-io-jcamp-dx = { workspace = true }
+spectra-io-bruker-opus = { workspace = true }
+spectra-io-thermo-grams = { workspace = true }
+spectra-io-thermo-omnic = { workspace = true }
+spectra-io-renishaw-wdf = { workspace = true }
+spectra-io-perkinelmer-sp = { workspace = true }
+spectra-io-jasco-jws = { workspace = true }
+spectra-io-csv = { workspace = true }
+spectra-io-npy = { workspace = true }
+spectra-io-spectral-table = { workspace = true }
+spectra-io-spectral-evolution-sed = { workspace = true }
+spectra-io-scio = { workspace = true }
+spectra-io-bruker-dpt = { workspace = true }
+spectra-io-emsa-msa = { workspace = true }
+spectra-io-avantes-ascii = { workspace = true }
+spectra-io-horiba-labspec = { workspace = true }
+spectra-io-usgs-aref = { workspace = true }
+spectra-io-shimadzu-uvprobe = { workspace = true }
+spectra-io-envi-sli = { workspace = true }
+spectra-io-thermo = { workspace = true }
+spectra-io-fixtures-gen = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "tests"]
+pythonpath = [
+    "packages/core/src",
+    "packages/cli/src",
+    "packages/formats/standards/jcamp-dx/src",
+    "packages/formats/bruker/opus/src",
+    "packages/formats/thermo/grams/src",
+    "packages/formats/thermo/omnic/src",
+    "packages/formats/renishaw/wdf/src",
+    "packages/formats/perkinelmer/sp/src",
+    "packages/formats/jasco/jws/src",
+    "packages/formats/standards/csv/src",
+    "packages/formats/standards/npy/src",
+    "packages/formats/standards/spectral-table/src",
+    "packages/formats/spectral-evolution/sed/src",
+    "packages/formats/consumer-physics/scio/src",
+    "packages/formats/bruker/dpt/src",
+    "packages/formats/emsa/msa/src",
+    "packages/formats/avantes/ascii/src",
+    "packages/formats/horiba/labspec/src",
+    "packages/formats/usgs/aref/src",
+    "packages/formats/shimadzu/uvprobe/src",
+    "packages/formats/envi/sli/src",
+    "tools/fixtures-gen/src",
+]
+markers = [
+    "local_fixture: tests that need real vendor files (SPECTRA_IO_LOCAL_FIXTURES)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
