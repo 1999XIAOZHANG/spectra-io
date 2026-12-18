@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-fgi-hdf5-xml"
-version = "1.0.0"
+version = "1.1.0"
 description = "FGI XML metadata + HDF5 payload reader for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }

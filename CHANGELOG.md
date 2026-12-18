@@ -4,7 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-19
+
+1.1.0 补的是**模态与契约**，不是扩展名数量：新增目录型输入（Plugin API v2）、NMR
+时域 `fid` role，以及 XRD、XPS、NMR、EPR、高光谱立方体、UV-Vis 二进制六类模态。
+新增 12 个插件、7 个格式 key，catalogue 74 项 = 已实现 67 + 已收口 5 + 开放 2。
+所有新格式都是 numpy + 标准库，没有新增运行时依赖；没有真实样本的一律
+`experimental=True`，支持矩阵的 `Evidence` 列如实标注。
 
 ### Added
 - 1.1.0 目录探测契约（Plugin API v2）：`supports_directories` / `supports_files` /
@@ -18,7 +24,8 @@ All notable changes to this project are documented here. The format follows
 - `Dataset.to_table()` / `to_dataframe()` 新增常量 `role` 列，表格离开数据集后仍能
   说明信号来源；`x`、`y0..yn` 列保持不变。
 - 支持矩阵新增 `Evidence` 列：声明 `experimental=True` 的插件显示
-  `synthetic samples (experimental)`（当前为 Horiba L6M、OpenSpecy `.rds`）。
+  `synthetic samples (experimental)`；1.1.0 新增的 ENVI/ERDAS、BRML、Cary、BES3T、
+  TopSpin、Varian、XRD ASCII、XRDML、VAMAS 与 VIAVI `.sam` 全部据此标注。
 - 1.1.0 二进制批次 A，三个新插件（全部 numpy + 标准库，全部 `experimental=True`）：
   `spectra-io-envi-cube`（ENVI `.img`/`.dat` + `.hdr`，BSQ/BIL/BIP，ERDAS LAN）、
   `spectra-io-bruker-brml`（XRD，ZIP + `RawData*.xml` 三种子形态）、
@@ -43,8 +50,11 @@ All notable changes to this project are documented here. The format follows
 - 格式目录状态收口：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、
   Sun Photometer、FOSS NSAS workflow 标记为已覆盖；NSAS binary research 归档；
   支持矩阵区分「路线图」与「已收口 / 拒绝 / 归档」。
-- 目录计数改为 65 项 = 已实现 56 + 已收口 5 + 开放 4；`merge_catalogue.py` 与
-  支持矩阵生成器同步新状态。
+- 版本号统一：root、core、CLI、thermo bundle、fixtures-gen 与全部格式插件从
+  1.0.0 / 1.1.0 混合状态统一到 **1.1.0**，`spectra_io.__version__` 同步。
+- 目录计数改为 74 项 = 已实现 67 + 已收口 5（rejected 2、covered 3）+ 开放 2
+  （research 1、archived 1）；`merge_catalogue.py` 与支持矩阵生成器同步新状态，
+  路线图清零。
 
 ### Fixed
 - ANDI/MS `.nc` 边界：通用 NetCDF detector 对 ANDI 变量名的排除从 `.cdf` 扩展到
@@ -54,6 +64,8 @@ All notable changes to this project are documented here. The format follows
   内容探测，两列 `.dat` 仍由 Horiba LabSpec 读取、带表头的仍由 `spectral-table` 读取。
 - ENVI 头接受花括号单值（`interleave = { bsq }`、`data type = {4}`），此前会被当成
   列表字面量而报「unsupported interleave」。
+- `xrd-ascii`：内容探测认领的纯数值表即使意外用 `.ras` 命名也能读取，不再出现
+  「检测认领、读取拒绝」的不一致（Rigaku 记录为空时回退列解析）。
 
 ## [1.0.0] - 2026-12-19
 
