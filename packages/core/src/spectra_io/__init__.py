@@ -14,7 +14,19 @@ from .errors import (
     UnknownFormatError,
     WriteNotSupportedError,
 )
-from .model import Axis, Dataset, Metadata, Provenance
+from .model import (
+    ROLE_BACKGROUND,
+    ROLE_INTERFEROGRAM,
+    ROLE_REFERENCE,
+    ROLE_SAMPLE,
+    ROLE_UNKNOWN,
+    ROLES,
+    Axis,
+    Dataset,
+    Metadata,
+    Provenance,
+    Signal,
+)
 from .ole import CompoundFile
 from .probe import OLE2
 from .registry import ENTRY_POINT_GROUP, PLUGIN_API_VERSION, FormatPlugin, Registry
@@ -46,7 +58,14 @@ __all__ = [
     "PRIORITY_WEAK_DETECTOR",
     "PluginError",
     "Provenance",
+    "ROLE_BACKGROUND",
+    "ROLE_INTERFEROGRAM",
+    "ROLE_REFERENCE",
+    "ROLE_SAMPLE",
+    "ROLE_UNKNOWN",
+    "ROLES",
     "Registry",
+    "Signal",
     "SpectraIOError",
     "UnknownFormatError",
     "WriteNotSupportedError",

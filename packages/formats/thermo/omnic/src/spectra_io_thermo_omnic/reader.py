@@ -7,7 +7,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
-from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance
+from spectra_io import (
+    ROLE_BACKGROUND,
+    ROLE_INTERFEROGRAM,
+    Axis,
+    Dataset,
+    FormatError,
+    Metadata,
+    Provenance,
+    Signal,
+)
 
 from .constants import (
     ANCHOR_TO_DATA,
@@ -28,11 +37,13 @@ from .constants import (
     HEADER_SCAN_POINTS,
     HEADER_X_UNITS,
     HEADER_ZPD,
+    KEY_BACKGROUND_INTERFEROGRAM,
     KEY_COUNT_OFFSET,
     KEY_END,
     KEY_HEADER,
     KEY_HISTORY,
     KEY_INTENSITIES,
+    KEY_SAMPLE_INTERFEROGRAM,
     KEY_SPECTRUM_TITLE,
     KEY_USER_TEXT,
     NAME_LENGTH,
@@ -138,7 +149,33 @@ def _read_spa(buffer: bytes, entries: list[dict], source_path: str | None) -> Da
 
     metadata = _build_metadata(buffer, entries, header)
     metadata.update(_common_metadata(header))
-    return _build_dataset(x, y, None, metadata, source_path, "OMNIC .spa single spectrum")
+    dataset = _build_dataset(x, y, None, metadata, source_path, "OMNIC .spa single spectrum")
+    return _attach_interferograms(buffer, entries, dataset)
+
+
+def _attach_interferograms(buffer: bytes, entries: list[dict], dataset: Dataset) -> Dataset:
+    """Attach sample and background interferograms as extra signals."""
+    for key, role, name in (
+        (KEY_SAMPLE_INTERFEROGRAM, ROLE_INTERFEROGRAM, "sample"),
+        (KEY_BACKGROUND_INTERFEROGRAM, ROLE_BACKGROUND, "background"),
+    ):
+        entry = _first(entries, key)
+        if entry is None or entry["length"] < 4:
+            continue
+        values = _read_intensities(buffer, entry)
+        if values.size == 0:
+            continue
+        axis = Axis(np.arange(values.size, dtype=np.float64), label="point")
+        dataset = dataset.with_signal(
+            Signal(
+                values=values,
+                dims=("x",),
+                coords={"x": axis},
+                role=role,
+                name=name,
+            )
+        )
+    return dataset
 
 
 def _read_spg(buffer: bytes, entries: list[dict], source_path: str | None) -> Dataset:

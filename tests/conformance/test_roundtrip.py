@@ -4,7 +4,16 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from spectra_io import Dataset, FormatError, read_dataset, write_dataset
+from spectra_io import (
+    ROLE_BACKGROUND,
+    Axis,
+    Dataset,
+    FormatError,
+    Signal,
+    read_dataset,
+    write_dataset,
+)
+from spectra_io_csv import read_table, write_table
 
 
 def test_single_series_round_trip(tmp_path, registry):
@@ -70,3 +79,47 @@ def test_unknown_file_raises_unknown_format(tmp_path, registry):
     path.write_bytes(b"nothing we know")
     with pytest.raises(UnknownFormatError):
         read_dataset(path, registry=registry)
+
+
+def test_csv_writer_exports_the_primary_signal_of_a_multisignal_dataset(tmp_path):
+    x = Axis([400.0, 500.0, 600.0], unit="cm-1")
+    sample = Signal(values=[1.0, 2.0, 3.0], dims=("x",), coords={"x": x})
+    background = Signal(
+        values=[10.0, 20.0, 30.0],
+        dims=("x",),
+        coords={"x": x},
+        role=ROLE_BACKGROUND,
+        name="background",
+    )
+    dataset = Dataset.from_signals([sample, background])
+
+    path = tmp_path / "multisignal.csv"
+    write_table(path, dataset)
+    back = read_table(path)
+
+    assert np.allclose(back.x.values, x.values)
+    assert np.allclose(back.y, sample.values)
+    assert back.n_series == 1
+
+
+def test_csv_writer_flattens_a_hyperspectral_cube(tmp_path):
+    values = np.arange(2 * 2 * 4, dtype=np.float64).reshape(2, 2, 4)
+    cube = Signal(
+        values=values,
+        dims=("x", "y", "wavelength"),
+        coords={
+            "x": Axis([0.0, 1.0]),
+            "y": Axis([10.0, 20.0]),
+            "wavelength": Axis([400.0, 500.0, 600.0, 700.0], unit="nm"),
+        },
+        axis_dim="wavelength",
+    )
+    dataset = Dataset.from_signal(cube)
+
+    path = tmp_path / "cube.csv"
+    write_table(path, dataset)
+    back = read_table(path)
+
+    assert back.n_points == 4
+    assert back.n_series == 4
+    assert np.allclose(back.y, values.reshape(4, 4).T)

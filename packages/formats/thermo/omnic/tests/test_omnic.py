@@ -76,6 +76,23 @@ def test_reads_a_time_series(tmp_path):
     assert dataset.z.unit == "min"
 
 
+def test_sample_and_background_interferograms_are_extra_signals(tmp_path):
+    path = tmp_path / "interferograms.spa"
+    path.write_bytes(build_spa(n_points=64, interferogram_points=32))
+
+    dataset = plugin.reader(path)
+
+    assert len(dataset.signals) == 3
+    assert dataset.primary.role == "sample"
+    assert dataset.interferogram is not None
+    assert dataset.interferogram.name == "sample"
+    assert dataset.interferogram.values.size == 32
+    assert dataset.background is not None
+    assert dataset.background.name == "background"
+    assert dataset.background.values.size == 32
+    assert np.allclose(dataset.background.values, dataset.interferogram.values * 2.0)
+
+
 def test_unknown_files_are_rejected_clearly(tmp_path):
     from spectra_io import FormatError
 

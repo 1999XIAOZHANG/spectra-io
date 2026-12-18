@@ -62,5 +62,7 @@ OMNIC 通常是**递减**波数（实测 6000.04 → 649.90），我们规范为
 
 - `.spa/.spg/.srs` 已接入注册表：插件同时声明三种扩展名与两种文件签名
   （`Spectral Data File` / `Spectral Exte File`）。
+- `.spa` 目录中的 key 102/103（样品/背景干涉图）会作为额外 `Signal` 暴露：
+  样品干涉图 `role="interferogram"`，背景干涉图 `role="background"`。
 - 谱头 +0 的 u32 实测为 3，含义未知。
-- `.srsx`、背景干涉图和 `ORGN`/`WMAP` 导航轴数值仍未实现。
+- `.srsx`、`ORGN`/`WMAP` 导航轴数值仍未实现。

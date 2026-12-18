@@ -22,6 +22,8 @@ HISTORY_LENGTH = 64
 KEY_HEADER = 2
 KEY_INTENSITIES = 3
 KEY_HISTORY = 27
+KEY_SAMPLE_INTERFEROGRAM = 102
+KEY_BACKGROUND_INTERFEROGRAM = 103
 KEY_SPECTRUM_TITLE = 107
 
 SERIES_ANCHOR = bytes.fromhex("02000000180000000000")
@@ -81,8 +83,14 @@ def build_spa(
     data_unit_code: int = 17,
     name: str = "synthetic.spa",
     timestamp: int = 450000000,
+    interferogram_points: int | None = None,
 ) -> bytes:
-    """Build a minimal but valid OMNIC .spa file."""
+    """Build a minimal but valid OMNIC .spa file.
+
+    When ``interferogram_points`` is set, the file also carries the sample and
+    background interferograms (directory keys 102 and 103), which the reader
+    exposes as extra signals.
+    """
     header = _spectral_header(
         n_points=n_points,
         first=first,
@@ -93,24 +101,38 @@ def build_spa(
     data = struct.pack(f"<{n_points}f", *_values(n_points, first, last))
     history = b"synthetic OMNIC history\x00"
 
-    entries = [
-        (KEY_HEADER, 0),
-        (KEY_INTENSITIES, 0),
-        (KEY_HISTORY, len(history)),
+    blocks: list[tuple[int, bytes]] = [
+        (KEY_HEADER, header),
+        (KEY_INTENSITIES, data),
+        (KEY_HISTORY, history),
     ]
-    directory_size = (len(entries) + 1) * ENTRY_SIZE
-    header_position = DIRECTORY_OFFSET + directory_size
-    intensity_position = header_position + len(header)
-    history_position = intensity_position + len(data)
+    if interferogram_points is not None:
+        step = 6.0 * math.pi / max(1, interferogram_points - 1)
+        sample = [math.sin(index * step) * 100.0 for index in range(interferogram_points)]
+        background = [value * 2.0 for value in sample]
+        blocks.append(
+            (
+                KEY_SAMPLE_INTERFEROGRAM,
+                struct.pack(f"<{interferogram_points}f", *sample),
+            )
+        )
+        blocks.append(
+            (
+                KEY_BACKGROUND_INTERFEROGRAM,
+                struct.pack(f"<{interferogram_points}f", *background),
+            )
+        )
 
-    directory = b"".join(
-        [
-            _entry(KEY_HEADER, header_position, 0),
-            _entry(KEY_INTENSITIES, intensity_position, len(data)),
-            _entry(KEY_HISTORY, history_position, len(history)),
-            _entry(0, 0, 0),
-        ]
-    )
+    entries = [(key, len(payload)) for key, payload in blocks]
+    directory_size = (len(entries) + 1) * ENTRY_SIZE
+    directory_entries: list[bytes] = []
+    position = DIRECTORY_OFFSET + directory_size
+    for key, payload in blocks:
+        length = 0 if key == KEY_HEADER else len(payload)
+        directory_entries.append(_entry(key, position, length))
+        position += len(payload)
+    directory_entries.append(_entry(0, 0, 0))
+    directory = b"".join(directory_entries)
 
     out = bytearray(DIRECTORY_OFFSET + directory_size)
     out[0 : len(SIGNATURE_SPA)] = SIGNATURE_SPA
@@ -120,9 +142,8 @@ def build_spa(
     struct.pack_into("<I", out, TIMESTAMP_OFFSET, timestamp)
     out[DIRECTORY_OFFSET : DIRECTORY_OFFSET + directory_size] = directory
 
-    out += header
-    out += data
-    out += history
+    for _, payload in blocks:
+        out += payload
     return bytes(out)
 
 
