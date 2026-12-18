@@ -113,7 +113,7 @@ The format catalogue is the source of truth for coverage and priority: [docs/for
 | **Raman** | Dispersive and FT-Raman, mapping, instrument exports | Renishaw WDF, Horiba LabSpec / L6M, Princeton TriVista TVF, Raman Open Database |
 | **UV-Vis** | Spectrophotometer kinetics, diode-array exports, sun photometers | Agilent UV-Probe, Shimadzu UVProbe, Ocean Optics, Avantes, Solar Light |
 | **NIR** | Benchtop and handheld NIR, calibration packages, field spectroscopy | BUCHI NIRCal, FOSS WinISI / NSAS, ASD FieldSpec, VIAVI MicroNIR CSV, Si-Ware NeoSpectra CSV, Metrohm Vision CSV |
-| **Mass spectrometry** | Open mass-spec data | mzML (MS1); ANDI/MS is on the roadmap |
+| **Mass spectrometry** | Open mass-spec data | mzML (MS1); ANDI/MS is recognized but rejected |
 | **Containers and standards** | Scientific containers, open standards, tabular fallbacks | MATLAB MAT / RData, HDF5, NetCDF, Parquet, Excel, CSV/TSV, JCAMP-DX, AnIML, Allotrope ASM |
 
 This is a map, not an exhaustive list. The matrix is the exact inventory.

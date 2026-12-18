@@ -5,7 +5,13 @@
   "counts": {
     "total": 65,
     "implemented": 56,
-    "planned": 9
+    "planned": 2,
+    "closed": 5,
+    "open": 4,
+    "rejected": 2,
+    "covered": 3,
+    "research": 1,
+    "archived": 1
   },
   "entries": [
     {
@@ -14,10 +20,11 @@
       "vendor": "WiTec",
       "extensions": "`.wip`, `.wid`",
       "nirs4all_status": "Partial",
-      "our_status": "planned",
-      "our_package": "",
-      "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/witec-wip.md"
+      "our_status": "rejected",
+      "our_package": "spectra-io-rejections",
+      "priority": "P3",
+      "reference_doc": "nirs4all-formats docs/formats/witec-wip.md",
+      "notes": "已按设计完成：FormatRejection 抛 KnownButRejectedError，并提示导出 TXT/CSV。"
     },
     {
       "key": "viavi-micronir",
@@ -28,7 +35,8 @@
       "our_status": "planned",
       "our_package": "",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/viavi-micronir.md"
+      "reference_doc": "nirs4all-formats docs/formats/viavi-micronir.md",
+      "notes": "CSV 已由 viavi-micronir-csv 覆盖；仅 native .sam 是 1.1.0 真缺口，.pri 仍 blocked。"
     },
     {
       "key": "usgs-speclib",
@@ -59,10 +67,11 @@
       "vendor": "CAMO / The Unscrambler",
       "extensions": ".mat (export)",
       "nirs4all_status": "research note",
-      "our_status": "planned",
+      "our_status": "research",
       "our_package": "",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/unscrambler-reverse-engineering.md"
+      "reference_doc": "nirs4all-formats docs/formats/unscrambler-reverse-engineering.md",
+      "notes": "只有研究笔记；无真实样本不启动。"
     },
     {
       "key": "trivista-tvf",
@@ -104,10 +113,11 @@
       "vendor": "Solar Light / YES Inc.",
       "extensions": "`.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`)",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "covered",
+      "our_package": "spectra-io-mfr-sun-photometer; spectra-io-microtops-sun-photometer",
       "priority": "P2",
-      "reference_doc": "nirs4all-formats docs/formats/sun-photometers.md"
+      "reference_doc": "nirs4all-formats docs/formats/sun-photometers.md",
+      "notes": "主体由 MFR + Microtops 两个包覆盖；仅厂商专有 .nc 变体待样本。"
     },
     {
       "key": "spectral-matrix",
@@ -262,10 +272,11 @@
       "vendor": "Ocean Optics / Ocean Insight",
       "extensions": "`.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers)",
       "nirs4all_status": "Supported (scoped)",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "covered",
+      "our_package": "spectra-io-ocean-optics-text; spectra-io-ocean-optics-procspec",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/ocean-optics.md"
+      "reference_doc": "nirs4all-formats docs/formats/ocean-optics.md",
+      "notes": "主体由文本与 ProcSpec 两个包覆盖；QE Pro/Maya/Apex 等无样本变体待补。"
     },
     {
       "key": "numpy",
@@ -431,10 +442,11 @@
       "vendor": "FOSS NIRSystems",
       "extensions": ".DA .CN",
       "nirs4all_status": "workflow note",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "covered",
+      "our_package": "spectra-io-foss-nsas-da",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-workflow.md"
+      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-workflow.md",
+      "notes": "由 foss-nsas-da 的 .DA 光谱 + 可选 .CN 参考实现覆盖。"
     },
     {
       "key": "foss-nsas-da",
@@ -454,10 +466,11 @@
       "vendor": "FOSS NIRSystems",
       "extensions": "binary",
       "nirs4all_status": "research note",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "archived",
+      "our_package": "spectra-io-foss-nsas-da",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-binary-research.md"
+      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-binary-research.md",
+      "notes": "研究结论已吸收进 foss-nsas-da；独立条目归档，不再排期。"
     },
     {
       "key": "fgi-hdf5-xml",
@@ -502,7 +515,8 @@
       "our_status": "planned",
       "our_package": "",
       "priority": "P2",
-      "reference_doc": "nirs4all-formats docs/formats/erdas-lan.md"
+      "reference_doc": "nirs4all-formats docs/formats/erdas-lan.md",
+      "notes": "1.1.0 与 ENVI 立方体同包实现，读成 3D Signal。"
     },
     {
       "key": "envi-sli",
@@ -587,10 +601,11 @@
       "vendor": "ASTM / vendor-neutral",
       "extensions": "`.cdf`, `.nc`",
       "nirs4all_status": "Detected / refused",
-      "our_status": "planned",
-      "our_package": "",
+      "our_status": "rejected",
+      "our_package": "spectra-io-rejections",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/andi-ms.md"
+      "reference_doc": "nirs4all-formats docs/formats/andi-ms.md",
+      "notes": "已按设计完成：按 mass_values/intensity_values/scan_acquisition_time 判定并拒绝。"
     },
     {
       "key": "allotrope-asm",

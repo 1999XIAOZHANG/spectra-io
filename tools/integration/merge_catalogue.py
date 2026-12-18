@@ -19,7 +19,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CATALOGUE = ROOT / "docs" / "formats" / "catalogue.json"
 
-STATUSES = {"implemented", "planned", "partial", "unsupported"}
+STATUSES = {
+    "implemented",
+    "planned",
+    "partial",
+    "unsupported",
+    "rejected",
+    "covered",
+    "research",
+    "archived",
+}
+CLOSED_STATUSES = {"rejected", "covered"}
+OPEN_STATUSES = {"planned", "partial", "unsupported", "research", "archived"}
 REQUIRED = ("key", "name", "vendor", "extensions", "our_status", "priority", "reference_doc")
 
 
@@ -75,10 +86,17 @@ def merge(catalogue: dict, manifest: dict) -> dict:
             index[key] = entries[-1]
 
     implemented = sum(1 for entry in entries if entry.get("our_status") == "implemented")
+    statuses = [entry.get("our_status") for entry in entries]
     catalogue["counts"] = {
         "total": len(entries),
         "implemented": implemented,
-        "planned": len(entries) - implemented,
+        "planned": statuses.count("planned"),
+        "closed": sum(1 for status in statuses if status in CLOSED_STATUSES),
+        "open": sum(1 for status in statuses if status in OPEN_STATUSES),
+        "rejected": statuses.count("rejected"),
+        "covered": statuses.count("covered"),
+        "research": statuses.count("research"),
+        "archived": statuses.count("archived"),
     }
     return catalogue
 
