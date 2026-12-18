@@ -8,7 +8,23 @@
 2. 出处只有三种：**公开的格式说明**、**厂商公开的 SDK 结构说明**（只取结构，不抄代码）、
    **贡献者的独立逆向**（记录确认日期）。
 3. 绝不复制厂商源码。结构与偏移是文件格式的事实，实现是我们自己的。
-4. 厂商样本文件不入库，见 [contributing/fixtures-policy.md](contributing/fixtures-policy.md)。
+4. 厂商样本默认不入库；允许再分发的公开语料与只登记来源的外部样本，见
+   [contributing/fixtures-policy.md](contributing/fixtures-policy.md) 与
+   [../tests/corpus/README.md](../tests/corpus/README.md)。
+
+## 公开语料与外部清单
+
+从 1.0.0 起，仓库允许两类非合成语料，但都必须可审计：
+
+| 通道 | 位置 | 记录方式 | 许可要求 |
+|---|---|---|---|
+| 公开语料 | `tests/corpus/public/` | 每个文件一条 `PROVENANCE.json`（来源、许可、sha256、署名） | CC0 / CC-BY / MIT / BSD / Apache-2.0 |
+| 外部清单 | `tests/corpus/external/` | 只提交 `manifest.json`，载荷不入库 | 记录真实许可，可以是 `unknown` / GPL |
+
+**代码许可 ≠ 样本许可。** 一个仓库是 MIT，不代表它的 `test_data/` 可以搬走；
+一个仓库是 AGPL，也不代表它的样本自动变成 AGPL。判断样本能不能入库，只看
+样本自身的许可与来源声明。逐文件登记、sha256 校验、署名保留，是公开语料的
+最低要求；做不到就走外部清单。
 
 ## 置信度
 
@@ -65,6 +81,13 @@
 | prospectr | MIT（DESCRIPTION 明确） | NIRCal/ASD 规格参考；NIRsoil 数据集仍需单独确认再分发 |
 | pyASDReader | MIT | ASD 规格参考；不复制解析代码 |
 | openpyxl | MIT | 仅 Excel 可选运行时依赖 |
+| nzhagen/jcamp | MIT | JCAMP-DX 行为参考；不复制代码 |
+| allotropy | Apache-2.0 | ADF/ASM 结构参考；保留 NOTICE |
+| specio | MIT | ASD/OPUS/SPC/MATLAB 读取范围参考 |
+| opusreader2 | MIT | OPUS 块布局参考 |
+| py-wdf-reader | MIT | Renishaw WDF 布局参考 |
+| horiba-raman | MIT | Horiba 导出文本参考 |
+| OpenChrom / ChemClipse | EPL-1.0/2.0 | 只读格式行为；不复制代码、不引入依赖 |
 
 ## 如何升级为 verified
 

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "tier": "public",
+  "note": "每个入库文件必须在这里登记来源、许可、sha256 与署名；校验见 tests/conformance/test_corpus_provenance.py。",
+  "files": [
+    {
+      "path": "samples/two-column-cc0.csv",
+      "source": "spectra-io contributors (synthetic, CC0 dedication)",
+      "license": "CC0-1.0",
+      "sha256": "661f07fc6b7f1f0f9ae738b595e4f8486ecac71ff230f107a6ee4ee74cb2660d",
+      "attribution": "spectra-io contributors",
+      "added": "2026-12-18",
+      "notes": "作者自建的两列样例，用来验证公开语料通道与 sha256 校验。"
+    }
+  ]
+}
