@@ -1,0 +1,3672 @@
+From deb193b1252517de20b4cfba8e4d88b7371ddb3e Mon Sep 17 00:00:00 2001
+From: spectra-io batch-d <batch-d@spectra-io.local>
+Date: Sat, 19 Dec 2026 00:19:07 +0800
+Subject: [PATCH] feat(formats): add batch D text and XML formats
+
+Five independent plugin packages, each with its own constants, reader or
+writer, fixture generator, package tests and format specification:
+
+- princeton-instruments/trivista-tvf: VistaControl .tvf XML (xDim axis,
+  semicolon frames, escaped InfoSerialized metadata)
+- raman-open-database/rod: ROD CIF text, _raman_spectrum loop
+- allotrope/asm: write-only Allotrope Simple Model JSON (.asm.json)
+- standards/animl: AnIML XML result series
+- hupo-psi/mzml: mzML MS1, base64/zlib decoded with the standard library
+
+Only numpy and the standard library are used. Dataset, FormatPlugin,
+entry-point and the shared parsers are untouched; the root pyproject,
+uv.lock, support matrix, catalogue and README are left for the integration
+step (uv sync --all-packages regenerates the lock, and
+tools/support-matrix/generate.py regenerates docs/formats/README.md).
+---
+ docs/formats/allotrope/asm.md                 |  71 ++++
+ docs/formats/hupo-psi/mzml.md                 |  77 ++++
+ .../princeton-instruments/trivista-tvf.md     |  56 +++
+ docs/formats/raman-open-database/rod.md       |  56 +++
+ docs/formats/standards/animl.md               |  65 ++++
+ packages/formats/allotrope/asm/pyproject.toml |  18 +
+ .../src/spectra_io_allotrope_asm/__init__.py  |  25 ++
+ .../src/spectra_io_allotrope_asm/constants.py |  41 +++
+ .../src/spectra_io_allotrope_asm/writer.py    | 175 +++++++++
+ .../allotrope/asm/tests/test_allotrope_asm.py | 155 ++++++++
+ packages/formats/hupo-psi/mzml/pyproject.toml |  18 +
+ .../mzml/src/spectra_io_mzml/__init__.py      |  25 ++
+ .../mzml/src/spectra_io_mzml/constants.py     |  37 ++
+ .../mzml/src/spectra_io_mzml/reader.py        | 347 ++++++++++++++++++
+ .../formats/hupo-psi/mzml/tests/test_mzml.py  |  98 +++++
+ .../trivista-tvf/pyproject.toml               |  18 +
+ .../src/spectra_io_trivista_tvf/__init__.py   |  24 ++
+ .../src/spectra_io_trivista_tvf/constants.py  |  60 +++
+ .../src/spectra_io_trivista_tvf/reader.py     | 341 +++++++++++++++++
+ .../trivista-tvf/tests/test_trivista_tvf.py   | 105 ++++++
+ .../raman-open-database/rod/pyproject.toml    |  18 +
+ .../__init__.py                               |  25 ++
+ .../constants.py                              |  62 ++++
+ .../spectra_io_raman_open_database/reader.py  | 262 +++++++++++++
+ .../rod/tests/test_raman_open_database.py     |  94 +++++
+ .../formats/standards/animl/pyproject.toml    |  18 +
+ .../animl/src/spectra_io_animl/__init__.py    |  25 ++
+ .../animl/src/spectra_io_animl/constants.py   |  33 ++
+ .../animl/src/spectra_io_animl/reader.py      | 282 ++++++++++++++
+ .../standards/animl/tests/test_animl.py       |  98 +++++
+ .../src/fixtures_gen/allotrope_asm.py         |  82 +++++
+ tools/fixtures-gen/src/fixtures_gen/animl.py  | 132 +++++++
+ tools/fixtures-gen/src/fixtures_gen/mzml.py   | 211 +++++++++++
+ .../src/fixtures_gen/raman_open_database.py   |  95 +++++
+ .../src/fixtures_gen/trivista_tvf.py          | 117 ++++++
+ 35 files changed, 3366 insertions(+)
+ create mode 100644 docs/formats/allotrope/asm.md
+ create mode 100644 docs/formats/hupo-psi/mzml.md
+ create mode 100644 docs/formats/princeton-instruments/trivista-tvf.md
+ create mode 100644 docs/formats/raman-open-database/rod.md
+ create mode 100644 docs/formats/standards/animl.md
+ create mode 100644 packages/formats/allotrope/asm/pyproject.toml
+ create mode 100644 packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/__init__.py
+ create mode 100644 packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/constants.py
+ create mode 100644 packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/writer.py
+ create mode 100644 packages/formats/allotrope/asm/tests/test_allotrope_asm.py
+ create mode 100644 packages/formats/hupo-psi/mzml/pyproject.toml
+ create mode 100644 packages/formats/hupo-psi/mzml/src/spectra_io_mzml/__init__.py
+ create mode 100644 packages/formats/hupo-psi/mzml/src/spectra_io_mzml/constants.py
+ create mode 100644 packages/formats/hupo-psi/mzml/src/spectra_io_mzml/reader.py
+ create mode 100644 packages/formats/hupo-psi/mzml/tests/test_mzml.py
+ create mode 100644 packages/formats/princeton-instruments/trivista-tvf/pyproject.toml
+ create mode 100644 packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/__init__.py
+ create mode 100644 packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/constants.py
+ create mode 100644 packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/reader.py
+ create mode 100644 packages/formats/princeton-instruments/trivista-tvf/tests/test_trivista_tvf.py
+ create mode 100644 packages/formats/raman-open-database/rod/pyproject.toml
+ create mode 100644 packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/__init__.py
+ create mode 100644 packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/constants.py
+ create mode 100644 packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py
+ create mode 100644 packages/formats/raman-open-database/rod/tests/test_raman_open_database.py
+ create mode 100644 packages/formats/standards/animl/pyproject.toml
+ create mode 100644 packages/formats/standards/animl/src/spectra_io_animl/__init__.py
+ create mode 100644 packages/formats/standards/animl/src/spectra_io_animl/constants.py
+ create mode 100644 packages/formats/standards/animl/src/spectra_io_animl/reader.py
+ create mode 100644 packages/formats/standards/animl/tests/test_animl.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/allotrope_asm.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/animl.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/mzml.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/raman_open_database.py
+ create mode 100644 tools/fixtures-gen/src/fixtures_gen/trivista_tvf.py
+
+diff --git a/docs/formats/allotrope/asm.md b/docs/formats/allotrope/asm.md
+new file mode 100644
+index 0000000..28b08d0
+--- /dev/null
++++ b/docs/formats/allotrope/asm.md
+@@ -0,0 +1,71 @@
++# Allotrope Simple Model (ASM) JSON
++
++## 状态
++
++- 插件：`spectra-io-allotrope-asm`
++- 格式键：`allotrope-asm`
++- 扩展名：`.asm.json`（主）、`.json`
++- 写：分光光度（spectrophotometry）ASM 文档
++- 读：不支持（ASM 是纯 JSON 信封，没有可安全认领的内容签名）
++- 验证：合成样本；与公开词表字段名逐项对照
++
++## 用法
++
++```python
++from spectra_io import write_dataset
++
++write_dataset("sample.asm.json", dataset)  # 按扩展名
++write_dataset("sample.json", dataset)  # 按扩展名
++write_dataset("sample.data", dataset, format="allotrope-asm")  # 显式指定
++```
++
++## 文档结构（仅字段名）
++
++顶层与嵌套字段都取自 Allotrope 公开词表，未复制任何 schema 片段：
++
++- `$asm.manifest`：技术清单的公开地址，指向 spectrophotometry manifest。
++- `spectrophotometry aggregate document`
++  - `$asm.tfl`：技术字段级别，值为 `spectrophotometry`。
++  - `measurement aggregate document`
++    - `measurement document`：每个系列一条。
++    - `data system document`：`ASM converter name`、`ASM converter version`、`file name`。
++- `measurement document`
++  - `measurement identifier`、`experiment type`（固定 `Spectrum`）。
++  - `sample document`（`sample identifier`、`sample name`，有才写）。
++  - `device system document`（`product manufacturer`、`model number`、`equipment serial number`，有才写）。
++  - `spectrum data cube`
++    - `measures`：`name`、`unit`、`values`。
++    - `dimensions`：`name`、`unit`、`values`。
++
++官方资料：<https://www.allotrope.org/> 与
++<https://purl.allotrope.org/manifests/spectrophotometry/REC/2024/09/spectrophotometry.manifest>。
++
++## 值来源
++
++| 来源 | 写入位置 |
++|---|---|
++| 主信号轴值 | `dimensions[0].values` |
++| 轴单位（缺省 `arbitrary unit`） | `dimensions[0].unit` |
++| 轴标签（缺省 `x`） | `dimensions[0].name` |
++| 主信号每个系列 | 一条 `measurement document` 的 `measures[0].values` |
++| `metadata["y.label"]` / 信号名（缺省 `value`） | `measures[0].name` |
++| `metadata["y.unit"]`（缺省 `arbitrary unit`） | `measures[0].unit` |
++| `metadata["sample.id"]` / `["sample.name"]` | `sample document` |
++| `metadata["acq.instrument.*"]` | `device system document` |
++
++## 已知缺口
++
++- 只有 writer，没有 reader；写出的文档不校验 manifest 版本。
++- 只覆盖 spectrophotometry 技术，其他技术的 `$asm.tfl` 未实现。
++- 只导出主信号（与 CSV/JCAMP-DX writer 的约定一致），背景/参考信号不写。
++- 多系列写成多条 measurement，而不是一个带 series 维的 data cube。
++- 不含审计追踪、签名、附件等可选段。
++- 未与 Allotrope 官方校验器对照。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| `$asm.manifest` / `$asm.tfl` 信封与 spectrophotometry 字段名 | Allotrope Foundation 公开词表与 manifest（仅读字段名与链接） | 公开词表 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/allotrope_asm.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/hupo-psi/mzml.md b/docs/formats/hupo-psi/mzml.md
+new file mode 100644
+index 0000000..7bc9bb6
+--- /dev/null
++++ b/docs/formats/hupo-psi/mzml.md
+@@ -0,0 +1,77 @@
++# mzML（仅 MS1）
++
++## 状态
++
++- 插件：`spectra-io-mzml`
++- 格式键：`mzml`
++- 扩展名：`.mzml`
++- 读：一级质谱（MS level 1），纯标准库解码二进制数组
++- 写：不支持
++- 验证：合成样本；官方 cvParam 词表对照
++
++## 范围
++
++只处理 MS1。MS level 2 及更高的 `spectrum` 一律跳过；`.mzMLb`（HDF5 容器）
++不在范围，插件只声明 `.mzml`。
++
++## 布局
++
++- 根元素 `mzML` 或 `indexedmzML`（带命名空间）。
++- `run/spectrumList/spectrum`，属性 `id`、`index`、`defaultArrayLength`。
++- `spectrum` 下的 `cvParam` 给出 `ms level` 与谱型；`scanList/scan/cvParam` 给出扫描起始时间。
++- `binaryDataArrayList/binaryDataArray`：
++  - 每个数组由 `cvParam` 声明角色、数值精度与压缩方式；
++  - `referenceableParamGroupRef` 引用的共享参数组会先展开，元素自身的 `cvParam` 覆盖组值；
++  - `binary` 正文是 base64，按声明解压并转成 float64。
++
++## 使用的 cvParam
++
++| accession | 含义 | 用途 |
++|---|---|---|
++| `MS:1000511` | ms level | 只接受 `1` |
++| `MS:1000514` | m/z array | x 轴 |
++| `MS:1000515` | intensity array | y 值 |
++| `MS:1000521` / `MS:1000523` | 32-bit / 64-bit float | 数值宽度 |
++| `MS:1000574` / `MS:1000576` | zlib / no compression | 解压方式 |
++| `MS:1000127` / `MS:1000128` | centroid / profile | `mzml.spectrum_type` |
++| `MS:1000016` | scan start time | 保留时间（分钟换算为秒） |
++
++## 数据形状
++
++| 文件情况 | Dataset |
++|---|---|
++| 一个 MS1 谱 | 一维信号 |
++| 多个 MS1 谱且 m/z 轴相同 | `(n_points, n_spectra)` 二维信号，`series` 轴为扫描序号 |
++| 多个 MS1 谱但 m/z 轴不同 | 每个一条独立信号，名称为 `scan 1`、`scan 2`… |
++
++m/z 降序时按升序重排并同步重排强度，`metadata["x.reordered"] = True`。
++
++## 元数据映射
++
++| 来源 | metadata 键 |
++|---|---|
++| MS1 谱数量 | `mzml.n_spectra` |
++| ms level | `mzml.ms_level` |
++| 首个 `spectrum@id` | `mzml.id` |
++| centroid/profile | `mzml.spectrum_type` |
++| 任一数组使用 zlib | `mzml.compression` |
++| 扫描起始时间（秒） | `mzml.retention_time_s`、`mzml.retention_times_s` |
++
++## 已知缺口
++
++- 只做 MS1；MS2 及更高、SRM/PRM 目标列表不解析。
++- 色谱（`chromatogramList`）不读。
++- 缺精度的数组按 32-bit 假设，只有长度对不上时才回退到 64-bit。
++- 只取第一个 `binaryDataArrayList` 里的 m/z 与 intensity；其他数组（电荷、分辨率）忽略。
++- 数值精度统一提升为 float64，原始 32-bit 精度不保留。
++- `.mzMLb`（HDF5）未实现。
++- 未与官方 schema 校验器或厂商原始文件对照。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| `mzML`/`indexedmzML` 根、`spectrumList`/`spectrum`/`binaryDataArrayList` 结构与 base64+zlib 编码 | HUPO PSI mzML 规范 <https://www.psidev.info/mzML> | 公开规范 | reported |
++| cvParam accession 与单位词表 | PSI-MS controlled vocabulary | 公开词表 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/mzml.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/princeton-instruments/trivista-tvf.md b/docs/formats/princeton-instruments/trivista-tvf.md
+new file mode 100644
+index 0000000..bd2b768
+--- /dev/null
++++ b/docs/formats/princeton-instruments/trivista-tvf.md
+@@ -0,0 +1,56 @@
++# Princeton Instruments TriVista `.tvf`
++
++## 状态
++
++- 插件：`spectra-io-trivista-tvf`
++- 格式键：`trivista-tvf`
++- 扩展名：`.tvf`
++- 读：VistaControl 的 XML 测量文件，单谱、多帧（时间序列）与降序轴
++- 写：不支持
++- 验证：合成样本；真实 TriVista 文件尚未交叉验证
++
++## 布局
++
++- 文件是 UTF-8 XML，根元素 `XmlMain`。
++- `XmlMain/Documents/Document` 存放一次测量：
++  - `Data` 下每个帧元素带 `TimeStamp` 属性，正文是以 `;` 分隔的 ASCII 数值；
++  - `xDim` 下第一个带 `ValueArray` 属性的元素给出采样轴，格式为
++    `点数|v1|v2|...`，`Unit` 属性给出轴单位（如 `Nanometer`）；
++  - `InfoSerialized` 是一段转义后的 XML 字符串，根为 `Info`，其
++    `Groups/Group` 按 `Name` 分组（`Detector`、`Calibration`、`Experiment`），
++    组内 `Items/Item` 用 `Name`/`Value` 描述参数。
++- 多帧按列堆叠为 `(n_points, n_frames)`，帧号写入 `series` 坐标。
++- 轴降序时按升序重排并同步重排数据，`metadata["x.reordered"] = True`。
++
++## 元数据映射
++
++| 文件字段 | metadata 键 |
++|---|---|
++| `xDim/...@Unit` | `x.unit`（`Nanometer` → `nm`，波数/拉曼位移 → `cm-1`） |
++| `Document@Label` / `@DataLabel` / `@RecordTime` | `tvf.label` / `tvf.data_label` / `tvf.record_time` |
++| `Detector/No_of_Frames` | `tvf.frames` |
++| `Detector/No_of_Accumulations` | `tvf.accumulations` |
++| `Detector/Detector_Temperature` | `tvf.temperature_c` |
++| `Detector/Exposure_Time_(ms)` | `tvf.exposure_ms` |
++| `Calibration/Laser_Wavelength` | `tvf.laser_wavelength_nm` |
++| `Calibration/Central_Wavelength` | `tvf.central_wavelength_nm` |
++| `Experiment/Overlap (%)` | `tvf.glued`、`tvf.overlap_percent` |
++| `InfoSerialized` 全部分组 | `tvf.info` |
++
++## 已知缺口
++
++- 二进制 `.tvb` 不在范围。
++- `Childs`（Step & Glue 的子数据集）只记录在原始 XML 里，不展开为额外信号；只读第一个 `Document`。
++- `Hardware` 树（探测器、光栅、物镜全量参数）不映射到 metadata。
++- 面扫描/线扫描的 `X-Axis`/`Y-Axis` 导航维未重建，多帧一律当时间序列。
++- 轴单位只覆盖常用拼写；其他单位原样保留。
++- 真实文件未交叉验证，置信度为 `reported`。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| `XmlMain`/`Documents`/`Document`/`Data` 帧/`xDim` `ValueArray`/`InfoSerialized` 结构 | RosettaSciIO 文档与 TriVista 读取器实现（仅读格式事实，未复制代码） | GPL-3.0（本项目不引入其代码） | reported |
++| `Document` 属性与 `Detector`/`Calibration`/`Experiment` 字段名 | 同上 | GPL-3.0（仅字段事实） | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/trivista_tvf.py` 生成；未提交厂商样本。
+diff --git a/docs/formats/raman-open-database/rod.md b/docs/formats/raman-open-database/rod.md
+new file mode 100644
+index 0000000..1784658
+--- /dev/null
++++ b/docs/formats/raman-open-database/rod.md
+@@ -0,0 +1,56 @@
++# Raman Open Database (ROD)
++
++## 状态
++
++- 插件：`spectra-io-raman-open-database`
++- 格式键：`raman-open-database`
++- 扩展名：`.rod`（主）、`.txt`
++- 读：ROD 公开的 CIF 2.0 文本，取其中的拉曼谱与测量元数据
++- 写：不支持
++- 验证：合成样本；公开条目结构对照（未提交真实样本）
++
++## 布局
++
++- 第一行是 CIF 版本头 `#\#CIF_2.0`，随后是 `#` 注释；嗅探只要求 `#\#CIF`
++  前缀，因此同语法的 1.1 文件也能识别。
++- 一个或多个 `data_<code>` 数据块，块内是 `_tag value` 对、分号 `;` 包裹的多行文本
++  以及 `loop_` 表。
++- 拉曼谱在 `loop_` 里，两列分别是 `_raman_spectrum.raman_shift` 与
++  `_raman_spectrum.intensity`；两列顺序任意。
++- 读取器只实现 CIF 的这一个小节：引号值、分号文本块、注释、`loop_` 列对齐，
++  其余（对称操作、晶胞、参考文献）只作原始文本忽略。
++
++## 元数据映射
++
++| CIF 标签 | metadata 键 |
++|---|---|
++| `_rod_database.code` | `rod.code` |
++| 数据块名 | `rod.block` |
++| `_chemical_name_mineral` / `_chemical_name_systematic` | `sample.mineral` / `sample.name` |
++| `_chemical_formula_sum` / `_chemical_formula_structural` | `sample.formula` / `sample.formula_structural` |
++| `_raman_determination_method` | `rod.determination_method` |
++| `_raman_measurement_device.company` / `.model` | `rod.device.company` / `rod.device.model` |
++| `_raman_measurement_device.excitation_laser_type` / `_wavelength` | `rod.laser.type` / `rod.laser_wavelength_nm` |
++| `_raman_measurement_device.diffraction_grating` / `.resolution` | `rod.device.grating` / `rod.device.resolution` |
++| `_raman_measurement.range_min` / `.range_max` | `rod.range_min` / `rod.range_max` |
++| `_raman_measurement.integration_time` | `rod.integration_time_s` |
++| `_raman_measurement.temperature` / `.pressure` | `rod.temperature_k` / `rod.pressure` |
++| `_raman_measurement.background_subtraction` / `.baseline_correction` | 同名后缀键 |
++
++## 已知缺口
++
++- 只读第一个含谱的 `data_` 块；多块文件其余块不解。
++- 每个块只取第一个谱 `loop_`，多条谱（不同激发波长）不拆分。
++- ROD 不声明位移单位，读取器按社区惯例写 `cm-1`。
++- 非数值行直接跳过，不报错；行数与轴长不一致时以实际数值为准。
++- 晶体学内容不解析，也不参与嗅探判断。
++- 真实样本未提交，只用公开条目的结构做对照。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| CIF 2.0 头部、`data_` 块、`loop_` 语法 | IUCr CIF 规范 | 公开规范 | verified |
++| `_raman_spectrum.*` 与 `_raman_measurement.*` 标签 | ROD 官方站点 <https://solsa.crystallography.net/rod/> 的公开条目 | 数据 CC0，仅读字段结构 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/raman_open_database.py` 生成；未提交 ROD 数据文件。
+diff --git a/docs/formats/standards/animl.md b/docs/formats/standards/animl.md
+new file mode 100644
+index 0000000..35029e8
+--- /dev/null
++++ b/docs/formats/standards/animl.md
+@@ -0,0 +1,65 @@
++# AnIML XML
++
++## 状态
++
++- 插件：`spectra-io-animl`
++- 格式键：`animl`
++- 扩展名：`.animl`
++- 读：AnIML 文档中的数值结果系列（单谱、共享轴多谱、异轴多谱）
++- 写：不支持
++- 验证：合成样本；官方规范的字段名对照
++
++## 布局
++
++AnIML 把测量组织成 series 树，读取器只走下面这条路径：
++
++- 根元素 `AnIML`。
++- `SampleSet/Sample`：`sampleID` 属性或 `SampleID` 文本给出样品标识。
++- `Experiment/SeriesSet/Series`：`technique` 属性给出技术名。
++- 结果侧 `Series`（带 `xAxisCategory`、`yAxisCategory`）：
++  - `IndividualResults/ResultSet/Data`；
++  - `Data` 内每个数值数组（`Float64Array`、`Float32Array`、`Int64Array`、`Int32Array`）
++    的正文是空白分隔的数字；
++  - 数组后紧跟的 `Unit`/`SIUnit` 元素用 `label` 属性给出该轴单位。
++
++第一个数值数组是 x，第二个是 y。轴类别沿 series 树继承，因此嵌套的
++`Series` 共享外层声明的类别。
++
++## 数据形状
++
++| 文件情况 | Dataset |
++|---|---|
++| 一个 `IndividualResults` | 一维信号 |
++| 多个 `IndividualResults` 且轴相同 | `(n_points, n_series)` 二维信号，`series` 轴为序号 |
++| 多个 `IndividualResults` 但轴不同 | 每个一条独立信号，名称为 `spectrum 1`、`spectrum 2`… |
++
++轴降序时按升序重排并同步重排数据，`metadata["x.reordered"] = True`。
++
++## 元数据映射
++
++| 文件字段 | metadata 键 |
++|---|---|
++| `Sample/SampleID` 或 `Sample@sampleID` | `sample.id` |
++| `Series@technique` | `animl.technique` |
++| 结果 `Series@xAxisCategory` / `@yAxisCategory` | `animl.x_axis_category` / `animl.y_axis_category` |
++| 结果系列数 | `animl.n_spectra` |
++| 第一个 x 数组后的 `Unit@label` | `x.unit` |
++| 第一个 y 数组后的 `Unit@label` | `y.unit` |
++| `yAxisCategory`（小写，缺省 `signal`） | `y.label` |
++
++## 已知缺口
++
++- 只取每个 `IndividualResults` 里第一个 `Data` 的前两个数值数组；
++  `Reference`、派生数组、`StringArray` 不解析。
++- 不处理 AnIML 的审计追踪、签名、附件与模板继承。
++- 单位是原样文本，不做单位换算。
++- 多维 data cube（图像、色谱-质谱二维）不重建。
++- 未与官方 schema 校验器对照。
++
++## 来源与许可
++
++| 事实 | 来源 | 许可 | 置信度 |
++|---|---|---|---|
++| `AnIML`/`SampleSet`/`Experiment`/`SeriesSet`/`Series`/`IndividualResults`/`ResultSet`/`Data` 结构与 `xAxisCategory`/`yAxisCategory` 属性 | AnIML 官方资料 <https://www.animl.org/>（仅读字段名，未复制 schema 片段） | 公开规范 | reported |
++
++测试样本由 `tools/fixtures-gen/src/fixtures_gen/animl.py` 生成；未提交厂商样本。
+diff --git a/packages/formats/allotrope/asm/pyproject.toml b/packages/formats/allotrope/asm/pyproject.toml
+new file mode 100644
+index 0000000..9475ba7
+--- /dev/null
++++ b/packages/formats/allotrope/asm/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-allotrope-asm"
++version = "0.1.0"
++description = "Allotrope Simple Model (ASM) JSON writer for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++allotrope_asm = "spectra_io_allotrope_asm:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_allotrope_asm"]
+diff --git a/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/__init__.py b/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/__init__.py
+new file mode 100644
+index 0000000..2bc5c0d
+--- /dev/null
++++ b/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/__init__.py
+@@ -0,0 +1,25 @@
++"""Allotrope Simple Model (ASM) writer plugin for spectra-io.
++
++The plugin only writes: ASM is a JSON envelope for analytical results, so a
++file carries no signature that would be safe to claim on read. The primary
++extension is ``.asm.json``; ``write_dataset(..., format="allotrope-asm")`` also
++works for any other file name.
++"""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_EXTENSION_ONLY, FormatPlugin
++
++from .constants import EXTENSIONS
++from .writer import build_asm, write_asm
++
++plugin = FormatPlugin(
++    name="allotrope-asm",
++    vendor="Allotrope Foundation",
++    extensions=EXTENSIONS,
++    writer=write_asm,
++    description="Allotrope Simple Model JSON export (.asm.json)",
++    priority=PRIORITY_EXTENSION_ONLY,
++)
++
++__all__ = ["build_asm", "plugin", "write_asm"]
+diff --git a/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/constants.py b/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/constants.py
+new file mode 100644
+index 0000000..09dc142
+--- /dev/null
++++ b/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/constants.py
+@@ -0,0 +1,41 @@
++"""Constants for the Allotrope Simple Model (ASM) JSON writer."""
++
++from __future__ import annotations
++
++#: Extensions handled by the writer. ``.asm.json`` is the primary extension;
++#: ``.json`` is declared so a plain suffix still reaches this writer, and an
++#: explicit ``format="allotrope-asm"`` covers every other file name.
++EXTENSIONS = (".asm.json", ".json")
++
++#: Official manifest of the technique the writer emits (spectrophotometry).
++#: Only field names and this public URL are used; no schema text is copied.
++MANIFEST_URL = (
++    "https://purl.allotrope.org/manifests/spectrophotometry/REC/2024/09/spectrophotometry.manifest"
++)
++
++#: Technique field level, as required by the ASM envelope.
++TECHNIQUE = "spectrophotometry"
++
++#: ASM vocabulary keys used by the writer.
++KEY_MANIFEST = "$asm.manifest"
++KEY_TFL = "$asm.tfl"
++KEY_AGGREGATE_DOCUMENT = "spectrophotometry aggregate document"
++KEY_MEASUREMENT_AGGREGATE = "measurement aggregate document"
++KEY_MEASUREMENT = "measurement document"
++KEY_DATA_SYSTEM = "data system document"
++KEY_SAMPLE = "sample document"
++KEY_DEVICE = "device system document"
++KEY_DATA_CUBE = "spectrum data cube"
++
++#: The experiment type reported for a single spectrum.
++EXPERIMENT_TYPE = "Spectrum"
++
++#: Who converted the file.
++CONVERTER_NAME = "spectra-io"
++
++#: Fallback when the dataset carries no unit.
++DEFAULT_UNIT = "arbitrary unit"
++
++#: Fallback measure and dimension names.
++DEFAULT_MEASURE_NAME = "value"
++DEFAULT_DIMENSION_NAME = "x"
+diff --git a/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/writer.py b/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/writer.py
+new file mode 100644
+index 0000000..ceebe08
+--- /dev/null
++++ b/packages/formats/allotrope/asm/src/spectra_io_allotrope_asm/writer.py
+@@ -0,0 +1,175 @@
++"""Write a Dataset as an Allotrope Simple Model (ASM) JSON document.
++
++The Allotrope Simple Model is a JSON envelope for analytical results; the
++spectrophotometry technique defines the field names used here. The writer emits
++the envelope, one ``measurement document`` per series of the primary signal and
++the spectrum data cube with a measure and a dimension array. Only field names
++from the public vocabulary are used; the schema itself is never copied.
++"""
++
++from __future__ import annotations
++
++import json
++from importlib.metadata import PackageNotFoundError, version
++from pathlib import Path
++from typing import Any
++
++import numpy as np
++from spectra_io import Dataset, Signal
++
++from .constants import (
++    CONVERTER_NAME,
++    DEFAULT_DIMENSION_NAME,
++    DEFAULT_MEASURE_NAME,
++    DEFAULT_UNIT,
++    EXPERIMENT_TYPE,
++    KEY_AGGREGATE_DOCUMENT,
++    KEY_DATA_CUBE,
++    KEY_DATA_SYSTEM,
++    KEY_DEVICE,
++    KEY_MANIFEST,
++    KEY_MEASUREMENT,
++    KEY_MEASUREMENT_AGGREGATE,
++    KEY_SAMPLE,
++    KEY_TFL,
++    MANIFEST_URL,
++    TECHNIQUE,
++)
++
++
++def write_asm(path: Path | str, dataset: Dataset) -> None:
++    """Write a Dataset to ``path`` as an ASM JSON document."""
++    path = Path(path)
++    document = build_asm(dataset, source_name=path.name)
++    path.write_text(
++        json.dumps(document, indent=2, ensure_ascii=False) + "\n",
++        encoding="utf-8",
++        newline="\n",
++    )
++
++
++def build_asm(dataset: Dataset, *, source_name: str | None = None) -> dict[str, Any]:
++    """Build the ASM document for a Dataset."""
++    signal = dataset.primary
++    axis = signal.x
++    x_unit = axis.unit or DEFAULT_UNIT
++    dimension_name = axis.label or DEFAULT_DIMENSION_NAME
++    measure_name = str(dataset.metadata.get("y.label") or signal.name or DEFAULT_MEASURE_NAME)
++    measure_unit = str(dataset.metadata.get("y.unit") or DEFAULT_UNIT)
++
++    measurements = [
++        _measurement(
++            index=index,
++            signal=signal,
++            measure_name=measure_name,
++            measure_unit=measure_unit,
++            dimension_name=dimension_name,
++            x_unit=x_unit,
++            metadata=dataset.metadata,
++        )
++        for index in range(signal.to_2d().shape[1])
++    ]
++
++    aggregate: dict[str, Any] = {KEY_MEASUREMENT: measurements}
++    aggregate[KEY_DATA_SYSTEM] = _data_system(source_name)
++
++    return {
++        KEY_MANIFEST: MANIFEST_URL,
++        KEY_AGGREGATE_DOCUMENT: {
++            KEY_TFL: TECHNIQUE,
++            KEY_MEASUREMENT_AGGREGATE: aggregate,
++        },
++    }
++
++
++def _measurement(
++    *,
++    index: int,
++    signal: Signal,
++    measure_name: str,
++    measure_unit: str,
++    dimension_name: str,
++    x_unit: str,
++    metadata: Any,
++) -> dict[str, Any]:
++    """One measurement document for one series of the signal."""
++    x_values, y_values = signal.series(index)
++
++    document: dict[str, Any] = {
++        "measurement identifier": f"measurement-{index + 1}",
++        "experiment type": EXPERIMENT_TYPE,
++    }
++
++    sample = _sample(metadata, index)
++    if sample:
++        document[KEY_SAMPLE] = sample
++    device = _device(metadata)
++    if device:
++        document[KEY_DEVICE] = device
++
++    document[KEY_DATA_CUBE] = {
++        "measures": [
++            {
++                "name": measure_name,
++                "unit": measure_unit,
++                "values": [float(value) for value in np.asarray(y_values).ravel()],
++            }
++        ],
++        "dimensions": [
++            {
++                "name": dimension_name,
++                "unit": x_unit,
++                "values": [float(value) for value in np.asarray(x_values).ravel()],
++            }
++        ],
++    }
++    return document
++
++
++def _sample(metadata: Any, index: int) -> dict[str, Any]:
++    """Sample document, from the dataset metadata when it carries one."""
++    identifier = metadata.get("sample.id") or metadata.get("sample.name")
++    if not identifier:
++        return {}
++    sample: dict[str, Any] = {"sample identifier": str(identifier)}
++    name = metadata.get("sample.name")
++    if name:
++        sample["sample name"] = str(name)
++    return sample
++
++
++def _device(metadata: Any) -> dict[str, Any]:
++    """Device system document, from the dataset metadata when it carries one."""
++    device: dict[str, Any] = {}
++    fields = {
++        "acq.instrument.manufacturer": "product manufacturer",
++        "acq.instrument.model": "model number",
++        "acq.instrument.serial": "equipment serial number",
++    }
++    for key, asm_key in fields.items():
++        value = metadata.get(key)
++        if value:
++            device[asm_key] = str(value)
++    return device
++
++
++def _data_system(source_name: str | None) -> dict[str, Any]:
++    """Data system document describing the conversion."""
++    document: dict[str, Any] = {
++        "ASM converter name": CONVERTER_NAME,
++        "ASM converter version": _converter_version(),
++    }
++    if source_name:
++        document["file name"] = source_name
++    return document
++
++
++def _converter_version() -> str:
++    """Installed spectra-io version, or ``unknown`` outside an installed tree."""
++    try:
++        return version("spectra-io")
++    except PackageNotFoundError:  # pragma: no cover - source checkouts only
++        return "unknown"
++
++
++__all__ = ["build_asm", "write_asm"]
+diff --git a/packages/formats/allotrope/asm/tests/test_allotrope_asm.py b/packages/formats/allotrope/asm/tests/test_allotrope_asm.py
+new file mode 100644
+index 0000000..d78a357
+--- /dev/null
++++ b/packages/formats/allotrope/asm/tests/test_allotrope_asm.py
+@@ -0,0 +1,155 @@
++"""Tests for the Allotrope Simple Model writer."""
++
++from __future__ import annotations
++
++import json
++
++import numpy as np
++from fixtures_gen.allotrope_asm import ABSORBANCE, WAVELENGTHS, build_asm_document
++from spectra_io import Axis, Dataset, Signal, default_registry, write_dataset
++from spectra_io_allotrope_asm import plugin
++
++
++def _dataset(*, unit: str | None = "nm", multi: bool = False) -> Dataset:
++    x = Axis(WAVELENGTHS, unit=unit, label="wavelength")
++    if multi:
++        y = np.column_stack([ABSORBANCE, np.asarray(ABSORBANCE) * 2.0])
++        signal = Signal(
++            values=y,
++            dims=("x", "series"),
++            coords={"x": x, "series": Axis([0.0, 1.0])},
++        )
++        dataset = Dataset.from_signal(signal)
++    else:
++        dataset = Dataset(x=x, y=ABSORBANCE)
++    dataset.metadata["y.label"] = "absorbance"
++    dataset.metadata["y.unit"] = "mAU"
++    return dataset
++
++
++def _aggregate(document: dict) -> dict:
++    return document["spectrophotometry aggregate document"]["measurement aggregate document"]
++
++
++def _measurements(document: dict) -> list[dict]:
++    return _aggregate(document)["measurement document"]
++
++
++def test_the_envelope_follows_the_asm_vocabulary(tmp_path):
++    path = tmp_path / "sample.asm.json"
++    plugin.writer(path, _dataset())
++
++    document = json.loads(path.read_text(encoding="utf-8"))
++
++    assert document["$asm.manifest"].startswith("https://purl.allotrope.org/")
++    assert document["spectrophotometry aggregate document"]["$asm.tfl"] == "spectrophotometry"
++    assert len(_measurements(document)) == 1
++
++
++def test_the_data_cube_carries_the_spectrum(tmp_path):
++    path = tmp_path / "sample.asm.json"
++    plugin.writer(path, _dataset())
++
++    measurement = _measurements(json.loads(path.read_text(encoding="utf-8")))[0]
++    cube = measurement["spectrum data cube"]
++
++    assert cube["dimensions"][0]["name"] == "wavelength"
++    assert cube["dimensions"][0]["unit"] == "nm"
++    assert cube["measures"][0]["name"] == "absorbance"
++    assert cube["measures"][0]["unit"] == "mAU"
++    assert np.allclose(cube["measures"][0]["values"], ABSORBANCE)
++    assert np.allclose(cube["dimensions"][0]["values"], WAVELENGTHS)
++
++
++def test_every_series_becomes_a_measurement(tmp_path):
++    path = tmp_path / "series.asm.json"
++    plugin.writer(path, _dataset(multi=True))
++
++    measurements = _measurements(json.loads(path.read_text(encoding="utf-8")))
++    assert len(measurements) == 2
++    assert np.allclose(
++        measurements[1]["spectrum data cube"]["measures"][0]["values"],
++        np.asarray(ABSORBANCE) * 2.0,
++    )
++
++
++def test_the_written_document_matches_the_canonical_fixture(tmp_path):
++    path = tmp_path / "sample.asm.json"
++    plugin.writer(path, _dataset())
++
++    written = _measurements(json.loads(path.read_text(encoding="utf-8")))[0]
++    canonical = _measurements(build_asm_document())[0]
++
++    assert np.allclose(
++        written["spectrum data cube"]["measures"][0]["values"],
++        canonical["spectrum data cube"]["measures"][0]["values"],
++    )
++    assert np.allclose(
++        written["spectrum data cube"]["dimensions"][0]["values"],
++        canonical["spectrum data cube"]["dimensions"][0]["values"],
++    )
++
++
++def test_metadata_drives_the_sample_and_device_documents(tmp_path):
++    dataset = _dataset()
++    dataset.metadata["sample.id"] = "SAMPLE-1"
++    dataset.metadata["acq.instrument.manufacturer"] = "Agilent"
++    dataset.metadata["acq.instrument.model"] = "Cary 60"
++
++    path = tmp_path / "sample.asm.json"
++    plugin.writer(path, dataset)
++
++    measurement = _measurements(json.loads(path.read_text(encoding="utf-8")))[0]
++    assert measurement["sample document"]["sample identifier"] == "SAMPLE-1"
++    assert measurement["device system document"]["model number"] == "Cary 60"
++
++
++def test_missing_units_fall_back_to_a_generic_unit(tmp_path):
++    path = tmp_path / "sample.asm.json"
++    plugin.writer(path, _dataset(unit=None))
++
++    measurement = _measurements(json.loads(path.read_text(encoding="utf-8")))[0]
++    cube = measurement["spectrum data cube"]
++    assert cube["dimensions"][0]["unit"] == "arbitrary unit"
++
++
++def test_the_converter_is_recorded(tmp_path):
++    path = tmp_path / "sample.asm.json"
++    plugin.writer(path, _dataset())
++
++    aggregate = _aggregate(json.loads(path.read_text(encoding="utf-8")))
++    system = aggregate["data system document"]
++    assert system["ASM converter name"] == "spectra-io"
++    assert system["file name"] == "sample.asm.json"
++
++
++def test_the_asm_json_suffix_selects_the_writer(tmp_path):
++    path = tmp_path / "sample.asm.json"
++    write_dataset(path, _dataset(), registry=default_registry())
++
++    assert path.exists()
++    assert "spectrophotometry aggregate document" in path.read_text(encoding="utf-8")
++
++
++def test_a_plain_json_suffix_selects_the_writer(tmp_path):
++    path = tmp_path / "sample.json"
++    write_dataset(path, _dataset(), registry=default_registry())
++    json.loads(path.read_text(encoding="utf-8"))
++
++
++def test_an_explicit_format_writes_any_file_name(tmp_path):
++    path = tmp_path / "sample.data"
++    write_dataset(path, _dataset(), format="allotrope-asm", registry=default_registry())
++    json.loads(path.read_text(encoding="utf-8"))
++
++
++def test_the_file_ends_with_a_newline(tmp_path):
++    path = tmp_path / "sample.asm.json"
++    plugin.writer(path, _dataset())
++    assert path.read_text(encoding="utf-8").endswith("}\n")
++
++
++def test_the_writer_is_registered_as_write_only():
++    assert plugin.can_write
++    assert not plugin.can_read
++    assert plugin.extensions[0] == ".asm.json"
+diff --git a/packages/formats/hupo-psi/mzml/pyproject.toml b/packages/formats/hupo-psi/mzml/pyproject.toml
+new file mode 100644
+index 0000000..8d62a59
+--- /dev/null
++++ b/packages/formats/hupo-psi/mzml/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-mzml"
++version = "0.1.0"
++description = "mzML MS1 reader for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++mzml = "spectra_io_mzml:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_mzml"]
+diff --git a/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/__init__.py b/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/__init__.py
+new file mode 100644
+index 0000000..dd3b2a3
+--- /dev/null
++++ b/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/__init__.py
+@@ -0,0 +1,25 @@
++"""mzML plugin for spectra-io.
++
++The plugin reads the MS1 spectra of an mzML document. Binary arrays are decoded
++with the standard library only, so no optional dependency is pulled in. MS2 and
++higher levels are skipped on purpose.
++"""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, parse_mzml, read_mzml
++
++plugin = FormatPlugin(
++    name="mzml",
++    vendor="HUPO PSI",
++    extensions=EXTENSIONS,
++    reader=read_mzml,
++    detector=detect,
++    description="mzML mass spectra, MS1 level only",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["parse_mzml", "plugin", "read_mzml"]
+diff --git a/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/constants.py b/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/constants.py
+new file mode 100644
+index 0000000..abef998
+--- /dev/null
++++ b/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/constants.py
+@@ -0,0 +1,37 @@
++"""Constants for mzML documents (MS1 spectra only)."""
++
++from __future__ import annotations
++
++#: Extensions handled by the plugin. ``.mzMLb`` is an HDF5 container and is
++#: deliberately out of scope, so only the XML extension is declared.
++EXTENSIONS = (".mzml",)
++
++#: Root element tokens of a plain and of an indexed mzML document.
++ROOT_TOKENS = (b"<mzML", b"<indexedmzML")
++
++#: Controlled-vocabulary accessions used by the reader.
++CV_MS_LEVEL = "MS:1000511"
++CV_MZ_ARRAY = "MS:1000514"
++CV_INTENSITY_ARRAY = "MS:1000515"
++CV_FLOAT32 = "MS:1000521"
++CV_FLOAT64 = "MS:1000523"
++CV_ZLIB = "MS:1000574"
++CV_NO_COMPRESSION = "MS:1000576"
++CV_CENTROID = "MS:1000127"
++CV_PROFILE = "MS:1000128"
++CV_SCAN_START_TIME = "MS:1000016"
++
++#: Units of the scan start time, as written in ``unitName`` or ``unitAccession``.
++SCAN_TIME_MINUTE_UNITS = ("minute", "minutes", "UO:0000031")
++SCAN_TIME_SECOND_UNITS = ("second", "seconds", "UO:0000010")
++
++#: Only the first MS level is converted into a spectrum.
++SUPPORTED_MS_LEVEL = 1
++
++#: Axis unit and label of an m/z axis, and the intensity column label.
++X_UNIT = "m/z"
++X_LABEL = "m/z"
++Y_LABEL = "intensity"
++
++#: Array sizes in bytes, used to pick a dtype when no cvParam declares it.
++PRECISION_BYTES = {32: 4, 64: 8}
+diff --git a/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/reader.py b/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/reader.py
+new file mode 100644
+index 0000000..6f980a9
+--- /dev/null
++++ b/packages/formats/hupo-psi/mzml/src/spectra_io_mzml/reader.py
+@@ -0,0 +1,347 @@
++"""Read MS1 spectra from an mzML document.
++
++mzML is the HUPO PSI XML format for mass spectra. Only the first MS level is
++read: every ``spectrum`` whose MS level is 1 becomes a spectrum in the Dataset,
++MS2 and higher levels are skipped. Binary arrays are decoded with the standard
++library (``base64``, ``zlib``) plus numpy; no optional dependency is required.
++"""
++
++from __future__ import annotations
++
++import base64
++import xml.etree.ElementTree as ET
++import zlib
++from pathlib import Path
++from typing import Any
++
++import numpy as np
++from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance, Signal
++
++from .constants import (
++    CV_CENTROID,
++    CV_FLOAT64,
++    CV_INTENSITY_ARRAY,
++    CV_MS_LEVEL,
++    CV_MZ_ARRAY,
++    CV_NO_COMPRESSION,
++    CV_PROFILE,
++    CV_SCAN_START_TIME,
++    CV_ZLIB,
++    EXTENSIONS,
++    PRECISION_BYTES,
++    ROOT_TOKENS,
++    SCAN_TIME_MINUTE_UNITS,
++    SCAN_TIME_SECOND_UNITS,
++    SUPPORTED_MS_LEVEL,
++    X_LABEL,
++    X_UNIT,
++    Y_LABEL,
++)
++
++#: The plugin name, also used in provenance and error messages.
++FORMAT_NAME = "mzml"
++
++#: Who defines the format.
++PRODUCER = "HUPO PSI mzML"
++
++#: Label written when no accuracy cvParam is present.
++DEFAULT_COMPRESSION = "none"
++
++
++def read_mzml(path: Path | str) -> Dataset:
++    """Read an ``.mzml`` file into a Dataset."""
++    path = Path(path)
++    try:
++        root = ET.parse(path).getroot()
++    except ET.ParseError as exc:
++        raise FormatError(
++            f"the mzML file is not well-formed XML: {exc}",
++            format_name=FORMAT_NAME,
++        ) from exc
++    return parse_mzml(root, source_path=str(path))
++
++
++def parse_mzml(root: ET.Element, *, source_path: str | None = None) -> Dataset:
++    """Parse a parsed XML tree of an mzML document."""
++    groups = _param_groups(root)
++    records: list[dict[str, Any]] = []
++    for element in root.iter():
++        if _local(element.tag) != "spectrum":
++            continue
++        record = _spectrum(element, groups)
++        if record is not None:
++            records.append(record)
++
++    if not records:
++        raise FormatError(
++            "the mzML file holds no MS1 spectrum",
++            format_name=FORMAT_NAME,
++        )
++
++    reordered = False
++    for record in records:
++        reordered = _ascending(record) or reordered
++
++    metadata = _metadata(records)
++    if reordered:
++        metadata["x.reordered"] = True
++
++    provenance = Provenance(
++        format_name=FORMAT_NAME,
++        producer=PRODUCER,
++        source_path=source_path,
++        notes=("mzML XML document", "MS1 spectra only"),
++    )
++
++    if len(records) == 1:
++        record = records[0]
++        return Dataset(
++            x=Axis(record["mz"], unit=X_UNIT, label=X_LABEL),
++            y=record["intensity"],
++            metadata=metadata,
++            provenance=provenance,
++        )
++
++    if _shared_axis(records):
++        matrix = np.column_stack([record["intensity"] for record in records])
++        first = records[0]
++        return Dataset(
++            x=Axis(first["mz"], unit=X_UNIT, label=X_LABEL),
++            y=matrix,
++            z=Axis(np.arange(matrix.shape[1], dtype=np.float64), label="scan"),
++            metadata=metadata,
++            provenance=provenance,
++        )
++
++    signals = tuple(
++        Signal(
++            values=record["intensity"],
++            dims=("x",),
++            coords={"x": Axis(record["mz"], unit=X_UNIT, label=X_LABEL)},
++            name=f"scan {index + 1}",
++        )
++        for index, record in enumerate(records)
++    )
++    return Dataset.from_signals(signals, metadata=metadata, provenance=provenance)
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head looks like an mzML XML document."""
++    if suffix and suffix.lower() not in EXTENSIONS:
++        return False
++    return any(token in head for token in ROOT_TOKENS)
++
++
++def _spectrum(element: ET.Element, groups: dict[str, dict[str, str]]) -> dict[str, Any] | None:
++    """One MS1 spectrum, or None when the element is not an MS1 spectrum."""
++    params = _merged_params(element, groups)
++    level = params.get(CV_MS_LEVEL)
++    if level is None or int(_as_float(level)) != SUPPORTED_MS_LEVEL:
++        return None
++
++    expected = int(element.attrib.get("defaultArrayLength", 0) or 0)
++    arrays = _binary_arrays(element, groups)
++    if "mz" not in arrays or "intensity" not in arrays:
++        return None
++
++    mz, compression = _decode_array(arrays["mz"], expected)
++    intensity, _ = _decode_array(arrays["intensity"], expected)
++    if mz.size != intensity.size:
++        raise FormatError(
++            f"spectrum {element.attrib.get('id', '?')!r} has {mz.size} m/z values "
++            f"but {intensity.size} intensities",
++            format_name=FORMAT_NAME,
++        )
++
++    return {
++        "id": element.attrib.get("id"),
++        "mz": mz,
++        "intensity": intensity,
++        "compression": compression,
++        "spectrum_type": (
++            "centroid" if CV_CENTROID in params else "profile" if CV_PROFILE in params else None
++        ),
++        "retention_time_s": _retention_time(element),
++    }
++
++
++def _binary_arrays(
++    element: ET.Element, groups: dict[str, dict[str, str]]
++) -> dict[str, tuple[str, bool, int]]:
++    """Binary payloads by role: (text, zlib compressed, bit precision)."""
++    arrays: dict[str, tuple[str, bool, int]] = {}
++    for container in element:
++        if _local(container.tag) != "binaryDataArrayList":
++            continue
++        for binary in container:
++            if _local(binary.tag) != "binaryDataArray":
++                continue
++            params = _merged_params(binary, groups)
++            if CV_MZ_ARRAY in params:
++                role = "mz"
++            elif CV_INTENSITY_ARRAY in params:
++                role = "intensity"
++            else:
++                continue
++            payload = _first(binary, "binary")
++            if payload is None or not (payload.text or "").strip():
++                continue
++            compressed = CV_ZLIB in params and CV_NO_COMPRESSION not in params
++            precision = 64 if CV_FLOAT64 in params else 32
++            arrays[role] = (payload.text.strip(), compressed, precision)
++    return arrays
++
++
++def _decode_array(payload: tuple[str, bool, int], expected: int) -> tuple[np.ndarray, str]:
++    """Decode one base64 payload, optionally zlib compressed, into float64."""
++    text, compressed, precision = payload
++    try:
++        raw = base64.b64decode(text)
++        if compressed:
++            raw = zlib.decompress(raw)
++    except (ValueError, zlib.error) as exc:
++        raise FormatError(
++            f"an mzML binary array cannot be decoded: {exc}",
++            format_name=FORMAT_NAME,
++        ) from exc
++
++    if expected and len(raw) != expected * PRECISION_BYTES[precision]:
++        other = 64 if precision == 32 else 32
++        if len(raw) == expected * PRECISION_BYTES[other]:
++            precision = other
++    if len(raw) % PRECISION_BYTES[precision]:
++        raise FormatError(
++            "an mzML binary array does not hold a whole number of values",
++            format_name=FORMAT_NAME,
++        )
++
++    dtype = "<f8" if precision == 64 else "<f4"
++    values = np.frombuffer(raw, dtype=dtype).astype(np.float64)
++    if expected and values.size != expected:
++        raise FormatError(
++            f"an mzML binary array holds {values.size} values, expected {expected}",
++            format_name=FORMAT_NAME,
++        )
++    return values, "zlib" if compressed else DEFAULT_COMPRESSION
++
++
++def _retention_time(element: ET.Element) -> float | None:
++    """Scan start time in seconds, when the spectrum declares one."""
++    for candidate in element.iter():
++        if _local(candidate.tag) != "cvParam":
++            continue
++        if candidate.attrib.get("accession") != CV_SCAN_START_TIME:
++            continue
++        try:
++            value = float(candidate.attrib.get("value", ""))
++        except ValueError:
++            continue
++        unit = candidate.attrib.get("unitName") or candidate.attrib.get("unitAccession") or ""
++        if unit in SCAN_TIME_MINUTE_UNITS:
++            value *= 60.0
++        elif unit in SCAN_TIME_SECOND_UNITS or not unit:
++            pass
++        return value
++    return None
++
++
++def _param_groups(root: ET.Element) -> dict[str, dict[str, str]]:
++    """Every ``referenceableParamGroup`` by id, so shared cvParams resolve."""
++    groups: dict[str, dict[str, str]] = {}
++    for element in root.iter():
++        if _local(element.tag) != "referenceableParamGroup":
++            continue
++        identifier = element.attrib.get("id")
++        if identifier:
++            groups[identifier] = _direct_cv_params(element)
++    return groups
++
++
++def _merged_params(element: ET.Element, groups: dict[str, dict[str, str]]) -> dict[str, str]:
++    """cvParams of one element, including the groups it references."""
++    params: dict[str, str] = {}
++    for child in element:
++        if _local(child.tag) != "referenceableParamGroupRef":
++            continue
++        referenced = groups.get(child.attrib.get("ref", ""))
++        if referenced:
++            params.update(referenced)
++    params.update(_direct_cv_params(element))
++    return params
++
++
++def _direct_cv_params(element: ET.Element) -> dict[str, str]:
++    """cvParam accession -> value for the direct children of one element."""
++    params: dict[str, str] = {}
++    for child in element:
++        if _local(child.tag) != "cvParam":
++            continue
++        accession = child.attrib.get("accession")
++        if accession:
++            params[accession] = child.attrib.get("value", "")
++    return params
++
++
++def _metadata(records: list[dict[str, Any]]) -> Metadata:
++    metadata = Metadata()
++    metadata["x.unit"] = X_UNIT
++    metadata["y.label"] = Y_LABEL
++    metadata["mzml.n_spectra"] = len(records)
++    metadata["mzml.ms_level"] = SUPPORTED_MS_LEVEL
++    compressed = any(record["compression"] == "zlib" for record in records)
++    metadata["mzml.compression"] = "zlib" if compressed else DEFAULT_COMPRESSION
++    if records[0]["id"]:
++        metadata["mzml.id"] = records[0]["id"]
++    if records[0]["spectrum_type"]:
++        metadata["mzml.spectrum_type"] = records[0]["spectrum_type"]
++
++    times = [record["retention_time_s"] for record in records]
++    if all(value is not None for value in times):
++        metadata["mzml.retention_times_s"] = [float(value) for value in times]
++        metadata["mzml.retention_time_s"] = float(times[0])
++    return metadata
++
++
++def _ascending(record: dict[str, Any]) -> bool:
++    """Order one spectrum by ascending m/z; True when it was reordered."""
++    mz = record["mz"]
++    if mz.size < 2 or np.all(np.diff(mz) > 0):
++        return False
++    order = np.argsort(mz, kind="stable")
++    record["mz"] = mz[order]
++    record["intensity"] = record["intensity"][order]
++    return True
++
++
++def _shared_axis(records: list[dict[str, Any]]) -> bool:
++    """True when every spectrum shares the same m/z axis."""
++    first = records[0]["mz"]
++    return all(
++        record["mz"].size == first.size and np.array_equal(record["mz"], first)
++        for record in records
++    )
++
++
++def _as_float(text: str) -> float:
++    try:
++        return float(text)
++    except ValueError as exc:
++        raise FormatError(
++            f"an mzML MS level is not numeric: {text!r}",
++            format_name=FORMAT_NAME,
++        ) from exc
++
++
++def _first(root: ET.Element, tag: str) -> ET.Element | None:
++    for element in root.iter():
++        if _local(element.tag) == tag:
++            return element
++    return None
++
++
++def _local(tag: Any) -> str:
++    """Local name of an ElementTree tag, without its namespace."""
++    return str(tag).rsplit("}", 1)[-1]
++
++
++__all__ = ["detect", "parse_mzml", "read_mzml"]
+diff --git a/packages/formats/hupo-psi/mzml/tests/test_mzml.py b/packages/formats/hupo-psi/mzml/tests/test_mzml.py
+new file mode 100644
+index 0000000..e0f7c53
+--- /dev/null
++++ b/packages/formats/hupo-psi/mzml/tests/test_mzml.py
+@@ -0,0 +1,98 @@
++"""Tests for the mzML MS1 plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.mzml import build_mzml, build_mzml_uneven, intensities, mz_values
++from spectra_io import FormatError
++from spectra_io_mzml import plugin
++
++
++def _write(tmp_path, text):
++    path = tmp_path / "synthetic.mzml"
++    path.write_text(text, encoding="utf-8")
++    return path
++
++
++def test_reads_every_ms1_spectrum(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_mzml(n_spectra=3)))
++
++    assert dataset.n_points == 24
++    assert dataset.n_series == 3
++    assert dataset.x.unit == "m/z"
++    assert dataset.x.is_increasing()
++
++
++def test_the_ms2_spectrum_is_skipped(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_mzml(n_spectra=3, include_ms2=True)))
++
++    assert dataset.metadata["mzml.n_spectra"] == 3
++    assert dataset.n_series == 3
++
++
++def test_intensities_match_the_encoded_arrays(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_mzml(n_spectra=3)))
++
++    expected = intensities(mz_values(n_points=24), scale=1.0)
++    assert np.allclose(dataset.y[:, 0], expected)
++
++
++def test_a_zlib_and_float32_array_is_decoded(tmp_path):
++    text = build_mzml(n_spectra=3)
++    assert "referenceableParamGroupRef" in text
++
++    dataset = plugin.reader(_write(tmp_path, text))
++
++    assert dataset.metadata["mzml.compression"] == "zlib"
++    expected = intensities(mz_values(n_points=24), scale=1.2)
++    assert np.allclose(dataset.y[:, 1], expected, rtol=1e-5)
++
++
++def test_the_scan_time_is_converted_to_seconds(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_mzml(n_spectra=3)))
++
++    assert np.allclose(dataset.metadata["mzml.retention_times_s"], [30.0, 45.0, 60.0])
++
++
++def test_the_spectrum_metadata_is_reported(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_mzml(n_spectra=2)))
++
++    assert dataset.metadata["mzml.ms_level"] == 1
++    assert dataset.metadata["mzml.spectrum_type"] == "centroid"
++    assert dataset.metadata["mzml.id"] == "scan=1"
++
++
++def test_uneven_axes_become_separate_signals(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_mzml_uneven()))
++
++    assert len(dataset.signals) == 2
++    assert dataset.n_points == 12
++    assert dataset.signals[1].name == "scan 2"
++
++
++def test_a_document_without_ms1_is_rejected(tmp_path):
++    path = _write(tmp_path, build_mzml(n_spectra=0, include_ms2=True))
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_a_broken_binary_array_is_rejected(tmp_path):
++    text = build_mzml(n_spectra=1).replace("<binary>", "<binary>not base64! ")
++    path = _write(tmp_path, text)
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_malformed_xml_is_rejected(tmp_path):
++    with pytest.raises(FormatError):
++        plugin.reader(_write(tmp_path, "<mzML><run>"))
++
++
++def test_the_document_is_recognised_by_content(tmp_path):
++    head = _write(tmp_path, build_mzml()).read_bytes()[:4096]
++
++    assert plugin.detector(head, ".mzml")
++    assert not plugin.detector(head, ".animl")
+diff --git a/packages/formats/princeton-instruments/trivista-tvf/pyproject.toml b/packages/formats/princeton-instruments/trivista-tvf/pyproject.toml
+new file mode 100644
+index 0000000..4e4e4d7
+--- /dev/null
++++ b/packages/formats/princeton-instruments/trivista-tvf/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-trivista-tvf"
++version = "0.1.0"
++description = "TriVista .tvf reader for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++trivista_tvf = "spectra_io_trivista_tvf:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_trivista_tvf"]
+diff --git a/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/__init__.py b/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/__init__.py
+new file mode 100644
+index 0000000..5eeecc9
+--- /dev/null
++++ b/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/__init__.py
+@@ -0,0 +1,24 @@
++"""TriVista ``.tvf`` plugin for spectra-io.
++
++The plugin reads the XML measurement files written by VistaControl for
++TriVista spectrometers. The binary ``.tvb`` variant is out of scope.
++"""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, parse_trivista_tvf, read_trivista_tvf
++
++plugin = FormatPlugin(
++    name="trivista-tvf",
++    vendor="Teledyne Princeton Instruments",
++    extensions=EXTENSIONS,
++    reader=read_trivista_tvf,
++    detector=detect,
++    description="TriVista VistaControl XML spectra (.tvf)",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["parse_trivista_tvf", "plugin", "read_trivista_tvf"]
+diff --git a/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/constants.py b/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/constants.py
+new file mode 100644
+index 0000000..e8ec1f1
+--- /dev/null
++++ b/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/constants.py
+@@ -0,0 +1,60 @@
++"""Constants for the TriVista .tvf XML format."""
++
++from __future__ import annotations
++
++#: Extensions handled by the plugin.
++EXTENSIONS = (".tvf",)
++
++#: Tokens that identify a VistaControl .tvf document in its head.
++ROOT_TOKEN = b"<XmlMain"
++AXIS_TOKEN = b"<xDim"
++
++#: Separator used inside a ``ValueArray`` attribute and inside a frame body.
++VALUE_ARRAY_SEPARATOR = "|"
++FRAME_SEPARATOR = ";"
++
++#: Axis units as spelled by VistaControl, mapped to the spectra-io unit code.
++AXIS_UNITS = {
++    "Nanometer": "nm",
++    "nanometer": "nm",
++    "nm": "nm",
++    "Wavenumber": "cm-1",
++    "wavenumber": "cm-1",
++    "Wavenumber (cm-1)": "cm-1",
++    "RamanShift": "cm-1",
++    "Raman Shift": "cm-1",
++    "cm-1": "cm-1",
++    "ElectronVolt": "eV",
++    "eV": "eV",
++    "Second": "s",
++    "s": "s",
++}
++
++#: Axis labels as spelled by the file, mapped to a readable label.
++AXIS_LABELS = {
++    "Nanometer": "wavelength",
++    "Wavenumber": "wavenumber",
++    "RamanShift": "raman shift",
++    "Raman Shift": "raman shift",
++    "ElectronVolt": "energy",
++}
++
++#: InfoSerialized groups that are flattened into typed metadata.
++INFO_DETECTOR_GROUP = "Detector"
++INFO_CALIBRATION_GROUP = "Calibration"
++INFO_EXPERIMENT_GROUP = "Experiment"
++
++#: Detector fields promoted to top-level metadata.
++DETECTOR_FIELDS = {
++    "No_of_Frames": "frames",
++    "No_of_Accumulations": "accumulations",
++    "Detector_Temperature": "temperature_c",
++    "Exposure_Time_(ms)": "exposure_ms",
++    "Calc_Average": "average",
++}
++
++#: Calibration fields promoted to top-level metadata.
++CALIBRATION_FIELDS = {
++    "Laser_Wavelength": "laser_wavelength_nm",
++    "Central_Wavelength": "central_wavelength_nm",
++}
+diff --git a/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/reader.py b/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/reader.py
+new file mode 100644
+index 0000000..a0db38b
+--- /dev/null
++++ b/packages/formats/princeton-instruments/trivista-tvf/src/spectra_io_trivista_tvf/reader.py
+@@ -0,0 +1,341 @@
++"""Read the XML based TriVista ``.tvf`` measurement file.
++
++VistaControl stores one ``Document`` per measured spectrum. The document holds
++an ASCII axis block (``xDim``), one or more ASCII frames (``Data``) and an XML
++fragment (``InfoSerialized``) with the acquisition metadata. This reader keeps
++to that documented layout and never guesses beyond it.
++"""
++
++from __future__ import annotations
++
++import xml.etree.ElementTree as ET
++from pathlib import Path
++from typing import Any
++
++import numpy as np
++from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance
++
++from .constants import (
++    AXIS_LABELS,
++    AXIS_TOKEN,
++    AXIS_UNITS,
++    CALIBRATION_FIELDS,
++    DETECTOR_FIELDS,
++    EXTENSIONS,
++    FRAME_SEPARATOR,
++    INFO_CALIBRATION_GROUP,
++    INFO_DETECTOR_GROUP,
++    INFO_EXPERIMENT_GROUP,
++    ROOT_TOKEN,
++    VALUE_ARRAY_SEPARATOR,
++)
++
++#: The plugin name, also used in provenance and error messages.
++FORMAT_NAME = "trivista-tvf"
++
++#: Vendor software that writes the format.
++PRODUCER = "Teledyne Princeton Instruments VistaControl"
++
++#: Signal name for the measured spectrum.
++SIGNAL_NAME = "intensity"
++
++
++def read_trivista_tvf(path: Path | str) -> Dataset:
++    """Read a ``.tvf`` file into a Dataset."""
++    path = Path(path)
++    try:
++        root = ET.parse(path).getroot()
++    except ET.ParseError as exc:
++        raise FormatError(
++            f"the .tvf file is not well-formed XML: {exc}",
++            format_name=FORMAT_NAME,
++        ) from exc
++    return parse_trivista_tvf(root, source_path=str(path), title=path.stem)
++
++
++def parse_trivista_tvf(
++    root: ET.Element,
++    *,
++    source_path: str | None = None,
++    title: str | None = None,
++) -> Dataset:
++    """Parse a parsed XML tree of a ``.tvf`` document."""
++    document = _first(root, "Document")
++    if document is None:
++        raise FormatError(
++            "the .tvf file has no <Document> element",
++            format_name=FORMAT_NAME,
++        )
++
++    axis_element = _first(document, "xDim")
++    if axis_element is None:
++        raise FormatError(
++            "the .tvf file has no <xDim> axis block",
++            format_name=FORMAT_NAME,
++        )
++    axis_values, axis_unit, axis_label = _read_axis(axis_element)
++
++    data_element = _first(document, "Data")
++    if data_element is None:
++        raise FormatError(
++            "the .tvf file has no <Data> frame block",
++            format_name=FORMAT_NAME,
++        )
++    frames, timestamps = _read_frames(data_element)
++
++    matrix = np.asarray(frames, dtype=np.float64)
++    if matrix.shape[1] != axis_values.size:
++        raise FormatError(
++            f"frames hold {matrix.shape[1]} values but the axis holds {axis_values.size} points",
++            format_name=FORMAT_NAME,
++        )
++
++    values, axis_values, order = _ascending(matrix, axis_values)
++
++    info = _read_info(document)
++    metadata = _metadata(
++        document=document,
++        info=info,
++        title=title,
++        axis_unit=axis_unit,
++        n_frames=values.shape[1],
++        n_points=values.shape[0],
++        timestamps=timestamps,
++        order=order,
++    )
++
++    y = values[:, 0] if values.shape[1] == 1 else values
++    z = None
++    if values.shape[1] > 1:
++        z = Axis(np.arange(values.shape[1], dtype=np.float64), label="frame")
++    provenance = Provenance(
++        format_name=FORMAT_NAME,
++        producer=PRODUCER,
++        source_path=source_path,
++        notes=("VistaControl XML .tvf export",),
++    )
++    return Dataset(
++        x=Axis(axis_values, unit=axis_unit, label=axis_label),
++        y=y,
++        z=z,
++        metadata=metadata,
++        provenance=provenance,
++    )
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head looks like a VistaControl ``.tvf`` document."""
++    if suffix and suffix.lower() not in EXTENSIONS:
++        return False
++    return ROOT_TOKEN in head and AXIS_TOKEN in head
++
++
++def _read_axis(axis_element: ET.Element) -> tuple[np.ndarray, str | None, str | None]:
++    """Read the sampled axis from the first ``ValueArray`` attribute."""
++    carrier = None
++    for element in axis_element.iter():
++        if "ValueArray" in element.attrib:
++            carrier = element
++            break
++    if carrier is None:
++        raise FormatError(
++            "the .tvf <xDim> block has no ValueArray attribute",
++            format_name=FORMAT_NAME,
++        )
++
++    raw_unit = carrier.attrib.get("Unit")
++    parts = carrier.attrib["ValueArray"].split(VALUE_ARRAY_SEPARATOR)
++    try:
++        declared = int(parts[0])
++        values = np.asarray([float(part) for part in parts[1:]], dtype=np.float64)
++    except ValueError as exc:
++        raise FormatError(
++            "the .tvf ValueArray attribute is not numeric",
++            format_name=FORMAT_NAME,
++        ) from exc
++
++    if declared != values.size:
++        raise FormatError(
++            f"the .tvf ValueArray declares {declared} points but holds {values.size}",
++            format_name=FORMAT_NAME,
++        )
++    unit = AXIS_UNITS.get(raw_unit or "", raw_unit)
++    label = AXIS_LABELS.get(raw_unit or "", "x")
++    return values, unit, label
++
++
++def _read_frames(data_element: ET.Element) -> tuple[list[list[float]], list[str]]:
++    """Read every frame body, split on the semicolon separator."""
++    frames: list[list[float]] = []
++    timestamps: list[str] = []
++    for frame in list(data_element):
++        text = (frame.text or "").strip()
++        if not text:
++            continue
++        try:
++            frames.append([float(value) for value in text.split(FRAME_SEPARATOR)])
++        except ValueError as exc:
++            raise FormatError(
++                "a .tvf frame holds a non-numeric value",
++                format_name=FORMAT_NAME,
++            ) from exc
++        timestamps.append(frame.attrib.get("TimeStamp", ""))
++
++    if not frames:
++        raise FormatError(
++            "the .tvf <Data> block holds no frame",
++            format_name=FORMAT_NAME,
++        )
++    widths = {len(frame) for frame in frames}
++    if len(widths) != 1:
++        raise FormatError(
++            "the .tvf frames do not all have the same number of points",
++            format_name=FORMAT_NAME,
++        )
++    return frames, timestamps
++
++
++def _ascending(
++    matrix: np.ndarray, axis_values: np.ndarray
++) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
++    """Transpose frames to (points, series) and order the axis ascending."""
++    values = np.ascontiguousarray(matrix.T)
++    order = None
++    if values.shape[0] > 1 and not np.all(np.diff(axis_values) > 0):
++        order = np.argsort(axis_values, kind="stable")
++        axis_values = axis_values[order]
++        values = values[order, :]
++    return values, axis_values, order
++
++
++def _read_info(document: ET.Element) -> dict[str, dict[str, str]]:
++    """Parse the escaped ``InfoSerialized`` XML fragment into plain groups."""
++    element = _first(document, "InfoSerialized")
++    if element is None or not (element.text or "").strip():
++        return {}
++    try:
++        info_root = ET.fromstring(element.text.strip())
++    except ET.ParseError:
++        return {}
++
++    groups: dict[str, dict[str, str]] = {}
++    for group in info_root.iter():
++        if _local(group.tag) != "Group":
++            continue
++        name = group.attrib.get("Name")
++        if not name:
++            continue
++        items = _group_items(group)
++        if items:
++            groups = _store_group(groups, name, items)
++    return groups
++
++
++def _group_items(group: ET.Element) -> dict[str, str]:
++    """Flatten the ``Items`` children of one group; nested groups are skipped."""
++    items: dict[str, str] = {}
++    for container in group:
++        if _local(container.tag) != "Items":
++            continue
++        for item in container:
++            if _local(item.tag) != "Item":
++                continue
++            name = item.attrib.get("Name")
++            if name:
++                items[name] = item.attrib.get("Value", "")
++    return items
++
++
++def _store_group(
++    groups: dict[str, dict[str, str]], name: str, items: dict[str, str]
++) -> dict[str, dict[str, str]]:
++    """Keep repeated group names distinct instead of overwriting them."""
++    if name not in groups:
++        groups[name] = items
++        return groups
++    index = 2
++    while f"{name}{index}" in groups:
++        index += 1
++    groups[f"{name}{index}"] = items
++    return groups
++
++
++def _metadata(
++    *,
++    document: ET.Element,
++    info: dict[str, dict[str, str]],
++    title: str | None,
++    axis_unit: str | None,
++    n_frames: int,
++    n_points: int,
++    timestamps: list[str],
++    order: np.ndarray | None,
++) -> Metadata:
++    """Build the metadata tree from the document attributes and info groups."""
++    metadata = Metadata()
++    metadata["x.unit"] = axis_unit
++    metadata["y.label"] = SIGNAL_NAME
++    metadata["tvf.n_points"] = n_points
++    metadata["tvf.n_frames"] = n_frames
++    if title:
++        metadata["tvf.title"] = title
++
++    for attribute in ("Label", "DataLabel", "RecordTime"):
++        value = document.attrib.get(attribute)
++        if value:
++            metadata[f"tvf.{_snake(attribute)}"] = value
++
++    detector = info.get(INFO_DETECTOR_GROUP, {})
++    for source, target in DETECTOR_FIELDS.items():
++        if source in detector:
++            metadata[f"tvf.{target}"] = _number(detector[source])
++
++    calibration = info.get(INFO_CALIBRATION_GROUP, {})
++    for source, target in CALIBRATION_FIELDS.items():
++        if source in calibration:
++            metadata[f"tvf.{target}"] = _number(calibration[source])
++
++    experiment = info.get(INFO_EXPERIMENT_GROUP, {})
++    if "Overlap (%)" in experiment:
++        metadata["tvf.glued"] = True
++        metadata["tvf.overlap_percent"] = _number(experiment["Overlap (%)"])
++
++    if info:
++        metadata["tvf.info"] = info
++    if order is not None:
++        metadata["x.reordered"] = True
++    if n_frames > 1 and all(timestamps):
++        metadata["tvf.frame_timestamps"] = list(timestamps)
++    return metadata
++
++
++def _number(value: str) -> float | int | str:
++    """Numbers as numbers, everything else untouched."""
++    try:
++        number = float(value)
++    except (TypeError, ValueError):
++        return value
++    return int(number) if number.is_integer() and "." not in value else number
++
++
++def _first(root: ET.Element, tag: str) -> ET.Element | None:
++    """First descendant with the given local name, document order."""
++    for element in root.iter():
++        if _local(element.tag) == tag:
++            return element
++    return None
++
++
++def _local(tag: Any) -> str:
++    """Local name of an ElementTree tag, without its namespace."""
++    return str(tag).rsplit("}", 1)[-1]
++
++
++def _snake(name: str) -> str:
++    """CamelCase attribute names to snake_case metadata keys."""
++    out: list[str] = []
++    for index, char in enumerate(name):
++        if char.isupper() and index:
++            out.append("_")
++        out.append(char.lower())
++    return "".join(out)
+diff --git a/packages/formats/princeton-instruments/trivista-tvf/tests/test_trivista_tvf.py b/packages/formats/princeton-instruments/trivista-tvf/tests/test_trivista_tvf.py
+new file mode 100644
+index 0000000..226377b
+--- /dev/null
++++ b/packages/formats/princeton-instruments/trivista-tvf/tests/test_trivista_tvf.py
+@@ -0,0 +1,105 @@
++"""Tests for the TriVista .tvf plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.trivista_tvf import build_trivista_tvf
++from spectra_io import FormatError
++from spectra_io_trivista_tvf import plugin
++
++
++def _write(tmp_path, **kwargs):
++    path = tmp_path / "synthetic.tvf"
++    path.write_text(build_trivista_tvf(**kwargs), encoding="utf-8")
++    return path
++
++
++def test_reads_a_single_spectrum(tmp_path):
++    dataset = plugin.reader(_write(tmp_path))
++
++    assert dataset.n_points == 64
++    assert dataset.n_series == 1
++    assert dataset.x.unit == "nm"
++    assert dataset.x.is_increasing()
++    assert dataset.y.ndim == 1
++
++
++def test_the_band_is_where_it_should_be(tmp_path):
++    dataset = plugin.reader(_write(tmp_path))
++    peak = int(np.argmax(dataset.y))
++    assert abs(dataset.x.values[peak] - 532.0) < 3.0
++
++
++def test_frames_become_a_series_axis(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, n_frames=4))
++
++    assert dataset.n_series == 4
++    assert dataset.y.shape == (64, 4)
++    assert dataset.z is not None
++    assert dataset.z.size == 4
++
++
++def test_each_frame_keeps_its_own_scale(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, n_frames=3))
++    means = dataset.y.mean(axis=0)
++    assert means[0] < means[1] < means[2]
++
++
++def test_a_descending_axis_is_reordered(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, reverse=True))
++
++    assert dataset.x.is_increasing()
++    assert dataset.metadata["x.reordered"] is True
++    peak = int(np.argmax(dataset.y))
++    assert abs(dataset.x.values[peak] - 532.0) < 3.0
++
++
++def test_acquisition_metadata_is_promoted(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, n_frames=2))
++
++    assert dataset.metadata["tvf.laser_wavelength_nm"] == 532.0
++    assert dataset.metadata["tvf.frames"] == 2
++    assert dataset.metadata["tvf.accumulations"] == 10
++    assert dataset.metadata["tvf.exposure_ms"] == 250.0
++    assert dataset.metadata["tvf.record_time"] == "18/12/2026 10:15:30.5"
++    assert dataset.metadata["tvf.glued"] is True
++    assert dataset.metadata["tvf.info"]["Detector"]["Name"] == "Spec-10:100BR"
++
++
++def test_frame_timestamps_are_reported(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, n_frames=3))
++    assert len(dataset.metadata["tvf.frame_timestamps"]) == 3
++
++
++def test_the_export_is_recognised_by_content(tmp_path):
++    path = _write(tmp_path)
++    head = path.read_bytes()[:4096]
++
++    assert plugin.detector(head, ".tvf")
++    assert not plugin.detector(head, ".txt")
++
++
++def test_a_document_without_data_is_rejected(tmp_path):
++    path = tmp_path / "broken.tvf"
++    path.write_text('<?xml version="1.0"?><XmlMain><Documents/></XmlMain>', encoding="utf-8")
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_malformed_xml_is_rejected(tmp_path):
++    path = tmp_path / "broken.tvf"
++    path.write_text("<XmlMain><Documents>", encoding="utf-8")
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_axis_and_frames_must_agree(tmp_path):
++    text = build_trivista_tvf(n_points=8).replace('ValueArray="8|', 'ValueArray="9|')
++    path = tmp_path / "broken.tvf"
++    path.write_text(text, encoding="utf-8")
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
+diff --git a/packages/formats/raman-open-database/rod/pyproject.toml b/packages/formats/raman-open-database/rod/pyproject.toml
+new file mode 100644
+index 0000000..53bda2b
+--- /dev/null
++++ b/packages/formats/raman-open-database/rod/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-raman-open-database"
++version = "0.1.0"
++description = "Raman Open Database (ROD) reader for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++raman_open_database = "spectra_io_raman_open_database:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_raman_open_database"]
+diff --git a/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/__init__.py b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/__init__.py
+new file mode 100644
+index 0000000..daf4436
+--- /dev/null
++++ b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/__init__.py
+@@ -0,0 +1,25 @@
++"""Raman Open Database (ROD) plugin for spectra-io.
++
++ROD is a public domain collection of measured Raman spectra distributed as CIF
++2.0 text files. The plugin reads the spectrum loop and the measurement metadata
++and ignores the crystallographic content.
++"""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, parse_rod, read_rod
++
++plugin = FormatPlugin(
++    name="raman-open-database",
++    vendor="Raman Open Database",
++    extensions=EXTENSIONS,
++    reader=read_rod,
++    detector=detect,
++    description="Raman spectra from the Raman Open Database (CIF text)",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["parse_rod", "plugin", "read_rod"]
+diff --git a/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/constants.py b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/constants.py
+new file mode 100644
+index 0000000..362b730
+--- /dev/null
++++ b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/constants.py
+@@ -0,0 +1,62 @@
++"""Constants for the Raman Open Database (ROD) text files."""
++
++from __future__ import annotations
++
++#: Extensions handled by the plugin. ROD serves both ``.rod`` downloads and
++#: ``.txt`` copies, and ``.rod`` is declared first because it is unambiguous.
++EXTENSIONS = (".rod", ".txt")
++
++#: CIF header prefix of a ROD download. CIF 2.0 is what ROD publishes today;
++#: older 1.1 files parse with the same tokenizer.
++CIF_MAGIC = "#\\#CIF"
++
++#: Tags that prove the CIF file carries a Raman measurement, not just a
++#: crystal structure. Any one of them is enough.
++ROD_TAGS = (b"_raman_", b"_rod_database", b"_raman_spectrum")
++
++#: The two columns of the spectrum loop, in canonical order.
++SPECTRUM_X_TAG = "_raman_spectrum.raman_shift"
++SPECTRUM_Y_TAG = "_raman_spectrum.intensity"
++
++#: ROD does not declare a unit for the shift; the community value is cm-1.
++X_UNIT = "cm-1"
++
++#: Column names kept from the CIF header, mapped to metadata keys.
++METADATA_TAGS = {
++    "_rod_database.code": "rod.code",
++    "_chemical_name_mineral": "sample.mineral",
++    "_chemical_name_systematic": "sample.name",
++    "_chemical_formula_sum": "sample.formula",
++    "_chemical_formula_structural": "sample.formula_structural",
++    "_raman_determination_method": "rod.determination_method",
++    "_raman_measurement_device.company": "rod.device.company",
++    "_raman_measurement_device.model": "rod.device.model",
++    "_raman_measurement_device.excitation_laser_type": "rod.laser.type",
++    "_raman_measurement_device.excitation_laser_wavelength": "rod.laser_wavelength_nm",
++    "_raman_measurement_device.diffraction_grating": "rod.device.grating",
++    "_raman_measurement_device.resolution": "rod.device.resolution",
++    "_raman_measurement.range_min": "rod.range_min",
++    "_raman_measurement.range_max": "rod.range_max",
++    "_raman_measurement.integration_time": "rod.integration_time_s",
++    "_raman_measurement.temperature": "rod.temperature_k",
++    "_raman_measurement.pressure": "rod.pressure",
++    "_raman_measurement.background_subtraction": "rod.background_subtraction",
++    "_raman_measurement.baseline_correction": "rod.baseline_correction",
++}
++
++#: Tags that hold a number even though the CIF value is a string token.
++NUMERIC_TAGS = frozenset(
++    {
++        "_raman_measurement_device.excitation_laser_wavelength",
++        "_raman_measurement_device.resolution",
++        "_raman_measurement.range_min",
++        "_raman_measurement.range_max",
++        "_raman_measurement.integration_time",
++        "_raman_measurement.temperature",
++        "_raman_measurement.pressure",
++        "_raman_measurement_device.diffraction_grating",
++    }
++)
++
++#: CIF reserved words that end a loop or a value list.
++KEYWORDS = frozenset({"loop_", "stop_", "global_", "save_"})
+diff --git a/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py
+new file mode 100644
+index 0000000..ccf71de
+--- /dev/null
++++ b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py
+@@ -0,0 +1,262 @@
++"""Read the Raman Open Database (ROD) text export.
++
++ROD publishes one CIF 2.0 file per measured spectrum. The header carries the
++sample, the instrument and the measurement metadata; the spectrum itself lives
++in a ``loop_`` with one ``_raman_spectrum.*`` column for the shift and one for
++the intensity. This reader parses that CIF subset only: it does not evaluate
++the crystallographic data.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path
++
++import numpy as np
++from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance
++
++from .constants import (
++    CIF_MAGIC,
++    EXTENSIONS,
++    KEYWORDS,
++    METADATA_TAGS,
++    NUMERIC_TAGS,
++    ROD_TAGS,
++    SPECTRUM_X_TAG,
++    SPECTRUM_Y_TAG,
++    X_UNIT,
++)
++
++#: The plugin name, also used in provenance and error messages.
++FORMAT_NAME = "raman-open-database"
++
++#: Who publishes the files.
++PRODUCER = "Raman Open Database (ROD)"
++
++#: A CIF token: (kind, text) with kind in {"tag", "value", "keyword"}.
++Token = tuple[str, str]
++
++
++def read_rod(path: Path | str) -> Dataset:
++    """Read a ROD ``.rod``/``.txt`` file into a Dataset."""
++    path = Path(path)
++    return parse_rod(_read_text(path), source_path=str(path))
++
++
++def parse_rod(text: str, *, source_path: str | None = None) -> Dataset:
++    """Parse the text of a ROD CIF file."""
++    blocks = _parse_blocks(list(_tokenize(text)))
++    if not blocks:
++        raise FormatError("the file holds no CIF data block", format_name=FORMAT_NAME)
++
++    for block in blocks:
++        spectrum = _spectrum(block["loops"])
++        if spectrum is not None:
++            x, y = spectrum
++            return _dataset(
++                x=x,
++                y=y,
++                block=block,
++                n_blocks=len(blocks),
++                source_path=source_path,
++            )
++
++    raise FormatError(
++        "no _raman_spectrum loop with a raman_shift and an intensity column",
++        format_name=FORMAT_NAME,
++    )
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head looks like a ROD CIF text file."""
++    if suffix and suffix.lower() not in EXTENSIONS:
++        return False
++    if not head.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(CIF_MAGIC.encode("ascii")):
++        return False
++    return any(tag in head for tag in ROD_TAGS)
++
++
++def _read_text(path: Path) -> str:
++    raw = path.read_bytes()
++    try:
++        return raw.decode("utf-8-sig")
++    except UnicodeDecodeError:
++        return raw.decode("latin-1")
++
++
++def _tokenize(text: str):
++    """Yield CIF tokens, handling comments, quotes and semicolon text blocks."""
++    lines = text.splitlines()
++    index = 0
++    while index < len(lines):
++        line = lines[index]
++        stripped = line.strip()
++        if not stripped or stripped.startswith("#"):
++            index += 1
++            continue
++        if line.startswith(";"):
++            block: list[str] = []
++            index += 1
++            while index < len(lines) and not lines[index].startswith(";"):
++                block.append(lines[index])
++                index += 1
++            index += 1
++            yield "value", "\n".join(block).strip()
++            continue
++        for token in _split_line(line):
++            lower = token.lower()
++            if token.startswith("_"):
++                yield "tag", token
++            elif lower.startswith("data_") or lower.startswith("save_") or lower in KEYWORDS:
++                yield "keyword", token
++            else:
++                yield "value", token
++        index += 1
++
++
++def _split_line(line: str) -> list[str]:
++    """Split one CIF line on whitespace, keeping quoted values together."""
++    tokens: list[str] = []
++    index = 0
++    while index < len(line):
++        char = line[index]
++        if char.isspace():
++            index += 1
++            continue
++        if char in "'\"":
++            quote = char
++            index += 1
++            start = index
++            while index < len(line):
++                if line[index] == quote and (index + 1 == len(line) or line[index + 1].isspace()):
++                    break
++                index += 1
++            tokens.append(line[start:index])
++            index += 1
++            continue
++        start = index
++        while index < len(line) and not line[index].isspace():
++            index += 1
++        tokens.append(line[start:index])
++    return tokens
++
++
++def _parse_blocks(tokens: list[Token]) -> list[dict]:
++    """Group tokens into CIF data blocks with their tags and loops."""
++    blocks: list[dict] = []
++    current: dict = {"code": "", "values": {}, "loops": []}
++    index = 0
++    while index < len(tokens):
++        kind, value = tokens[index]
++        lower = value.lower()
++        if kind == "keyword" and lower.startswith("data_"):
++            if current["values"] or current["loops"]:
++                blocks.append(current)
++            current = {"code": value[5:], "values": {}, "loops": []}
++            index += 1
++        elif kind == "keyword" and lower == "loop_":
++            index += 1
++            headers: list[str] = []
++            while index < len(tokens) and tokens[index][0] == "tag":
++                headers.append(tokens[index][1].lower())
++                index += 1
++            values: list[str] = []
++            while index < len(tokens) and tokens[index][0] == "value":
++                values.append(tokens[index][1])
++                index += 1
++            current["loops"].append((headers, values))
++        elif kind == "tag":
++            if index + 1 < len(tokens) and tokens[index + 1][0] == "value":
++                current["values"].setdefault(lower, tokens[index + 1][1])
++                index += 2
++            else:
++                current["values"].setdefault(lower, "")
++                index += 1
++        else:
++            index += 1
++
++    if current["values"] or current["loops"]:
++        blocks.append(current)
++    return blocks
++
++
++def _spectrum(loops: list[tuple[list[str], list[str]]]) -> tuple[np.ndarray, np.ndarray] | None:
++    """The shift/intensity columns of the first Raman spectrum loop."""
++    for headers, values in loops:
++        if SPECTRUM_X_TAG not in headers or SPECTRUM_Y_TAG not in headers:
++            continue
++        width = len(headers)
++        x_index = headers.index(SPECTRUM_X_TAG)
++        y_index = headers.index(SPECTRUM_Y_TAG)
++        x_values: list[float] = []
++        y_values: list[float] = []
++        for start in range(0, len(values) - width + 1, width):
++            row = values[start : start + width]
++            try:
++                x_values.append(float(row[x_index]))
++                y_values.append(float(row[y_index]))
++            except ValueError:
++                continue
++        if x_values:
++            return np.asarray(x_values, dtype=np.float64), np.asarray(y_values, dtype=np.float64)
++    return None
++
++
++def _dataset(
++    *,
++    x: np.ndarray,
++    y: np.ndarray,
++    block: dict,
++    n_blocks: int,
++    source_path: str | None,
++) -> Dataset:
++    metadata = _metadata(block, n_points=int(x.size))
++    if n_blocks > 1:
++        metadata["rod.blocks"] = n_blocks
++
++    if x.size > 1 and not np.all(np.diff(x) > 0):
++        order = np.argsort(x, kind="stable")
++        x = x[order]
++        y = y[order]
++        metadata["x.reordered"] = True
++
++    provenance = Provenance(
++        format_name=FORMAT_NAME,
++        producer=PRODUCER,
++        source_path=source_path,
++        notes=("ROD CIF 2.0 text export", "public domain data"),
++    )
++    return Dataset(
++        x=Axis(x, unit=X_UNIT, label="raman shift"),
++        y=y,
++        metadata=metadata,
++        provenance=provenance,
++    )
++
++
++def _metadata(block: dict, *, n_points: int) -> Metadata:
++    metadata = Metadata()
++    metadata["x.unit"] = X_UNIT
++    metadata["y.label"] = "intensity"
++    metadata["rod.n_points"] = n_points
++    if block["code"]:
++        metadata["rod.block"] = block["code"]
++
++    values = block["values"]
++    for tag, key in METADATA_TAGS.items():
++        if tag not in values:
++            continue
++        raw = values[tag].strip()
++        if not raw:
++            continue
++        metadata[key] = _number(raw) if tag in NUMERIC_TAGS else raw
++    return metadata
++
++
++def _number(text: str) -> float | str:
++    try:
++        return float(text)
++    except ValueError:
++        return text
++
++
++__all__ = ["detect", "parse_rod", "read_rod"]
+diff --git a/packages/formats/raman-open-database/rod/tests/test_raman_open_database.py b/packages/formats/raman-open-database/rod/tests/test_raman_open_database.py
+new file mode 100644
+index 0000000..e873387
+--- /dev/null
++++ b/packages/formats/raman-open-database/rod/tests/test_raman_open_database.py
+@@ -0,0 +1,94 @@
++"""Tests for the Raman Open Database plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.raman_open_database import build_rod
++from spectra_io import FormatError
++from spectra_io_raman_open_database import plugin
++
++
++def _write(tmp_path, **kwargs):
++    path = tmp_path / "synthetic.rod"
++    path.write_text(build_rod(**kwargs), encoding="utf-8")
++    return path
++
++
++def test_reads_a_spectrum(tmp_path):
++    dataset = plugin.reader(_write(tmp_path))
++
++    assert dataset.n_points == 64
++    assert dataset.n_series == 1
++    assert dataset.x.unit == "cm-1"
++    assert dataset.x.is_increasing()
++    assert dataset.x.values[0] == 100.0
++
++
++def test_the_peaks_are_where_they_should_be(tmp_path):
++    dataset = plugin.reader(_write(tmp_path))
++    position = float(dataset.x.values[int(np.argmax(dataset.y))])
++    assert abs(position - 620.0) < 30.0
++
++
++def test_measurement_metadata_is_read(tmp_path):
++    dataset = plugin.reader(_write(tmp_path))
++
++    assert dataset.metadata["rod.code"] == "9000001"
++    assert dataset.metadata["sample.mineral"] == "Diamond"
++    assert dataset.metadata["sample.formula"] == "C"
++    assert dataset.metadata["rod.device.model"] == "T64000"
++    assert dataset.metadata["rod.laser_wavelength_nm"] == 532.0
++    assert dataset.metadata["rod.range_min"] == 100.0
++    assert dataset.metadata["rod.temperature_k"] == 300.0
++
++
++def test_quoted_and_multiline_values_do_not_break_the_loop(tmp_path):
++    dataset = plugin.reader(_write(tmp_path))
++    assert dataset.metadata["sample.name"] == "carbon"
++    assert dataset.metadata["rod.block"] == "9000001"
++
++
++def test_a_descending_table_is_reordered(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, reverse=True))
++
++    assert dataset.x.is_increasing()
++    assert dataset.metadata["x.reordered"] is True
++
++
++def test_rows_that_are_not_numeric_are_skipped(tmp_path):
++    text = build_rod(n_points=8).replace("100.0 ", "unknown ", 1)
++    path = tmp_path / "patched.rod"
++    path.write_text(text, encoding="utf-8")
++
++    dataset = plugin.reader(path)
++    assert dataset.n_points == 7
++
++
++def test_the_export_is_recognised_by_content(tmp_path):
++    head = _write(tmp_path).read_bytes()[:4096]
++
++    assert plugin.detector(head, ".rod")
++    assert plugin.detector(head, ".txt")
++    assert not plugin.detector(head, ".csv")
++
++
++def test_a_cif_file_without_a_spectrum_is_rejected(tmp_path):
++    path = tmp_path / "structure.rod"
++    path.write_text(
++        "#\\#CIF_2.0\ndata_1\n"
++        "_chemical_formula_sum  'C'\n"
++        "_raman_determination_method experimental\n",
++        encoding="utf-8",
++    )
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_a_non_cif_file_is_rejected(tmp_path):
++    path = tmp_path / "plain.rod"
++    path.write_text("shift,intensity\n100,5\n", encoding="utf-8")
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
+diff --git a/packages/formats/standards/animl/pyproject.toml b/packages/formats/standards/animl/pyproject.toml
+new file mode 100644
+index 0000000..1cb1788
+--- /dev/null
++++ b/packages/formats/standards/animl/pyproject.toml
+@@ -0,0 +1,18 @@
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[project]
++name = "spectra-io-animl"
++version = "0.1.0"
++description = "AnIML XML reader for spectra-io"
++requires-python = ">=3.10"
++license = { text = "MIT" }
++authors = [{ name = "spectra-io contributors" }]
++dependencies = ["spectra-io", "numpy>=1.24"]
++
++[project.entry-points."spectra_io.formats"]
++animl = "spectra_io_animl:plugin"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/spectra_io_animl"]
+diff --git a/packages/formats/standards/animl/src/spectra_io_animl/__init__.py b/packages/formats/standards/animl/src/spectra_io_animl/__init__.py
+new file mode 100644
+index 0000000..2996c17
+--- /dev/null
++++ b/packages/formats/standards/animl/src/spectra_io_animl/__init__.py
+@@ -0,0 +1,25 @@
++"""AnIML XML plugin for spectra-io.
++
++AnIML (Analytical Information Markup Language) is the ASTM/IUPAC XML standard
++for exchanging analytical results. The plugin reads numeric result series and
++skips the rest of the document.
++"""
++
++from __future__ import annotations
++
++from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
++
++from .constants import EXTENSIONS
++from .reader import detect, parse_animl, read_animl
++
++plugin = FormatPlugin(
++    name="animl",
++    vendor="ASTM E13 / IUPAC",
++    extensions=EXTENSIONS,
++    reader=read_animl,
++    detector=detect,
++    description="AnIML XML analytical results",
++    priority=PRIORITY_VENDOR_DETECTOR,
++)
++
++__all__ = ["parse_animl", "plugin", "read_animl"]
+diff --git a/packages/formats/standards/animl/src/spectra_io_animl/constants.py b/packages/formats/standards/animl/src/spectra_io_animl/constants.py
+new file mode 100644
+index 0000000..561c9b1
+--- /dev/null
++++ b/packages/formats/standards/animl/src/spectra_io_animl/constants.py
+@@ -0,0 +1,33 @@
++"""Constants for AnIML XML documents."""
++
++from __future__ import annotations
++
++#: Extensions handled by the plugin.
++EXTENSIONS = (".animl",)
++
++#: Root element token that identifies an AnIML document, namespace or not.
++ROOT_TOKEN = b"<AnIML"
++PREFIXED_ROOT_TOKEN = b":AnIML"
++
++#: AnIML array element names that hold numeric measurement values.
++NUMERIC_ARRAYS = (
++    "Float64Array",
++    "Float32Array",
++    "Int64Array",
++    "Int32Array",
++)
++
++#: Unit element names, plus the attribute that spells the unit.
++UNIT_TAGS = ("Unit", "SIUnit")
++UNIT_ATTRIBUTE = "label"
++
++#: Element and attribute names of the AnIML envelope used by the reader.
++TAG_SAMPLE_ID = "SampleID"
++TAG_SERIES = "Series"
++TAG_INDIVIDUAL_RESULTS = "IndividualResults"
++TAG_RESULT_SET = "ResultSet"
++TAG_DATA = "Data"
++ATTR_X_CATEGORY = "xAxisCategory"
++ATTR_Y_CATEGORY = "yAxisCategory"
++ATTR_TECHNIQUE = "technique"
++ATTR_SAMPLE_ID = "sampleID"
+diff --git a/packages/formats/standards/animl/src/spectra_io_animl/reader.py b/packages/formats/standards/animl/src/spectra_io_animl/reader.py
+new file mode 100644
+index 0000000..8b6364e
+--- /dev/null
++++ b/packages/formats/standards/animl/src/spectra_io_animl/reader.py
+@@ -0,0 +1,282 @@
++"""Read AnIML (Analytical Information Markup Language) XML documents.
++
++AnIML stores measurements as a tree of series. A spectrum lives in a ``Series``
++with an ``xAxisCategory`` and a ``yAxisCategory``; each ``IndividualResults``
++carries a ``ResultSet`` with a ``Data`` element holding one numeric array per
++axis, optionally followed by its ``Unit``. This reader walks that structure and
++ignores everything else in the document.
++"""
++
++from __future__ import annotations
++
++import xml.etree.ElementTree as ET
++from pathlib import Path
++from typing import Any
++
++import numpy as np
++from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance, Signal
++
++from .constants import (
++    ATTR_SAMPLE_ID,
++    ATTR_TECHNIQUE,
++    ATTR_X_CATEGORY,
++    ATTR_Y_CATEGORY,
++    EXTENSIONS,
++    NUMERIC_ARRAYS,
++    PREFIXED_ROOT_TOKEN,
++    ROOT_TOKEN,
++    TAG_DATA,
++    TAG_INDIVIDUAL_RESULTS,
++    TAG_SAMPLE_ID,
++    TAG_SERIES,
++    UNIT_ATTRIBUTE,
++    UNIT_TAGS,
++)
++
++#: The plugin name, also used in provenance and error messages.
++FORMAT_NAME = "animl"
++
++#: Default label when the document declares no axis category.
++DEFAULT_DIMENSION_NAME = "x"
++
++
++def read_animl(path: Path | str) -> Dataset:
++    """Read an ``.animl`` file into a Dataset."""
++    path = Path(path)
++    try:
++        root = ET.parse(path).getroot()
++    except ET.ParseError as exc:
++        raise FormatError(
++            f"the .animl file is not well-formed XML: {exc}",
++            format_name=FORMAT_NAME,
++        ) from exc
++    return parse_animl(root, source_path=str(path))
++
++
++def parse_animl(root: ET.Element, *, source_path: str | None = None) -> Dataset:
++    """Parse a parsed XML tree of an AnIML document."""
++    if _local(root.tag) != "AnIML":
++        raise FormatError(
++            f"the root element is {_local(root.tag)!r}, not 'AnIML'",
++            format_name=FORMAT_NAME,
++        )
++
++    records: list[dict[str, Any]] = []
++    categories: tuple[str | None, str | None] = (None, None)
++    _collect_series(root, categories, records)
++
++    if not records:
++        raise FormatError(
++            "the AnIML document holds no numeric result series",
++            format_name=FORMAT_NAME,
++        )
++
++    reordered = False
++    for record in records:
++        reordered = _ascending(record) or reordered
++
++    metadata = Metadata()
++    metadata["animl.n_spectra"] = len(records)
++    metadata["x.unit"] = records[0]["x_unit"]
++    metadata["y.unit"] = records[0]["y_unit"]
++    metadata["y.label"] = records[0]["y_category"] or "signal"
++    if records[0]["x_category"]:
++        metadata["animl.x_axis_category"] = records[0]["x_category"]
++    if records[0]["y_category"]:
++        metadata["animl.y_axis_category"] = records[0]["y_category"]
++    if reordered:
++        metadata["x.reordered"] = True
++
++    sample_id = _sample_id(root)
++    if sample_id:
++        metadata["sample.id"] = sample_id
++    technique = _technique(root)
++    if technique:
++        metadata["animl.technique"] = technique
++
++    provenance = Provenance(
++        format_name=FORMAT_NAME,
++        producer="AnIML",
++        source_path=source_path,
++        notes=("AnIML XML document",),
++    )
++
++    if len(records) == 1:
++        record = records[0]
++        return Dataset(
++            x=Axis(record["x"], unit=record["x_unit"], label=_label(record["x_category"])),
++            y=record["y"],
++            metadata=metadata,
++            provenance=provenance,
++        )
++
++    if _shared_axis(records):
++        matrix = np.column_stack([record["y"] for record in records])
++        first = records[0]
++        return Dataset(
++            x=Axis(first["x"], unit=first["x_unit"], label=_label(first["x_category"])),
++            y=matrix,
++            z=Axis(np.arange(matrix.shape[1], dtype=np.float64), label="series"),
++            metadata=metadata,
++            provenance=provenance,
++        )
++
++    signals = tuple(
++        Signal(
++            values=record["y"],
++            dims=("x",),
++            coords={
++                "x": Axis(
++                    record["x"],
++                    unit=record["x_unit"],
++                    label=_label(record["x_category"]),
++                )
++            },
++            name=f"spectrum {index + 1}",
++        )
++        for index, record in enumerate(records)
++    )
++    return Dataset.from_signals(signals, metadata=metadata, provenance=provenance)
++
++
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head looks like an AnIML XML document."""
++    if suffix and suffix.lower() not in EXTENSIONS:
++        return False
++    return ROOT_TOKEN in head or PREFIXED_ROOT_TOKEN in head
++
++
++def _collect_series(
++    element: ET.Element,
++    categories: tuple[str | None, str | None],
++    records: list[dict[str, Any]],
++) -> None:
++    """Walk the tree, remembering the axis categories of the enclosing series."""
++    for child in element:
++        name = _local(child.tag)
++        if name == TAG_SERIES:
++            child_categories = (
++                child.attrib.get(ATTR_X_CATEGORY) or categories[0],
++                child.attrib.get(ATTR_Y_CATEGORY) or categories[1],
++            )
++            _collect_series(child, child_categories, records)
++        elif name == TAG_INDIVIDUAL_RESULTS:
++            record = _record(child, categories)
++            if record is not None:
++                records.append(record)
++        else:
++            _collect_series(child, categories, records)
++
++
++def _record(
++    individual: ET.Element, categories: tuple[str | None, str | None]
++) -> dict[str, Any] | None:
++    """One result pair from an ``IndividualResults`` block."""
++    data = _first(individual, TAG_DATA)
++    if data is None:
++        return None
++    arrays, units = _arrays(data)
++    if len(arrays) < 2:
++        return None
++    x, y = arrays[0], arrays[1]
++    if x.size != y.size or x.size < 2:
++        return None
++    return {
++        "x": x,
++        "y": y,
++        "x_unit": units[0] if units else None,
++        "y_unit": units[1] if len(units) > 1 else None,
++        "x_category": categories[0],
++        "y_category": categories[1],
++    }
++
++
++def _arrays(data: ET.Element) -> tuple[list[np.ndarray], list[str | None]]:
++    """Numeric arrays of a ``Data`` element, with the unit that follows each."""
++    arrays: list[np.ndarray] = []
++    units: list[str | None] = []
++    pending: np.ndarray | None = None
++    for child in data:
++        name = _local(child.tag)
++        if name in NUMERIC_ARRAYS:
++            values = _floats(child.text)
++            if values is None:
++                pending = None
++                continue
++            arrays.append(values)
++            units.append(None)
++            pending = values
++        elif name in UNIT_TAGS:
++            if pending is not None:
++                units[-1] = child.attrib.get(UNIT_ATTRIBUTE)
++                pending = None
++    return arrays, units
++
++
++def _floats(text: str | None) -> np.ndarray | None:
++    """Whitespace separated numbers of an array element."""
++    if not text or not text.strip():
++        return None
++    try:
++        values = np.asarray([float(token) for token in text.split()], dtype=np.float64)
++    except ValueError:
++        return None
++    return values
++
++
++def _ascending(record: dict[str, Any]) -> bool:
++    """Order one record by ascending axis; True when the data was reversed."""
++    x = record["x"]
++    if x.size < 2 or np.all(np.diff(x) > 0):
++        return False
++    order = np.argsort(x, kind="stable")
++    record["x"] = x[order]
++    record["y"] = record["y"][order]
++    return True
++
++
++def _shared_axis(records: list[dict[str, Any]]) -> bool:
++    """True when every result shares the same axis, so the stack is one signal."""
++    first = records[0]["x"]
++    return all(
++        record["x"].size == first.size and np.array_equal(record["x"], first) for record in records
++    )
++
++
++def _sample_id(root: ET.Element) -> str | None:
++    """The first sample identifier in the document."""
++    for element in root.iter():
++        if _local(element.tag) == TAG_SAMPLE_ID and (element.text or "").strip():
++            return element.text.strip()
++    for element in root.iter():
++        if _local(element.tag) == "Sample" and element.attrib.get(ATTR_SAMPLE_ID):
++            return element.attrib[ATTR_SAMPLE_ID]
++    return None
++
++
++def _technique(root: ET.Element) -> str | None:
++    """The technique declared by the first series."""
++    for element in root.iter():
++        if _local(element.tag) == TAG_SERIES and element.attrib.get(ATTR_TECHNIQUE):
++            return element.attrib[ATTR_TECHNIQUE]
++    return None
++
++
++def _label(category: str | None) -> str:
++    """A readable axis label from the AnIML axis category."""
++    return category.lower() if category else DEFAULT_DIMENSION_NAME
++
++
++def _first(root: ET.Element, tag: str) -> ET.Element | None:
++    for element in root.iter():
++        if _local(element.tag) == tag:
++            return element
++    return None
++
++
++def _local(tag: Any) -> str:
++    """Local name of an ElementTree tag, without its namespace."""
++    return str(tag).rsplit("}", 1)[-1]
++
++
++__all__ = ["detect", "parse_animl", "read_animl"]
+diff --git a/packages/formats/standards/animl/tests/test_animl.py b/packages/formats/standards/animl/tests/test_animl.py
+new file mode 100644
+index 0000000..2486682
+--- /dev/null
++++ b/packages/formats/standards/animl/tests/test_animl.py
+@@ -0,0 +1,98 @@
++"""Tests for the AnIML XML plugin."""
++
++from __future__ import annotations
++
++import numpy as np
++import pytest
++from fixtures_gen.animl import build_animl, build_animl_uneven_axes
++from spectra_io import FormatError
++from spectra_io_animl import plugin
++
++
++def _write(tmp_path, text):
++    path = tmp_path / "synthetic.animl"
++    path.write_text(text, encoding="utf-8")
++    return path
++
++
++def test_reads_a_single_spectrum(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_animl()))
++
++    assert dataset.n_points == 32
++    assert dataset.n_series == 1
++    assert dataset.x.unit == "nm"
++    assert dataset.x.is_increasing()
++    assert dataset.metadata["y.label"] == "Absorbance"
++
++
++def test_the_document_metadata_is_read(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_animl()))
++
++    assert dataset.metadata["sample.id"] == "SAMPLE-1"
++    assert dataset.metadata["animl.technique"] == "UV/VIS Spectroscopy"
++    assert dataset.metadata["animl.x_axis_category"] == "Wavelength"
++    assert dataset.metadata["animl.n_spectra"] == 1
++
++
++def test_a_shared_axis_becomes_a_series_dimension(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_animl(n_spectra=3)))
++
++    assert dataset.n_series == 3
++    assert dataset.y.shape == (32, 3)
++    assert dataset.z is not None
++
++
++def test_each_spectrum_keeps_its_own_scale(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_animl(n_spectra=3)))
++    peaks = dataset.y.max(axis=0)
++    assert peaks[0] < peaks[1] < peaks[2]
++
++
++def test_a_descending_axis_is_reordered(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_animl(reverse=True)))
++
++    assert dataset.x.is_increasing()
++    assert dataset.metadata["x.reordered"] is True
++
++
++def test_uneven_axes_become_separate_signals(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_animl_uneven_axes()))
++
++    assert len(dataset.signals) == 2
++    assert dataset.n_points == 16
++    assert dataset.signals[1].name == "spectrum 2"
++
++
++def test_the_band_is_where_it_should_be(tmp_path):
++    dataset = plugin.reader(_write(tmp_path, build_animl()))
++    peak = int(np.argmax(dataset.y))
++    assert abs(dataset.x.values[peak] - 560.0) < 15.0
++
++
++def test_the_document_is_recognised_by_content(tmp_path):
++    head = _write(tmp_path, build_animl()).read_bytes()[:4096]
++
++    assert plugin.detector(head, ".animl")
++    assert not plugin.detector(head, ".tvf")
++
++
++def test_a_document_without_results_is_rejected(tmp_path):
++    path = _write(
++        tmp_path,
++        '<?xml version="1.0"?><AnIML version="1.0"><Experiment/></AnIML>',
++    )
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_a_foreign_root_element_is_rejected(tmp_path):
++    path = _write(tmp_path, '<?xml version="1.0"?><mzML version="1.1"/>')
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_malformed_xml_is_rejected(tmp_path):
++    with pytest.raises(FormatError):
++        plugin.reader(_write(tmp_path, "<AnIML><Experiment>"))
+diff --git a/tools/fixtures-gen/src/fixtures_gen/allotrope_asm.py b/tools/fixtures-gen/src/fixtures_gen/allotrope_asm.py
+new file mode 100644
+index 0000000..90cb883
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/allotrope_asm.py
+@@ -0,0 +1,82 @@
++"""Deterministic Allotrope Simple Model (ASM) fixture generator.
++
++The fixture is a canonical spectrophotometry document: the ASM envelope, one
++measurement document with a sample, a device, and a spectrum data cube holding
++one measure and one dimension array. Only public vocabulary field names are
++used.
++"""
++
++from __future__ import annotations
++
++import json
++import math
++from pathlib import Path
++
++#: Manifest of the technique the fixture describes.
++MANIFEST_URL = (
++    "https://purl.allotrope.org/manifests/spectrophotometry/REC/2024/09/spectrophotometry.manifest"
++)
++
++#: Wavelength sampling of the canonical spectrum, in nm.
++WAVELENGTHS = tuple(round(400.0 + 10.0 * index, 1) for index in range(16))
++
++#: Absorbance of the canonical spectrum: one Gaussian band at 470 nm.
++ABSORBANCE = tuple(
++    round(0.9 * math.exp(-(((value - 470.0) / 18.0) ** 2)), 6) for value in WAVELENGTHS
++)
++
++
++def build_asm_document() -> dict:
++    """Build the canonical ASM document."""
++    return {
++        "$asm.manifest": MANIFEST_URL,
++        "spectrophotometry aggregate document": {
++            "$asm.tfl": "spectrophotometry",
++            "measurement aggregate document": {
++                "measurement document": [
++                    {
++                        "measurement identifier": "sample-1",
++                        "measurement time": "2026-12-18T09:00:00Z",
++                        "experiment type": "Spectrum",
++                        "sample document": {"sample identifier": "SAMPLE-1"},
++                        "device system document": {
++                            "product manufacturer": "Agilent",
++                            "model number": "Cary 60",
++                            "equipment serial number": "MY12345678",
++                        },
++                        "spectrum data cube": {
++                            "measures": [
++                                {
++                                    "name": "absorbance",
++                                    "unit": "mAU",
++                                    "values": list(ABSORBANCE),
++                                }
++                            ],
++                            "dimensions": [
++                                {
++                                    "name": "wavelength",
++                                    "unit": "nm",
++                                    "values": list(WAVELENGTHS),
++                                }
++                            ],
++                        },
++                    }
++                ],
++                "data system document": {
++                    "file name": "canonical.asm.json",
++                    "ASM converter name": "spectra-io",
++                    "ASM converter version": "0.1.0",
++                },
++            },
++        },
++    }
++
++
++def build_asm_json() -> str:
++    """Serialise the canonical document the way the writer does."""
++    return json.dumps(build_asm_document(), indent=2, ensure_ascii=False) + "\n"
++
++
++def generate_allotrope_asm(path: Path | str) -> None:
++    """Write a deterministic ``.asm.json`` fixture."""
++    Path(path).write_text(build_asm_json(), encoding="utf-8", newline="\n")
+diff --git a/tools/fixtures-gen/src/fixtures_gen/animl.py b/tools/fixtures-gen/src/fixtures_gen/animl.py
+new file mode 100644
+index 0000000..1957cae
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/animl.py
+@@ -0,0 +1,132 @@
++"""Deterministic AnIML fixture generator.
++
++The document follows the AnIML envelope: ``SampleSet``, ``Experiment`` with a
++``SeriesSet``, a ``Series`` that names the axis categories, and one
++``IndividualResults``/``ResultSet``/``Data`` block per measured spectrum with a
++numeric array plus its unit for each axis.
++"""
++
++from __future__ import annotations
++
++import math
++from pathlib import Path
++
++#: Namespace of the generated document.
++NAMESPACE = "urn:org:spectra-io:animl:fixture:1:0"
++
++
++def wavelengths(*, n_points: int = 32, start: float = 400.0, step: float = 10.0) -> list[float]:
++    return [round(start + step * index, 3) for index in range(n_points)]
++
++
++def absorbance(axis: list[float], *, scale: float = 1.0) -> list[float]:
++    return [round(scale * 0.8 * math.exp(-(((value - 560.0) / 45.0) ** 2)), 6) for value in axis]
++
++
++def _result_set(axis: list[float], values: list[float], *, x_unit: str, y_unit: str) -> str:
++    return (
++        "              <ResultSet>\n"
++        "                <Data>\n"
++        f'                  <Float64Array size="{len(axis)}">'
++        f"{' '.join(f'{value:.6f}' for value in axis)}</Float64Array>\n"
++        f'                  <Unit label="{x_unit}"/>\n'
++        f'                  <Float64Array size="{len(values)}">'
++        f"{' '.join(f'{value:.6f}' for value in values)}</Float64Array>\n"
++        f'                  <Unit label="{y_unit}"/>\n'
++        "                </Data>\n"
++        "              </ResultSet>\n"
++    )
++
++
++def _individual_results(result_sets: list[str]) -> str:
++    body = "".join(
++        f"            <IndividualResults>\n{result_set}            </IndividualResults>\n"
++        for result_set in result_sets
++    )
++    return body
++
++
++def build_animl(
++    *,
++    n_points: int = 32,
++    n_spectra: int = 1,
++    reverse: bool = False,
++    sample_id: str = "SAMPLE-1",
++    technique: str = "UV/VIS Spectroscopy",
++) -> str:
++    """Build one deterministic AnIML document."""
++    axis = wavelengths(n_points=n_points)
++    if reverse:
++        axis = axis[::-1]
++    results = [
++        _result_set(
++            axis,
++            absorbance(axis, scale=1.0 + 0.1 * index),
++            x_unit="nm",
++            y_unit="1",
++        )
++        for index in range(n_spectra)
++    ]
++
++    return (
++        '<?xml version="1.0" encoding="UTF-8"?>\n'
++        f'<AnIML version="1.0" xmlns="{NAMESPACE}">\n'
++        "  <SampleSet>\n"
++        f'    <Sample id="sample-1" sampleID="{sample_id}">\n'
++        f"      <SampleID>{sample_id}</SampleID>\n"
++        "    </Sample>\n"
++        "  </SampleSet>\n"
++        '  <Experiment id="experiment-1">\n'
++        "    <SeriesSet>\n"
++        f'      <Series name="Spectrum" technique="{technique}">\n'
++        '        <Measurement id="measurement-1">\n'
++        "          <Result>\n"
++        "            <SeriesSet>\n"
++        '              <Series name="Spectrum" xAxisCategory="Wavelength" '
++        'yAxisCategory="Absorbance">\n'
++        f"{_individual_results(results)}"
++        "              </Series>\n"
++        "            </SeriesSet>\n"
++        "          </Result>\n"
++        "        </Measurement>\n"
++        "      </Series>\n"
++        "    </SeriesSet>\n"
++        "  </Experiment>\n"
++        "</AnIML>\n"
++    )
++
++
++def build_animl_uneven_axes() -> str:
++    """Two spectra on different axes, which cannot share one signal."""
++    first = wavelengths(n_points=16)
++    second = wavelengths(n_points=24, start=380.0, step=5.0)
++    results = [
++        _result_set(first, absorbance(first), x_unit="nm", y_unit="1"),
++        _result_set(second, absorbance(second, scale=2.0), x_unit="nm", y_unit="1"),
++    ]
++    return (
++        '<?xml version="1.0" encoding="UTF-8"?>\n'
++        f'<AnIML version="1.0" xmlns="{NAMESPACE}">\n'
++        '  <Experiment id="experiment-1">\n'
++        "    <SeriesSet>\n"
++        '      <Series name="Spectrum" technique="UV/VIS Spectroscopy">\n'
++        '        <Measurement id="measurement-1">\n'
++        "          <Result>\n"
++        "            <SeriesSet>\n"
++        '              <Series name="Spectrum" xAxisCategory="Wavelength" '
++        'yAxisCategory="Absorbance">\n'
++        f"{_individual_results(results)}"
++        "              </Series>\n"
++        "            </SeriesSet>\n"
++        "          </Result>\n"
++        "        </Measurement>\n"
++        "      </Series>\n"
++        "    </SeriesSet>\n"
++        "  </Experiment>\n"
++        "</AnIML>\n"
++    )
++
++
++def generate_animl(path: Path | str) -> None:
++    """Write a deterministic AnIML fixture."""
++    Path(path).write_text(build_animl(), encoding="utf-8", newline="\n")
+diff --git a/tools/fixtures-gen/src/fixtures_gen/mzml.py b/tools/fixtures-gen/src/fixtures_gen/mzml.py
+new file mode 100644
+index 0000000..fcefaea
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/mzml.py
+@@ -0,0 +1,211 @@
++"""Deterministic mzML fixture generator.
++
++The document is a plain (not indexed) mzML 1.1.0 file with a ``spectrumList``
++of MS1 spectra plus one MS2 spectrum that the reader must skip. Binary arrays
++are base64 encoded, one of them zlib compressed, so both decode paths run.
++"""
++
++from __future__ import annotations
++
++import base64
++import math
++import struct
++import zlib
++from pathlib import Path
++
++#: Namespace of the mzML documents generated here.
++NAMESPACE = "http://psi.hupo.org/ms/mzml"
++
++#: Peak positions of the synthetic MS1 spectra, in m/z.
++PEAKS = ((391.2, 8.0, 120000.0), (455.6, 10.0, 42000.0), (611.4, 12.0, 18000.0))
++
++#: Id of the shared parameter group used by the 32-bit zlib arrays.
++FLOAT32_ZLIB_GROUP = "float32-zlib"
++
++
++def _param_group_list() -> str:
++    """Referenceable parameter groups shared by the binary arrays."""
++    return (
++        '    <referenceableParamGroupList count="1">\n'
++        f'      <referenceableParamGroup id="{FLOAT32_ZLIB_GROUP}">\n'
++        '        <cvParam accession="MS:1000521" name="32-bit float"/>\n'
++        '        <cvParam accession="MS:1000574" name="zlib compression"/>\n'
++        "      </referenceableParamGroup>\n"
++        "    </referenceableParamGroupList>\n"
++    )
++
++
++def mz_values(*, n_points: int = 24, start: float = 150.0, step: float = 25.0) -> list[float]:
++    return [round(start + step * index, 4) for index in range(n_points)]
++
++
++def intensities(axis: list[float], *, scale: float = 1.0) -> list[float]:
++    values: list[float] = []
++    for value in axis:
++        total = sum(
++            height * math.exp(-(((value - centre) / width) ** 2)) for centre, width, height in PEAKS
++        )
++        values.append(round(scale * total, 1))
++    return values
++
++
++def encode_array(values: list[float], *, precision: int = 64, compress: bool = False) -> str:
++    """Base64 payload of one binary array, optionally zlib compressed."""
++    code = "d" if precision == 64 else "f"
++    raw = struct.pack("<" + code * len(values), *values)
++    if compress:
++        raw = zlib.compress(raw)
++    return base64.b64encode(raw).decode("ascii")
++
++
++def _binary_data_array(
++    accession: str,
++    values: list[float],
++    *,
++    precision: int,
++    compress: bool,
++    group_ref: str | None = None,
++) -> str:
++    compression = (
++        '<cvParam accession="MS:1000574" name="zlib compression"/>'
++        if compress
++        else '<cvParam accession="MS:1000576" name="no compression"/>'
++    )
++    precision_param = (
++        '<cvParam accession="MS:1000523" name="64-bit float"/>'
++        if precision == 64
++        else '<cvParam accession="MS:1000521" name="32-bit float"/>'
++    )
++    if group_ref is None:
++        format_params = f"{precision_param}\n            {compression}"
++    else:
++        format_params = f'<referenceableParamGroupRef ref="{group_ref}"/>'
++    payload = encode_array(values, precision=precision, compress=compress)
++    return (
++        '          <binaryDataArray encodedLength="0">\n'
++        f'            <cvParam accession="{accession}" name="array"/>\n'
++        f"            {format_params}\n"
++        f"            <binary>{payload}</binary>\n"
++        "          </binaryDataArray>\n"
++    )
++
++
++def _spectrum(
++    index: int,
++    *,
++    mz: list[float],
++    intensity: list[float],
++    ms_level: int,
++    precision: int,
++    compress: bool,
++    retention_minutes: float,
++    group_ref: str | None = None,
++) -> str:
++    arrays = _binary_data_array(
++        "MS:1000514", mz, precision=precision, compress=compress, group_ref=group_ref
++    ) + _binary_data_array(
++        "MS:1000515", intensity, precision=precision, compress=compress, group_ref=group_ref
++    )
++    spectrum_type = "MS1 spectrum" if ms_level == 1 else "MS2 spectrum"
++    return (
++        f'      <spectrum index="{index}" id="scan={index + 1}" '
++        f'defaultArrayLength="{len(mz)}">\n'
++        f'        <cvParam accession="MS:1000511" name="ms level" value="{ms_level}"/>\n'
++        f'        <cvParam accession="MS:1000579" name="{spectrum_type}"/>\n'
++        '        <cvParam accession="MS:1000127" name="centroid spectrum"/>\n'
++        '        <scanList count="1">\n'
++        "          <scan>\n"
++        '            <cvParam accession="MS:1000016" name="scan start time" '
++        f'value="{retention_minutes}" unitAccession="UO:0000031" unitName="minute"/>\n'
++        "          </scan>\n"
++        "        </scanList>\n"
++        '        <binaryDataArrayList count="2">\n'
++        f"{arrays}"
++        "        </binaryDataArrayList>\n"
++        "      </spectrum>\n"
++    )
++
++
++def build_mzml(*, n_spectra: int = 3, n_points: int = 24, include_ms2: bool = True) -> str:
++    """Build one deterministic mzML document with MS1 spectra."""
++    spectra: list[str] = []
++    for index in range(n_spectra):
++        mz = mz_values(n_points=n_points)
++        spectra.append(
++            _spectrum(
++                index,
++                mz=mz,
++                intensity=intensities(mz, scale=1.0 + 0.2 * index),
++                ms_level=1,
++                precision=64 if index % 2 == 0 else 32,
++                compress=index > 0,
++                retention_minutes=0.5 + 0.25 * index,
++                group_ref=FLOAT32_ZLIB_GROUP if index % 2 else None,
++            )
++        )
++    if include_ms2:
++        mz = mz_values(n_points=8, start=200.0, step=50.0)
++        spectra.append(
++            _spectrum(
++                len(spectra),
++                mz=mz,
++                intensity=intensities(mz),
++                ms_level=2,
++                precision=64,
++                compress=False,
++                retention_minutes=9.0,
++            )
++        )
++
++    return (
++        '<?xml version="1.0" encoding="UTF-8"?>\n'
++        f'<mzML xmlns="{NAMESPACE}" version="1.1.0">\n'
++        '  <run id="run-1" defaultInstrumentConfigurationRef="ic-1">\n'
++        f"{_param_group_list()}"
++        f'    <spectrumList count="{len(spectra)}">\n'
++        f"{''.join(spectra)}"
++        "    </spectrumList>\n"
++        "  </run>\n"
++        "</mzML>\n"
++    )
++
++
++def build_mzml_uneven() -> str:
++    """Two MS1 spectra with different point counts."""
++    first = mz_values(n_points=12)
++    second = mz_values(n_points=18, start=140.0, step=30.0)
++    spectra = [
++        _spectrum(
++            0,
++            mz=first,
++            intensity=intensities(first),
++            ms_level=1,
++            precision=64,
++            compress=False,
++            retention_minutes=0.5,
++        ),
++        _spectrum(
++            1,
++            mz=second,
++            intensity=intensities(second, scale=2.0),
++            ms_level=1,
++            precision=64,
++            compress=True,
++            retention_minutes=1.0,
++        ),
++    ]
++    return (
++        '<?xml version="1.0" encoding="UTF-8"?>\n'
++        f'<mzML xmlns="{NAMESPACE}" version="1.1.0">\n'
++        '  <run id="run-1">\n'
++        f'    <spectrumList count="{len(spectra)}">\n'
++        f"{''.join(spectra)}"
++        "    </spectrumList>\n"
++        "  </run>\n"
++        "</mzML>\n"
++    )
++
++
++def generate_mzml(path: Path | str) -> None:
++    """Write a deterministic mzML fixture."""
++    Path(path).write_text(build_mzml(), encoding="utf-8", newline="\n")
+diff --git a/tools/fixtures-gen/src/fixtures_gen/raman_open_database.py b/tools/fixtures-gen/src/fixtures_gen/raman_open_database.py
+new file mode 100644
+index 0000000..c6be52e
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/raman_open_database.py
+@@ -0,0 +1,95 @@
++"""Deterministic Raman Open Database (ROD) fixture generator.
++
++The generated file mirrors the ROD layout: a CIF 2.0 header comment, one
++``data_`` block, quoted and semicolon text values, an auxiliary loop, and the
++``_raman_spectrum`` loop with the shift and intensity columns.
++"""
++
++from __future__ import annotations
++
++import math
++from pathlib import Path
++
++#: Peak positions (cm-1) used by the synthetic spectrum.
++PEAKS = ((300.0, 40.0, 900.0), (620.0, 55.0, 1400.0), (1350.0, 90.0, 700.0))
++
++#: Baseline level of the synthetic spectrum.
++BASELINE = 120.0
++
++
++def spectrum_rows(*, n_points: int = 64, step: float = 27.0) -> list[tuple[float, float]]:
++    """A deterministic Raman shift/intensity table."""
++    rows: list[tuple[float, float]] = []
++    for index in range(n_points):
++        shift = 100.0 + step * index
++        intensity = BASELINE
++        for centre, width, height in PEAKS:
++            intensity += height * math.exp(-(((shift - centre) / width) ** 2))
++        rows.append((round(shift, 1), round(intensity, 1)))
++    return rows
++
++
++def build_rod(*, n_points: int = 64, reverse: bool = False) -> str:
++    """Build one deterministic ROD CIF document."""
++    rows = spectrum_rows(n_points=n_points)
++    if reverse:
++        rows = rows[::-1]
++
++    lines = [
++        "#\\#CIF_2.0",
++        "#------------------------------------------------------------------------------",
++        "#$Date: 2026-12-18 09:00:00 +0200 (Fri, 18 Dec 2026) $",
++        "#$Revision: 1 $",
++        "#------------------------------------------------------------------------------",
++        "#",
++        "# This file is available in the Raman Open Database (ROD),",
++        "# http://solsa.crystallography.net/rod/",
++        "#",
++        "# Synthetic test fixture, not a real measurement.",
++        "#",
++        "data_9000001",
++        "loop_",
++        "_publ_author_name",
++        "'Doe, J.'",
++        "'Roe, R.'",
++        "_publ_section_title",
++        ";",
++        " Synthetic Raman spectrum for the spectra-io fixture set",
++        ";",
++        "_journal_year                    2026",
++        "_chemical_name_mineral           Diamond",
++        "_chemical_formula_structural     'C'",
++        "_chemical_formula_sum            'C'",
++        "_chemical_name_systematic        'carbon'",
++        "_raman_determination_method      experimental",
++        "_raman_measurement_device.company 'HORIBA Jobin Yvon'",
++        "_raman_measurement_device.model  T64000",
++        "_raman_measurement_device.excitation_laser_wavelength 532",
++        "_raman_measurement_device.diffraction_grating 600",
++        "_raman_measurement_device.resolution 2",
++        "_raman_measurement.environment   air",
++        "_raman_measurement.temperature   300",
++        "_raman_measurement.pressure      100",
++        "_raman_measurement.background_subtraction no",
++        "_raman_measurement.baseline_correction yes",
++        "_raman_measurement.range_min     100.0",
++        "_raman_measurement.range_max     1800.0",
++        "_raman_measurement.integration_time 10",
++        "_rod_database.code               9000001",
++        "loop_",
++        "_space_group_symop_id",
++        "_space_group_symop_operation_xyz",
++        "1 x,y,z",
++        "2 -x,-y,-z",
++        "3 x,-y,-z",
++        "loop_",
++        "_raman_spectrum.raman_shift",
++        "_raman_spectrum.intensity",
++    ]
++    lines.extend(f"{shift} {intensity}" for shift, intensity in rows)
++    return "\n".join(lines) + "\n"
++
++
++def generate_raman_open_database(path: Path | str) -> None:
++    """Write a deterministic ROD fixture."""
++    Path(path).write_text(build_rod(), encoding="utf-8", newline="\n")
+diff --git a/tools/fixtures-gen/src/fixtures_gen/trivista_tvf.py b/tools/fixtures-gen/src/fixtures_gen/trivista_tvf.py
+new file mode 100644
+index 0000000..dffc108
+--- /dev/null
++++ b/tools/fixtures-gen/src/fixtures_gen/trivista_tvf.py
+@@ -0,0 +1,117 @@
++"""Deterministic TriVista ``.tvf`` fixture generator.
++
++The generator reproduces the documented VistaControl layout: an ``XmlMain``
++root, a ``Documents`` section with one ``Document``, an ASCII ``xDim`` axis, an
++ASCII ``Data`` frame block and an escaped ``InfoSerialized`` metadata fragment.
++"""
++
++from __future__ import annotations
++
++import math
++from pathlib import Path
++from xml.sax.saxutils import escape
++
++
++def axis_values(*, n_points: int = 64, start: float = 500.0, step: float = 1.0) -> list[float]:
++    """A strictly ascending wavelength axis with a small spacing drift."""
++    return [round(start + step * index + 0.002 * index * index, 4) for index in range(n_points)]
++
++
++def frame_values(axis: list[float], *, scale: float = 1.0, offset: float = 0.0) -> list[float]:
++    """A Gaussian band around 532 nm on the given axis."""
++    return [
++        round(scale * 1200.0 * math.exp(-(((value - 532.0) / 9.0) ** 2)) + offset, 6)
++        for value in axis
++    ]
++
++
++def _items(name: str, items: list[tuple[str, str]]) -> str:
++    body = "".join(f'<Item Name="{key}" Value="{value}"/>' for key, value in items)
++    return f'<Group Name="{name}"><Items>{body}</Items></Group>'
++
++
++def _info_xml(*, n_frames: int, laser_nm: float = 532.0) -> str:
++    groups = "".join(
++        [
++            _items(
++                "Detector",
++                [
++                    ("Name", "Spec-10:100BR"),
++                    ("No_of_Frames", str(n_frames)),
++                    ("No_of_Accumulations", "10"),
++                    ("Detector_Temperature", "-70.0"),
++                    ("Exposure_Time_(ms)", "250.0"),
++                    ("Calc_Average", "1"),
++                ],
++            ),
++            _items(
++                "Calibration",
++                [
++                    ("Laser_Wavelength", f"{laser_nm}"),
++                    ("Central_Wavelength", "532.0"),
++                ],
++            ),
++            _items("Experiment", [("Type", "Raman"), ("Overlap (%)", "5.0")]),
++        ]
++    )
++    return f'<Info Version="1"><Groups>{groups}</Groups></Info>'
++
++
++def build_trivista_tvf(
++    *,
++    n_points: int = 64,
++    n_frames: int = 1,
++    unit: str = "Nanometer",
++    laser_nm: float = 532.0,
++    reverse: bool = False,
++) -> str:
++    """Build one deterministic ``.tvf`` document."""
++    axis = axis_values(n_points=n_points)
++    frames = [
++        frame_values(
++            axis,
++            scale=1.0 + 0.05 * index,
++            offset=0.5 * index,
++        )
++        for index in range(n_frames)
++    ]
++    if reverse:
++        axis = axis[::-1]
++        frames = [frame[::-1] for frame in frames]
++
++    frame_xml = "".join(
++        '<Frame TimeStamp="{}">{}</Frame>'.format(
++            638000000000000000 + index * 40000000,
++            ";".join(f"{value:.6f}" for value in frame),
++        )
++        for index, frame in enumerate(frames)
++    )
++    value_array = "|".join([str(len(axis)), *[f"{value:.4f}" for value in axis]])
++
++    return (
++        '<?xml version="1.0" encoding="utf-8"?>\n'
++        "<XmlMain>\n"
++        "  <Hardware>\n"
++        '    <Detectors><Detector Name="Spec-10:100BR" Serialnumber="S1234"/></Detectors>\n'
++        '    <LightSources><LightSource Name="Laser">'
++        f"<Wavelengths><Value_0>{laser_nm}</Value_0></Wavelengths>"
++        "</LightSource></LightSources>\n"
++        "  </Hardware>\n"
++        "  <Documents>\n"
++        '    <Document Label="Intensity" DataLabel="Counts" '
++        'RecordTime="18/12/2026 10:15:30.5">\n'
++        f"      <Data>{frame_xml}</Data>\n"
++        "      <xDim>\n"
++        f'        <Dim ValueArray="{value_array}" Unit="{unit}"/>\n'
++        "      </xDim>\n"
++        f"      <InfoSerialized>{escape(_info_xml(n_frames=n_frames, laser_nm=laser_nm))}"
++        "</InfoSerialized>\n"
++        "    </Document>\n"
++        "  </Documents>\n"
++        "</XmlMain>\n"
++    )
++
++
++def generate_trivista_tvf(path: Path | str) -> None:
++    """Write a deterministic single spectrum ``.tvf`` fixture."""
++    Path(path).write_text(build_trivista_tvf(), encoding="utf-8", newline="\n")
+-- 
+2.47.3
+

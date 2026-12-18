@@ -1,0 +1,248 @@
+{
+  "batch": "D",
+  "theme": "text and XML formats (TriVista, Raman Open Database, Allotrope ASM, AnIML, mzML)",
+  "baseline": {
+    "branch": "trae/agent-6eeaf6ed74fedc6b",
+    "commit": "c90d1621d8a036c226f04716ccbf9d2493482488"
+  },
+  "commit": "deb193b1252517de20b4cfba8e4d88b7371ddb3e",
+  "patch": "batch-d-text.patch",
+  "date": "2026-12-19",
+  "format_count": 5,
+  "runtime_dependencies": ["spectra-io", "numpy>=1.24"],
+  "shared_files_untouched": [
+    "pyproject.toml (root)",
+    "uv.lock",
+    "docs/formats/README.md (support matrix)",
+    "docs/formats/catalogue.json",
+    "README.md (root)",
+    "provenance",
+    "capabilities",
+    "packages/core (Dataset / FormatPlugin / entry-point / ole.py / binary.py / table.py)"
+  ],
+  "integration_steps": [
+    "uv sync --all-packages  # 5 个新 workspace 成员由 packages/formats/*/* 通配发现，uv.lock 需在集成阶段重新生成",
+    "python tools/support-matrix/generate.py  # 支持矩阵是生成物，本批次未改动",
+    "按需把 docs/formats/catalogue.json 中 trivista-tvf / raman-open-database / allotrope-asm / animl / mzml 的 our_status 与 our_package 从 planned 改为 implemented（catalogue 属共享文件，本批次未改）"
+  ],
+  "validation": {
+    "environment": "uv sync --all-packages",
+    "package_tests": {
+      "command": "uv run pytest packages/formats/princeton-instruments packages/formats/raman-open-database packages/formats/allotrope packages/formats/hupo-psi packages/formats/standards/animl",
+      "result": "54 passed"
+    },
+    "conformance": {
+      "command": "uv run pytest tests/conformance",
+      "result": "108 passed, 3 skipped（支持矩阵重新生成后：108 passed, 3 skipped, 0 failed）",
+      "note": "未重新生成 docs/formats/README.md 时，仅 test_support_matrix_is_generated_from_the_same_set_of_plugins 失败，原因是生成物与新增插件不一致；该文件属共享文件，留给集成阶段。"
+    },
+    "full_suite": {
+      "command": "uv run pytest",
+      "result": "支持矩阵重新生成后 301 passed, 4 skipped（未重新生成时 300 passed, 1 failed, 4 skipped，失败项即上述矩阵测试）"
+    },
+    "lint": "uv run ruff check . -> All checks passed",
+    "format": "uv run ruff format --check . -> 207 files already formatted",
+    "fixtures": "5 个新 fixture key 均通过 python -m fixtures_gen <key> --out ... --verify 的确定性校验"
+  },
+  "formats": [
+    {
+      "id": "trivista-tvf",
+      "vendor": "Teledyne Princeton Instruments",
+      "extensions": [".tvf"],
+      "nirs4all_row": {
+        "name": "Princeton TriVista TVF",
+        "vendor": "Princeton Instruments",
+        "extensions": "`.tvf`",
+        "nirs4all_status": "Supported"
+      },
+      "variants": [
+        "single spectrum (one Data frame)",
+        "multi frame series (Data frames with TimeStamp)",
+        "descending wavelength axis"
+      ],
+      "variants_not_implemented": [
+        "binary .tvb",
+        "Step & Glue Childs datasets expanded as extra signals",
+        "map / line scan navigation axes (X-Axis, Y-Axis)",
+        "Hardware tree metadata"
+      ],
+      "status": "implemented",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/princeton-instruments/trivista-tvf",
+      "entry_point": "spectra_io_trivista_tvf:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/trivista_tvf.py",
+        "keys": ["trivista-tvf"],
+        "builders": ["build_trivista_tvf"]
+      },
+      "doc": "docs/formats/princeton-instruments/trivista-tvf.md",
+      "tests": "packages/formats/princeton-instruments/trivista-tvf/tests/test_trivista_tvf.py",
+      "gaps": ["仅合成样本", "InfoSerialized 之外的 Hardware 元数据未映射", "真实文件未交叉验证"]
+    },
+    {
+      "id": "raman-open-database",
+      "vendor": "Raman Open Database",
+      "extensions": [".rod", ".txt"],
+      "nirs4all_row": {
+        "name": "Raman Open Database",
+        "vendor": "Raman Open Database",
+        "extensions": ".txt",
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "variants": [
+        "CIF 2.0 spectrum loop with _raman_spectrum.raman_shift and _raman_spectrum.intensity"
+      ],
+      "variants_not_implemented": [
+        "multiple data_ blocks",
+        "several spectrum loops per block",
+        "crystallographic content"
+      ],
+      "status": "implemented",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/raman-open-database/rod",
+      "entry_point": "spectra_io_raman_open_database:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/raman_open_database.py",
+        "keys": ["raman-open-database"],
+        "builders": ["build_rod"]
+      },
+      "doc": "docs/formats/raman-open-database/rod.md",
+      "tests": "packages/formats/raman-open-database/rod/tests/test_raman_open_database.py",
+      "gaps": [
+        "位移单位按 cm-1 假定（ROD 不声明）",
+        "只读第一个含谱的 data_ 块与第一个谱 loop_",
+        "真实样本未提交，仅用公开条目结构对照"
+      ]
+    },
+    {
+      "id": "allotrope-asm",
+      "vendor": "Allotrope Foundation",
+      "extensions": [".asm.json", ".json"],
+      "nirs4all_row": {
+        "name": "Allotrope ASM JSON",
+        "vendor": "Allotrope Foundation / Benchling",
+        "extensions": "`.json`",
+        "nirs4all_status": "Supported (scoped)"
+      },
+      "direction": "write-only",
+      "variants": [
+        "spectrophotometry envelope with $asm.manifest and $asm.tfl",
+        "one measurement document per series",
+        "explicit format=\"allotrope-asm\" for any file name"
+      ],
+      "variants_not_implemented": [
+        "reader",
+        "other techniques",
+        "audit trail and signature blocks"
+      ],
+      "status": "implemented",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/allotrope/asm",
+      "entry_point": "spectra_io_allotrope_asm:plugin",
+      "priority": "PRIORITY_EXTENSION_ONLY",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/allotrope_asm.py",
+        "keys": ["allotrope-asm"],
+        "builders": ["build_asm_document", "build_asm_json"]
+      },
+      "doc": "docs/formats/allotrope/asm.md",
+      "tests": "packages/formats/allotrope/asm/tests/test_allotrope_asm.py",
+      "gaps": [
+        "无 reader",
+        "只导出主信号",
+        "未与官方校验器对照",
+        "写出的 manifest 版本固定，不做兼容性校验"
+      ]
+    },
+    {
+      "id": "animl",
+      "vendor": "ASTM E13 / IUPAC",
+      "extensions": [".animl"],
+      "nirs4all_row": {
+        "name": "AnIML XML",
+        "vendor": "IUPAC / ASTM",
+        "extensions": "`.animl`",
+        "nirs4all_status": "Experimental"
+      },
+      "variants": [
+        "single IndividualResults",
+        "several IndividualResults on a shared axis (stacked series)",
+        "several IndividualResults on different axes (separate signals)"
+      ],
+      "variants_not_implemented": [
+        "reference and derived arrays",
+        "audit trail and signatures",
+        "multidimensional data cubes"
+      ],
+      "status": "implemented",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/standards/animl",
+      "entry_point": "spectra_io_animl:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/animl.py",
+        "keys": ["animl"],
+        "builders": ["build_animl", "build_animl_uneven_axes"]
+      },
+      "doc": "docs/formats/standards/animl.md",
+      "tests": "packages/formats/standards/animl/tests/test_animl.py",
+      "gaps": ["只取每个 IndividualResults 的第一个 Data 与两个数组", "单位原样保留，无换算", "未与官方 schema 校验器对照"]
+    },
+    {
+      "id": "mzml",
+      "vendor": "HUPO PSI",
+      "extensions": [".mzml"],
+      "nirs4all_row": {
+        "name": "mzML",
+        "vendor": "HUPO PSI / MS vendors",
+        "extensions": "`.mzML`, `.mzMLb`",
+        "nirs4all_status": "Detected / refused"
+      },
+      "variants": [
+        "MS1 spectra, base64 + zlib, float32 and float64",
+        "referenceableParamGroup references resolved",
+        "scan start time converted from minutes to seconds"
+      ],
+      "variants_not_implemented": [
+        "MS2 and higher levels",
+        "chromatogramList",
+        ".mzMLb HDF5 container"
+      ],
+      "status": "implemented (scoped to MS1)",
+      "dependencies": ["spectra-io", "numpy>=1.24"],
+      "package": "packages/formats/hupo-psi/mzml",
+      "entry_point": "spectra_io_mzml:plugin",
+      "priority": "PRIORITY_VENDOR_DETECTOR",
+      "fixture": {
+        "generator": "tools/fixtures-gen/src/fixtures_gen/mzml.py",
+        "keys": ["mzml"],
+        "builders": ["build_mzml", "build_mzml_uneven"]
+      },
+      "doc": "docs/formats/hupo-psi/mzml.md",
+      "tests": "packages/formats/hupo-psi/mzml/tests/test_mzml.py",
+      "gaps": [
+        "只做 MS1",
+        "色谱不读",
+        "缺精度声明时默认 32-bit，长度不符才回退 64-bit",
+        "未与官方 schema 校验器或厂商原始文件对照"
+      ]
+    }
+  ],
+  "risks": [
+    "五个插件都只用合成样本验证，未与真实厂商文件交叉验证；TriVista 与 ROD 的置信度为 reported。",
+    "mzML 只覆盖 MS1；MS2、色谱与 .mzMLb 明确不在范围，遇到这类文件需要上层拒绝或另开批次。",
+    "Allotrope ASM 只有 writer，且字段名按公开词表手写，未用官方校验器验证。",
+    "新增 5 个 workspace 成员但未改 uv.lock，集成时必须先 uv sync --all-packages，否则入口点不会被发现。",
+    "支持矩阵与 catalogue 属共享文件，本批次未改；集成阶段必须运行 python tools/support-matrix/generate.py，否则 tests/conformance/test_registration.py 的矩阵一致性测试会失败。",
+    "ROD 插件声明 .txt 扩展名，但嗅探依赖 CIF 头 + _raman_ 证据（detector 权重 5000），不会抢走其他文本格式。"
+  ],
+  "notes": [
+    "运行时只依赖 numpy 与标准库；mzML 的 base64/zlib 解码全部用标准库。",
+    "没有复制 GPL/AGPL 代码；TriVista 结构事实仅参考 RosettaSciIO 文档与实现，未搬运代码。",
+    "没有引入厂商文件；ROD 只参考公开条目的字段结构，未提交数据文件。",
+    "ASM 与 AnIML 文档只写字段名与官方链接，未复制 schema 片段。",
+    "Dataset / FormatPlugin / entry-point 契约与共享解析器（ole.py、binary.py、table.py）未改动。"
+  ]
+}
