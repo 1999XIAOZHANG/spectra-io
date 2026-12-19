@@ -49,6 +49,16 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
   计数 81 项 = 已实现 74 + 已收口 5 + 开放 2。
 
 ### Packaging and release
+- **打包拆分**：核心发行名改为 `spectra-io-core`（import 仍是 `spectra_io`）；
+  新增 `spectra-io` 元包（模块 `spectra_io_meta`），依赖 core、CLI 与全部 73 个格式包，
+  并对 HDF5/NeXus/Allotrope/FGI/MATLAB、Excel、Parquet 启用 extras。
+  `pip install spectra-io` 一条命令装全；`pip install spectra-io-core` 只要核心。
+- 所有内部依赖改为 `spectra-io-core>=1.5.0` / `>=1.5.0`；`importlib.metadata.version`
+  查 core，避免元包顶替后拿错版本。
+- `publish-set.json` rehearsal 改为 `spectra-io-core`、csv、jcamp-dx、bruker-opus、cli；
+  元包因依赖 73 个包不进 TestPyPI 演练，正式发布方式待定。
+- 新增本地 wheelhouse 验证：`pip install --no-index --find-links dist spectra-io`
+  在干净 venv 中装全并列出 72 个插件。
 - 所有 78 个 workspace `pyproject.toml`、core/CLI/bundle/fixtures-gen 与插件版本、
   `spectra_io.__version__` 统一 1.5.0；双语 README 的 badge/status/install/citation
   与 `SECURITY.md` 同步。

@@ -43,17 +43,25 @@ uv run spectra-io formats
 
 ### With pip
 
-Install the core first, then the plugins you need. This set covers the quick start below — core, JCAMP-DX, CSV, Thermo GRAMS, and the CLI:
+Install everything — core, CLI and all 73 format plugins, including the HDF5/NeXus/Allotrope/FGI/MATLAB, Excel and Parquet extras:
+
+```bash
+pip install spectra-io
+```
+
+Core only, choosing plugins yourself:
+
+```bash
+pip install spectra-io-core
+pip install spectra-io-csv spectra-io-jcamp-dx
+```
+
+From a checkout, the meta package installs the same set:
 
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
-
-python -m pip install -e packages/core \
-  -e packages/formats/standards/jcamp-dx \
-  -e packages/formats/standards/csv \
-  -e packages/formats/thermo/grams \
-  -e packages/cli
+python -m pip install -e packages/meta/spectra-io
 ```
 
 Vendor bundles collect a vendor's plugins: `python -m pip install -e packages/bundles/thermo` installs both Thermo readers.
@@ -62,7 +70,7 @@ Each plugin is a normal distribution. Its import name is namespaced (`spectra_io
 
 ### Optional extras
 
-Heavy container support is opt-in so that `numpy` remains the only default runtime dependency:
+The `spectra-io` meta package enables the heavy container extras by default. The core stays lean: `pip install spectra-io-core` keeps `numpy` as the only runtime dependency, and extras remain opt-in:
 
 | Extra | Enables | Adds |
 |---|---|---|

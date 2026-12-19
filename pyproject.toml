@@ -15,6 +15,7 @@ members = [
     "packages/cli",
     "packages/formats/*/*",
     "packages/bundles/*",
+    "packages/meta/*",
     "tools/fixtures-gen",
 ]
 
@@ -22,11 +23,83 @@ members = [
 # declares the internal packages that other members depend on; adding a format
 # plugin does not require editing it.
 [tool.uv.sources]
-spectra-io = { workspace = true }
+spectra-io-core = { workspace = true }
 spectra-io-csv = { workspace = true }
 spectra-io-jcamp-dx = { workspace = true }
 spectra-io-thermo-grams = { workspace = true }
 spectra-io-thermo-omnic = { workspace = true }
+spectra-io = { workspace = true }
+spectra-io-agilent-cary = { workspace = true }
+spectra-io-agilent-chemstation = { workspace = true }
+spectra-io-agilent-uvprobe = { workspace = true }
+spectra-io-agilent-varian-nmr = { workspace = true }
+spectra-io-allotrope-adf = { workspace = true }
+spectra-io-allotrope-asm = { workspace = true }
+spectra-io-animl = { workspace = true }
+spectra-io-asd = { workspace = true }
+spectra-io-avantes-ascii = { workspace = true }
+spectra-io-avantes-binary = { workspace = true }
+spectra-io-bruker-bes3t = { workspace = true }
+spectra-io-bruker-brml = { workspace = true }
+spectra-io-bruker-dpt = { workspace = true }
+spectra-io-bruker-opus = { workspace = true }
+spectra-io-bruker-topspin = { workspace = true }
+spectra-io-bruker-xrd-raw = { workspace = true }
+spectra-io-buchi-nircal = { workspace = true }
+spectra-io-cli = { workspace = true }
+spectra-io-digitalsurf = { workspace = true }
+spectra-io-emsa-msa = { workspace = true }
+spectra-io-envi-cube = { workspace = true }
+spectra-io-envi-sli = { workspace = true }
+spectra-io-excel = { workspace = true }
+spectra-io-felix-f750 = { workspace = true }
+spectra-io-fgi-hdf5-xml = { workspace = true }
+spectra-io-foss-nsas-da = { workspace = true }
+spectra-io-foss-winisi = { workspace = true }
+spectra-io-foss-winisi-text = { workspace = true }
+spectra-io-hamamatsu-img = { workspace = true }
+spectra-io-hdf5 = { workspace = true }
+spectra-io-horiba-l6m = { workspace = true }
+spectra-io-horiba-labspec = { workspace = true }
+spectra-io-jasco-jws = { workspace = true }
+spectra-io-jeol-jdf = { workspace = true }
+spectra-io-matlab = { workspace = true }
+spectra-io-metrohm-vision = { workspace = true }
+spectra-io-mfr-sun-photometer = { workspace = true }
+spectra-io-microtops-sun-photometer = { workspace = true }
+spectra-io-mzml = { workspace = true }
+spectra-io-netcdf = { workspace = true }
+spectra-io-nexus = { workspace = true }
+spectra-io-npy = { workspace = true }
+spectra-io-ocean-optics-procspec = { workspace = true }
+spectra-io-ocean-optics-text = { workspace = true }
+spectra-io-openspecy-rds = { workspace = true }
+spectra-io-parquet = { workspace = true }
+spectra-io-perkinelmer-sp = { workspace = true }
+spectra-io-pp-systems-unispec = { workspace = true }
+spectra-io-raman-open-database = { workspace = true }
+spectra-io-rejections = { workspace = true }
+spectra-io-renishaw-wdf = { workspace = true }
+spectra-io-rigaku-rasx = { workspace = true }
+spectra-io-scio = { workspace = true }
+spectra-io-shimadzu-native = { workspace = true }
+spectra-io-shimadzu-uvprobe = { workspace = true }
+spectra-io-siware-api = { workspace = true }
+spectra-io-siware-neospectra = { workspace = true }
+spectra-io-specs-xml = { workspace = true }
+spectra-io-spectral-evolution-sed = { workspace = true }
+spectra-io-spectral-matrix = { workspace = true }
+spectra-io-spectral-table = { workspace = true }
+spectra-io-svc-ger-sig = { workspace = true }
+spectra-io-thermo = { workspace = true }
+spectra-io-trivista-tvf = { workspace = true }
+spectra-io-unscrambler = { workspace = true }
+spectra-io-usgs-aref = { workspace = true }
+spectra-io-vamas-xps = { workspace = true }
+spectra-io-viavi-micronir-csv = { workspace = true }
+spectra-io-viavi-micronir-sam = { workspace = true }
+spectra-io-xrd-ascii = { workspace = true }
+spectra-io-xrdml = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "tests"]

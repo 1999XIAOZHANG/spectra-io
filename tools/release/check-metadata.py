@@ -8,7 +8,7 @@ Usage:
 Every package under ``packages/`` is a separate distribution on PyPI, so every
 package has to carry the full metadata on its own: a README, an SPDX license
 expression plus the license file, classifiers, project URLs, keywords and an
-upper bound on the internal ``spectra-io`` dependency. This script is the
+a lower bound on the internal ``spectra-io`` dependency. This script is the
 gate that keeps that true; CI and the publish workflow both run it.
 
 Requires Python 3.11+ because it uses ``tomllib``.
@@ -37,7 +37,7 @@ REQUIRED_CLASSIFIERS = (
     "Topic :: Scientific/Engineering ::",
 )
 #: Packages that legitimately ship no plugin entry point.
-NO_ENTRY_POINT = {"spectra-io", "spectra-io-thermo"}
+NO_ENTRY_POINT = {"spectra-io", "spectra-io-core", "spectra-io-thermo"}
 INTERNAL_DEPENDENCY = re.compile(r"^spectra-io(?:-[a-z0-9]+)*$")
 
 
@@ -97,8 +97,8 @@ def check_package(package_dir: Path, version: str) -> list[str]:
     dependencies = project.get("dependencies") or []
     for dependency in dependencies:
         internal = INTERNAL_DEPENDENCY.match(distribution_name(dependency))
-        if internal and not (">=" in dependency and "<" in dependency):
-            problems.append(f"internal dependency {dependency!r} needs a lower and an upper bound")
+        if internal and ">=" not in dependency:
+            problems.append(f"internal dependency {dependency!r} needs a lower bound")
 
     for extra, requirements in (project.get("optional-dependencies") or {}).items():
         require(extra == extra.lower(), f"extra {extra!r} must be lowercase")

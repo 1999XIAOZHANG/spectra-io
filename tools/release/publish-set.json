@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "1.4.0",
-  "constraint": "spectra-io>=1.4,<2",
+  "version": "1.5.0",
+  "constraint": "spectra-io-core>=1.5.0",
   "rehearsal": {
-    "rationale": "smallest complete dependency closure in wave-1: the CLI pulls spectra-io + csv + jcamp-dx, and one numpy-only vendor plugin exercises a real instrument format",
+    "rationale": "smallest complete dependency closure in wave-1: the CLI pulls spectra-io-core + csv + jcamp-dx, and one numpy-only vendor plugin exercises a real instrument format. The spectra-io meta package is excluded because its 73 format dependencies are not on TestPyPI.",
     "packages": [
-      "spectra-io",
+      "spectra-io-core",
       "spectra-io-csv",
       "spectra-io-jcamp-dx",
       "spectra-io-bruker-opus",
@@ -17,7 +17,7 @@
       "id": "wave-1",
       "rationale": "core + CLI + the Thermo bundle + the ten plugins with the widest vendor and format coverage",
       "packages": [
-        "spectra-io",
+        "spectra-io-core",
         "spectra-io-csv",
         "spectra-io-jcamp-dx",
         "spectra-io-bruker-opus",

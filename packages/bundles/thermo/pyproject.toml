@@ -24,9 +24,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
-    "spectra-io>=1.4,<2",
-    "spectra-io-thermo-grams>=1.4,<2",
-    "spectra-io-thermo-omnic>=1.4,<2",
+    "spectra-io-core>=1.5.0",
+    "spectra-io-thermo-grams>=1.5.0",
+    "spectra-io-thermo-omnic>=1.5.0",
 ]
 
 [project.urls]
