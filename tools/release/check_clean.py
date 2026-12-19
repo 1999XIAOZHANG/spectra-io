@@ -118,6 +118,7 @@ PRIVATE_PATTERNS = (
     (r"[A-Za-z]:\\\\?Users\\\\?[A-Za-z0-9._-]+", "Windows 家目录路径"),
     (r"/trae/shared", "团队共享目录路径"),
     (r"\bagv2_[0-9a-f]{20,}\b", "内部 Agent ID"),
+    (r"\bTRAE_[A-Z_]+\b", "内部环境变量名"),
     (r"(?i)https?://[A-Za-z0-9.-]*\.(internal|corp|local|lan)\b", "内部主机名"),
     (
         r"\b[A-Za-z0-9._%+-]+@(?!example\.(com|org)|.*\.invalid|noreply)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",
@@ -141,6 +142,7 @@ TONE_PATTERNS = (
     ),
     (r"(?i)\b(blazing(ly)? fast|effortless(ly)?|delightful|delight)\b", "marketing adjective"),
     (r"(?i)\bwe are (excited|thrilled|proud) to (announce|share)\b", "announcement voice"),
+    (r"(?i)\bwave\s+(patch|integration)\b", "内部批次流程用语"),
     (r"(?i)\b(comprehensive|powerful|robust)(ly)?\b", "空泛形容词，写具体能力"),
 )
 
