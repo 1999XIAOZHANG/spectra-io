@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Consumer Physics SCiO CSV exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_scio", "plugin", "read_scio"]

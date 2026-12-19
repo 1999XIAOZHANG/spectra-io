@@ -7,7 +7,7 @@
 - 扩展名：`.kin`
 - 读：OLE2 复合文档里的动力学数据集
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/agilent_uvprobe.py`，经 `cfb.py` 写出 OLE2）；未用真实 UV-Probe 文件对照；插件未标记 `experimental`
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/agilent_uvprobe.py`，经 `cfb.py` 写出 OLE2）；未用真实 UV-Probe 文件对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 检测
 

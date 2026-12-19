@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Avantes AvaSoft ASCII exports",
     priority=PRIORITY_WEAK_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_avantes_ascii", "plugin", "read_avantes_ascii"]

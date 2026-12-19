@@ -7,7 +7,7 @@
 - 扩展名：`.npy`（catalogue 还写了 `.npz`，插件未声明也未实现）
 - 读：一维与二维数组，版本 1/2/3
 - 写：支持（`writer=write_npy`），恒定输出 v1.0、float64
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/npy.py` 的 `build_npy`）+ 包内往返测试；插件未声明 `experimental`；未用 NumPy 官方测试文件对拍
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/npy.py` 的 `build_npy`）+ 包内往返测试；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；未用 NumPy 官方测试文件对拍
 
 ## 检测
 

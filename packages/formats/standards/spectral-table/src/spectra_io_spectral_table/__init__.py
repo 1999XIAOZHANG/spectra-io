@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="axis-first spectral text tables (vendor neutral)",
     priority=PRIORITY_GENERIC_DETECTOR,
+    experimental=True,
 )
 
 __all__ = [

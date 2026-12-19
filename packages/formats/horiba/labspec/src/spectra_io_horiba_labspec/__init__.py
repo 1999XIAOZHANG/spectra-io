@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Horiba LabSpec text, .l6s single-spectrum and XML exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = [
