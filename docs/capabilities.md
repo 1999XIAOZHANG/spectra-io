@@ -7,8 +7,11 @@
 
 - **合成样本**：我们的生成器按规格逐字节构造，测试覆盖全部代码路径；
   但**没有**用真实仪器文件交叉验证过。
-- **真实样本**：用真实仪器文件验证过（当前所有格式都还没有，因为仓库不收厂商文件；
-  本地验证走 `SPECTRA_IO_LOCAL_FIXTURES`）。
+- **真实样本（L2）**：用真实、可合法再分发的文件验证过，关键字段在
+  `tests/conformance/test_corpus_l2.py` 中断言。截至 2026-12-19 有 4 个格式达到 L2：
+  轴优先光谱表格、NetCDF、Raman Open Database、Bruker TopSpin。逐格式证据与下一步见
+  [testing/sample-gap-matrix.md](testing/sample-gap-matrix.md)；厂商私有文件仍只走
+  `SPECTRA_IO_LOCAL_FIXTURES` 本地验证。
 
 ## 汇总
 
@@ -19,7 +22,7 @@
 | NumPy | .npy | ✅ | ✅ | v1/v2/v3，一维与二维 | 合成样本 |
 | Agilent UV-Probe | .kin | ✅ | — | OLE2，多数据集 | 合成样本 |
 | Agilent ChemStation | .ch .uv；`.D/` 目录 | ✅ | — | 179/181、130/30、131、目录多通道 | 合成样本 |
-| 轴优先光谱表格 | .csv .tsv .txt .dat .asc .spt .spu | ✅ | — | 通用，前言+表头+数值区 | 合成样本 |
+| 轴优先光谱表格 | .csv .tsv .txt .dat .asc .spt .spu | ✅ | — | 通用，前言+表头+数值区 | 真实样本（L2） |
 | Spectral Evolution | .sed | ✅ | — | key:value 头 + Data: 表 | 合成样本 |
 | Consumer Physics SCiO | .csv | ✅ | — | band 导出 / developer 导出 | 合成样本 |
 | Bruker OPUS DPT | .dpt | ✅ | — | 两列 ASCII 文本导出 | 合成样本 |
@@ -39,13 +42,13 @@
 | RData | .rdata .RData .rda | ✅ | — | numeric 向量/矩阵/data.frame | 合成样本 |
 | HDF5 | .h5 .hdf5 .hdf .he5 | ✅ | — | 通用数值块 + 一维轴，offset 0/512 | 合成样本 |
 | NeXus | .nxs .h5 .hdf5（`NX_class`） | ✅ | — | 通用 NXentry→NXdata，`@signal`/`@axes`/`@units` | 合成样本 |
-| NetCDF classic / NC4 | .nc .nc4 .cdf .netcdf | ✅ | — | CDF-1/2/5 标准库解析，NC4 走 h5py | 合成样本 |
+| NetCDF classic / NC4 | .nc .nc4 .cdf .netcdf | ✅ | — | CDF-1/2/5 标准库解析，NC4 走 h5py | 真实样本（L2） |
 | Parquet | .parquet .pq | ✅ | — | 数值列选轴，其余数值列为谱 | 合成样本 |
 | BUCHI NIRCal | .nir | ✅ | — | 光谱块 + 文本波数 | 合成样本 |
 | ASD FieldSpec | .asd .ASD | ✅ | — | rev 1/6/7/8 + 内嵌校准 | 合成样本 |
 | Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
 | Princeton TriVista TVF | .tvf | ✅ | — | 单谱 / 多帧时间序列 / 降序轴 | 合成样本 |
-| Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 合成样本 |
+| Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 真实样本（L2） |
 | OpenSpecy `.rds` | .rds .RDS | ✅ | — | OpenSpecy 三段式列表 / data.frame | 合成样本 + 1 真实文件对拍 |
 | Allotrope ASM JSON | .asm.json .json | — | ✅ | 分光光度 ASM 信封，每系列一条 measurement | 合成样本 |
 | Allotrope ADF | .adf | ✅ | — | HDF5 data-cube 子集 | 合成样本 |
@@ -84,7 +87,7 @@
 | VAMAS / ISO 14976 | .vms | ✅ | — | REGULAR / IRREGULAR，包含/排除列表，按块拆区 | 合成样本 |
 | SPECS SpecsLab 2 XML | .xml（内容三元组） | ✅ | — | CORBA XMLSerializer2 值树，每区域一条 Signal | 合成样本 |
 | Bruker BES3T / ESP | .par（`.DSC` 按内容） | ✅ | — | `.DSC`+`.DTA`、`.par`+`.spc` 成对 | 合成样本 |
-| Bruker TopSpin | `.d/` 目录 | ✅ | — | acqus/procs，处理后谱 + `fid` | 合成样本 |
+| Bruker TopSpin | `.d/` 目录 | ✅ | — | acqus/procs，处理后谱 + `fid` | 真实样本（L2） |
 | Agilent/Varian NMR | `.fid/` 目录 | ✅ | — | `fid` + `procpar`，浮点/int32/int16 | 合成样本 |
 | JEOL Delta JDF | .jdf（`JEOL.NMR`） | ✅ | — | 1D 时域 FID，Real/Complex/Real_Complex | 合成样本 + 本地真实文件抽查 |
 | VIAVI MicroNIR `.sam` | .sam | ✅ | — | 125 通道 absorbance + 128 原生像素 | 合成样本 + header 反向工程 |

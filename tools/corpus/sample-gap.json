@@ -1,0 +1,978 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "commit": "323112d",
+    "version": "1.4.0",
+    "date": "2026-12-19",
+    "plugins": 72,
+    "catalogue_implemented": 73,
+    "note": "73 条 catalogue 已实现条目对应 72 个插件：text-readers-001 与 delimited-tables 都由 spectra-io-csv 承担。"
+  },
+  "entries": {
+    "agilent-cary": {
+      "plugin": "agilent-cary",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Cary UV-Vis 导出（.dsw/.bsw）",
+        "Agilent 公开应用文档附带的示例数据（未授权，仅登记）"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，公开渠道没有可再分发样本；只能由用户或厂商提供。",
+      "next": "先向用户征集一份 .dsw/.bsw；同时确认 Cary 导出 CSV 是否走 csv 插件。",
+      "priority": "P2"
+    },
+    "agilent-chemstation": {
+      "plugin": "agilent-chemstation",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 ChemStation `.D/` 目录",
+        "OpenLab 试用版自带示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商 OLE2 容器，样本随仪器软件授权，不能再分发。",
+      "next": "征集真实 `.D/` 目录（179/181、130/30、131 三种变体各一），只入库外部清单。",
+      "priority": "P1"
+    },
+    "agilent-uvprobe": {
+      "plugin": "agilent-uvprobe",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 UV-Probe .kin",
+        "Agilent 教学资料中的导出文件"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商 OLE2 文件，无公开授权样本。",
+      "next": "征集 .kin 单谱与动力学两种布局各一份。",
+      "priority": "P2"
+    },
+    "agilent-varian-nmr": {
+      "plugin": "agilent-varian-nmr",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Varian `fid` + `procpar` 数据集",
+        "VNMRS 公开教学数据（许可不明）"
+      ],
+      "license_risk": "high",
+      "risk_note": "Varian/Agilent 采集目录，随仪器附带，不能再分发。",
+      "next": "征集一份 VNMRS 1D 数据集；与 Bruker TopSpin 已入库样本对照端序处理。",
+      "priority": "P2"
+    },
+    "allotrope-adf": {
+      "plugin": "allotrope-adf",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Allotrope Foundation 公开示例仓库",
+        "厂商 ADF 导出"
+      ],
+      "license_risk": "medium",
+      "risk_note": "Allotrope 社区示例的许可未逐文件声明；代码许可不等于样本许可。",
+      "next": "确认 Allotrope 示例文件的再分发条款；确认前只登记 external。",
+      "priority": "P2"
+    },
+    "allotrope-asm": {
+      "plugin": "allotrope-asm",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Allotrope 公开示例 JSON",
+        "用户自有 ASM 导出"
+      ],
+      "license_risk": "medium",
+      "risk_note": "同 ADF；ASM 是写路径，需要一份厂商软件认可的 JSON 才能验证互操作。",
+      "next": "先拿一份厂商 ASM 导出做写后回读，再谈 L2。",
+      "priority": "P2"
+    },
+    "asd": {
+      "plugin": "asd",
+      "level": "L1+",
+      "real_sample": "partial",
+      "channels": [
+        "USGS Spectral Library v7 的 ASD 二进制子集（美国联邦政府作品，公有领域）",
+        "用户自有 FieldSpec 文件"
+      ],
+      "license_risk": "low",
+      "risk_note": "USGS splib07 明确可自由使用；站点有 WAF，需要人工浏览器下载后登记 sha256。",
+      "next": "从 splib07 取 2 份 .asd（不同 rev）入库，补齐 pyASDReader 对拍中的 2 字节校准块差异。",
+      "priority": "P0"
+    },
+    "avantes": {
+      "plugin": "avantes-ascii",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 AvaSoft 导出（.ttt/.trt/.irr）",
+        "Avantes 官网应用示例"
+      ],
+      "license_risk": "medium",
+      "risk_note": "ASCII 导出本身不含厂商代码，但公开示例的许可未声明。",
+      "next": "征集 Wave 表与两列 IRR 各一份；ASCII 变体多，优先覆盖单位差异。",
+      "priority": "P2"
+    },
+    "avantes-binary": {
+      "plugin": "avantes-binary",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 AvaSoft 二进制导出",
+        "AvaSoft 试用版示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，无公开可再分发样本。",
+      "next": "征集 .trm/.abs 各一份，重点验证 float32/float64 与循环缓冲头。",
+      "priority": "P2"
+    },
+    "bruker-bes3t": {
+      "plugin": "bruker-bes3t",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Xepr/BES3T 数据集",
+        "BES3T 规范附录示例（未授权）"
+      ],
+      "license_risk": "high",
+      "risk_note": "Bruker EPR 采集目录，随 Xepr 授权，不能再分发。",
+      "next": "征集 `.DSC` + `.DTA` 一对；2D 与 ENDOR 只记录拒绝路径。",
+      "priority": "P2"
+    },
+    "bruker-brml": {
+      "plugin": "bruker-brml",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Bruker AXS BRML 导出",
+        "Bruker 应用报告示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "BRML 是厂商 XML 容器，公开示例无再分发授权。",
+      "next": "征集一份 BRML（含 2D 帧）用于验证 zip 内 XML 命名变体。",
+      "priority": "P2"
+    },
+    "bruker-dpt": {
+      "plugin": "bruker-dpt",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 OPUS 导出 DPT",
+        "公开 NIR 数据集中的 .dpt 文本"
+      ],
+      "license_risk": "low",
+      "risk_note": "DPT 是纯文本两列导出，许可风险低；难点在找到可追溯来源。",
+      "next": "在 Zenodo/PANGAEA 的 CC-BY 数据集中找 .dpt，或由用户导出。",
+      "priority": "P2",
+      "catalogue": false
+    },
+    "bruker-opus": {
+      "plugin": "bruker-opus",
+      "level": "L1+",
+      "real_sample": "partial",
+      "channels": [
+        "joshduran/brukeropus 与 qedsoftware/brukeropusreader 的实例文件（代码许可不等于样本许可）",
+        "用户自有 OPUS 文件"
+      ],
+      "license_risk": "high",
+      "risk_note": "参考实现的样本只用于本地对拍，不能入库；需要一份明确授权的 OPUS 文件。",
+      "next": "征集 OPUS 0.x 与 .dpt 各一份；确认 DXU 单位分支（WN/MI/LGW/PNT）在真实文件上的取值。",
+      "priority": "P0"
+    },
+    "bruker-topspin": {
+      "plugin": "bruker-topspin",
+      "level": "L2",
+      "real_sample": "yes",
+      "channels": [
+        "Zenodo 5019508 ampicillin 数据集（CC-BY-4.0，已入库）",
+        "用户自有 TopSpin `.d` 目录"
+      ],
+      "license_risk": "low",
+      "risk_note": "作者以 CC-BY-4.0 发布采集目录；仅入库 acqus/fid/pdata 最小子集。",
+      "next": "补 2D 与 ser 采集、以及不同 BYTORDA 端序各一份，把 L2 推到 L3。",
+      "priority": "P1"
+    },
+    "bruker-xrd-raw": {
+      "plugin": "bruker-xrd-raw",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Bruker AXS `.raw` v4",
+        "公开 XRD 数据包中的 .raw（少见）"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，公开渠道几乎没有可再分发样本。",
+      "next": "征集一份 v4 单轴 θ–2θ；同时准备 v2/v3 的真实拒绝样本。",
+      "priority": "P1"
+    },
+    "buchi-nircal": {
+      "plugin": "buchi-nircal",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 NIRCal .nir",
+        "BUCHI 培训资料示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "NIRCal 文件含定标模型，属厂商与用户数据，不能再分发。",
+      "next": "征集一份 .nir；oracle 报告已说明无独立实现，L3 不现实。",
+      "priority": "P2"
+    },
+    "unscrambler": {
+      "plugin": "unscrambler",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Unscrambler CSV 导出",
+        "CAMO 官方教程数据（未授权）"
+      ],
+      "license_risk": "medium",
+      "risk_note": "导出为 CSV，许可取决于用户数据本身。",
+      "next": "征集一份带元数据头的导出；确认 revision 35 布局（catalogue 仍开放）。",
+      "priority": "P2"
+    },
+    "digitalsurf": {
+      "plugin": "digitalsurf",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 MountainsMap `.sur`/`.pro`",
+        "Digital Surf 公开示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制表面形貌格式，公开样本无授权。",
+      "next": "征集一份 .sur；确认 .pro 与光谱列映射的真实列序。",
+      "priority": "P2"
+    },
+    "erdas-lan": {
+      "plugin": "envi-cube",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "NASA AVIRIS / EMIT 公有领域场景（体量大，需裁剪）",
+        "ERDAS LAN 教程数据（未授权）"
+      ],
+      "license_risk": "low",
+      "risk_note": "美国联邦地球观测数据可自由使用；LAN 教程数据授权不明。",
+      "next": "取一小块 AVIRIS/EMIT 子区（公有领域）入库，验证 BSQ/BIL 与波长文件配对。",
+      "priority": "P2"
+    },
+    "envi-sli": {
+      "plugin": "envi-sli",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "USGS/NASA 光谱库的 ENVI .sli",
+        "用户自有 ENVI 光谱库"
+      ],
+      "license_risk": "low",
+      "risk_note": "光谱库载荷本身多为公有领域；.hdr 需一并登记。",
+      "next": "从 USGS 或 NASA 光谱库取一份 .sli + .hdr 配对入库。",
+      "priority": "P2"
+    },
+    "felix-f750": {
+      "plugin": "felix-f750",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Felix Instruments F-750 公开示例 CSV",
+        "用户自有 F-750 导出"
+      ],
+      "license_risk": "medium",
+      "risk_note": "CSV 导出；注意本仓库真实 ATR-FTIR CSV 已被该插件误判（见路线图“路由缺口”）。",
+      "next": "先修检测歧义（另开 PR），再入库 F-750 真实导出。",
+      "priority": "P2"
+    },
+    "fgi-hdf5-xml": {
+      "plugin": "fgi-hdf5-xml",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 FGI 数据包",
+        "FGI 交付文档示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "FGI 项目交付格式，样本通常随合同限制。",
+      "next": "征集 .xml + .h5 一对；确认 XML 只作索引。",
+      "priority": "P2"
+    },
+    "foss-nsas-da": {
+      "plugin": "foss-nsas-da",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 FOSS NSAS `.da`",
+        "FOSS 应用说明附件"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，含定标与仪器参数。",
+      "next": "征集一份 .da；优先验证定标块长度变体。",
+      "priority": "P2"
+    },
+    "foss-winisi": {
+      "plugin": "foss-winisi",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 WinISI `.nir`/`.cal`",
+        "公开 NIR 定标数据集（许可需逐条确认）"
+      ],
+      "license_risk": "high",
+      "risk_note": "WinISI 二进制含定标模型，公开样本许可不明。",
+      "next": "征集 .nir 与 .cal 各一份；.cal 的模型段只读元数据。",
+      "priority": "P2"
+    },
+    "foss-winisi-text": {
+      "plugin": "foss-winisi-text",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 WinISI 文本导出",
+        "公开 NIR 表格数据"
+      ],
+      "license_risk": "low",
+      "risk_note": "纯文本；但本仓库真实三列 XPS 文本已被该插件误判（见“路由缺口”）。",
+      "next": "先收敛 .txt 检测歧义，再入库真实 WinISI 文本导出。",
+      "priority": "P2"
+    },
+    "hamamatsu-img": {
+      "plugin": "hamamatsu-img",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 HPD-TA `.img`",
+        "Hamamatsu 应用资料示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制条带相机格式。",
+      "next": "征集一份 .img；确认 ROI/像素合并对轴的影响。",
+      "priority": "P2"
+    },
+    "horiba-l6m": {
+      "plugin": "horiba-l6m",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 LabSpec 6 `.l6m`",
+        "Horiba 应用报告示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，公开样本无授权。",
+      "next": "征集一份 .l6m（单谱 + 地图各一）用于地图轴验证。",
+      "priority": "P2"
+    },
+    "horiba-labspec": {
+      "plugin": "horiba-labspec",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 LabSpec 文本导出",
+        "Horiba 公开示例"
+      ],
+      "license_risk": "medium",
+      "risk_note": "文本导出，许可取决于用户数据。",
+      "next": "征集两列/逐谱行/地图行三种布局各一份。",
+      "priority": "P2"
+    },
+    "mzml": {
+      "plugin": "mzml",
+      "level": "L1",
+      "real_sample": "partial",
+      "channels": [
+        "PRIDE / MassIVE CC0 数据集",
+        "Zenodo 24635618（CC-BY-4.0，MS2 主导）",
+        "Zenodo 23339515 mzML 包（CC-BY-4.0）"
+      ],
+      "license_risk": "low",
+      "risk_note": "已接触两份 CC-BY 真实 mzML，但都是 MS2 或缺少 MS1，读取器按设计拒绝；真正缺口是 MS1 样本与 MS2 支持。",
+      "next": "找一份含 MS1 的 CC0/CC-BY mzML（≤2 MB）；把 MS2-only 行为固化成明确拒绝测试。",
+      "priority": "P0"
+    },
+    "jasco-jws": {
+      "plugin": "jasco-jws",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 JASCO `.jws`",
+        "JASCO 应用说明示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，含多通道块。",
+      "next": "征集单通道/多通道/迷你流容器各一份。",
+      "priority": "P1"
+    },
+    "jeol-jdf": {
+      "plugin": "jeol-jdf",
+      "level": "L1+",
+      "real_sample": "partial",
+      "channels": [
+        "作者本地 JEOL 真实文件抽查（未入库）",
+        "用户自有 Delta `.jdf`"
+      ],
+      "license_risk": "high",
+      "risk_note": "CHANGELOG 已注明真实文件未入库；需要一份可授权的 1D FID。",
+      "next": "取得可再分发的 .jdf；同时固化主版本≠1 的真实拒绝样本。",
+      "priority": "P2"
+    },
+    "matlab": {
+      "plugin": "matlab",
+      "level": "L1+",
+      "real_sample": "no",
+      "channels": [
+        "MathWorks 公开 MAT 示例（许可需确认）",
+        "Zenodo CC-BY 数据集中的 .mat/.rda"
+      ],
+      "license_risk": "medium",
+      "risk_note": "已用 scipy/rdata 对拍，但没有可再分发的真实 .mat；真实 .rda（Zenodo 25243685，CC-BY）触发 SEXP 5 不支持。",
+      "next": "入库一份真实 .mat v5；为 .rda 的 PROMSXP 场景补明确拒绝测试并登记外部样本。",
+      "priority": "P1"
+    },
+    "metrohm-vision": {
+      "plugin": "metrohm-vision",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Vision CSV 导出",
+        "Metrohm 应用报告示例"
+      ],
+      "license_risk": "medium",
+      "risk_note": "CSV 导出；表头与分隔符变体多。",
+      "next": "征集带 Vision 表头的真实导出，覆盖分号分隔与小数逗号。",
+      "priority": "P2"
+    },
+    "ocean-optics-procspec": {
+      "plugin": "ocean-optics-procspec",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 OceanView `.procspec`",
+        "Ocean Insight 示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "OceanView 专有容器。",
+      "next": "征集一份 .procspec；确认内部 XML/二进制分段。",
+      "priority": "P2"
+    },
+    "ocean-optics-text": {
+      "plugin": "ocean-optics-text",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 OceanView 文本导出",
+        "公开海洋光学数据集"
+      ],
+      "license_risk": "low",
+      "risk_note": "文本导出，许可风险低。",
+      "next": "征集一份带 OceanView 头的 .txt 与一份 .jaz；覆盖绝对辐照度单位。",
+      "priority": "P2"
+    },
+    "openspecy": {
+      "plugin": "openspecy-rds",
+      "level": "L1+",
+      "real_sample": "partial",
+      "channels": [
+        "OpenSpecy `raman_hdpe.rds`（作者本地抽查，未入库）",
+        "Zenodo CC-BY 的 .rds"
+      ],
+      "license_risk": "high",
+      "risk_note": "OpenSpecy 包是 GPL；其光谱库条目许可逐条不同，不能整包搬。",
+      "next": "只取明确 CC-BY/CC0 的单条 .rds 入库；其余留在 external。",
+      "priority": "P2"
+    },
+    "perkin-elmer": {
+      "plugin": "perkinelmer-sp",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Spectrum `.sp`",
+        "公开 IR 数据集中的 .sp（少见）"
+      ],
+      "license_risk": "high",
+      "risk_note": "PEPE/PEDS 双布局，厂商二进制。",
+      "next": "征集 PEPE 与 PEDS 各一份；PEDS 文本侧风险低，优先。",
+      "priority": "P0"
+    },
+    "pp-systems-unispec": {
+      "plugin": "pp-systems-unispec",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 UniSpec `.spt`/`.spu`",
+        "PP Systems 应用说明"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商文本/二进制混合容器。",
+      "next": "征集 .spt 与 .spu 各一份。",
+      "priority": "P2"
+    },
+    "trivista-tvf": {
+      "plugin": "trivista-tvf",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 LightField `.tvf`",
+        "Princeton Instruments 示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，含 CCD 元数据。",
+      "next": "征集一份 .tvf；确认帧数与波长标定块。",
+      "priority": "P2"
+    },
+    "raman-open-database": {
+      "plugin": "raman-open-database",
+      "level": "L2",
+      "real_sample": "yes",
+      "channels": [
+        "ROD 官方条目 2100051（CC0，已入库）",
+        "ROD 其余 1133 条"
+      ],
+      "license_risk": "low",
+      "risk_note": "站点明确声明 CC0；条目头保留了 COD/IUCr 的署名请求，按 CC0 保留署名即可。",
+      "next": "再取 1–2 条不同激光波长/仪器的条目，覆盖多谱块与单位缺省分支，推到 L3。",
+      "priority": "P1"
+    },
+    "renishaw-wdf": {
+      "plugin": "renishaw-wdf",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 WiRE `.wdf`",
+        "公开 Raman 数据集中的 .wdf（少见）"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制；参考实现里 AGPL 只读结构事实，不提供样本权利。",
+      "next": "征集单谱与多谱各一份；核对 ORGN 导航轴步长。",
+      "priority": "P1"
+    },
+    "rigaku-rasx": {
+      "plugin": "rigaku-rasx",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 SmartLab `.rasx`",
+        "Rigaku 应用报告示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "ZIP + 厂商 XML，公开样本无授权。",
+      "next": "征集一份 .rasx；验证 root.xml 的 DataN 命名与衰减列。",
+      "priority": "P1"
+    },
+    "shimadzu-native": {
+      "plugin": "shimadzu-native",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 LabSolutions `.spc`",
+        "Shimadzu 示例数据"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，与 Galactic SPC 同名不同源，检测歧义风险高。",
+      "next": "征集一份 LabSolutions .spc，明确与 GRAMS .spc 的判别特征。",
+      "priority": "P2"
+    },
+    "shimadzu-uvprobe": {
+      "plugin": "shimadzu-uvprobe",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 UVProbe 文本导出",
+        "Shimadzu 教学资料"
+      ],
+      "license_risk": "medium",
+      "risk_note": "文本导出，但表头措辞变体多。",
+      "next": "征集 Spectrum Data 与 Kinetics 两种标题各一份。",
+      "priority": "P2"
+    },
+    "siware-api": {
+      "plugin": "siware-api",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Si-Ware NeoSpectra API 响应 JSON",
+        "用户自有导出"
+      ],
+      "license_risk": "medium",
+      "risk_note": "API JSON 结构随固件变化；公开示例许可未声明。",
+      "next": "征集一份 API JSON 响应（含 wavelength/absorbance 数组）。",
+      "priority": "P2"
+    },
+    "siware-neospectra": {
+      "plugin": "siware-neospectra",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 NeoSpectra CSV 导出",
+        "Si-Ware 示例"
+      ],
+      "license_risk": "medium",
+      "risk_note": "CSV 导出，公开示例无明确许可。",
+      "next": "征集一份真实 CSV，覆盖扫描数与参考通道列。",
+      "priority": "P2"
+    },
+    "mfr-sun-photometer": {
+      "plugin": "mfr-sun-photometer",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "AERONET/NASA 公开太阳光度计数据（公有领域）",
+        "用户自有 MFR 导出"
+      ],
+      "license_risk": "low",
+      "risk_note": "AERONET 数据可公开使用，但多为 .lev15 CSV，需要确认与 .out 布局一致。",
+      "next": "用 AERONET 公开文件验证 .out/.csv 解析，再登记。",
+      "priority": "P2"
+    },
+    "microtops-sun-photometer": {
+      "plugin": "microtops-sun-photometer",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "AERONET/Microtops 公开观测文件（公有领域）",
+        "用户自有 Microtops 导出"
+      ],
+      "license_risk": "low",
+      "risk_note": "公开观测数据许可友好；.lev10/.lev15/.lev20 变体需逐份核对。",
+      "next": "取一份 AERONET .lev15 入库，覆盖列对齐与缺测值。",
+      "priority": "P2"
+    },
+    "specs-xml": {
+      "plugin": "specs-xml",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 SpecsLab 2 XML 导出",
+        "SPECS 应用资料"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商 XML，公开示例无授权。",
+      "next": "征集一份 XML；确认 region 与 transmission 函数的真实命名。",
+      "priority": "P2"
+    },
+    "spectral-evolution-sed": {
+      "plugin": "spectral-evolution-sed",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 Spectral Evolution `.sed`",
+        "厂商公开示例"
+      ],
+      "license_risk": "medium",
+      "risk_note": "key:value 头的文本容器，许可取决于数据本身。",
+      "next": "征集一份 .sed，覆盖 Data: 表与多列反射率。",
+      "priority": "P2"
+    },
+    "animl": {
+      "plugin": "animl",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "AnIML 官方示例（ASTM 版权）",
+        "用户自有 AnIML 导出"
+      ],
+      "license_risk": "high",
+      "risk_note": "AnIML 规范与示例属 ASTM，不能直接再分发。",
+      "next": "只用用户提供的 AnIML；公开示例登记 external 并标注 ASTM 版权。",
+      "priority": "P2"
+    },
+    "text-readers-001": {
+      "plugin": "csv",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Zenodo/PANGAEA 的 CC-BY/CC0 CSV（已入库两份，但走 spectral-table）",
+        "用户自有导出"
+      ],
+      "license_risk": "low",
+      "risk_note": "真实两列 CSV 会被 csv 读成两列信号（第一列作序列而非轴），与 spectral-table 结论不一致。",
+      "next": "明确 axis 识别优先级后再入库；当前真实样本记在 spectral-table 名下。",
+      "priority": "P1"
+    },
+    "delimited-tables": {
+      "plugin": "csv",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "同上",
+        "公开 CSV 光谱表"
+      ],
+      "license_risk": "low",
+      "risk_note": "与 text-readers-001 共用 spectra-io-csv，证据相同。",
+      "next": "与 text-readers-001 合并评估；先解决“谁是轴”的启发式。",
+      "priority": "P1"
+    },
+    "excel": {
+      "plugin": "excel",
+      "level": "L1+",
+      "real_sample": "no",
+      "channels": [
+        "Zenodo CC-BY .xlsx 光谱表",
+        "用户自有 Excel 导出"
+      ],
+      "license_risk": "low",
+      "risk_note": "已用 openpyxl 对拍 synthetic；缺一份真实 .xlsx。",
+      "next": "从 CC-BY 数据集中取一份真实 .xlsx 入库，覆盖多工作表与公式单元格。",
+      "priority": "P1"
+    },
+    "hdf5": {
+      "plugin": "hdf5",
+      "level": "L1+",
+      "real_sample": "no",
+      "channels": [
+        "HDF Group 示例（代码 BSD-3，样本许可未声明）",
+        "Zenodo CC-BY .h5 数据集"
+      ],
+      "license_risk": "medium",
+      "risk_note": "容器标准开放，但示例数据许可需逐份确认；已用 h5py 对拍 synthetic。",
+      "next": "取一份 CC-BY 仪器导出 .h5 入库，覆盖 512 字节偏移与多数据集。",
+      "priority": "P1"
+    },
+    "jcamp-dx": {
+      "plugin": "jcamp-dx",
+      "level": "L1",
+      "real_sample": "partial",
+      "channels": [
+        "ROD `.jdx` 端点（服务端 svn 异常，暂不可用）",
+        "Zenodo 4043154 Bruker TopSpin JCAMP-DX 6.0 NTUPLES（CC-BY，已入库为 known-gap）",
+        "NIST WebBook JCAMP（版权保留，仅 external）"
+      ],
+      "license_risk": "low",
+      "risk_note": "真实文件普遍是 NTUPLES + DATA TABLE，读取器只认 ##XYDATA 块，直接报错；这是当前最大真实世界缺口之一。",
+      "next": "先补 NTUPLES 支持（另开 PR），再以已入库 .dx 升到 L2；同时找一份 XYDATA 真实导出作为对照。",
+      "priority": "P0"
+    },
+    "netcdf": {
+      "plugin": "netcdf",
+      "level": "L2",
+      "real_sample": "yes",
+      "channels": [
+        "Zenodo 25309364 JWST 光谱 .nc（CC-BY-4.0，已入库）",
+        "NASA/NOAA 公有领域 netCDF"
+      ],
+      "license_risk": "low",
+      "risk_note": "入库样本是 NetCDF-4（HDF5），需要 h5py extra；无 h5py 时 L2 测试 skip。",
+      "next": "补一份 classic `CDF\\x01` 真实文件，避免 L2 证据只覆盖 NetCDF-4。",
+      "priority": "P2"
+    },
+    "nexus": {
+      "plugin": "nexus",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "nexusformat/exampledata（仓库无 LICENSE，只能 external）",
+        "DLS/ISIS 公开 NeXus 文件"
+      ],
+      "license_risk": "medium",
+      "risk_note": "官方示例仓库缺许可声明；且 detector 只看前 4096 字节，NXentry 可能落在后面。",
+      "next": "找一个明确 CC-BY 的 NXentry 文件；同时记录 .h5 路由到通用 hdf5 的真实案例。",
+      "priority": "P1"
+    },
+    "numpy": {
+      "plugin": "npy",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 .npy",
+        "公开数据集中的 .npy"
+      ],
+      "license_risk": "low",
+      "risk_note": "容器格式，真实文件易得但缺乏仪器语义。",
+      "next": "入库一份带元数据的真实 .npy（如 OpenSpecy 导出），验证 dtypes 与形状。",
+      "priority": "P2"
+    },
+    "parquet": {
+      "plugin": "parquet",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Apache Arrow 测试数据（Apache-2.0 仓库，样本许可未单列）",
+        "公开 NIRS parquet 数据集"
+      ],
+      "license_risk": "medium",
+      "risk_note": "代码许可不等于样本许可；Arrow 仓库数据需单独确认。",
+      "next": "找 CC-BY 的真实 parquet 光谱表，再用 pyarrow 隔离对拍。",
+      "priority": "P2"
+    },
+    "spectral-matrix": {
+      "plugin": "spectral-matrix",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Foss/Metrohm/VIAVI 矩阵导出",
+        "公开 CSV"
+      ],
+      "license_risk": "medium",
+      "risk_note": "真实 FTIR/XPS 文本在本仓库被判定为“no spectral matrix header”，说明真实导出常无表头。",
+      "next": "收集一份带真实表头的厂商矩阵导出，明确 header 缺失时的行为。",
+      "priority": "P1"
+    },
+    "row-spectral-table": {
+      "plugin": "spectral-table",
+      "level": "L2",
+      "real_sample": "yes",
+      "channels": [
+        "Zenodo 23112932 ATR-FTIR CSV（CC-BY-4.0，已入库）",
+        "Zenodo 25076159 XPS txt（CC-BY-4.0，已入库）"
+      ],
+      "license_risk": "low",
+      "risk_note": "读取器本身可用，但默认 sniff 把这两份真实文件误判给 felix-f750 / foss-winisi-text，L3 被路由问题阻塞。",
+      "next": "先修检测歧义（另开 PR），再把 read_dataset 级断言加进 L2 测试。",
+      "priority": "P0"
+    },
+    "svc-ger-sig": {
+      "plugin": "svc-ger-sig",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 SVC/GER `.sig`",
+        "厂商示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制，公开样本无授权。",
+      "next": "征集一份 .sig；覆盖 HR-1024i 与 GER 1500 两种头。",
+      "priority": "P2"
+    },
+    "galactic-spc": {
+      "plugin": "thermo-grams",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "公开 FTIR 数据集中的 .spc",
+        "用户自有 GRAMS 导出"
+      ],
+      "license_risk": "medium",
+      "risk_note": "格式规范公开（Galactic 1997），真实 .spc 常见但可再分发来源需逐份核对。",
+      "next": "优先拿 0x4B/0x4C/0x4D 三个版本各一份；0x4B 最常见。",
+      "priority": "P0"
+    },
+    "usgs-speclib": {
+      "plugin": "usgs-aref",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "USGS Spectral Library v7 ASCII（公有领域，站点 WAF 需人工下载）",
+        "用户自有 AREF dump"
+      ],
+      "license_risk": "low",
+      "risk_note": "许可最友好的一类；当前网络被 WAF 拦截，尚未取得文件。",
+      "next": "用浏览器人工下载 splib07 ASCII 子集，取一份 AREF 入库；AXIS 索引轴需在文档中说明。",
+      "priority": "P0"
+    },
+    "viavi-micronir-csv": {
+      "plugin": "viavi-micronir-csv",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 MicroNIR CSV",
+        "VIAVI 应用报告"
+      ],
+      "license_risk": "medium",
+      "risk_note": "CSV 导出，公开示例无明确许可。",
+      "next": "征集一份带 MicroNIR 表头的 CSV。",
+      "priority": "P2"
+    },
+    "viavi-micronir-sam": {
+      "plugin": "viavi-micronir-sam",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 MicroNIR `.sam`",
+        "VIAVI 示例"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商容器，公开样本无授权。",
+      "next": "征集一份 .sam；确认内部 CSV 分段的编码。",
+      "priority": "P2"
+    },
+    "vamas-xps": {
+      "plugin": "vamas-xps",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "NIST/NPL 表面分析比对数据（公有领域）",
+        "用户自有 XPS `.vms`"
+      ],
+      "license_risk": "medium",
+      "risk_note": "ISO 14976 公开；但公开比对数据的再分发条款需逐份确认。",
+      "next": "取一份真实 XPS .vms（含 region 块），验证块结构与单位行。",
+      "priority": "P1"
+    },
+    "xrd-ascii": {
+      "plugin": "xrd-ascii",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "Zenodo CC-BY XRD 导出 CSV（已下载但为元数据表，不是谱）",
+        "RRUFF（站点 403，许可不明）"
+      ],
+      "license_risk": "medium",
+      "risk_note": "公开 XRD 数据多为 CSV/XY，需确认与 .xy/.ras/.uxd 的列约定一致。",
+      "next": "找一份 CC-BY 的真实 .xy/.xye；RRUFF 先登记 external 并标注许可不明。",
+      "priority": "P1"
+    },
+    "xrdml": {
+      "plugin": "xrdml",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 PANalytical `.xrdml`",
+        "公开 XRD 数据集中的 .xrdml"
+      ],
+      "license_risk": "medium",
+      "risk_note": "XML 容器，数据许可取决于数据集；PANalytical 软件本身不授权样本。",
+      "next": "征集一份 .xrdml（含 1D scan 与 2D 帧各一）。",
+      "priority": "P1"
+    },
+    "msa-iso22029": {
+      "plugin": "emsa-msa",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "EMSA/MAS 官方 MSA 示例",
+        "用户自有 EDS/EELS 导出"
+      ],
+      "license_risk": "medium",
+      "risk_note": "ISO 22029 是公开标准，但官方示例文件的再分发条款未逐条确认。",
+      "next": "用一份真实 EDS .msa 验证 #SPECTRUM/XY 段与单位行；标准示例先登记 external。",
+      "priority": "P2"
+    },
+    "scio-csv": {
+      "plugin": "scio",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 SCiO CSV 导出",
+        "Consumer Physics 开发者示例"
+      ],
+      "license_risk": "medium",
+      "risk_note": "CSV 导出，公开示例许可未声明。",
+      "next": "征集 band 导出与 developer 导出各一份。",
+      "priority": "P2"
+    },
+    "nicolet-omnic": {
+      "plugin": "thermo-omnic",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "用户自有 OMNIC `.spa/.spg/.srs`",
+        "公开 FTIR 教学数据（许可不明）"
+      ],
+      "license_risk": "high",
+      "risk_note": "厂商二进制；参考实现 CeCILL-B 只读事实，不提供样本权利。",
+      "next": "征集单谱 .spa 与序列 .srs 各一份。",
+      "priority": "P0"
+    },
+    "envi-cube": {
+      "plugin": "envi-cube",
+      "level": "L1",
+      "real_sample": "no",
+      "channels": [
+        "NASA AVIRIS / EMIT 公有领域子区（需裁剪）",
+        "用户自有 ENVI .img + .hdr"
+      ],
+      "license_risk": "low",
+      "risk_note": "联邦地球观测数据许可友好；.hdr 必须与 .img 成对登记。",
+      "next": "取一小块 AVIRIS/EMIT 子区入库，验证 BSQ/BIL 与波长文件配对。",
+      "priority": "P2"
+    }
+  }
+}

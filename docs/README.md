@@ -13,6 +13,8 @@
 | [provenance.md](provenance.md) | 每条格式断言的来源与置信度 |
 | [testing/oracle-report.md](testing/oracle-report.md) | Oracle 对拍结果、批次 0 差异与修复记录 |
 | [release/pypi.md](release/pypi.md) | 发布到 PyPI/TestPyPI 的流程、Trusted Publisher 与回滚 |
+| [testing/sample-roadmap.md](testing/sample-roadmap.md) | 真实样本路线图：L2/L3 验收口径、Top 10 样本请求、需要用户/厂商提供什么 |
+| [testing/sample-gap-matrix.md](testing/sample-gap-matrix.md) | 逐格式样本缺口矩阵（自动生成） |
 | [research/reference-projects.md](research/reference-projects.md) | 参考实现的调研与许可红线 |
 | [research/v1.1-format-candidates.md](research/v1.1-format-candidates.md) | 1.1.0 格式候选、目录契约与批次分工 |
 | [contributing/adding-a-format.md](contributing/adding-a-format.md) | 怎么写一个新格式插件 |
