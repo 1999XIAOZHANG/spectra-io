@@ -25,6 +25,7 @@ members = [
     "spectra-io-bruker-dpt",
     "spectra-io-bruker-opus",
     "spectra-io-bruker-topspin",
+    "spectra-io-bruker-xrd-raw",
     "spectra-io-buchi-nircal",
     "spectra-io-cli",
     "spectra-io-csv",
@@ -66,6 +67,7 @@ members = [
     "spectra-io-shimadzu-uvprobe",
     "spectra-io-siware-api",
     "spectra-io-siware-neospectra",
+    "spectra-io-specs-xml",
     "spectra-io-spectral-evolution-sed",
     "spectra-io-spectral-matrix",
     "spectra-io-spectral-table",
@@ -797,6 +799,22 @@ requires-dist = [
 ]
 
 [[package]]
+name = "spectra-io-bruker-xrd-raw"
+version = "1.2.0"
+source = { editable = "packages/formats/bruker/xrd-raw" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
 name = "spectra-io-buchi-nircal"
 version = "1.2.0"
 source = { editable = "packages/formats/buchi/nircal" }
@@ -1474,6 +1492,22 @@ requires-dist = [
 name = "spectra-io-siware-neospectra"
 version = "1.2.0"
 source = { editable = "packages/formats/siware/neospectra" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-specs-xml"
+version = "1.2.0"
+source = { editable = "packages/formats/specs/xml" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },

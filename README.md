@@ -114,8 +114,8 @@ The format catalogue is the source of truth for coverage and priority: [docs/for
 | **UV-Vis** | Spectrophotometer kinetics, diode-array and binary exports, sun photometers | Agilent UV-Probe, Varian/Agilent Cary DSW/BSW, Shimadzu UVProbe, Ocean Optics, Avantes, Solar Light |
 | **Chromatography** | Chromatograms and diode-array spectra, single files and data directories | Agilent ChemStation / OpenLab (`.ch`, `.uv`, `.D/`) |
 | **NIR** | Benchtop and handheld NIR, calibration packages, field spectroscopy | BUCHI NIRCal, FOSS WinISI / NSAS, ASD FieldSpec, VIAVI MicroNIR `.sam` / CSV, Si-Ware NeoSpectra CSV, Metrohm Vision CSV |
-| **XRD** | Powder patterns from diffractometer exports | Bruker BRML, PANalytical `.xrdml`, ASCII exports (`.xy`, `.xye`, `.ras`, `.uxd`) |
-| **XPS** | Surface-analysis depth of information | VAMAS / ISO 14976 (`.vms`) |
+| **XRD** | Powder patterns from diffractometer exports | Bruker BRML, Bruker AXS RAW v4 (`.raw`, single-axis θ–2θ), PANalytical `.xrdml`, ASCII exports (`.xy`, `.xye`, `.ras`, `.uxd`) |
+| **XPS** | Surface-analysis depth of information | SPECS SpecsLab 2 XML, VAMAS / ISO 14976 (`.vms`) |
 | **NMR and EPR** | Time-domain and processed spectra, directories included | Bruker TopSpin (`.d/`), Agilent/Varian (`fid` + `procpar`), Bruker BES3T / ESP |
 | **Imaging** | Hyperspectral cubes and scenes as a single 3-D signal | ENVI cubes (`.img`/`.dat` + `.hdr`), ERDAS LAN |
 | **Mass spectrometry** | Open mass-spec data | mzML (MS1); ANDI/MS is recognized but rejected |

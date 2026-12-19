@@ -3,8 +3,8 @@
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
-    "total": 75,
-    "implemented": 68,
+    "total": 77,
+    "implemented": 70,
     "planned": 0,
     "closed": 5,
     "open": 2,
@@ -797,6 +797,18 @@
       "notes": "1.1.0 新增，XRD 模态。ZIP + Experiment0/RawData*.xml、单 XML + Datum 文本、单 XML + base64 BinaryData 三种子形态；多扫描为多 Signal。仅合成样本，experimental。"
     },
     {
+      "key": "bruker-xrd-raw",
+      "name": "Bruker AXS RAW v4 (XRD)",
+      "vendor": "Bruker AXS",
+      "extensions": "`.raw`（`RAW4.00` 魔数优先；v1–v3 魔数识别后明确拒绝）",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-bruker-xrd-raw",
+      "priority": "done",
+      "reference_doc": "docs/formats/bruker/xrd-raw.md",
+      "notes": "1.3.0 新增，XRD 模态。仅 v4 单轴 θ–2θ；段链自描述，不依赖固定偏移；`.raw` 扩展名只作弱证据。仅合成样本，experimental。"
+    },
+    {
       "key": "agilent-cary",
       "name": "Agilent / Varian Cary UV-Vis",
       "vendor": "Agilent / Varian (Cary)",
@@ -876,6 +888,18 @@
       "priority": "done",
       "reference_doc": "docs/formats/xps/vamas.md",
       "notes": "合成样本；REGULAR/IRREGULAR + 包含/排除列表 + 按块区域拆分；ISO 正文未复制，置信度 reported，experimental=True。"
+    },
+    {
+      "key": "specs-xml",
+      "name": "SPECS SpecsLab 2 XML (XPS)",
+      "vendor": "SPECS",
+      "extensions": "`.xml`（内容三元组检测，扩展名仅作提示）",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-specs-xml",
+      "priority": "done",
+      "reference_doc": "docs/formats/specs/xml.md",
+      "notes": "1.3.0 新增，XPS 模态。CORBA XMLSerializer2 值树，每区域一条 Signal；检测要求 `<?xml`+`XMLSerializer2`+`specs.de` 全部落在前 4096 字节（已知风险，未改 HEAD_BYTES）。仅合成样本，experimental。"
     }
   ]
 }

@@ -29,7 +29,7 @@
 | `allotrope` | [adf](formats/allotrope/adf.md) · [asm](formats/allotrope/asm.md) |
 | `asd` | [fieldspec](formats/asd/fieldspec.md) |
 | `avantes` | [ascii](formats/avantes/ascii.md) · [binary](formats/avantes/binary.md) |
-| `bruker` | [bes3t](formats/bruker/bes3t.md) · [brml](formats/bruker/brml.md) · [dpt](formats/bruker/dpt.md) · [opus](formats/bruker/opus.md) · [topspin](formats/bruker/topspin.md) |
+| `bruker` | [bes3t](formats/bruker/bes3t.md) · [brml](formats/bruker/brml.md) · [dpt](formats/bruker/dpt.md) · [opus](formats/bruker/opus.md) · [topspin](formats/bruker/topspin.md) · [xrd-raw](formats/bruker/xrd-raw.md) |
 | `buchi` | [nircal](formats/buchi/nircal.md) |
 | `camo` | [unscrambler](formats/camo/unscrambler.md) |
 | `consumer-physics` | [scio](formats/consumer-physics/scio.md) |
@@ -55,6 +55,7 @@
 | `shimadzu` | [native](formats/shimadzu/native.md) · [uvprobe](formats/shimadzu/uvprobe.md) |
 | `siware` | [api](formats/siware/api.md) · [neospectra](formats/siware/neospectra.md) |
 | `solar-light` | [mfr-sun-photometer](formats/solar-light/mfr-sun-photometer.md) · [microtops-sun-photometer](formats/solar-light/microtops-sun-photometer.md) |
+| `specs` | [xml](formats/specs/xml.md) |
 | `spectral-evolution` | [sed](formats/spectral-evolution/sed.md) |
 | `standards` | [animl](formats/standards/animl.md) · [csv](formats/standards/csv.md) · [excel](formats/standards/excel.md) · [hdf5](formats/standards/hdf5.md) · [jcamp-dx](formats/standards/jcamp-dx.md) · [netcdf](formats/standards/netcdf.md) · [npy](formats/standards/npy.md) · [parquet](formats/standards/parquet.md) · [spectral-matrix](formats/standards/spectral-matrix.md) · [spectral-table](formats/standards/spectral-table.md) |
 | `svc` | [ger-sig](formats/svc/ger-sig.md) |

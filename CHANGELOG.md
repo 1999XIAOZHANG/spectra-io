@@ -4,6 +4,42 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-19
+
+1.3.0 集成批次 2 的两个新格式：Bruker AXS XRD `.raw` v4 单轴 θ–2θ 与 SPECS
+SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 69，catalogue 75 → 77 项
+（已实现 68 → 70 + 已收口 5 + 开放 2）；运行时依赖仍只有 numpy。
+
+### Added
+- **Bruker AXS RAW v4**（`spectra-io-bruker-xrd-raw`）：`RAW4.00` 单轴 θ–2θ 粉末衍射；
+  61 字节前导后按 `(uint32 type, uint32 length)` 段链解析，range 头自描述起点、步长、
+  点数、步进时间与 datumSize，不依赖参考实现的固定偏移；阳极符号映射 Kα1/Kα2/Kβ。
+  v1–v3 魔数可识别但在解析前明确拒绝并给出导出建议。`.raw` 扩展名只作弱证据。
+  仅合成样本，`experimental=True`。
+- **SPECS SpecsLab 2 XML**（`spectra-io-specs-xml`）：CORBA XMLSerializer2 写出的 XPS
+  区域数据，按 `RegionGroup` / `RegionData` 值树解析 counts 与结合能轴，每区域一条
+  Signal；检测要求 `<?xml` + `XMLSerializer2` + `specs.de` 三元组。仅合成样本，
+  `experimental=True`。
+- 两篇格式规格文档：[docs/formats/bruker/xrd-raw.md](docs/formats/bruker/xrd-raw.md)、
+  [docs/formats/specs/xml.md](docs/formats/specs/xml.md)。
+- `docs/provenance.md` 登记 Bruker RAW v4 的 5 条断言（rietx 1.14.0 MIT /
+  fairmat-readers-xrd 0.2.0 Apache-2.0）与 SPECS SpecsLab 2 XML 的 8 条断言
+  （pynxtools-xps Apache-2.0 + 公开示例本地核对）。
+
+### Changed
+- `docs/formats/catalogue.json`：新增 `bruker-xrd-raw`、`specs-xml`，计数 77 项 =
+  已实现 70 + 已收口 5 + 开放 2。
+- 重新生成 [docs/formats/README.md](docs/formats/README.md) 支持矩阵（69 个已安装插件）。
+- 双语 README 的 XRD/XPS 行补入两个新格式；`docs/capabilities.md` 增加汇总行与逐格式明细。
+- `uv.lock` 加入 `spectra-io-bruker-xrd-raw` 与 `spectra-io-specs-xml` 两个 workspace 包。
+
+### Known limitations
+- **SPECS 检测窗口**：三元组必须全部落在 `spectra_io.sniff.HEAD_BYTES`（4096）内；
+  公开示例中首个 `specs.de` 位于约 3963 字节，余量很小。本版按约定不改核心窗口，
+  风险记录在格式文档与 capabilities。
+- Bruker RAW 只支持 v4 单轴扫描，多轴（织构、极图）与 v1–v3 不读。
+- 两个格式都没有真实仪器样本对拍，仍标记 `experimental=True`。
+
 ## [1.2.0] - 2026-12-19
 
 1.2.0 补的是**色谱模态与文档债务**：新增第一条色谱格式 Agilent ChemStation /

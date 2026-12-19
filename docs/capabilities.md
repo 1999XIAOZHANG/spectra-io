@@ -75,10 +75,12 @@
 | ENVI 立方体 | .img .lan（.dat 按二进制探测） | ✅ | — | BSQ/BIL/BIP，data type 1–5/12，大小端 | 合成样本 |
 | ERDAS LAN | .lan | ✅ | — | HEAD74 + 128 字节头，uint16 BIL | 合成样本 |
 | Bruker BRML | .brml | ✅ | — | ZIP + RawData*.xml / 单 XML 文本 / 单 XML base64 | 合成样本 |
+| Bruker AXS RAW v4 | .raw（`RAW4.00` 魔数） | ✅ | — | 段链 range 头，单轴 θ–2θ；v1–v3 明确拒绝 | 合成样本 |
 | Varian/Agilent Cary | .dsw .bsw | ✅ | — | 单谱 / 批谱，递减扫描归一 | 合成样本 |
 | XRD ASCII | .xy .xye .ras .uxd | ✅ | — | 两列/三列、Rigaku`.ras` 双块、DIFFRAC `.uxd` | 合成样本 |
 | PANalytical XRDML | .xrdml | ✅ | — | 命名空间剥离，多扫描多 Signal | 合成样本 |
 | VAMAS / ISO 14976 | .vms | ✅ | — | REGULAR / IRREGULAR，包含/排除列表，按块拆区 | 合成样本 |
+| SPECS SpecsLab 2 XML | .xml（内容三元组） | ✅ | — | CORBA XMLSerializer2 值树，每区域一条 Signal | 合成样本 |
 | Bruker BES3T / ESP | .par（`.DSC` 按内容） | ✅ | — | `.DSC`+`.DTA`、`.par`+`.spc` 成对 | 合成样本 |
 | Bruker TopSpin | `.d/` 目录 | ✅ | — | acqus/procs，处理后谱 + `fid` | 合成样本 |
 | Agilent/Varian NMR | `.fid/` 目录 | ✅ | — | `fid` + `procpar`，浮点/int32/int16 | 合成样本 |
@@ -563,6 +565,15 @@
   单 XML + 自描述 base64 `BinaryData`。一个文件多扫描即多条 Signal。
 - **不支持**：二进制数据容器的真实字节布局仍是合成契约；无真实样本，`experimental=True`。
 
+### Bruker AXS RAW v4（`spectra-io-bruker-xrd-raw`）
+
+- **读**：`RAW4.00` 魔数的单轴 θ–2θ 粉末衍射；61 字节前导后按
+  `(uint32 type, uint32 length)` 段链解析，range 头自描述起点、步长、点数与步进时间，
+  不依赖参考实现的固定偏移；阳极符号映射 Kα1/Kα2/Kβ。
+- **不支持**：v1（`RAW `）、v2（`RAW2`）、v3（`RAW1.01`）在解析前明确拒绝并给出导出建议；
+  多轴（织构、极图）不读；`.raw` 扩展名只作弱证据，不抢其他厂商 `.raw` 插件；
+  仅合成样本，`experimental=True`。
+
 ### Varian/Agilent Cary（`spectra-io-agilent-cary`）
 
 - **读**：Pascal 字符串魔数，内容优先于扩展名；单谱 `.DSW` 一条 Signal、批谱 `.BSW`
@@ -588,6 +599,16 @@
   （逐点）两种采样；包含/排除列表；按 block 拆成多个区域信号，`position` 与
   `energy` 列都保留。
 - **不支持**：ISO 正文未复制，字段置信度标 `reported`；仅合成样本。
+
+### SPECS SpecsLab 2 XML（`spectra-io-specs-xml`）
+
+- **读**：SpecsLab 2 经 CORBA XMLSerializer2 写出的 XPS 区域数据；`RegionGroup` /
+  `RegionData` 值树中按区域解析 counts 与结合能轴，每区域一条 Signal。
+- **嗅探**：要求 `<?xml` + `XMLSerializer2` + `specs.de` 三个标记全部落在
+  `spectra_io.sniff.HEAD_BYTES`（4096）内；真实文件的首个 `specs.de` 可能在 3963 字节附近，
+  这是已知风险，本版没有为此改动核心窗口。
+- **不支持**：`compact_cycles` 编码未公开，解析前拒绝并提示导出普通 cycles；`.sle`
+  与 Prodigy `.xy` 不在本插件；仅合成样本，`experimental=True`。
 
 ### Bruker BES3T / ESP（`spectra-io-bruker-bes3t`）
 

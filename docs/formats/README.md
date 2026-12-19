@@ -26,6 +26,7 @@
 | bruker-dpt | Bruker | .dpt | yes | no | - | `spectra-io-bruker-dpt` |
 | bruker-opus | Bruker | .0 .1 .2 .3 .4 .5 .6 .7 .8 .9 | yes | no | - | `spectra-io-bruker-opus` |
 | bruker-topspin | Bruker | .d | yes | no | synthetic samples (experimental) | `spectra-io-bruker-topspin` |
+| bruker-xrd-raw | Bruker AXS | .raw | yes | no | synthetic samples (experimental) | `spectra-io-bruker-xrd-raw` |
 | buchi-nircal | BUCHI | .nir | yes | no | - | `spectra-io-buchi-nircal` |
 | unscrambler | CAMO / The Unscrambler | .csv | yes | no | - | `spectra-io-unscrambler` |
 | scio | Consumer Physics | .csv | yes | no | - | `spectra-io-scio` |
@@ -59,6 +60,7 @@
 | siware-neospectra | Si-Ware | .csv | yes | no | - | `spectra-io-siware-neospectra` |
 | mfr-sun-photometer | Solar Light / YES Inc. | .out .csv | yes | no | - | `spectra-io-mfr-sun-photometer` |
 | microtops-sun-photometer | Solar Light / YES Inc. | .txt .csv .lev10 .lev15 .lev20 | yes | no | - | `spectra-io-microtops-sun-photometer` |
+| specs-xml | SPECS | .xml | yes | no | synthetic samples (experimental) | `spectra-io-specs-xml` |
 | spectral-evolution-sed | Spectral Evolution | .sed | yes | no | - | `spectra-io-spectral-evolution-sed` |
 | animl | ASTM E13 / IUPAC | .animl | yes | no | - | `spectra-io-animl` |
 | csv | open standard | .csv .tsv .txt | yes | yes | - | `spectra-io-csv` |
@@ -85,7 +87,7 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 75 项：已实现 68 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
+完整清单见 [catalogue.json](catalogue.json)，共 77 项：已实现 70 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
