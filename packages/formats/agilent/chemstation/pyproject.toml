@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spectra-io-agilent-chemstation"
+version = "1.2.0"
+description = "Agilent ChemStation/OpenLab .ch, .uv and .D reader for spectra-io"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "spectra-io contributors" }]
+dependencies = ["spectra-io", "numpy>=1.24"]
+
+[project.entry-points."spectra_io.formats"]
+agilent_chemstation = "spectra_io_agilent_chemstation:plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra_io_agilent_chemstation"]
