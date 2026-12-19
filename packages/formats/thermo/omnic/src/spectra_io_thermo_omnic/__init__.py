@@ -14,7 +14,7 @@ plugin = FormatPlugin(
     magic=(SIGNATURE_SPA, SIGNATURE_SRS),
     reader=read_omnic,
     writer=None,
-    description="OMNIC single spectra, groups and series (.spa, .spg, .srs)",
+    description="OMNIC single spectra, groups and series (.spa, .spg, .srs, .srsx)",
     priority=PRIORITY_FORMAT_MAGIC,
 )
 

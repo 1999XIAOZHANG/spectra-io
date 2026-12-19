@@ -10,6 +10,28 @@ from __future__ import annotations
 SIGNATURE_SPA = b"Spectral Data File\r\n"
 SIGNATURE_SRS = b"Spectral Exte File\r\n"
 
+#: ``.srsx`` is the newer spelling of the series container. No distinct
+#: signature has been observed, so it is accepted with the ``.srs`` signature
+#: and the series layout below. The navigation arrays it adds are not decoded.
+SIGNATURE_SRSX = SIGNATURE_SRS
+
+#: Localised container names written to metadata.
+CONTAINER_SPA = "spa"
+CONTAINER_SPG = "spg"
+CONTAINER_SERIES = "series"
+
+#: Suffixes that declare each container. Content decides the container; the
+#: suffix is only compared against it so a mismatch is reported, never repaired.
+CONTAINER_SUFFIXES = {
+    CONTAINER_SPA: (".spa",),
+    CONTAINER_SPG: (".spg",),
+    CONTAINER_SERIES: (".srs", ".srsx"),
+}
+
+#: Series suffixes. ``.srsx`` keeps the ``.srs`` payload plus navigation arrays
+#: (``ORGN``/``WMAP``) that this reader does not decode.
+SERIES_EXTENSIONS = (".srs", ".srsx")
+
 #: Offset of the original file name.
 NAME_OFFSET = 30
 

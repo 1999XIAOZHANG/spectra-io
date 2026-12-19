@@ -96,3 +96,116 @@ def test_truncated_legacy_file_raises(tmp_path):
 
     with pytest.raises(FormatError):
         read_avantes_binary(path)
+
+
+@pytest.mark.parametrize(
+    ("suffix", "mode", "name", "role"),
+    [
+        (".trm", "transmittance", "transmittance", "sample"),
+        (".abs", "absorbance", "absorbance", "sample"),
+        (".roh", "raw_scope", "scope", "sample"),
+        (".drk", "dark_reference", "dark_reference", "background"),
+        (".ref", "white_reference", "white_reference", "reference"),
+    ],
+)
+def test_every_legacy_extension_maps_to_its_role(tmp_path, suffix, mode, name, role):
+    path = tmp_path / f"sample{suffix}"
+    path.write_bytes(build_legacy(mode=suffix.lstrip("."), points=12))
+
+    dataset = read_avantes_binary(path)
+
+    assert dataset.metadata["avantes.mode"] == mode
+    assert dataset.metadata["avantes.source_suffix"] == suffix
+    assert dataset.primary.name == name
+    assert dataset.primary.role == role
+    assert dataset.n_points == 12
+
+
+def test_legacy_single_channel_processed_variant(tmp_path):
+    path = tmp_path / "single.abs"
+    path.write_bytes(build_legacy(mode="abs", points=8, channels=1))
+
+    dataset = read_avantes_binary(path)
+
+    assert dataset.metadata["avantes.channel_layout"] == "single-channel"
+    assert dataset.metadata["avantes.missing_channels"] == [
+        "white_reference",
+        "dark_reference",
+    ]
+    assert dataset.roles == ("sample",)
+    assert np.allclose(dataset.y, 35.0 + np.arange(8))
+
+def test_legacy_ambiguous_channel_count_is_rejected(tmp_path):
+    raw = build_legacy(mode="trm", points=8)
+    # Two values per pixel are neither one channel nor three interleaved ones.
+    path = tmp_path / "ambiguous.trm"
+    path.write_bytes(raw[:400 + 2 * 8 * 4])
+
+    with pytest.raises(FormatError) as info:
+        read_avantes_binary(path)
+    assert "neither" in str(info.value)
+
+
+def test_legacy_unparsed_fields_are_explicitly_unknown(tmp_path):
+    path = tmp_path / "sample.trm"
+    path.write_bytes(build_legacy(mode="trm", points=8))
+
+    dataset = read_avantes_binary(path)
+
+    assert dataset.metadata["avantes.integration_time"] is None
+    assert dataset.metadata["avantes.detector_temperature"] is None
+    reasons = dataset.metadata["avantes.unresolved_fields"]
+    assert reasons["integration_time"] == "offset not verified"
+    assert reasons["detector_temperature"] == "offset not verified"
+
+
+def test_avasoft82_two_lane_raw_variant(tmp_path):
+    path = tmp_path / "legacy.Raw8"
+    path.write_bytes(build_avasoft8(points=8, mode=0, magic=b"AVS82", lanes=2))
+
+    dataset = read_avantes_binary(path)
+
+    assert dataset.metadata["avantes.magic"] == "AVS82"
+    assert dataset.metadata["avantes.payload_vectors"] == [2]
+    assert dataset.metadata["avantes.missing_payload_vectors"] == [["dark", "reference"]]
+    assert [signal.name for signal in dataset.signals] == ["scope"]
+    assert dataset.primary.role == "sample"
+    assert dataset.x.is_increasing()
+
+
+def test_avasoft8_three_lane_raw_variant_keeps_the_dark_channel(tmp_path):
+    path = tmp_path / "three-lane.Raw8"
+    path.write_bytes(build_avasoft8(points=8, mode=0, lanes=3))
+
+    dataset = read_avantes_binary(path)
+
+    assert dataset.metadata["avantes.payload_vectors"] == [3]
+    assert dataset.metadata["avantes.missing_payload_vectors"] == [["reference"]]
+    assert [signal.name for signal in dataset.signals] == ["scope", "dark_reference"]
+    assert dataset.background is not None
+
+
+def test_avasoft8_processed_mode_needs_all_four_lanes(tmp_path):
+    path = tmp_path / "broken.TRM8"
+    path.write_bytes(build_avasoft8(points=8, mode=2, lanes=2))
+
+    with pytest.raises(FormatError) as info:
+        read_avantes_binary(path)
+    assert "4" in str(info.value)
+
+
+def test_avasoft8_unparsed_fields_are_explicitly_unknown(tmp_path):
+    path = tmp_path / "sample.Raw8"
+    path.write_bytes(build_avasoft8(points=8, mode=0))
+
+    dataset = read_avantes_binary(path)
+
+    assert dataset.metadata["avantes.integration_time"] is None
+    assert dataset.metadata["avantes.detector_temperature"] is None
+    reasons = dataset.metadata["avantes.unresolved_fields"]
+    assert reasons["spc_date"] == "subfile header offset not verified"
+
+
+def test_detector_claims_the_avasoft82_variant():
+    assert plugin.detector is not None
+    assert plugin.detector(build_avasoft8(magic=b"AVS82", lanes=2), ".raw8")
