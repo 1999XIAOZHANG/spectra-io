@@ -38,6 +38,7 @@
 | MATLAB MAT v5/v7/v7.3 | .mat .MAT | ✅ | — | numeric 数组、压缩元素、v7.3 HDF5 路由 | 合成样本 |
 | RData | .rdata .RData .rda | ✅ | — | numeric 向量/矩阵/data.frame | 合成样本 |
 | HDF5 | .h5 .hdf5 .hdf .he5 | ✅ | — | 通用数值块 + 一维轴，offset 0/512 | 合成样本 |
+| NeXus | .nxs .h5 .hdf5（`NX_class`） | ✅ | — | 通用 NXentry→NXdata，`@signal`/`@axes`/`@units` | 合成样本 |
 | NetCDF classic / NC4 | .nc .nc4 .cdf .netcdf | ✅ | — | CDF-1/2/5 标准库解析，NC4 走 h5py | 合成样本 |
 | Parquet | .parquet .pq | ✅ | — | 数值列选轴，其余数值列为谱 | 合成样本 |
 | BUCHI NIRCal | .nir | ✅ | — | 光谱块 + 文本波数 | 合成样本 |
@@ -79,6 +80,7 @@
 | Varian/Agilent Cary | .dsw .bsw | ✅ | — | 单谱 / 批谱，递减扫描归一 | 合成样本 |
 | XRD ASCII | .xy .xye .ras .uxd | ✅ | — | 两列/三列、Rigaku`.ras` 双块、DIFFRAC `.uxd` | 合成样本 |
 | PANalytical XRDML | .xrdml | ✅ | — | 命名空间剥离，多扫描多 Signal | 合成样本 |
+| Rigaku SmartLab RASX | .rasx（ZIP） | ✅ | — | `root.xml` + `Data*/Profile*.txt`；衰减列保留不应用 | 合成样本 |
 | VAMAS / ISO 14976 | .vms | ✅ | — | REGULAR / IRREGULAR，包含/排除列表，按块拆区 | 合成样本 |
 | SPECS SpecsLab 2 XML | .xml（内容三元组） | ✅ | — | CORBA XMLSerializer2 值树，每区域一条 Signal | 合成样本 |
 | Bruker BES3T / ESP | .par（`.DSC` 按内容） | ✅ | — | `.DSC`+`.DTA`、`.par`+`.spc` 成对 | 合成样本 |
@@ -264,6 +266,21 @@
 - **可选依赖**：`h5py`，通过 `spectra-io-hdf5[hdf5]` 安装。
 - **不支持**：soft/external link、virtual dataset、复合 dtype、DIMENSION_SCALE
   语义；多块同尺寸时主块选择是启发式。
+
+### NeXus（`spectra-io-nexus`）
+
+- **读**：HDF5 容器中的根 `NXentry` → 直接子组 `NXdata`；`@signal` 选信号，
+  `@axes` 每维一项（支持相对、父级相对与绝对路径），`@units` 写单位；1D 与多维
+  信号展平为 `(n_points, n_series)`，多个 entry/NXdata 成为多条 Signal。
+- **可选依赖**：`h5py>=3.8`，通过 `spectra-io-nexus[hdf5]` 安装；缺失时抛
+  `MissingExtraError(extra="hdf5")`。
+- **检测限制**：detector 只拿到前 4096 字节与后缀，无法做完整 `NX_class` 遍历；
+  只用 `NX_class`/`NXentry` 标记预筛，权威判定在 reader。`.nxs` 靠后缀稳定选中；
+  `.h5`/`.hdf5` 若 NXentry 对象头落在 4 KiB 之后，可能落到通用 `spectra-io-hdf5`。
+  本版按约定不改核心 `HEAD_BYTES`。
+- **不支持**：`@indices` 多轴映射、嵌套在中间组下的 NXdata、非一维轴、复数/字符串
+  信号、空或标量信号、单个超过 512 MiB 的 dataset；仅合成 NXxas/NXmpes/NXxps 样本，
+  `experimental=True`。
 
 ### NetCDF classic / NC4（`spectra-io-netcdf`）
 
@@ -593,6 +610,15 @@
 - **读**：`xrdMeasurements`/`xrdMeasurement`/`scan`/`dataPoints` 结构，剥离命名空间；
   `positions axis="2Theta"` 与 `intensities` 逐点配对；多扫描各出一条 Signal。
 - **不支持**：只有 `2Theta` 以外的轴（如 Q）时按声明轴读但不做单位换算；仅合成样本。
+
+### Rigaku SmartLab RASX（`spectra-io-rigaku-rasx`）
+
+- **读**：`.rasx` ZIP 容器；`root.xml` 的 `DataN` 子元素定位测量目录，
+  `DataN/ProfileN.txt` 解析角度/强度/可选衰减列，`DataN/MesurementConditionsN.xml`
+  的条件字段写入 metadata；支持 UTF-8 BOM、UTF-16、CP932 与多种分隔符。
+- **不支持**：衰减列只保留不校正；只有 `ImageN.bin` 的二维/图像测量跳过；二维图像
+  重建、峰识别、背景与 Rietveld 不做；与 ASCII `.ras` 严格按完整后缀区分；
+  仅合成 ZIP 样本，`experimental=True`。
 
 ### VAMAS / ISO 14976（`spectra-io-vamas-xps`）
 

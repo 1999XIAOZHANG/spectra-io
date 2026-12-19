@@ -6,8 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [1.4.0] - 2026-12-19
 
-1.4.0 先集成批次 2 的 JEOL Delta `.jdf` 1D 读取器；批次 3 稍后并入。插件数 69 → 70，
-catalogue 77 → 78 项（已实现 70 → 71 + 已收口 5 + 开放 2）；运行时依赖仍只有 numpy。
+1.4.0 集成批次 2 的 JEOL Delta `.jdf` 1D 读取器，以及批次 3 的 Rigaku SmartLab
+`.rasx` 与通用 NeXus 读取器。插件数 69 → 72，catalogue 77 → 80 项
+（已实现 70 → 73 + 已收口 5 + 开放 2）；必需运行时依赖仍只有 numpy，NeXus 的 h5py
+走可选 `hdf5` extra。
 
 ### Added
 - **JEOL Delta JDF**（`spectra-io-jeol-jdf`）：`JEOL.NMR` 魔数的 1D 时域 FID；
@@ -16,24 +18,40 @@ catalogue 77 → 78 项（已实现 70 → 71 + 已收口 5 + 开放 2）；运�
   Complex/Real_Complex 实部+虚部两段，`t = i / X_SWEEP`。
   频域 `Ppm`、2D、TPPI/Envelope、非 1 主版本等明确拒绝。仅合成样本 + 本地真实文件
   抽查（真实文件不入库），`experimental=True`。
-- 格式规格文档：[docs/formats/jeol/jdf.md](docs/formats/jeol/jdf.md)。
-- `docs/provenance.md` 登记 JEOL Delta JDF 的 14 条断言（jeolconverter 1.0.4、
-  nmr-parser 3.0.3、opennmr 0.14.0，均 MIT；真实文件来自 jeol-data-test，本地抽查）。
+- **Rigaku SmartLab `.rasx`**（`spectra-io-rigaku-rasx`）：ZIP 容器，`root.xml` 定位
+  `DataN`，解析 `DataN/ProfileN.txt`（角度、强度、可选衰减）与
+  `DataN/MesurementConditionsN.xml`；与 ASCII `.ras` 按完整后缀严格区分。
+  衰减列保留但不应用到强度。仅合成 ZIP 样本，`experimental=True`。
+- **NeXus**（`spectra-io-nexus`）：通用 `NXentry` → `NXdata` 读取，`@signal` /
+  `@axes` / `@units`，不按 `NXxas`/`NXmpes`/`NXxps` 等应用定义分支；多维信号展平为
+  `(n_points, n_series)`，多个 entry/NXdata 成为多条 Signal。`h5py>=3.8` 通过
+  `spectra-io-nexus[hdf5]` 可选安装；缺失时抛 `MissingExtraError`。仅合成样本，
+  `experimental=True`。
+- 格式规格文档：[docs/formats/jeol/jdf.md](docs/formats/jeol/jdf.md)、
+  [docs/formats/rigaku/rasx.md](docs/formats/rigaku/rasx.md)、
+  [docs/formats/standards/nexus.md](docs/formats/standards/nexus.md)。
+- `docs/provenance.md` 登记 JEOL 14 条、Rigaku 6 条、NeXus 8 条断言。
 
 ### Changed
-- `docs/formats/catalogue.json`：新增 `jeol-jdf`，计数 78 项 = 已实现 71 + 已收口 5 +
-  开放 2。
-- 重新生成 [docs/formats/README.md](docs/formats/README.md) 支持矩阵（70 个已安装插件）。
-- 双语 README 的 NMR/EPR 行补入 JEOL Delta JDF；`docs/capabilities.md` 增加汇总行与
-  逐格式明细；`docs/README.md` 规格文档索引新增 `jeol` 分组。
-- `uv.lock` 加入 `spectra-io-jeol-jdf` workspace 包。
+- `docs/formats/catalogue.json`：新增 `jeol-jdf`、`rigaku-rasx`、`nexus`，计数
+  80 项 = 已实现 73 + 已收口 5 + 开放 2。
+- 重新生成 [docs/formats/README.md](docs/formats/README.md) 支持矩阵（72 个已安装插件）。
+- 双语 README 的 XRD、NMR/EPR 与容器标准行补入三个新格式；
+  `docs/capabilities.md` 增加汇总行与逐格式明细；`docs/README.md` 规格文档索引新增
+  `jeol`、`rigaku` 分组与 `nexus` 条目。
+- `uv.lock` 加入 `spectra-io-jeol-jdf`、`spectra-io-rigaku-rasx`、
+  `spectra-io-nexus` 三个 workspace 包。
 
 ### Known limitations
 - 只接受 JDF 主版本 1；其他主版本即使布局相同也拒绝。
-- 频域 `Ppm` 处理谱与 2D/Small_Two_D 不读；TPPI/Envelope 因两份参考的段数规则不一致
-  而拒绝，不做猜测。
-- 数字滤波群延迟（`FILTER_FACTOR`）只暴露在 metadata，未从 FID 中移除。
-- 置信度 L1：合成样本覆盖接受/拒绝路径，真实文件只做本地抽查，未入库。
+- JEOL 频域 `Ppm` 处理谱与 2D/Small_Two_D 不读；TPPI/Envelope 因两份参考的段数规则
+  不一致而拒绝，不做猜测；数字滤波群延迟只暴露在 metadata，未从 FID 中移除。
+- Rigaku `.rasx` 的衰减列只保留不校正；图像/二维测量跳过；无真实 SmartLab 样本对拍。
+- **NeXus 4096 字节 detector 限制**：核心只把前 `HEAD_BYTES = 4096` 字节与后缀交给
+  detector，无法做完整 `NX_class` 遍历。插件只用 `NX_class`/`NXentry` 标记预筛，
+  权威判定在 reader；`.nxs` 靠后缀稳定选中，`.h5`/`.hdf5` 的 NXentry 对象头若落在
+  4 KiB 之后可能落到通用 `spectra-io-hdf5`。本版按约定不改核心契约。
+- 三个格式的置信度均为 L1：合成样本覆盖接受/拒绝路径，真实文件未入库。
 
 ## [1.3.0] - 2026-12-19
 

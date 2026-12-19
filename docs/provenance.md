@@ -290,6 +290,22 @@
 | JEOL JDF | 2D 数据按 32×32（Two_D）或 4×4（Small_Two_D）分块 | reported | opennmr 0.14.0；本项目未实现，遇到即拒绝 | 2026-12-19 |
 | JEOL JDF | TPPI/Envelope 轴在 1D 下的段数两份参考不一致 | unknown | jeolconverter 与 opennmr 的段数规则不同；本项目拒绝而不猜 | 2026-12-19 |
 
+### 1.4.0 批次 3 XRD：Rigaku `.rasx`
+
+参考实现 DARA `dara.xrd`（MIT）与 rietx pattern-files 文档（MIT）走轨道 A，只取
+ZIP 布局与列语义；SudachiTech 转换说明、Toney Group 笔记与 FileXT 仅作事实线索，
+代码许可待核实。真实 SmartLab 文件未入库，全部样本为合成 ZIP。逐条细节见
+`docs/formats/rigaku/rasx.md`。
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| Rigaku `.rasx` | `.rasx` 是 ZIP，含 `root.xml`、`DataN/MesurementConditionsN.xml`、`DataN/ProfileN.txt`；`Mesurement` 为厂商拼写 | reported | SudachiTech 转换说明（代码许可待核实，仅取事实） | 2026-12-19 |
+| Rigaku `.rasx` | `root.xml` 的直接子元素 `DataN` 给出测量目录；`ProfileN.txt` 为 UTF-8 BOM、制表符分隔三列（角度、强度、衰减） | reported | 同上 + DARA `dara.xrd`（MIT） | 2026-12-19 |
+| Rigaku `.rasx` | `Profile*.txt` 列语义为 scan_angle、intensity、attenuation；读取器保留衰减列但不应用 | reported | rietx pattern-files 文档（MIT） | 2026-12-19 |
+| Rigaku `.rasx` | 条件 XML 的 `Axes/Axis` 含 `Name`/`State`/`Position`/`Unit`/`Offset`/`Resolution`，`ScanInformation` 含 `Step`/`Speed` | reported | SudachiTech 转换说明（仅取事实） | 2026-12-19 |
+| Rigaku `.rasx` | 图像/二维测量可能只有 `ImageN.bin`；读取器跳过无 `ProfileN.txt` 的目录 | reported | FileXT RASX、Toney Group RASX 笔记（仅事实） + 合成样本 | 2026-12-19 |
+| Rigaku `.rasx` | detector 要求完整后缀 `.rasx` 且文件头以 `PK\x03\x04` 开头；与 ASCII `.ras` 互不认领 | verified | 插件 `reader.py` + 双向边界测试 | 2026-12-19 |
+
 ### 1.4.0 批次 3 容器：NeXus
 
 参考实现 `h5py` 3.16.0（BSD-3-Clause）只作为可选运行时依赖；`pynxtools`

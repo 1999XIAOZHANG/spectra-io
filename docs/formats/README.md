@@ -55,6 +55,7 @@
 | trivista-tvf | Teledyne Princeton Instruments | .tvf | yes | no | - | `spectra-io-trivista-tvf` |
 | raman-open-database | Raman Open Database | .rod .txt | yes | no | - | `spectra-io-raman-open-database` |
 | renishaw-wdf | Renishaw | .wdf | yes | no | - | `spectra-io-renishaw-wdf` |
+| rigaku-rasx | Rigaku | .rasx | yes | no | synthetic samples (experimental) | `spectra-io-rigaku-rasx` |
 | shimadzu-native | Shimadzu | .spc | yes | no | - | `spectra-io-shimadzu-native` |
 | shimadzu-uvprobe | Shimadzu | .txt | yes | no | - | `spectra-io-shimadzu-uvprobe` |
 | siware-api | Spectro Inc. / Si-Ware | .json .csv | yes | no | - | `spectra-io-siware-api` |
@@ -69,6 +70,7 @@
 | hdf5 | HDF Group | .h5 .hdf5 .hdf .he5 | yes | no | - | `spectra-io-hdf5` |
 | jcamp-dx | open standard | .jdx .dx | yes | yes | - | `spectra-io-jcamp-dx` |
 | netcdf | Vendor-neutral | .nc .nc4 .cdf .netcdf | yes | no | - | `spectra-io-netcdf` |
+| nexus | NeXus | .nxs .h5 .hdf5 | yes | no | synthetic samples (experimental) | `spectra-io-nexus` |
 | npy | NumPy | .npy | yes | yes | - | `spectra-io-npy` |
 | parquet | Apache | .parquet .pq | yes | no | - | `spectra-io-parquet` |
 | spectral-matrix | Generic / Foss / Metrohm / VIAVI | .csv .txt | yes | no | - | `spectra-io-spectral-matrix` |
@@ -88,7 +90,7 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 78 项：已实现 71 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
+完整清单见 [catalogue.json](catalogue.json)，共 80 项：已实现 73 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|

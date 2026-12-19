@@ -53,12 +53,13 @@
 | `princeton-instruments` | [trivista-tvf](formats/princeton-instruments/trivista-tvf.md) |
 | `raman-open-database` | [rod](formats/raman-open-database/rod.md) |
 | `renishaw` | [wdf](formats/renishaw/wdf.md) |
+| `rigaku` | [rasx](formats/rigaku/rasx.md) |
 | `shimadzu` | [native](formats/shimadzu/native.md) · [uvprobe](formats/shimadzu/uvprobe.md) |
 | `siware` | [api](formats/siware/api.md) · [neospectra](formats/siware/neospectra.md) |
 | `solar-light` | [mfr-sun-photometer](formats/solar-light/mfr-sun-photometer.md) · [microtops-sun-photometer](formats/solar-light/microtops-sun-photometer.md) |
 | `specs` | [xml](formats/specs/xml.md) |
 | `spectral-evolution` | [sed](formats/spectral-evolution/sed.md) |
-| `standards` | [animl](formats/standards/animl.md) · [csv](formats/standards/csv.md) · [excel](formats/standards/excel.md) · [hdf5](formats/standards/hdf5.md) · [jcamp-dx](formats/standards/jcamp-dx.md) · [netcdf](formats/standards/netcdf.md) · [npy](formats/standards/npy.md) · [parquet](formats/standards/parquet.md) · [spectral-matrix](formats/standards/spectral-matrix.md) · [spectral-table](formats/standards/spectral-table.md) |
+| `standards` | [animl](formats/standards/animl.md) · [csv](formats/standards/csv.md) · [excel](formats/standards/excel.md) · [hdf5](formats/standards/hdf5.md) · [jcamp-dx](formats/standards/jcamp-dx.md) · [netcdf](formats/standards/netcdf.md) · [nexus](formats/standards/nexus.md) · [npy](formats/standards/npy.md) · [parquet](formats/standards/parquet.md) · [spectral-matrix](formats/standards/spectral-matrix.md) · [spectral-table](formats/standards/spectral-table.md) |
 | `svc` | [ger-sig](formats/svc/ger-sig.md) |
 | `thermo` | [grams](formats/thermo/grams.md) · [omnic](formats/thermo/omnic.md) |
 | `usgs` | [aref](formats/usgs/aref.md) |

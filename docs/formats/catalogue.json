@@ -3,8 +3,8 @@
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
-    "total": 78,
-    "implemented": 71,
+    "total": 80,
+    "implemented": 73,
     "planned": 0,
     "closed": 5,
     "open": 2,
@@ -401,6 +401,18 @@
       "our_package": "spectra-io-hdf5",
       "priority": "done",
       "reference_doc": "docs/formats/standards/hdf5.md"
+    },
+    {
+      "key": "nexus",
+      "name": "NeXus (NXentry / NXdata)",
+      "vendor": "NeXus / NIAC",
+      "extensions": "`.nxs`, `.h5`, `.hdf5`（HDF5 容器 + `NX_class` 标记）",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-nexus",
+      "priority": "done",
+      "reference_doc": "docs/formats/standards/nexus.md",
+      "notes": "1.4.0 新增，容器/标准模态。通用 NXentry→NXdata，不按应用定义分支；`@signal`/`@axes`/`@units`；需要 hdf5 extra（h5py）。detector 只在前 4096 字节预筛 `NX_class`/`NXentry`（已知限制，未改核心契约）。仅合成样本，experimental。"
     },
     {
       "key": "hamamatsu-img",
@@ -889,6 +901,18 @@
       "priority": "done",
       "reference_doc": "docs/formats/xrd/xrdml.md",
       "notes": "合成样本；命名空间剥离 + 多扫描各出一条 Signal；仅合成样本，experimental=True。"
+    },
+    {
+      "key": "rigaku-rasx",
+      "name": "Rigaku SmartLab .rasx (XRD)",
+      "vendor": "Rigaku",
+      "extensions": "`.rasx`（ZIP + `root.xml` / `Profile*.txt`）",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-rigaku-rasx",
+      "priority": "done",
+      "reference_doc": "docs/formats/rigaku/rasx.md",
+      "notes": "1.4.0 新增，XRD 模态。ZIP 容器 + `Data*/Profile*.txt`；衰减列保留但不应用；与 ASCII `.ras` 按完整后缀严格区分。仅合成样本，experimental。"
     },
     {
       "key": "vamas-xps",
