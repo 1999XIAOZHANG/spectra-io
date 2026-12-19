@@ -4,13 +4,20 @@
 
 ## 规则
 
-1. 没有出处的断言标记为 `unknown`，对应插件保持 experimental。
-2. 出处只有三种：**公开的格式说明**、**厂商公开的 SDK 结构说明**（只取结构，不抄代码）、
-   **贡献者的独立逆向**（记录确认日期）。
-3. 绝不复制厂商源码。结构与偏移是文件格式的事实，实现是我们自己的。
-4. 厂商样本默认不入库；允许再分发的公开语料与只登记来源的外部样本，见
-   [contributing/fixtures-policy.md](contributing/fixtures-policy.md) 与
-   [../tests/corpus/README.md](../tests/corpus/README.md)。
+1. **一行一断言，来源可定位**：每条断言必须有单独一行，写明来源 URL、commit
+   （或 tag）、查阅日期与置信度；缺任一项按 `unknown` 处理。
+2. **只登记事实**：只写字节、类型、长度、端序、枚举、单位、坐标轴方向等客观事实，
+   统一用「字节 / 类型 / 含义」表；不贴源码片段、逐行伪代码，不写对方函数名、
+   变量名、类名或注释原文。
+3. **置信度按证据分级**：`spec` = 官方/厂商公开说明写明；`reported` = 多个独立社区
+   来源互证但未用真实文件确认；`verified` = 真实文件或按规格构造的样本加测试确认；
+   `unknown` = 知道存在但布局未定。升级置信度必须补证据，不能只改标签。
+4. **copyleft 只读事实**：GPL / AGPL / EPL / CeCILL 源码只允许规格作者阅读并提炼
+   事实；实现者只看规格。copyleft 代码不得进入依赖、`uv.lock`、vendored 目录或
+   仓库文件，也不做逐行翻译；需要运行时对拍只能走 `tools/oracles/.venv` 隔离环境。
+5. **无来源即 unknown**：没有可核验来源的断言一律标 `unknown`，对应插件保持
+   `experimental`；厂商样本不入库，公开语料的代码许可与样本许可分开审计，见
+   [contributing/fixtures-policy.md](contributing/fixtures-policy.md)。
 
 ## 公开语料与外部清单
 

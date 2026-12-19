@@ -174,6 +174,31 @@ python tools/oracles/oracle_runner.py --help
 - 新 oracle 必须在 `docs/research/reference-projects.md` 登记版本与许可，
   在 `docs/provenance.md` 记下用它确认过的断言。
 
+## 代码来源评审
+
+每个 Wave 合入前，集成者按下面 6 条做一次来源评审；缺任何一条都退回交付方，
+不在集成分支上替交付方补来源说明。
+
+1. **manifest 声明完整**：`manifest.json` 必须列出参考实现的名称、URL、commit（或
+   tag）、查阅日期、许可、轨道（A/B/C），以及 `facts_used` / `facts_not_used`。
+   只写仓库名、没有 commit 或日期的，视为不可审计。
+2. **规格是事实规格**：交付的格式文档逐条使用「字节 / 类型 / 含义」表，每条断言
+   都能在 `docs/provenance.md` 找到来源定位与置信度；没有来源的断言必须是
+   `unknown`，对应插件保持 `experimental`。
+3. **拒绝源码片段与伪代码**：patch 和文档中不得出现参考实现的源码片段、逐行伪代码、
+   对方函数名/变量名/类名，或注释原文；出现即退回规格作者重写。
+4. **相似度抽查**：对 `reader.py`、`constants.py` 与测试做抽样比对，检查命名、
+   控制流、异常结构和注释是否与参考实现存在无法由格式事实解释的相似；有则按
+   「逐行翻译」处理，重写实现。
+5. **宽松许可登记 NOTICE**：MIT / BSD / Apache 等 permissive 参考实现的事实来源
+   写进 `NOTICE` 与 `docs/provenance.md`；GPL / AGPL / EPL / CeCILL 只允许规格作者
+   阅读并产出事实，不得进入依赖、仓库文件或 oracle 默认环境。
+6. **评审结论留痕**：通过或退回的结论、评审人、日期与关键证据写进该 Wave 的
+   manifest 或 `acceptance.md`；结论不是「通过」的 Wave 不得合入 `release/<version>`。
+
+评审依据与角色分离规则见
+[independent-implementation.md](independent-implementation.md)。
+
 ## 扩展名冲突
 
 同一个扩展名被多家厂商占用时，按「证据强度」而不是「谁先注册」决定归属。1.1.0

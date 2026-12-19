@@ -32,6 +32,12 @@ SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 
 - 重新生成 [docs/formats/README.md](docs/formats/README.md) 支持矩阵（69 个已安装插件）。
 - 双语 README 的 XRD/XPS 行补入两个新格式；`docs/capabilities.md` 增加汇总行与逐格式明细。
 - `uv.lock` 加入 `spectra-io-bruker-xrd-raw` 与 `spectra-io-specs-xml` 两个 workspace 包。
+- 重建 clean-room 来源政策：重写
+  [docs/contributing/independent-implementation.md](docs/contributing/independent-implementation.md)
+  的角色分离、规格四条硬要求、实现红线与「只凭规格能独立推出同一实现」判定标准；
+  [integration.md](docs/contributing/integration.md) 新增 6 条代码来源评审，
+  [provenance.md](docs/provenance.md) 改为 5 条可审计规则，
+  [adding-a-format.md](docs/contributing/adding-a-format.md) 增加来源问题清单。
 
 ### Known limitations
 - **SPECS 检测窗口**：三元组必须全部落在 `spectra_io.sniff.HEAD_BYTES`（4096）内；
