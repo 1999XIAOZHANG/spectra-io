@@ -37,6 +37,9 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
   `tests/perf/test_bench_core.py`。
 
 ### Formats and detection
+- **Corpus 路由收口**：无表头两列 ATR-FTIR CSV 由 `spectral-table` 认领，第一列为轴、
+  第二列为单条 series；XPS 文本导出保留唯一的 strict xfail。`xfail_strict = true`，
+  发布前不再允许 xpass。
 - **二进制深度批次**：Bruker OPUS 多块解码与 role/name 映射、Thermo OMNIC `.srsx`、
   Avantes 二进制变体。
 - **文本/XML 深度批次**：FOSS WinISI/NSAS、Horiba LabSpec `.l6s`/XML、VAMAS 多区域

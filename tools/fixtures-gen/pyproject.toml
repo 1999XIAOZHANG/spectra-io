@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "spectra-io-fixtures-gen"
 version = "1.5.0"
 description = "Deterministic synthetic fixture generators for the spectra-io test suite"
+readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = ["spectra-io-jcamp-dx"]
