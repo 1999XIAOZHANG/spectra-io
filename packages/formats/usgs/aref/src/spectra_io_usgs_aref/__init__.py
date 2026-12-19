@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="USGS AREF single column reflectance dumps",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_aref", "plugin", "read_aref"]

@@ -1,6 +1,11 @@
 # PerkinElmer .sp
 
-Format key: `perkinelmer-sp` · Plugin: `spectra-io-perkinelmer-sp` · Status: **implemented**
+Format key: `perkinelmer-sp` · Plugin: `spectra-io-perkinelmer-sp` · Status: **experimental (synthetic samples only)**
+
+## 状态
+
+- 读：二进制（`PEPE`）与 ASCII（`PEDS`）两种变体；写：不支持（`writer=None`）
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/perkinelmer_sp.py`）；未用真实 `.sp` 文件对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 两种变体
 
@@ -48,3 +53,14 @@ Format key: `perkinelmer-sp` · Plugin: `spectra-io-perkinelmer-sp` · Status: *
 - `0x7513`（35714 事件标记）与 `0x0079`（35711 历史）载荷未解码。
 - 文件尾部的自由文本 footer 与类型化轴块可能不一致，以类型化块为准。
 - 多数据集块文件未验证。
+
+## 来源与许可
+
+| 事实 | 来源 | 许可 | 置信度 |
+|---|---|---|---|
+| 二进制变体 `PEPE` 魔数、40 字节描述、`u16 id + i32 len + payload` 块序列、顶层块 120/121 | `docs/provenance.md` 的 `PerkinElmer .sp` 行；`catalogue.json` 的 `reference_doc` 指向 nirs4all-formats `docs/formats/perkin-elmer.md`（本次未访问） | 上游 AGPL-3.0，仅作文档线索 | unknown |
+| 成员块 35697–35714 与载荷类型码 `0x7515`/`0x7516`/`0x751A`–`0x751D`/`0x7523`/`0x752B`–`0x752E` | 同上；规格文档全文没有 URL、commit 或样本出处，未用真实 `.sp` 文件对照 | 未登记 | unknown |
+| ASCII（PEDS）变体 `PE ` + `PEDS`、`#GR`/`#DATA` 段与轴重建 | 同上；只有合成样本（`fixtures_gen/perkinelmer_sp.py`） | 未登记 | unknown |
+
+`docs/provenance.md` 已登记本格式的全部断言，置信度均为 `unknown`。按 `provenance.md` 规则 5，
+插件标记 `experimental=True`，支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`。

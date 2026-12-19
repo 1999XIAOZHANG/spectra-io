@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Spectral Evolution ASCII exports (.sed)",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_sed", "plugin", "read_sed", "signal_kind"]

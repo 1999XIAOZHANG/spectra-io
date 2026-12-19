@@ -7,7 +7,7 @@
 - 扩展名：`.dpt`
 - 读：两列文本（波数 cm-1 + 数值）
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/bruker_dpt.py` 的 `build_dpt`，逗号分隔并带一行 `# OPUS ASCII export` 注释）；未用真实 OPUS 导出对照；插件未标记 `experimental`
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/bruker_dpt.py` 的 `build_dpt`，逗号分隔并带一行 `# OPUS ASCII export` 注释）；未用真实 OPUS 导出对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 检测
 

@@ -10,7 +10,8 @@
 - 写：不支持（`writer=None`）
 - 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 的
   `build_labspec`、`build_labspec_series`、`build_l6s`、`build_labspec_xml`）；
-  插件未声明 `experimental`；真实 LabSpec 导出未交叉验证；`map_rows` 布局没有生成器
+  插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；
+  真实 LabSpec 导出未交叉验证；`map_rows` 布局没有生成器
 
 ## 检测
 

@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Shimadzu UVProbe ASCII exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["EXTENSIONS", "detect", "parse_uvprobe", "plugin", "read_uvprobe"]

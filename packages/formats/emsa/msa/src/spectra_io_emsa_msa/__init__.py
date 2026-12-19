@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="EMSA/MAS ASCII spectra (ISO 22029)",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_msa", "plugin", "read_msa"]

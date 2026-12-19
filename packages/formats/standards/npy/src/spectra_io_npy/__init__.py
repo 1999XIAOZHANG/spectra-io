@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=write_npy,
     description="NumPy .npy arrays",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["MAGIC", "parse_npy", "plugin", "read_npy", "render_npy", "write_npy"]

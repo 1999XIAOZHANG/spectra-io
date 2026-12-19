@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Agilent UV-Probe kinetic measurements (.kin, OLE2 container)",
     priority=PRIORITY_CONTAINER,
+    experimental=True,
 )
 
 __all__ = ["X_UNIT", "plugin", "read_uvprobe"]

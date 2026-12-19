@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="JASCO .jws measurements (OLE2 compound document)",
     priority=PRIORITY_CONTAINER,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_jws"]

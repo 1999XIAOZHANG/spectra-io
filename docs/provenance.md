@@ -354,3 +354,17 @@ ISO 14976 的公开结构事实，不复制付费标准正文。逐条细节见�
 | VAMAS | 一个块按谱区拆分，多变量块每变量一条 Signal；REGULAR 与 IRREGULAR 规则一致 | verified | 本插件实现 + 合成多变量/多区域测试 | 2026-12-19 |
 | VAMAS | 声明谱区数与块数不一致时只记录 mismatch，不丢块 | verified | 本插件实现 + 合成 NORM 头测试 | 2026-12-19 |
 | VAMAS | 序数个数为 0、序数非有限、横坐标非单调均拒绝 | verified | 本插件实现 + 异常块测试 | 2026-12-19 |
+### 1.5.0 补登记：JASCO `.jws` 与 PerkinElmer `.sp`
+
+这两个格式此前在登记表里没有任何行。补登记只依据仓库既有的规格文档与 `catalogue.json`
+线索：没有可核验的公开 URL/commit，也没有入库样本，因此全部断言按规则 1 与规则 5 记 `unknown`。
+逐条细节见 `docs/formats/jasco/jws.md` 与 `docs/formats/perkinelmer/sp.md`。
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| JASCO .jws | 容器为 OLE2 复合文档；流 `DataInfo` / `Y-Data` / `BaseInfo`，另有可选 `ModuleInfo` / `SampleInfo` / `UserInfo` / `MeasParam` | unknown | 仓库 `docs/formats/jasco/jws.md` 的既有逆向结论；`catalogue.json` 的 `reference_doc` 指向 nirs4all-formats `docs/formats/jasco-jws.md`（AGPL-3.0，本次未访问、未读其代码），无 URL、无 commit | 2026-12-19 |
+| JASCO .jws | `DataInfo` 偏移 12/20 为 u32 通道数/点数、24/32 为 f64 首/末 X；`Y-Data` 为 float32 LE 通道优先；`BaseInfo` 偏移 20 为 u16 BE 长度、24 为 UTF-16BE 路径 | unknown | 同上；规格文档自述「由三个样本反推」，样本未入库、未登记 `tests/corpus/external/manifest.json`、无 sha256，无法复核 | 2026-12-19 |
+| JASCO .jws | X 轴 `linspace(first, last, pts)`；单位启发式 `150 ≤ x ≤ 2500` 判 `nm` 否则 `cm-1`；通道语义靠 BaseInfo 与 hint 流关键字 | unknown | 规格文档自述「来自参考实现，未经厂商文档确认」，参考实现名称与版本均未登记 | 2026-12-19 |
+| PerkinElmer .sp | 二进制变体前 4 字节 `PEPE` + 40 字节定长描述，随后 `u16 id + i32 len + payload` 块序列；顶层块 120 = DataSet、121 = History | unknown | 仓库 `docs/formats/perkinelmer/sp.md`；`catalogue.json` 的 `reference_doc` 指向 nirs4all-formats `docs/formats/perkin-elmer.md`（AGPL-3.0，本次未访问），无 URL、无 commit | 2026-12-19 |
+| PerkinElmer .sp | 成员块 35697–35714 的名称；载荷首 2 字节类型码 `0x7515` / `0x7516` / `0x751A`–`0x751D` / `0x7523` / `0x752B`–`0x752E` | unknown | 同上；规格文档全文无来源、URL 或样本出处，未用真实 `.sp` 文件对照 | 2026-12-19 |
+| PerkinElmer .sp | ASCII（PEDS）变体首 3 字节 `PE ` 且首部含 `PEDS`；`#GR` 段给单位/首点/步长/点数，`#DATA` 后两列数据；二进制轴 `first + interval × i` | unknown | 同上；只有合成样本（`fixtures_gen/perkinelmer_sp.py`），无真实文件 | 2026-12-19 |

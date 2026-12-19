@@ -7,7 +7,7 @@
 - 扩展名：`.txt`、`.asc`
 - 读：一行标题 + 单列裸反射率数值
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/usgs_aref.py` 的 `build_aref`）；插件未声明 `experimental`；真实 AREF 文件未交叉验证
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/usgs_aref.py` 的 `build_aref`）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；真实 AREF 文件未交叉验证
 
 ## 检测
 
