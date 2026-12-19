@@ -147,6 +147,12 @@ TONE_PATTERNS = (
 EMOJI = re.compile("[\U0001f000-\U0001faff]")
 SUPPRESS = re.compile(r"release-check:\s*allow")
 
+#: Lock files must resolve from PyPI only; a local mirror must never be published.
+LOCK_FILES = {"uv.lock", "poetry.lock", "Pipfile.lock"}
+ALLOWED_LOCK_HOSTS = ("pypi.org", "files.pythonhosted.org")
+LOCK_URL = re.compile(r"https?://([A-Za-z0-9.-]+)")
+LOCK_INDEX = re.compile(r"(?i)\b(index-url|extra-index-url|mirrors\.)")
+
 FIXABLE_DIRS = {"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
 FIXABLE_SUFFIXES = {".pyc", ".pyo", ".log", ".tmp", ".bak", ".swp", ".swo", ".orig", ".rej"}
 
@@ -327,6 +333,38 @@ def fix(report: Report) -> int:
     return removed
 
 
+def check_lock_files(files: list[str], report: Report) -> None:
+    """A published lock file may only point at PyPI, never at a local mirror."""
+    for name in files:
+        if Path(name).name not in LOCK_FILES:
+            continue
+        path = ROOT / name
+        if not path.is_file():
+            continue
+        report.scanned += 1
+        hits: list[tuple[int, str]] = []
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if SUPPRESS.search(line):
+                continue
+            index_hit = LOCK_INDEX.search(line)
+            host_hit = LOCK_URL.search(line)
+            if index_hit:
+                hits.append((number, f"镜像或 index 配置（{index_hit.group(0)}）"))
+            elif host_hit and not host_hit.group(1).endswith(ALLOWED_LOCK_HOSTS):
+                hits.append((number, f"下载地址指向 {host_hit.group(1)}"))
+        if hits:
+            first_line, first_reason = hits[0]
+            report.add(
+                Finding(
+                    "lock",
+                    name,
+                    f"{len(hits)} 处不指向 pypi.org：首处第 {first_line} 行{first_reason}；"
+                    "用 uv lock --default-index https://pypi.org/simple 重新生成",
+                    line=first_line,
+                )
+            )
+
+
 def render(report: Report) -> str:
     lines: list[str] = []
     width = max((len(item.path) for item in report.findings), default=0)
@@ -358,6 +396,7 @@ def main(argv: list[str] | None = None) -> int:
         for pattern, label in TONE_PATTERNS:
             print(f"tone    {pattern[:62]:<62} {label}")
         print(f"size    文件大于 {MAX_BYTES // 1024} KiB")
+        print(f"lock    {' '.join(sorted(LOCK_FILES))} 只允许指向 pypi.org")
         return 0
 
     report = Report()
@@ -369,6 +408,7 @@ def main(argv: list[str] | None = None) -> int:
     check_paths(files, report)
     check_sizes(files, report)
     check_content(files, report)
+    check_lock_files(files, report)
 
     if args.json:
         Path(args.json).write_text(
