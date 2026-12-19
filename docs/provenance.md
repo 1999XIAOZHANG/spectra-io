@@ -190,6 +190,22 @@
 | Agilent ChemStation `.D/` | 目录只按内容认领（后缀 `.d` + 顶层至少一个 `.ch`/`.uv`），`.d` 不写进 `extensions`；`acqus`/`procpar` 让给 NMR | verified | 检测冲突矩阵：Bruker `.d/`、空 `.D/`、只含 `.ms`、随机字节 | 2026-12 |
 | Agilent ChemStation `.ch` | 类型 8/81 布局未公开，在解析数据体前拒绝并给导出建议 | unknown | 社区无字节级描述；包内测试断言 `FormatError` 与建议文本 | 2026-12 |
 
+### 1.2.0 批次 2 文本/容器：SPECS SpecsLab 2 XML
+
+参考实现 `pynxtools-xps` 为 Apache-2.0（轨道 A）。只提取格式事实与检测规则，未复制代码；
+解析器为本仓库实现。逐条细节与示例文件实测见 `docs/formats/specs/xml.md`。
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| SPECS SpecsLab 2 XML | 检测三元组 `<?xml` + `XMLSerializer2` + `specs.de`（参考实现读 5120 字节） | verified | pynxtools-xps `src/pynxtools_xps/parsers/specs/xml/parser.py`，main `03c2178`（Apache-2.0）+ 示例文件命中 | 2026-12-19 |
+| SPECS SpecsLab 2 XML | 根元素 `<any version="1.6">`，`<?xml` 后为含 `XMLSerializer2` 与 `SL` 版本的注释 + DOCTYPE 内联子集 | verified | 公开示例 `examples/specs/xml/In-situ_PBTTT_XPS_SPECS.xml`（仅本地核对，未入库） | 2026-12-19 |
+| SPECS SpecsLab 2 XML | 值元素 `sequence`/`struct`/`ulong`/`double`/`string`/`boolean`/`enum`/`any`；字段名在 `name`，类型在 `type_name`/`type_id` | verified | 同上 + pynxtools-xps 解析器的类型分派 | 2026-12-19 |
+| SPECS SpecsLab 2 XML | `RegionGroup` / `RegionData`：`name`、`regions`、`region`(RegionDef)、`mcd_head`/`mcd_tail`、`analyzer_info`、`source_info`、`cycles`、`transmission` | verified | 示例文件实测 | 2026-12-19 |
+| SPECS SpecsLab 2 XML | counts 按通道步长交错，每通道块首尾各有 `mcd_head`/`mcd_tail` 个填充点，`length = 通道数 × (点数 + head + tail)`（示例 7090 = 5 × (1403+8+7)） | verified | 示例文件实测 + pynxtools-xps 通道切片 | 2026-12-19 |
+| SPECS SpecsLab 2 XML | 结合能轴 `BE₀ = excitation_energy − kinetic_energy + kinetic_energy_base + 1`，逐点减 `scan_delta`，采样自高到低 | reported | pynxtools-xps 轴公式；`+1` 由 701→0 eV 的 survey 边界自洽性佐证 | 2026-12-19 |
+| SPECS SpecsLab 2 XML | 老版本把 `RegionGroup_*` / `RegionData_*` 前缀写在 `name` 字段文本里 | reported | pynxtools-xps 的路径拼装规则；无样本 | 2026-12-19 |
+| SPECS SpecsLab 2 XML | `compact_cycles` 编码未公开，解析前拒绝并提示导出普通 cycles | unknown | 无公开描述；包内测试断言 `FormatError` | 2026-12-19 |
+
 ### 1.2.0 规格文档补全（12 个插件）
 
 这 12 个插件此前只有支持矩阵与 `capabilities.md` 的一行说明，补写规格文档时逐条登记
