@@ -2,6 +2,16 @@
   "schema": 1,
   "version": "1.4.0",
   "constraint": "spectra-io>=1.4,<2",
+  "rehearsal": {
+    "rationale": "smallest complete dependency closure in wave-1: the CLI pulls spectra-io + csv + jcamp-dx, and one numpy-only vendor plugin exercises a real instrument format",
+    "packages": [
+      "spectra-io",
+      "spectra-io-csv",
+      "spectra-io-jcamp-dx",
+      "spectra-io-bruker-opus",
+      "spectra-io-cli"
+    ]
+  },
   "waves": [
     {
       "id": "wave-1",

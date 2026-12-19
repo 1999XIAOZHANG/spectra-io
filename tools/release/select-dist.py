@@ -8,8 +8,10 @@ Usage:
 ``uv build --all-packages`` writes every sdist and wheel into one directory. Only
 the packages listed in ``tools/release/publish-set.json`` may be uploaded, so
 this script copies exactly those files into a dedicated directory, in the order
-they should appear on the index. A wave that is missing a wheel or an sdist
-fails the run instead of silently publishing an incomplete set.
+they should appear on the index. ``--wave rehearsal`` selects the five-package
+TestPyPI rehearsal set; ``--wave wave-1`` (the default) selects the first real
+release wave. A set that is missing a wheel or an sdist fails the run instead of
+silently publishing an incomplete set.
 """
 
 from __future__ import annotations
@@ -32,11 +34,14 @@ def normalize(name: str) -> str:
 def load_wave(wave: str | None) -> tuple[str, list[str]]:
     data = json.loads(PUBLISH_SET.read_text(encoding="utf-8"))
     waves = data["waves"]
-    chosen = waves[0] if wave is None else next((w for w in waves if w["id"] == wave), None)
+    sets: dict[str, dict[str, object]] = {item["id"]: item for item in waves}
+    if "rehearsal" in data:
+        sets["rehearsal"] = {"id": "rehearsal", **data["rehearsal"]}
+    chosen = waves[0] if wave is None else sets.get(wave)
     if chosen is None:
-        available = ", ".join(w["id"] for w in waves)
+        available = ", ".join(sets)
         raise SystemExit(f"unknown wave {wave!r}; available: {available}")
-    return chosen["id"], list(chosen["packages"])
+    return chosen.get("id", "rehearsal"), list(chosen["packages"])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -44,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dist", default="dist", help="directory holding the build output")
     parser.add_argument("--out", default=None, help="directory to copy the selected files into")
     parser.add_argument(
-        "--wave", default=None, help="wave id from publish-set.json (default: first)"
+        "--wave", default=None, help="wave or rehearsal id from publish-set.json (default: first)"
     )
     args = parser.parse_args(argv)
 

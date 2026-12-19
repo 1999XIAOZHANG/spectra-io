@@ -4,8 +4,11 @@ name: Publish
 # exchanges the GitHub OIDC token for a short-lived PyPI credential, and the
 # artifacts carry a PEP 740 attestation.
 #
-# The release wave lives in tools/release/publish-set.json; docs/release/pypi.md
-# documents the one-time PyPI/TestPyPI setup and the review checklist.
+# Two sets live in tools/release/publish-set.json:
+#   rehearsal  five packages, the smallest dependency closure (TestPyPI only)
+#   wave-1     the thirteen packages of the first real release
+# docs/release/pypi.md documents the one-time PyPI/TestPyPI setup and the review
+# checklist.
 
 on:
   push:
@@ -13,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       rehearsal:
-        description: "Publish only to TestPyPI and stop before PyPI"
+        description: "TestPyPI only: on publishes the five-package rehearsal set, off the full wave-1"
         type: boolean
         default: true
 
@@ -24,9 +27,14 @@ concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # A tag push releases for real; a manual run rehearses unless the operator
+  # explicitly turns the rehearsal input off.
+  RELEASE_SET: ${{ (github.event_name == 'workflow_dispatch' && inputs.rehearsal) && 'rehearsal' || 'wave-1' }}
+
 jobs:
   build:
-    name: Build and verify
+    name: Build and verify (${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal && 'rehearsal' || 'wave-1' }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,24 +53,25 @@ jobs:
         run: uv run --python 3.12 pytest -q
       - name: Build every sdist and wheel
         run: uv build --all-packages --out-dir dist
-      - name: Select the release wave
-        run: uv run --python 3.12 python tools/release/select-dist.py --dist dist --out dist/wave-1
+      - name: Select the release set
+        run: |
+          uv run --python 3.12 python tools/release/select-dist.py \
+            --dist dist --wave "$RELEASE_SET" --out dist/release-set
       - name: twine check
-        run: uvx twine check --strict dist/wave-1/*
+        run: uvx twine check --strict dist/release-set/*
       - name: Smoke test the built wheels
         run: |
-          uv run --python 3.12 python tools/release/smoke-test.py \
-            --dist dist/wave-1 --expect-plugins 10
+          uv run --python 3.12 python tools/release/smoke-test.py --dist dist/release-set
       - name: Upload the distributions
         uses: actions/upload-artifact@v4
         with:
-          name: wave-1
-          path: dist/wave-1/*
+          name: release-set
+          path: dist/release-set/*
           if-no-files-found: error
           retention-days: 7
 
   publish-testpypi:
-    name: Publish to TestPyPI
+    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal && 'rehearsal' || 'wave-1' }} to TestPyPI
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -75,7 +84,7 @@ jobs:
       - name: Download the distributions
         uses: actions/download-artifact@v4
         with:
-          name: wave-1
+          name: release-set
           path: dist
       - name: Publish
         uses: pypa/gh-action-pypi-publish@release/v1
@@ -84,13 +93,17 @@ jobs:
           packages-dir: dist
           attestations: true
           print-hash: true
+          # A rehearsal uploads the same version that the tag run will upload.
+          # TestPyPI refuses duplicates, so tolerate them here; PyPI below stays
+          # strict so a real release can never publish a stale file.
+          skip-existing: true
 
   publish-pypi:
-    name: Publish to PyPI
+    name: Publish wave-1 to PyPI
     needs: publish-testpypi
-    # A tag push releases for real; a manual run is a rehearsal unless the
-    # operator explicitly turns the rehearsal input off.
-    if: github.event_name == 'push' || inputs.rehearsal == false
+    # Only a tag releases for real. A manual dispatch stops after TestPyPI, and
+    # the `pypi` environment (required reviewers) is the human approval gate.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -102,7 +115,7 @@ jobs:
       - name: Download the distributions
         uses: actions/download-artifact@v4
         with:
-          name: wave-1
+          name: release-set
           path: dist
       - name: Publish
         uses: pypa/gh-action-pypi-publish@release/v1
