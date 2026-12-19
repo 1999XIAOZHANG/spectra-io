@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
 
-from .reader import detect, parse_uvprobe, read_uvprobe
+from .reader import EXTENSIONS, detect, parse_uvprobe, read_uvprobe
 
 plugin = FormatPlugin(
     name="shimadzu-uvprobe",
     vendor="Shimadzu",
-    extensions=(".txt",),
+    extensions=EXTENSIONS,
     magic=(),
     detector=detect,
     reader=read_uvprobe,
@@ -18,4 +18,4 @@ plugin = FormatPlugin(
     priority=PRIORITY_VENDOR_DETECTOR,
 )
 
-__all__ = ["detect", "parse_uvprobe", "plugin", "read_uvprobe"]
+__all__ = ["EXTENSIONS", "detect", "parse_uvprobe", "plugin", "read_uvprobe"]

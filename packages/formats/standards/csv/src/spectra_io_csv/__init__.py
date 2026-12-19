@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=write_table,
     description="delimited text tables (.csv, .tsv)",
     priority=PRIORITY_EXTENSION_ONLY,
+    fallback=True,
 )
 
 __all__ = ["parse_table", "plugin", "read_table", "render_table", "write_table"]

@@ -24,7 +24,9 @@
 含 `#acq. time` 且（含 `#axis` 或 `labram` 或含 `#laser`）即命中；
 否则要求 `labram` 且同时含 `#spectro` 与 `#laser`。
 detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不再叠加分数；
-`.txt`/`.dat` 与 `spectral-table` 等通用文本插件共用，靠 priority 20 对 80 分胜负。
+`.txt`/`.dat` 与 `spectral-table`、`csv` 等通用文本插件共用。detector 命中时压过
+所有通用插件；detector 未命中时 `.dat` 仍靠 priority 20 对 80 胜 `spectral-table`，
+而 `.txt` 上通用插件 `csv` 声明了 `fallback=True`，由它接手（v1.5 P0-1）。
 
 ## 行格式
 

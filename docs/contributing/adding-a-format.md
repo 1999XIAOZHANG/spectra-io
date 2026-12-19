@@ -52,6 +52,10 @@ def read_acm(path: Path | str) -> Dataset:
 同时从 `spectra_io` 导入合适的 `PRIORITY_*` 常量。所有插件都必须显式声明
 priority，否则注册契约测试会失败。
 
+厂商插件**不要**声明 `fallback=True`：它只属于没有厂商签名的通用读取器（目前
+只有 `csv`），作用是“所有厂商 detector 都没命中时由通用读取器接手”。注册契约
+测试会拒绝带 magic / container 或使用厂商级 priority 的 fallback。
+
 ### 目录型格式（NMR、色谱等）
 
 如果一次测量是一个目录而不是单个文件：
