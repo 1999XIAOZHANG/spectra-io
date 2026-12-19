@@ -236,6 +236,29 @@ def test_every_plugin_declares_an_explicit_priority():
         )
 
 
+def test_only_generic_readers_may_be_fallbacks():
+    """The generic fallback is a claim about content, not a priority trick.
+
+    A fallback wins extension-only ties, so a vendor plugin that sets the flag
+    could reclaim plain CSV/TXT files without any content evidence. Only a
+    reader with no vendor signature and a generic priority may declare it.
+    """
+    fallbacks = set()
+    for source in SOURCE_PLUGINS:
+        plugin = load_plugin(source)
+        if not plugin.fallback:
+            continue
+        fallbacks.add(plugin.name)
+        assert not plugin.magic, f"{plugin.name} has a magic signature, it is not generic"
+        assert plugin.container is None, f"{plugin.name} requires a container"
+        assert plugin.priority >= PRIORITY_GENERIC_DETECTOR, (
+            f"{plugin.name} claims a vendor priority; a fallback must be a generic reader"
+        )
+        assert plugin.can_read, f"{plugin.name} is a fallback without a reader"
+
+    assert "csv" in fallbacks, "the delimited table reader is the last generic fallback"
+
+
 def test_containers_are_declared_not_hidden_in_magic():
     for source in SOURCE_PLUGINS:
         plugin = load_plugin(source)

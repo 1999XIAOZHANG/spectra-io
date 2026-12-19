@@ -81,6 +81,31 @@ def test_unknown_file_raises_unknown_format(tmp_path, registry):
         read_dataset(path, registry=registry)
 
 
+def test_compound_extension_output_is_detected_back_to_its_writer(tmp_path):
+    """A writer's own output must resolve to the same plugin on detection.
+
+    ``allotrope-asm`` writes ``.asm.json``. Detection used to look at
+    ``Path.suffix`` only, so that declaration could never match and the file was
+    handed to another plugin (``shimadzu-uvprobe``), which then reported a
+    vendor format error. Detection and output selection must agree on compound
+    extensions (v1.5 audit P0-2).
+    """
+    from spectra_io import UnknownFormatError, default_registry
+
+    registry = default_registry()
+    x = np.linspace(400.0, 700.0, 8)
+    dataset = Dataset.from_arrays(x, np.linspace(0.1, 0.9, 8), unit="nm")
+
+    path = tmp_path / "spectrum.asm.json"
+    write_dataset(path, dataset, registry=registry)
+
+    assert registry.detect(path).name == "allotrope-asm"
+    # ASM is write-only: the error must name that plugin, not a vendor format.
+    with pytest.raises(UnknownFormatError) as info:
+        read_dataset(path, registry=registry)
+    assert "allotrope-asm" in str(info.value)
+
+
 def test_csv_writer_exports_the_primary_signal_of_a_multisignal_dataset(tmp_path):
     x = Axis([400.0, 500.0, 600.0], unit="cm-1")
     sample = Signal(values=[1.0, 2.0, 3.0], dims=("x",), coords={"x": x})

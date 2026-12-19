@@ -16,6 +16,7 @@ def plugin(
     *,
     container=None,
     detector=None,
+    fallback=False,
 ) -> FormatPlugin:
     return FormatPlugin(
         name=name,
@@ -25,6 +26,7 @@ def plugin(
         priority=priority,
         container=container,
         detector=detector,
+        fallback=fallback,
     )
 
 
@@ -90,3 +92,39 @@ def test_extension_only_ties_fall_back_to_priority():
     a = plugin("a", extensions=(".x",), priority=10)
     b = plugin("b", extensions=(".x",), priority=50)
     assert sniff(b"zzz", ".x", [a, b]).name == "a"
+
+
+def test_a_generic_fallback_takes_an_extension_only_claim():
+    """No detector fired, so the extension is all the vendor plugin has."""
+    vendor = plugin("vendor", extensions=(".csv",), priority=20)
+    generic = plugin("generic", extensions=(".csv",), priority=90, fallback=True)
+    assert sniff(b"400,0.1\n", ".csv", [vendor, generic]).name == "generic"
+
+
+def test_a_vendor_detector_still_beats_the_generic_fallback():
+    def detector(head, suffix):
+        return head.startswith(b"VENDOR")
+
+    vendor = plugin("vendor", extensions=(".csv",), priority=20, detector=detector)
+    generic = plugin("generic", extensions=(".csv",), priority=90, fallback=True)
+    assert sniff(b"VENDOR,1\n", ".csv", [vendor, generic]).name == "vendor"
+
+
+def test_a_generic_fallback_does_not_claim_an_unrelated_extension():
+    generic = plugin("generic", extensions=(".csv",), priority=90, fallback=True)
+    vendor = plugin("vendor", extensions=(".dat",), priority=20)
+    assert sniff(b"400,0.1\n", ".dat", [vendor, generic]).name == "vendor"
+
+
+def test_the_longest_extension_wins_an_extension_only_tie():
+    """A compound extension is a more specific claim than its last suffix."""
+    plain = plugin("plain", extensions=(".json",), priority=20)
+    compound = plugin("compound", extensions=(".asm.json",), priority=90)
+    assert sniff(b'{"a": 1}', ".json", [plain, compound], "sample.asm.json").name == "compound"
+
+
+def test_the_extension_claim_is_matched_against_the_whole_name():
+    compound = plugin("compound", extensions=(".asm.json",))
+    assert sniff(b'{"a": 1}', ".json", [compound], "sample.asm.json").name == "compound"
+    # Without the name the old single-suffix behaviour is kept.
+    assert sniff(b'{"a": 1}', ".json", [compound]) is None

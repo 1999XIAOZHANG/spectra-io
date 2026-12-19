@@ -19,6 +19,25 @@ write_dataset("sample.json", dataset)  # 按扩展名
 write_dataset("sample.data", dataset, format="allotrope-asm")  # 显式指定
 ```
 
+## 检测
+
+| 项 | 取值 |
+|---|---|
+| `magic` | `()`，没有格式魔数 |
+| `detector` | 无（ASM 是纯 JSON 信封，没有可安全认领的内容签名） |
+| `container` | 无（`None`） |
+| `priority` | `PRIORITY_EXTENSION_ONLY` = 90 |
+| 扩展名 | `.asm.json`（主）、`.json` |
+
+检测端与写出端都按**整个文件名**匹配扩展名（`name.lower().endswith(ext)`），
+因此 `sample.asm.json` 会命中 `.asm.json` 这条声明；与同样声明 `.json` 的
+`siware-api` 并列（都只有扩展名证据）时，声明更长的扩展名优先，所以写出的
+`.asm.json` 能被 `detect` 认回 `allotrope-asm`。读这条路径仍然是“不支持”：
+`read_dataset` 抛 `UnknownFormatError: plugin 'allotrope-asm' cannot read files`。
+
+注意 `.json` 单独使用时没有这个优势：`siware-api` 也声明 `.json`，两者都只有
+扩展名证据，按 priority 由 `siware-api` 胜出（1.4.0 起既有行为，本插件只写）。
+
 ## 文档结构（仅字段名）
 
 顶层与嵌套字段都取自 Allotrope 公开词表，未复制任何 schema 片段：

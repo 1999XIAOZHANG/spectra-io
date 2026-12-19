@@ -14,15 +14,25 @@
 | 项 | 取值 |
 |---|---|
 | `magic` | `()`，没有格式魔数 |
-| `detector` | `detect`（`reader.py`），`suffix` 参数未使用 |
+| `detector` | `detect`（`reader.py`），要求 `suffix` 属于 `EXTENSIONS`（`.txt`） |
 | `container` | 无（`None`） |
 | `priority` | `PRIORITY_VENDOR_DETECTOR` = 20 |
 | 扩展名 | `.txt` |
 
-`detect` 只做一件事：把头部（探测窗口，默认 64 KiB）按 UTF-8、`errors="replace"` 解码，
-判断其中是否出现常量 `TITLE = "Spectrum Data"`（不区分大小写，纯子串匹配）。
-detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不叠加分数；
-与 `spectral-table`（priority 80）同为内容探测时，靠 priority 20 抢先。
+`detect` 做两件事：
+
+1. 扩展名必须是本插件声明的 `.txt`（`suffix` 为空时跳过这项检查，便于直接调用）；
+2. 把头部（探测窗口，默认 64 KiB）按 UTF-8、`errors="replace"` 解码，判断其中是否出现常量
+   `TITLE = "Spectrum Data"`（不区分大小写，纯子串匹配）。
+
+detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不叠加分数；与
+`spectral-table`（priority 80）同为内容探测时，靠 priority 20 抢先。
+
+第 1 条是 v1.5 P0-2 的修复点：`Spectrum Data` 是普通英文短语，Allotrope ASM
+导出的 `spectrum data cube` 键也包含它。只看子串会让本插件认领 `.asm.json`，
+再报出 “the spectral table has no numeric rows”。加上扩展名条件后，`.asm.json`
+由 `allotrope-asm` 按多段扩展名认领，读时得到 “`allotrope-asm` cannot read
+files” 这条可诊断的错误。
 
 ## 布局
 
@@ -86,4 +96,4 @@ Wavelength_nm,sample_s000,sample_s001
 |---|---|---|---|
 | 导出以 `Spectrum Data` 为标题、其后是轴优先表 | `docs/formats/catalogue.json` 的 `shimadzu-uvprobe` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/shimadzu-uvprobe.md`）；`docs/capabilities.md` 的“Spectrum Data 标题 + 轴优先表” | AGPL，仅读事实 | unknown（社区描述，未核实） |
 | 表头/数值区解析规则、单位推断、`shimadzu.*` 键名 | 仓库 `reader.py` 与 core `spectra_io/table.py` 的既有实现；`docs/provenance.md` 无本格式登记行 | 本项目自有 | unknown（本项目合成契约） |
-| `detect` 只匹配 `Spectrum Data` 子串 | 同上；包内测试 `test_the_export_is_recognised_by_content` | 本项目自有 | verified（仅合成样本） |
+| `detect` 匹配 `Spectrum Data` 子串并要求 `.txt` 扩展名 | 同上；包内测试 `test_the_export_is_recognised_by_content`；v1.5 P0-2 | 本项目自有 | verified（仅合成样本） |

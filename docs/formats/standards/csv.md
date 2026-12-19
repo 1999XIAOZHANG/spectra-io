@@ -16,6 +16,24 @@ Format key: `csv` · Plugin: `spectra-io-csv` · Status: **implemented (read + w
 - 分隔符自动嗅探：逗号、制表符、分号、空格（取切分最多的）。
 - 空单元格读作 NaN。
 
+## 检测
+
+| 项 | 取值 |
+|---|---|
+| `magic` | `()`，没有格式魔数 |
+| `detector` | 无（通用文本没有可辨认的内容特征） |
+| `container` | 无（`None`） |
+| `priority` | `PRIORITY_EXTENSION_ONLY` = 90 |
+| `fallback` | `True` |
+
+`fallback=True` 是本插件唯一的检测特权：在 `.csv` / `.tsv` / `.txt` 上，如果没有
+任何厂商 detector 命中（扩展名是唯一证据），本插件胜出，而不是让某个共享同一
+扩展名的厂商插件按 priority 认领后报错。任何内容证据（厂商 detector 5000 分、
+魔数）都仍然优先，因此厂商导出的识别行为不变。
+
+已知解析边界（不属于检测层）：`#` 注释前导会被当作数据行；没有表头时首行被当作
+列名；表头单元格里含空格（如 `Wavelength (nm)`）会让分隔符嗅探选错。
+
 ## 写出
 
 ```python

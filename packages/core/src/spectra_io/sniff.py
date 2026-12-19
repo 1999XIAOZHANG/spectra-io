@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .errors import AmbiguousFormatError
-from .probe import probe
+from .probe import ProbeResult, matching_extension, probe
 
 if TYPE_CHECKING:
     from .registry import FormatPlugin, FormatRejection
@@ -86,7 +86,12 @@ EXTENSION_SCORE = 100
 CONTAINER_SCORE = 10
 
 
-def score(plugin: FormatPlugin | FormatRejection, head: bytes, suffix: str) -> int:
+def score(
+    plugin: FormatPlugin | FormatRejection,
+    head: bytes,
+    suffix: str,
+    name: str = "",
+) -> int:
     """Return how strongly a plugin claims the given file head.
 
     The byte facts come from :func:`spectra_io.probe.probe`; this function only
@@ -96,7 +101,11 @@ def score(plugin: FormatPlugin | FormatRejection, head: bytes, suffix: str) -> i
     matched something format-specific, so an OLE2 file is not claimed by every
     OLE2 plugin.
     """
-    facts = probe(plugin, head, suffix)
+    return score_facts(plugin, probe(plugin, head, suffix, name))
+
+
+def score_facts(plugin: FormatPlugin | FormatRejection, facts: ProbeResult) -> int:
+    """Turn already collected probe facts into a score."""
     if not facts.container_match:
         return 0
     if facts.detector_match:
@@ -110,10 +119,45 @@ def score(plugin: FormatPlugin | FormatRejection, head: bytes, suffix: str) -> i
     return total
 
 
+def _rank_key(
+    plugin: FormatPlugin | FormatRejection,
+    head: bytes,
+    suffix: str,
+    name: str,
+) -> tuple[int, int, int, int, str]:
+    """Build the sort key for one plugin: strongest evidence first.
+
+    When the extension is the only evidence, two extra rules apply, because a
+    bare file name cannot distinguish "vendor export" from "generic table":
+
+    - a generic fallback beats a non-fallback, so a vendor plugin whose content
+      detector did not fire cannot report a format error for a plain CSV/TXT;
+    - among equals the longest declared extension wins, so ``.asm.json`` is a
+      stronger claim than ``.json``.
+    """
+    facts = probe(plugin, head, suffix, name)
+    value = score_facts(plugin, facts)
+    extension_only = facts.magic_hits == 0 and not facts.detector_match
+    if extension_only:
+        specificity = len(matching_extension(name or suffix, plugin.extensions))
+        # A FormatRejection has no fallback field: it never stands in for the
+        # generic text readers.
+        is_fallback = bool(getattr(plugin, "fallback", False))
+        return (
+            -value,
+            0 if is_fallback else 1,
+            -specificity,
+            plugin.priority,
+            plugin.name,
+        )
+    return (-value, 0, 0, plugin.priority, plugin.name)
+
+
 def sniff(
     head: bytes,
     suffix: str,
     plugins: Iterable[FormatPlugin | FormatRejection],
+    name: str = "",
 ) -> FormatPlugin | FormatRejection | None:
     """Pick the best plugin for a file head and extension, or None.
 
@@ -121,24 +165,29 @@ def sniff(
     and priority *and* that score includes content evidence. The plugin name is
     never used to break such a tie: an arbitrary alphabetical winner hides
     registration mistakes. Extension-only ties are weak evidence and fall back
-    to priority.
+    to the generic fallback flag, then to priority.
+
+    ``name`` is the whole file name, used for extension matching only; content
+    detectors keep receiving ``suffix``.
     """
-    ranked = sorted(
-        ((score(p, head, suffix), p) for p in plugins),
-        key=lambda item: (-item[0], item[1].priority, item[1].name),
-    )
-    if not ranked or ranked[0][0] <= 0:
+    ranked = sorted((_rank_key(plugin, head, suffix, name), plugin) for plugin in plugins)
+    if not ranked:
         return None
 
-    best_score, best = ranked[0]
+    best_key, best = ranked[0]
+    best_score = -best_key[0]
+    if best_score <= 0:
+        return None
+
     tied = [
         plugin
-        for value, plugin in ranked
-        if value == best_score and plugin.priority == best.priority
+        for key, plugin in ranked
+        if -key[0] == best_score and plugin.priority == best.priority
     ]
-    # An extension-only tie is weak evidence, so priority is enough to settle
-    # it. A tie with real content evidence means two formats genuinely claim
-    # the same bytes, which must be reported instead of guessed.
+    # An extension-only tie is weak evidence, so the fallback flag and priority
+    # are enough to settle it. A tie with real content evidence means two
+    # formats genuinely claim the same bytes, which must be reported instead of
+    # guessed.
     if len(tied) > 1 and best_score > EXTENSION_SCORE:
         names = tuple(sorted(plugin.name for plugin in tied))
         raise AmbiguousFormatError(
@@ -153,4 +202,4 @@ def sniff_file(path: Path | str, plugins: Sequence[FormatPlugin]) -> FormatPlugi
     path = Path(path)
     with open(path, "rb") as fh:
         head = read_head(fh)
-    return sniff(head, path.suffix.lower(), plugins)
+    return sniff(head, path.suffix.lower(), plugins, path.name)
