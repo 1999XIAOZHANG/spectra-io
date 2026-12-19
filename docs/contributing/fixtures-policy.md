@@ -57,9 +57,33 @@
 3. 在 `PROVENANCE.json` 增加记录（sha256 用 `sha256sum` 计算）；
 4. 运行 `uv run pytest tests/conformance/test_corpus_provenance.py -q`。
 
+### 真实样本的额外字段（L2 证据）
+
+只有“许可合规”还不够证明读取器在真实数据上可用。真实样本要补：
+
+| 字段 | 用途 |
+|---|---|
+| `format` | 指定应由哪个插件读取，避免路由歧义掩盖 reader 结论 |
+| `dataset` | 实际读取路径；Bruker TopSpin 这类目录型格式指向目录，默认等于 `path` |
+| `expect` | 结构/轴/数值/元数据断言，由 `tests/conformance/test_corpus_l2.py` 校验 |
+| `expect_error` | 真实文件当前的明确拒绝（如 JCAMP-DX NTUPLES），不计入 L2 |
+
+规则：
+
+- `expect` 的数值必须来自实际读取，不能手抄或推算；
+- 目录型数据集每个文件各一条记录，只有入口文件带 `dataset` 与 `expect`；
+- 读不了的真实文件放 `public/samples/known-gap/` 或 `external/`，**不要**为了过测试
+  放松断言，也不要顺手改 reader；
+- 等级变更要同步 `tools/corpus/sample-gap.json` 并重跑
+  `python tools/corpus/gap_matrix.py`，`test_sample_gap.py` 会检查 L2 声明是否有入库证据。
+
+验收口径（L1/L1+/L2/L3 定义与 L2/L3 清单）见
+[testing/sample-roadmap.md](../testing/sample-roadmap.md)。
+
 ## 外部清单（`tests/corpus/external/`）
 
-只放 `manifest.json`，字段与公开语料相同，另可加 `url`、`retrieved`、`notes`：
+只放 `manifest.json`，字段与公开语料相同，另可加 `url`、`retrieved`、`blocker`、
+`notes`：
 
 ```json
 {
