@@ -132,15 +132,13 @@ def _reject_compressed(data: bytes) -> None:
     flags = struct.unpack_from("<I", data, FLAGS_OFFSET)[0]
     if flags & FLAG_COMPRESSED:
         raise FormatError(
-            "the LabSpec6 container is compressed; only uncompressed .l6s files "
-            "are supported",
+            "the LabSpec6 container is compressed; only uncompressed .l6s files are supported",
             offset=FLAGS_OFFSET,
             format_name="horiba-labspec",
         )
     if flags & FLAG_BYTE_SHUFFLE:
         raise FormatError(
-            "the LabSpec6 container is byte-shuffled; only plain .l6s payloads "
-            "are supported",
+            "the LabSpec6 container is byte-shuffled; only plain .l6s payloads are supported",
             offset=FLAGS_OFFSET,
             format_name="horiba-labspec",
         )
@@ -202,9 +200,7 @@ def _blocks(data: bytes, label: str) -> list[_Block]:
             # A count tag before the label belongs to an earlier block, so a tag
             # after the label always wins; ties are broken by distance.
             rank = (0 if count_pos >= label_pos else 1, abs(count_pos - label_pos))
-            candidates.append(
-                (rank, _Block(label=label, unit=unit, values=values, offset=offset))
-            )
+            candidates.append((rank, _Block(label=label, unit=unit, values=values, offset=offset)))
         if candidates:
             candidates.sort(key=lambda entry: entry[0])
             found.append(candidates[0][1])

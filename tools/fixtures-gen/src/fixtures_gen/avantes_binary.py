@@ -102,8 +102,7 @@ def build_avasoft8(
         header[5] = mode
 
         payload = b"".join(
-            struct.pack(f"<{points}f", *lane)
-            for lane in (x, scope, dark, reference)[:lanes]
+            struct.pack(f"<{points}f", *lane) for lane in (x, scope, dark, reference)[:lanes]
         )
         struct.pack_into("<I", header, 0, len(header) + len(payload) - AVS8_TRAILER_BYTES)
         out += header + payload

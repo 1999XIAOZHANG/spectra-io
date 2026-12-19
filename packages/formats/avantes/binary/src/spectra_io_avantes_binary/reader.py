@@ -322,9 +322,7 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
     metadata["avantes.last_pixel"] = subfiles[0]["last_pixel"]
     metadata["avantes.payload_vectors"] = [subfile["lanes"] for subfile in subfiles]
     if any(subfile["missing"] for subfile in subfiles):
-        metadata["avantes.missing_payload_vectors"] = [
-            subfile["missing"] for subfile in subfiles
-        ]
+        metadata["avantes.missing_payload_vectors"] = [subfile["missing"] for subfile in subfiles]
     metadata.update(_unknown_fields(AVS8_UNRESOLVED_FIELDS))
     if expected and any(subfile["mode"] != expected for subfile in subfiles):
         metadata["avantes.extension_mode_mismatch"] = {
@@ -340,9 +338,7 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
         for key in ("dark", "reference"):
             if subfile[key] is not None:
                 present.append(key)
-        axis, arrays, _ = _ascending_arrays(
-            subfile["x"], [subfile[key] for key in present]
-        )
+        axis, arrays, _ = _ascending_arrays(subfile["x"], [subfile[key] for key in present])
         subfile["x"] = axis
         for key, array in zip(present, arrays, strict=True):
             subfile[key] = array
@@ -382,9 +378,7 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
                 )
             else:
                 signals.append(
-                    _signal(
-                        subfile["x"], subfile["reference"], "white_reference", ROLE_REFERENCE
-                    )
+                    _signal(subfile["x"], subfile["reference"], "white_reference", ROLE_REFERENCE)
                 )
         return Dataset.from_signals(
             signals,

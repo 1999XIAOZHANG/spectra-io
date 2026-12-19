@@ -144,9 +144,7 @@ def test_maximum_constituent_count_uses_every_slot(tmp_path):
     names = tuple(f"C{slot:02d}" for slot in range(32))
     path = tmp_path / "full.da"
     path.write_bytes(build_da(points=700, samples=1, constituents=32))
-    path.with_suffix(".cn").write_bytes(
-        build_cn(rows=1, constituents=32, names=names)
-    )
+    path.with_suffix(".cn").write_bytes(build_cn(rows=1, constituents=32, names=names))
 
     dataset = read_nsas_da(path)
 
@@ -171,9 +169,7 @@ def test_zero_reference_value_is_not_missing(tmp_path):
 def test_inactive_cn_slots_are_ignored(tmp_path):
     path = tmp_path / "padding.da"
     path.write_bytes(build_da(points=700, samples=1, constituents=2))
-    path.with_suffix(".CN").write_bytes(
-        build_cn(rows=1, constituents=2, padding=float("nan"))
-    )
+    path.with_suffix(".CN").write_bytes(build_cn(rows=1, constituents=2, padding=float("nan")))
 
     dataset = read_nsas_da(path)
 

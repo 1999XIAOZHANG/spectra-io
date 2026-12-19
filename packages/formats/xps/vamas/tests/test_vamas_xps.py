@@ -174,9 +174,7 @@ def test_a_regular_block_splits_into_one_signal_per_variable(tmp_path):
 
     assert [signal.name for signal in dataset.signals] == ["C 1s", "C 1s Background"]
     assert all(signal.n_points == 11 for signal in dataset.signals)
-    assert not np.allclose(
-        dataset.signals[0].values, dataset.signals[1].values
-    )
+    assert not np.allclose(dataset.signals[0].values, dataset.signals[1].values)
     assert dataset.metadata["vamas.region_records"][0]["variables"] == [
         "Intensity",
         "Background",
