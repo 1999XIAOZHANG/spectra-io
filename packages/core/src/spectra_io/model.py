@@ -23,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from .errors import FormatError
+from .lazy import is_lazy, materialize
 
 #: Role of a measurement signal. Roles are intentionally open strings so a
 #: vendor plugin can add a more precise one, but these cover the common cases.
@@ -113,7 +114,10 @@ class Provenance:
 class Signal:
     """One measured signal with named dimensions and coordinates.
 
-    values: the data array. Its axes follow ``dims`` exactly.
+    values: the data array. Its axes follow ``dims`` exactly. A native float64
+        ``numpy.memmap`` is kept as a lazy view instead of being copied, so a
+        reader can hand over a large payload without loading it; use
+        :meth:`load` to force the data into memory.
     dims: one name per axis, for example ``("x",)`` for a single spectrum,
         ``("x", "series")`` for several spectra, or
         ``("x", "y", "wavelength")`` for a hyperspectral cube.
@@ -138,7 +142,11 @@ class Signal:
     axis_dim: str = DEFAULT_AXIS_DIM
 
     def __post_init__(self) -> None:
-        values = np.asarray(self.values, dtype=np.float64)
+        values = self.values
+        if not (is_lazy(values) and values.dtype == np.float64):
+            # A float64 memory map is already what the model requires;
+            # np.asarray would return a plain view and hide that it is mapped.
+            values = np.asarray(values, dtype=np.float64)
         if values.ndim == 0:
             raise FormatError("signal values must have at least one dimension")
 
@@ -221,6 +229,28 @@ class Signal:
             return self.coords[name]
         except KeyError as exc:
             raise KeyError(f"signal has no coordinate {name!r}") from exc
+
+    @property
+    def is_lazy(self) -> bool:
+        """True when ``values`` is a memory-mapped view rather than loaded data."""
+        return is_lazy(self.values)
+
+    def load(self) -> Signal:
+        """Return an in-memory signal, copying only when the values are mapped.
+
+        An already-loaded signal is returned unchanged: copying here would
+        double the memory of every ordinary read for no reason.
+        """
+        if not self.is_lazy:
+            return self
+        return Signal(
+            values=materialize(self.values),
+            dims=self.dims,
+            coords=self.coords,
+            role=self.role,
+            name=self.name,
+            axis_dim=self.axis_dim,
+        )
 
     def to_2d(self) -> np.ndarray:
         """Return values as (n_points, n_series), moving the axis dimension first."""
@@ -429,6 +459,28 @@ class Dataset:
     def roles(self) -> tuple[str, ...]:
         """Roles of all signals, in storage order."""
         return tuple(signal.role for signal in self.signals)
+
+    @property
+    def is_lazy(self) -> bool:
+        """True when any signal is backed by a memory map."""
+        return any(signal.is_lazy for signal in self.signals)
+
+    def load(self) -> Dataset:
+        """Return a dataset whose signals are all in memory.
+
+        This is the explicit opt-out from laziness; :func:`spectra_io.read_dataset`
+        already returns loaded data, so the method only matters for datasets a
+        plugin or caller built from a memory map.
+        """
+        if not self.is_lazy:
+            return self
+        return Dataset(
+            signals=tuple(signal.load() for signal in self.signals),
+            primary=self.primary_index,
+            metadata=self.metadata,
+            provenance=self.provenance,
+            _z_explicit=self._z_explicit,
+        )
 
     @property
     def sample(self) -> Signal | None:

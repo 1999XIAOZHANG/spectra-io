@@ -19,7 +19,7 @@
 | `priority` | `PRIORITY_VENDOR_DETECTOR` = 20 |
 | 扩展名 | `.sed` |
 
-`detect` 是一次大小写敏感的字符串判断：头部 4096 字节按 UTF-8、`errors="replace"` 解码后，
+`detect` 是一次大小写敏感的字符串判断：头部（探测窗口，默认 64 KiB）按 UTF-8、`errors="replace"` 解码后，
 必须同时出现 `Version:` 与 `Instrument:` 两个子串。
 detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不叠加分数。
 

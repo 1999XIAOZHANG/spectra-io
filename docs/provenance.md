@@ -321,5 +321,5 @@ ZIP 布局与列语义；SudachiTech 转换说明、Toney Group 笔记与 FileXT
 | NeXus | 轴可递减（如结合能）；数据模型要求升序，读取时反转并记 `axis_reversed` | verified | NeXus 标准 + 合成 `NXxps` 样本测试 | 2026-12-19 |
 | NeXus | 旧式 `signal=1` dataset 属性可替代组级 `@signal` | reported | NeXus 标准；合成样本覆盖 | 2026-12-19 |
 | NeXus | HDF5 superblock 签名 `89 48 44 46 0d 0a 1a 0a` 位于 offset 0 或 512 | spec | HDF5 File Format Specification | 2026-12-19 |
-| NeXus | detector 只拿到文件头 4096 字节，`NX_class`/`NXentry` 标记只是前筛，不是完整树遍历 | verified | 本插件实现与包内检测测试 | 2026-12-19 |
+| NeXus | detector 只拿到文件头（`HEAD_BYTES`，1.5.0 起 64 KiB），`NX_class`/`NXentry` 标记只是前筛，不是完整树遍历 | verified | 本插件实现与包内检测测试 | 2026-12-19 |
 | NeXus | detector 在 `h5py` 缺失时返回 False；reader 抛 `MissingExtraError(extra="hdf5")` | verified | 包内无 h5py 路径测试 | 2026-12-19 |

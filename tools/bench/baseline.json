@@ -1,0 +1,170 @@
+{
+  "environment": {
+    "cpu_count": 5,
+    "default_window_bytes": 65536,
+    "h5py": "3.16.0",
+    "machine": "x86_64",
+    "numpy": "2.4.6",
+    "platform": "Linux-6.18.5-x86_64-with-glibc2.41",
+    "python": "3.13.5"
+  },
+  "repeat": 5,
+  "scenarios": [
+    {
+      "detect": {
+        "max_ms": 0.192,
+        "median_ms": 0.186,
+        "min_ms": 0.176,
+        "peak_kib": 69.1
+      },
+      "detected_format": "spectral-table",
+      "input": "file",
+      "input_bytes": 2062,
+      "name": "table-small",
+      "note": "axis-first CSV, ~4 KiB",
+      "read": {
+        "max_ms": 0.577,
+        "median_ms": 0.523,
+        "min_ms": 0.498,
+        "peak_kib": 69.1
+      }
+    },
+    {
+      "detect": {
+        "max_ms": 0.183,
+        "median_ms": 0.178,
+        "min_ms": 0.174,
+        "peak_kib": 69.0
+      },
+      "detected_format": "jcamp-dx",
+      "input": "file",
+      "input_bytes": 4020,
+      "name": "jcamp-1d",
+      "note": "JCAMP-DX 1D, ~12 KiB",
+      "read": {
+        "max_ms": 0.541,
+        "median_ms": 0.539,
+        "min_ms": 0.484,
+        "peak_kib": 69.1
+      }
+    },
+    {
+      "detect": {
+        "max_ms": 0.267,
+        "median_ms": 0.225,
+        "min_ms": 0.214,
+        "peak_kib": 69.0
+      },
+      "detected_format": "envi-cube",
+      "input": "file",
+      "input_bytes": 524288,
+      "name": "envi-cube-small",
+      "note": "ENVI cube 64x64x32 float32 (512 KiB payload)",
+      "read": {
+        "max_ms": 1.478,
+        "median_ms": 1.388,
+        "min_ms": 1.356,
+        "peak_kib": 1544.0
+      }
+    },
+    {
+      "detect": {
+        "max_ms": 0.242,
+        "median_ms": 0.235,
+        "min_ms": 0.228,
+        "peak_kib": 69.0
+      },
+      "detected_format": "envi-cube",
+      "input": "file",
+      "input_bytes": 33554432,
+      "name": "envi-cube-large",
+      "note": "ENVI cube 256x256x128 float32 (32 MiB payload)",
+      "read": {
+        "max_ms": 83.534,
+        "median_ms": 75.036,
+        "min_ms": 69.076,
+        "peak_kib": 98321.8
+      }
+    },
+    {
+      "detect": {
+        "max_ms": 0.213,
+        "median_ms": 0.209,
+        "min_ms": 0.201,
+        "peak_kib": 69.0
+      },
+      "detected_format": "nexus",
+      "input": "file",
+      "input_bytes": 24656,
+      "name": "nexus-1d",
+      "note": "NeXus NXxas, 512 points (needs h5py)",
+      "read": {
+        "max_ms": 3.992,
+        "median_ms": 2.764,
+        "min_ms": 2.636,
+        "peak_kib": 69.1
+      }
+    },
+    {
+      "detect": {
+        "max_ms": 0.258,
+        "median_ms": 0.236,
+        "min_ms": 0.23,
+        "peak_kib": 69.0
+      },
+      "detected_format": "hdf5",
+      "input": "file",
+      "input_bytes": 539320,
+      "name": "hdf5-2d",
+      "note": "generic HDF5 1024x64 float64 (needs h5py)",
+      "read": {
+        "max_ms": 2.123,
+        "median_ms": 2.039,
+        "min_ms": 1.967,
+        "peak_kib": 535.4
+      }
+    },
+    {
+      "detect": {
+        "max_ms": 0.337,
+        "median_ms": 0.316,
+        "min_ms": 0.288,
+        "peak_kib": 6.7
+      },
+      "detected_format": "bruker-topspin",
+      "input": "directory",
+      "input_bytes": 98791,
+      "name": "topspin-dir",
+      "note": "Bruker TopSpin directory (acqus/fid/pdata)",
+      "read": {
+        "max_ms": 1.281,
+        "median_ms": 1.206,
+        "min_ms": 1.186,
+        "peak_kib": 425.6
+      }
+    }
+  ],
+  "window": [
+    {
+      "max_ms": 0.248,
+      "median_ms": 0.217,
+      "min_ms": 0.196,
+      "peak_kib": 9.0,
+      "window_bytes": 4096
+    },
+    {
+      "max_ms": 0.272,
+      "median_ms": 0.251,
+      "min_ms": 0.238,
+      "peak_kib": 69.0,
+      "window_bytes": 65536
+    },
+    {
+      "max_ms": 0.724,
+      "median_ms": 0.69,
+      "min_ms": 0.672,
+      "peak_kib": 1029.0,
+      "window_bytes": 1048576
+    }
+  ]
+}
