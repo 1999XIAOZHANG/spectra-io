@@ -45,6 +45,7 @@ python tools/release/check_clean.py --strict   # warning 也当作失败
 | `size` | 单个文件超过 1 MiB | 大样本用 `tools/fixtures-gen` 合成；真实文件走 `tests/fixtures/local/` |
 | `secret` | GitHub/GitLab/AWS/Slack token、私钥块、硬编码口令 | 撤销并轮换 → 从文件与 Git 历史清除 → 不要在任何报告里回显密钥内容 |
 | `private` | 绝对家目录、内部主机名、共享目录路径、Agent ID、个人邮箱 | 改成相对路径或占位符 |
+| `lock` | `uv.lock` 等锁文件里出现 PyPI 之外的下载地址或 index 配置 | 用 `uv lock --default-index https://pypi.org/simple` 在干净环境下重新生成 |
 | `tone` | 空泛营销词、夸张断言、一行三个以上 emoji、公告腔 | 改成可核查的事实；确有必要的行尾加 `release-check: allow <理由>` |
 
 ## 3. 人工确认项
