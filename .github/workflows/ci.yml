@@ -38,6 +38,9 @@ jobs:
         run: |
           uv run python tools/new-plugin.py --vendor example --format exm --root "$RUNNER_TEMP"
           test -f "$RUNNER_TEMP/packages/formats/example/exm/pyproject.toml"
+      - name: The package metadata must be complete
+        # stdlib only; needs Python 3.11+ for tomllib (the runner ships 3.12)
+        run: python3 tools/release/check-metadata.py
       - name: The support matrix must be up to date
         run: |
           uv run python tools/support-matrix/generate.py

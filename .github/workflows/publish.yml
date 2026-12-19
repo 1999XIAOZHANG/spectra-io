@@ -1,0 +1,112 @@
+name: Publish
+
+# Trusted publishing: no API tokens, no repository secrets. Every upload job
+# exchanges the GitHub OIDC token for a short-lived PyPI credential, and the
+# artifacts carry a PEP 740 attestation.
+#
+# The release wave lives in tools/release/publish-set.json; docs/release/pypi.md
+# documents the one-time PyPI/TestPyPI setup and the review checklist.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      rehearsal:
+        description: "Publish only to TestPyPI and stop before PyPI"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install the workspace
+        run: uv sync --all-packages
+      - name: Metadata gate
+        run: uv run --python 3.12 python tools/release/check-metadata.py --tag "${{ github.ref_name }}"
+        if: startsWith(github.ref, 'refs/tags/')
+      - name: Metadata gate (branch run)
+        run: uv run --python 3.12 python tools/release/check-metadata.py
+        if: "!startsWith(github.ref, 'refs/tags/')"
+      - name: Tests
+        run: uv run --python 3.12 pytest -q
+      - name: Build every sdist and wheel
+        run: uv build --all-packages --out-dir dist
+      - name: Select the release wave
+        run: uv run --python 3.12 python tools/release/select-dist.py --dist dist --out dist/wave-1
+      - name: twine check
+        run: uvx twine check --strict dist/wave-1/*
+      - name: Smoke test the built wheels
+        run: |
+          uv run --python 3.12 python tools/release/smoke-test.py \
+            --dist dist/wave-1 --expect-plugins 10
+      - name: Upload the distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: wave-1
+          path: dist/wave-1/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/spectra-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: wave-1
+          path: dist
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist
+          attestations: true
+          print-hash: true
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: publish-testpypi
+    # A tag push releases for real; a manual run is a rehearsal unless the
+    # operator explicitly turns the rehearsal input off.
+    if: github.event_name == 'push' || inputs.rehearsal == false
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/spectra-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: wave-1
+          path: dist
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
+          attestations: true
+          print-hash: true

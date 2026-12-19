@@ -12,6 +12,8 @@ filling in the reader.
 from __future__ import annotations
 
 import argparse
+import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,18 +25,89 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-{vendor}-{format}"
-version = "0.0.1"
+version = "{version}"
 description = "{vendor_name} {format} reader for spectra-io"
+readme = "README.md"
 requires-python = ">=3.10"
-license = {{ text = "MIT" }}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{{ name = "spectra-io contributors" }}]
-dependencies = ["spectra-io", "numpy>=1.24"]
+keywords = ["spectroscopy", "file-format", "{vendor}", "spectra-io"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["spectra-io{dependency_spec}", "numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://github.com/1999XIAOZHANG/spectra-io"
+Documentation = "https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/{vendor}/{format}.md"
+Repository = "https://github.com/1999XIAOZHANG/spectra-io"
+Issues = "https://github.com/1999XIAOZHANG/spectra-io/issues"
+Changelog = "https://github.com/1999XIAOZHANG/spectra-io/blob/main/CHANGELOG.md"
 
 [project.entry-points."spectra_io.formats"]
 {key} = "{module}:plugin"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/{module}"]
+core-metadata-version = "2.4"
+
+[tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
+"""
+
+README = """
+# spectra-io-{vendor}-{format}
+
+{vendor_name} {format} reader for spectra-io. Part of
+[spectra-io](https://github.com/1999XIAOZHANG/spectra-io), a vendor-agnostic I/O
+layer for spectroscopy and instrument data.
+
+| | |
+|---|---|
+| Plugin name | `{plugin_name}` |
+| Entry point | `{key}` |
+| Extensions | `.{format}` |
+| Capabilities | read only |
+| Entry point group | `spectra_io.formats` |
+| Status | scaffold |
+
+## Install
+
+```bash
+pip install spectra-io-{vendor}-{format}
+```
+
+## Usage
+
+```python
+from spectra_io import read_dataset
+
+dataset = read_dataset("scan.{format}")
+print(dataset.signals[0].values[:5])
+```
+
+Installing the package is enough: it registers itself through the
+`spectra_io.formats` entry point, so `spectra_io.list_formats()` finds it
+without any further configuration.
+
+## Documentation
+
+- Format specification: [docs/formats/{vendor}/{format}.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/{vendor}/{format}.md)
+- Support matrix: [docs/formats/README.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/README.md)
+- Changelog: [CHANGELOG.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/CHANGELOG.md)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 """
 
 INIT = """
@@ -146,6 +219,17 @@ _Describe the file layout here: blocks, headers, offsets._
 """
 
 
+def workspace_version(root: Path) -> str:
+    """The version every package in the workspace shares (from packages/core)."""
+    for candidate in (root, ROOT):
+        pyproject = candidate / "packages" / "core" / "pyproject.toml"
+        if pyproject.is_file():
+            match = re.search(r'^version = "([^"]+)"', pyproject.read_text(), re.MULTILINE)
+            if match is not None:
+                return match.group(1)
+    return "0.0.1"
+
+
 def scaffold(vendor: str, fmt: str, vendor_name: str, root: Path) -> list[Path]:
     """Create the skeleton for one new format. Returns the written paths."""
     plugin_name = f"{vendor}-{fmt}"
@@ -153,6 +237,9 @@ def scaffold(vendor: str, fmt: str, vendor_name: str, root: Path) -> list[Path]:
     module = f"spectra_io_{key}"
     package_dir = root / "packages" / "formats" / vendor / fmt
     source_dir = package_dir / "src" / module
+    version = workspace_version(root)
+    major, minor = version.split(".")[:2]
+    dependency_spec = f">={major}.{minor},<{int(major) + 1}"
 
     extensions = "(" + ", ".join(chr(34) + "." + e + chr(34) for e in [fmt]) + ",)"
 
@@ -171,8 +258,24 @@ def scaffold(vendor: str, fmt: str, vendor_name: str, root: Path) -> list[Path]:
             vendor_name=vendor_name,
             key=key,
             module=module,
+            version=version,
+            dependency_spec=dependency_spec,
         ),
     )
+    write(
+        package_dir / "README.md",
+        README.format(
+            vendor=vendor,
+            format=fmt,
+            vendor_name=vendor_name,
+            key=key,
+            plugin_name=plugin_name,
+        ),
+    )
+    license_file = ROOT / "LICENSE"
+    if license_file.is_file():
+        shutil.copyfile(license_file, package_dir / "LICENSE")
+        written.append(package_dir / "LICENSE")
     write(
         source_dir / "__init__.py",
         INIT.format(
