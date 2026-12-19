@@ -68,7 +68,7 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
    扩展名按“整个文件名”匹配（name.lower().endswith(ext)），因此 .asm.json 这类
    多段扩展名与写出端（_plugin_for_output）使用同一套语义。
 2. Detection：把事实施加权重并排序：
-   - detector 命中                +5000（最强）
+   - detector 命中                +5000（权重最高）
    - magic 命中                   +1000 + 签名长度（每条）
    - 扩展名命中                   +100
    - 容器命中且已有格式证据       +10
