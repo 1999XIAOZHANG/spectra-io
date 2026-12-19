@@ -9,13 +9,13 @@
 [![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![Status: 1.2.0](https://img.shields.io/badge/status-1.2.0-2ea44f.svg)](CHANGELOG.md)
+[![Status: 1.3.0](https://img.shields.io/badge/status-1.3.0-2ea44f.svg)](CHANGELOG.md)
 
 **面向光谱与仪器数据的厂商无关 I/O 层。** 把 Bruker、Thermo Fisher、PerkinElmer、JASCO、Renishaw、Agilent、FOSS、BUCHI 等厂商的私有文件读成同一个 `Dataset`，并写出分析流水线可直接使用的开放格式。
 
 `spectra-io` 是从零实现的独立项目。我们只用公开的格式文档与开源实现核对客观的文件格式事实——魔数、字段偏移、类型码、字节序；不复制、翻译、内置或链接这些项目的代码。见 [NOTICE](NOTICE) 与 [docs/provenance.md](docs/provenance.md)。
 
-> **状态：** 1.2.0。`Dataset` 与插件契约已稳定。各发行包**尚未发布到 PyPI**，请从仓库安装。
+> **状态：** 1.3.0。`Dataset` 与插件契约已稳定。各发行包**尚未发布到 PyPI**，请从仓库安装。
 
 ## 为什么选 spectra-io
 
@@ -27,7 +27,7 @@
 
 ## 安装
 
-项目版本 1.2.0，尚未发布到 PyPI。请从仓库安装。
+项目版本 1.3.0，尚未发布到 PyPI。请从仓库安装。
 
 ### 使用 uv
 
@@ -245,7 +245,7 @@ MIT，见 [LICENSE](LICENSE)。独立实现声明见 [NOTICE](NOTICE)。厂商�
   title        = {spectra-io: vendor-agnostic I/O for spectroscopy and instrument data},
   author       = {{spectra-io contributors}},
   year         = {2026},
-  version      = {1.2.0},
+  version      = {1.3.0},
   url          = {https://github.com/1999XIAOZHANG/spectra-io},
   note         = {Pre-1.0 software; no DOI assigned}
 }
