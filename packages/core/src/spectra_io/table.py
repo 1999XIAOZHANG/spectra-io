@@ -107,6 +107,7 @@ def parse_axis_first_table(text: str, *, format_name: str = "table") -> TableDat
 
     header_index = -1
     header: list[str] = []
+    data_start = 0
     for index, line in enumerate(lines):
         stripped = line.strip()
         if not stripped:
@@ -122,8 +123,14 @@ def parse_axis_first_table(text: str, *, format_name: str = "table") -> TableDat
             continue
         if not _next_is_numeric(lines, index + 1):
             continue
-        header_index = index
-        header = candidate
+        if _looks_numeric(stripped):
+            header_index = index
+            header = ["axis"] + [f"series_{column}" for column in range(1, len(candidate))]
+            data_start = index
+        else:
+            header_index = index
+            header = candidate
+            data_start = index + 1
         break
 
     if header_index < 0:
@@ -131,7 +138,7 @@ def parse_axis_first_table(text: str, *, format_name: str = "table") -> TableDat
 
     axis_values: list[float] = []
     columns: list[list[float]] = [[] for _ in header[1:]]
-    for line in lines[header_index + 1 :]:
+    for line in lines[data_start:]:
         stripped = line.strip()
         if not stripped or stripped.startswith((";", "#")):
             continue
@@ -191,7 +198,7 @@ def axis_unit(label: str, metadata: Metadata) -> tuple[str | None, str]:
     return None, "unknown"
 
 
-def looks_like_axis_first(text: str) -> bool:
+def looks_like_axis_first(text: str, *, allow_headerless: bool = False) -> bool:
     """True when the text looks like an axis-first table."""
     lowered = text.lower()
     for key in AXIS_KEYS:
@@ -205,6 +212,19 @@ def looks_like_axis_first(text: str) -> bool:
         if first in AXIS_LABELS:
             return True
         break
+    rows = [
+        _split(line.strip())
+        for line in text.splitlines()
+        if line.strip() and not line.strip().startswith((";", "#"))
+    ]
+    if allow_headerless and len(rows) >= 2:
+        width = len(rows[0])
+        if (
+            width >= 2
+            and len(rows[1]) == width
+            and all(_looks_numeric(" ".join(row)) for row in rows[:2])
+        ):
+            return True
     return False
 
 

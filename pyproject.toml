@@ -111,6 +111,7 @@ pythonpath = [
 markers = [
     "local_fixture: tests that need real vendor files (SPECTRA_IO_LOCAL_FIXTURES)",
 ]
+xfail_strict = true
 
 [tool.ruff]
 line-length = 100
