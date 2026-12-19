@@ -1,4 +1,4 @@
-"""The catalogue merge tool must stay deterministic for wave integration."""
+"""The catalogue merge tool must stay deterministic."""
 
 from __future__ import annotations
 

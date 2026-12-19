@@ -79,7 +79,7 @@ python -m pip install -e "packages/formats/mathworks/mat[hdf5]"
 
 If an extra is missing, the plugin raises a dedicated dependency error (`MissingExtraError`, or `MissingDependencyError` for Excel's `openpyxl`) with the exact install hint, instead of failing deep inside a parser.
 
-## 30-second quick start
+## Quick start
 
 ```python
 from spectra_io import read_dataset, write_dataset
@@ -238,7 +238,7 @@ MIT. See [LICENSE](LICENSE). [NOTICE](NOTICE) records the independent-implementa
 
 ## Citation
 
-If you use spectra-io in academic work, cite the repository. No DOI has been assigned yet; one will be added when the 1.0 release is archived.
+If you use spectra-io in academic work, cite the repository. No DOI has been assigned yet; pin the `version` field to the release you used.
 
 ```bibtex
 @misc{spectra_io,
@@ -247,6 +247,6 @@ If you use spectra-io in academic work, cite the repository. No DOI has been ass
   year         = {2026},
   version      = {1.4.0},
   url          = {https://github.com/1999XIAOZHANG/spectra-io},
-  note         = {Pre-1.0 software; no DOI assigned}
+  note         = {No DOI assigned}
 }
 ```

@@ -17,11 +17,17 @@ spectra-io/
 ├─ tools/
 │  ├─ fixtures-gen/           合成样本生成器
 │  ├─ new-plugin.py           新插件脚手架（脚本）
-│  └─ support-matrix/         支持矩阵生成器
+│  ├─ support-matrix/         支持矩阵生成器
+│  ├─ integration/            catalogue 合并工具
+│  ├─ oracles/                隔离 venv 里的对拍 probe（可选）
+│  └─ release/                发布树洁净检查
 ├─ tests/
 │  ├─ conformance/            跨插件一致性
-│  └─ fixtures/               合成样本
-└─ docs/
+│  ├─ fixtures/               合成样本
+│  ├─ corpus/                 公开语料与外部清单
+│  └─ oracle/                 对拍用例（默认 skip）
+├─ docs/
+└─ .github/workflows/         CI
 ```
 
 ## 为什么源码按厂商分组，包按格式拆
@@ -43,7 +49,8 @@ GRAMS（.spc/.spn）和 OMNIC（.spa/.spg/.srs）是两代完全不同的软件�
 
 - core 不 import 任何插件；
 - 插件之间不互相 import；两个格式共用的代码必须上移到 core；
-- 这两条规则由 CI 的 import 检查强制执行。
+- 「默认只依赖 numpy」由 `tests/conformance/test_plugin_contract.py` 的依赖断言守住，
+  前两条靠 review 把关。
 
 ## 命名空间
 
