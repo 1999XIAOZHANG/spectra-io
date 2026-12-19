@@ -289,3 +289,21 @@
 | JEOL JDF | 已处理频域谱的 x 单位为 Ppm，轴需 dataOffsetStart/Stop 裁剪 | reported | nmr-parser `72c926a`；本项目未实现，遇到即拒绝 | 2026-12-19 |
 | JEOL JDF | 2D 数据按 32×32（Two_D）或 4×4（Small_Two_D）分块 | reported | opennmr 0.14.0；本项目未实现，遇到即拒绝 | 2026-12-19 |
 | JEOL JDF | TPPI/Envelope 轴在 1D 下的段数两份参考不一致 | unknown | jeolconverter 与 opennmr 的段数规则不同；本项目拒绝而不猜 | 2026-12-19 |
+
+### 1.4.0 批次 3 容器：NeXus
+
+参考实现 `h5py` 3.16.0（BSD-3-Clause）只作为可选运行时依赖；`pynxtools`
+（Apache-2.0）只读结构事实，不引入。NeXus 标准与 NXDL 文档为公开规范。全部
+样本为 h5py 合成，真实文件不入库。逐条细节见
+`docs/formats/standards/nexus.md`。
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| NeXus | 文件是 HDF5；根下至少一个 `NXentry`，其内至少一个 `NXdata` | spec | NeXus 标准 / NXDL 文档（manual.nexusformat.org） | 2026-12-19 |
+| NeXus | `NXdata` 用 `@signal` 选信号 dataset，`@axes` 每维一项，`@units` 给单位；`"."` 表示数组下标 | spec | 同上 | 2026-12-19 |
+| NeXus | `entry/definition` 是应用定义名（`NXxas`/`NXmpes`/`NXxps`/未知），不改变 NXdata 布局 | spec | 同上 | 2026-12-19 |
+| NeXus | 轴可递减（如结合能）；数据模型要求升序，读取时反转并记 `axis_reversed` | verified | NeXus 标准 + 合成 `NXxps` 样本测试 | 2026-12-19 |
+| NeXus | 旧式 `signal=1` dataset 属性可替代组级 `@signal` | reported | NeXus 标准；合成样本覆盖 | 2026-12-19 |
+| NeXus | HDF5 superblock 签名 `89 48 44 46 0d 0a 1a 0a` 位于 offset 0 或 512 | spec | HDF5 File Format Specification | 2026-12-19 |
+| NeXus | detector 只拿到文件头 4096 字节，`NX_class`/`NXentry` 标记只是前筛，不是完整树遍历 | verified | 本插件实现与包内检测测试 | 2026-12-19 |
+| NeXus | detector 在 `h5py` 缺失时返回 False；reader 抛 `MissingExtraError(extra="hdf5")` | verified | 包内无 h5py 路径测试 | 2026-12-19 |
