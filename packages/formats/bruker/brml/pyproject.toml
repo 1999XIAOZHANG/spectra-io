@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-bruker-brml"
-version = "1.1.0"
+version = "1.2.0"
 description = "Bruker AXS BRML (ZIP or XML) powder diffraction reader for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }

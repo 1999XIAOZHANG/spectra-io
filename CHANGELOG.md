@@ -4,7 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-19
+
+1.2.0 补的是**色谱模态与文档债务**：新增第一条色谱格式 Agilent ChemStation /
+OpenLab（`.ch`、`.uv`、`.D/`），同时把 1.1.0 遗留的 12 篇缺失规格文档、7 个
+只有表格行的 capabilities 明细、27 个已实现条目的施工优先级标记一次性收口。
+另修掉一个 core 缺陷：目录型格式此前可以仅凭目录名（扩展名）认领空目录，导致
+Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 → 75 项
+（已实现 68 + 已收口 5 + 开放 2），运行时依赖仍只有 numpy。
 
 ### Added
 - 第一条色谱格式 **Agilent ChemStation / OpenLab**（`spectra-io-agilent-chemstation`）：

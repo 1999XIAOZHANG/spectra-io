@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-pp-systems-unispec"
-version = "1.1.0"
+version = "1.2.0"
 description = "PP Systems UniSpec SC / DC .SPT and .SPU field spectra for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }

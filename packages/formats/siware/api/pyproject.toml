@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-siware-api"
-version = "1.1.0"
+version = "1.2.0"
 description = "Si-Ware / Spectro API JSON and CSV exports for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }
