@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- 12 篇缺失的格式规格文档：Agilent UV-Probe `.kin`、Avantes ASCII、Bruker `.dpt`、
+  SCiO CSV、EMSA/MAS `.msa`、ENVI `.sli`、Horiba LabSpec 文本、Shimadzu UVProbe 文本、
+  Spectral Evolution `.sed`、NumPy `.npy`、轴优先表格、USGS AREF。
+- `docs/README.md` 新增「格式规格文档索引」，按分组列出全部 67 篇规格文档。
+- `docs/provenance.md` 新增 1.2.0 小节，为上述文档登记 31 条断言及置信度
+  （`spec` / `reported` / `verified` / `unknown`）。
+
+### Changed
+- `docs/capabilities.md` 补齐 7 个此前只有汇总表行的格式明细：Bruker `.dpt`、
+  EMSA/MAS MSA、Avantes ASCII、USGS AREF、Horiba LabSpec 文本、Shimadzu UVProbe 文本、
+  ENVI 光谱库。
+- `docs/formats/catalogue.json`：27 个已实现条目的 `priority` 由 `P0`–`P2` 改为
+  `done`，施工优先级只保留给未实现条目。
+- [docs/contributing/integration.md](docs/contributing/integration.md) 升级到
+  1.1.0/1.2.0 流程：版本基点表、基线 patch 起步、oracle 声明落地、三条扩展名冲突的
+  处理原则与新的完成标准。
+
 ## [1.1.0] - 2026-12-19
 
 1.1.0 补的是**模态与契约**，不是扩展名数量：新增目录型输入（Plugin API v2）、NMR

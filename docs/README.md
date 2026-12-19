@@ -18,6 +18,52 @@
 | [contributing/independent-implementation.md](contributing/independent-implementation.md) | 独立实现原则：什么可参考、什么必须自己写 |
 | [contributing/fixtures-policy.md](contributing/fixtures-policy.md) | 测试样本的合规政策 |
 
+## 格式规格文档索引
+
+每篇对应一个插件，写清检测方式、字节布局、角色映射与已知缺口；断言来源登记在
+[provenance.md](provenance.md)。新增格式时按 [contributing/adding-a-format.md](contributing/adding-a-format.md) 一起提交。
+
+| 分组 | 规格文档 |
+|---|---|
+| `agilent` | [cary](formats/agilent/cary.md) · [uvprobe](formats/agilent/uvprobe.md) · [varian-nmr](formats/agilent/varian-nmr.md) |
+| `allotrope` | [adf](formats/allotrope/adf.md) · [asm](formats/allotrope/asm.md) |
+| `asd` | [fieldspec](formats/asd/fieldspec.md) |
+| `avantes` | [ascii](formats/avantes/ascii.md) · [binary](formats/avantes/binary.md) |
+| `bruker` | [bes3t](formats/bruker/bes3t.md) · [brml](formats/bruker/brml.md) · [dpt](formats/bruker/dpt.md) · [opus](formats/bruker/opus.md) · [topspin](formats/bruker/topspin.md) |
+| `buchi` | [nircal](formats/buchi/nircal.md) |
+| `camo` | [unscrambler](formats/camo/unscrambler.md) |
+| `consumer-physics` | [scio](formats/consumer-physics/scio.md) |
+| `digitalsurf` | [sur-pro](formats/digitalsurf/sur-pro.md) |
+| `emsa` | [msa](formats/emsa/msa.md) |
+| `envi` | [envi-cube](formats/envi/envi-cube.md) · [erdas-lan](formats/envi/erdas-lan.md) · [sli](formats/envi/sli.md) |
+| `felix` | [f750](formats/felix/f750.md) |
+| `fgi` | [hdf5-xml](formats/fgi/hdf5-xml.md) |
+| `foss` | [nsas-da](formats/foss/nsas-da.md) · [winisi-text](formats/foss/winisi-text.md) · [winisi](formats/foss/winisi.md) |
+| `hamamatsu` | [img](formats/hamamatsu/img.md) |
+| `horiba` | [l6m](formats/horiba/l6m.md) · [labspec](formats/horiba/labspec.md) |
+| `hupo-psi` | [mzml](formats/hupo-psi/mzml.md) |
+| `jasco` | [jws](formats/jasco/jws.md) |
+| `mathworks` | [matlab](formats/mathworks/matlab.md) |
+| `metrohm` | [vision](formats/metrohm/vision.md) |
+| `ocean-optics` | [procspec](formats/ocean-optics/procspec.md) · [text](formats/ocean-optics/text.md) |
+| `openspecy` | [rds](formats/openspecy/rds.md) |
+| `perkinelmer` | [sp](formats/perkinelmer/sp.md) |
+| `pp-systems` | [unispec](formats/pp-systems/unispec.md) |
+| `princeton-instruments` | [trivista-tvf](formats/princeton-instruments/trivista-tvf.md) |
+| `raman-open-database` | [rod](formats/raman-open-database/rod.md) |
+| `renishaw` | [wdf](formats/renishaw/wdf.md) |
+| `shimadzu` | [native](formats/shimadzu/native.md) · [uvprobe](formats/shimadzu/uvprobe.md) |
+| `siware` | [api](formats/siware/api.md) · [neospectra](formats/siware/neospectra.md) |
+| `solar-light` | [mfr-sun-photometer](formats/solar-light/mfr-sun-photometer.md) · [microtops-sun-photometer](formats/solar-light/microtops-sun-photometer.md) |
+| `spectral-evolution` | [sed](formats/spectral-evolution/sed.md) |
+| `standards` | [animl](formats/standards/animl.md) · [csv](formats/standards/csv.md) · [excel](formats/standards/excel.md) · [hdf5](formats/standards/hdf5.md) · [jcamp-dx](formats/standards/jcamp-dx.md) · [netcdf](formats/standards/netcdf.md) · [npy](formats/standards/npy.md) · [parquet](formats/standards/parquet.md) · [spectral-matrix](formats/standards/spectral-matrix.md) · [spectral-table](formats/standards/spectral-table.md) |
+| `svc` | [ger-sig](formats/svc/ger-sig.md) |
+| `thermo` | [grams](formats/thermo/grams.md) · [omnic](formats/thermo/omnic.md) |
+| `usgs` | [aref](formats/usgs/aref.md) |
+| `viavi` | [micronir-csv](formats/viavi/micronir-csv.md) · [micronir-sam](formats/viavi/micronir-sam.md) |
+| `xps` | [vamas](formats/xps/vamas.md) |
+| `xrd` | [ascii](formats/xrd/ascii.md) · [xrdml](formats/xrd/xrdml.md) |
+
 ## 三条贯穿全局的规则
 
 1. **核心不认识任何厂商。** `packages/core/` 只认 `Dataset`、魔数、扩展名；

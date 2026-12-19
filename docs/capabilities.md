@@ -152,6 +152,24 @@
 - **不支持**：`.dpt` 文本导出格式（两个参考实现都不支持，缺少权威规格）；
   Compact 数据块（`pos5==4`）；3D 数据系列块（`pos5==2`）；报告块。
 
+### Bruker OPUS DPT（`spectra-io-bruker-dpt`）
+
+- **读**：纯文本两列，先把 `,` 替换成空格再按空白切分，每行只取前两个 token；第三列及以后丢弃。
+  X 轴固定为 `cm-1`/`wavenumber`（不从文件读取单位或标题），信号名硬编码 `dpt.signal=absorbance`；
+  X 递减时 X 与 Y 一并反转并写 `x.reversed`，非空无效行的条数记 `dpt.skipped_lines`。
+- **嗅探**：后缀非空且不是 `.dpt` 时直接拒绝；后缀符合后还要求前 20 行里至少 3 行能解析出两个数字。
+- **不支持**：标题、日期、仪器、样品名等前言键值不解析（只当无效行计数）；不校验 X 是否等间距；
+  无写出。字节级约定无权威规格（provenance 记为 unknown），仅有合成样本。
+
+### EMSA/MAS MSA（`spectra-io-emsa-msa`）
+
+- **读**：`#KEY: value` 头部加 `#SPECTRUM`…`#ENDOFDATA` 数据区；数据区按 `,`、`;`、制表符、空白切分，
+  `DATATYPE: XY` 取前两列作 x/y，`DATATYPE: Y` 时丢弃文件里的 X 列、轴重算为 `0..n-1`。
+  `#XUNITS` 作轴单位，`#YLABEL` 作信号名，重复出现的头部键另存 `msa.<键>.all` 列表；递减轴反转。
+- **嗅探**：头部大写后含 `#FORMAT` 才算命中，后缀非 `.msa` 时直接拒绝；但读取器本身不要求该键。
+- **不支持**：ISO 22029 的 `#XPER`/`#YPER` 块压缩记录、多个 `#SPECTRUM` 段的拆分、`#NPOINTS` 校验；
+  数据行遇第一个非数值 token 即静默截断；头部只按第一个 `:` 切分；无写出。
+
 ### Thermo GRAMS / Galactic SPC（`spectra-io-thermo-grams`）
 
 - **读**：
@@ -410,6 +428,16 @@
 - **不支持**：`.ProcSpec`（见 `spectra-io-ocean-optics-procspec`）、Ocean `.spc`、
   Ocean JCAMP `.jdx`（JCAMP 插件）。
 
+### Avantes ASCII（`spectra-io-avantes-ascii`）
+
+- **读**：两支布局——首格为 `wave` 的 wave 表（分隔符固定按 `;` → 制表符 → 空白选取），
+  以及找不到 `wave` 表头时按逐行空白切分的两列 `.IRR` 轨迹。
+  wave 表首列为 X、其余列按列堆叠（单列一维、多列二维），可选的单位行与表头前的 `key: value` 行进 metadata。
+- **嗅探**：只看内容，前 40 行内首格（忽略大小写）等于 `wave` 即命中；命中分远高于扩展名，
+  因此能压过通用 CSV/表格插件。
+- **不支持**：多数据块、以注释符开头的段、带 `#` 指令的导出；两列分支遇前言行直接 `FormatError`；
+  无 BOM 处理；数据行列数与表头不符直接报错；无写出。
+
 ### Avantes 二进制（`spectra-io-avantes-binary`）
 
 - **读**：AvaSoft 6/7 processed `TRM/ABS`（scope+white+dark 三元组）、raw `ROH/DRK/REF`；
@@ -443,6 +471,16 @@
   处理类型取 core processor 名称；SHA-512 签名状态。
 - **不支持**：ASCII SpectraSuite/Jaz 导出（见 `spectra-io-ocean-optics-text`）。
 
+### Shimadzu UVProbe 文本（`spectra-io-shimadzu-uvprobe`）
+
+- **读**：解析委托 core 的 `parse_axis_first_table`；`Spectrum Data` 标题行原文写 `shimadzu.title`，
+  其后是轴优先表——首格作轴名、其余数值列各成序列，单列降为一维、多列保持 `(点数, 序列数)`。
+  轴单位取表头后缀或 `units` 类元数据，缺失时固定回退 `nm`。
+- **嗅探**：头部 4096 字节内出现 `Spectrum Data` 子串（不区分大小写）即命中，
+  与通用表格插件同为内容探测时靠 priority 抢先。
+- **不支持**：共享解析器产出的前言元数据与被跳过的坏行都被丢弃，不留告警或计数；
+  只认 `Spectrum Data` 一个字面标题（时间扫描、定量等导出不认领）；`.kin` 与原生 `.spc` 不在本插件；无写出。
+
 ### Shimadzu UVProbe 原生（`spectra-io-shimadzu-native`）
 
 - **读**：OLE2 容器 `.spc` 的 UVProbe 数据集（降序 X 排序）；flat 仪器记录
@@ -450,11 +488,40 @@
 - **不支持**：Galactic `.spc`（由 `spectra-io-thermo-grams` 处理）；
   flat record 模式 2/3 未分型。
 
+### Horiba LabSpec 文本（`spectra-io-horiba-labspec`）
+
+- **读**：`#key=value` 表头归一后进 `labspec.*`，数值区按固定顺序判定三种布局：两列、
+  逐谱行（`series_rows`，形状 `(点数, 谱数)`）、地图行（`map_rows`，去掉前两个空间坐标）。
+  轴优先多列逐点表与其它形状都不在分支内，直接 `FormatError`。
+- **嗅探**：头部 4096 字节转小写后按 `#instrument=LabRAM`、`#acq. time` 配合 `#axis`/`#laser`/`#spectro`
+  判定；`.txt`/`.dat` 上与通用文本插件靠 priority 抢先。
+- **不支持**：`map_rows` 的空间 x/y 与 `series_rows` 的行标签被丢弃（只用于长度校验）；
+  只认 `#` 注释，`;`/`//` 注释与 LabSpec XML 导出均无分支；无写出。
+
+### USGS AREF（`spectra-io-usgs-aref`）
+
+- **读**：含 `AREF` 标记且首个 token 不是数字的行作标题（原文进 `title`，其中的 `Record=N` 写 `usgs.record`），
+  其余行按逗号/空白取数值、串成同一条 float64 序列。
+- **嗅探**：只看前 10 行，任一行满足上述标题条件即命中，内容命中不叠加扩展名分。
+- **不支持**：文件不含波长，X 退化为 `0..n-1` 索引轴并注明 `usgs.axis_note`；
+  一行多个数字也被拼进同一序列，不拆列；SPECPR 二进制与 `.asc` 光谱库表头解析均无分支；
+  `usgs.signal` 硬编码 `reflectance`；无写出。
+
 ### Horiba LabSpec 6 L6M（`spectra-io-horiba-l6m`）
 
 - **读**：LabSpec6 签名；`typm/uni/count/data` 标签流；单一 map 布局
   （`Spectr` 轴、`Intens` 矩阵、X/Y 空间轴）。
 - **不支持**：`.l6s` 及其他 LabSpec 6 布局；仅合成样本。
+
+### ENVI 光谱库（`spectra-io-envi-sli`）
+
+- **读**：同名 `.hdr` 首行须为 `ENVI`，其余行按第一个 `=` 切键值（以 `{` 开头未闭合的集合跨行拼接）；
+  载荷按 `data type`（1/2/3/4/5/12/13/14/15 九种）、`byte order`、`header offset`、`samples`×`lines`
+  解码并转成 `(samples, lines)`，一行一条谱。
+  `wavelength` 长度等于 `samples` 时作 X，`wavelength units` 作单位，`spectra names` 只进 metadata。
+- **不支持**：`interleave` 被忽略，BIL/BIP 布局会按 BSQ 误读且不报错；`wavelength` 数量不符时静默退化为索引轴
+  且不写标记；复数 data type 6/9 报错；`.hdr` 只按同名小写后缀查找；无写出。detector 面向头文件首行，
+  对二进制 `.sli` 实际不命中，选中只靠扩展名。
 
 ### ENVI 立方体（`spectra-io-envi-cube`）
 

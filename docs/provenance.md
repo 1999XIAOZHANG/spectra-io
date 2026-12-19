@@ -177,3 +177,43 @@
 | PANalytical XRDML | `<xrdMeasurements>` / `<xrdMeasurement>` / `<scan>` / `<dataPoints>` 与 `<positions axis="2Theta">` / `<intensities>` | reported | PANalytical XML schema 公开描述 + fairmat-readers-xrd（Apache-2.0，仅作行为对拍）+ 合成样本 | 2026-12 |
 | VAMAS / ISO 14976 | `experiment`/`block`/`region` 记录、`REGULAR`/`IRREGULAR`、包含/排除列表、`position/energy` 列 | reported | 社区文档与 CasaXPS 手册的字段描述（ISO 正文未复制）+ pynxtools-xps（Apache-2.0，仅作行为对拍）+ 合成样本 | 2026-12 |
 | VIAVI MicroNIR `.sam` | 长度前缀 + `\x04MNIR` 魔数、125 通道、128 原始像素、首末波长线性插值 | reported | nirs4all-formats 公开格式页的反向工程结论；无真实文件，`experimental=True` | 2026-12 |
+
+### 1.2.0 规格文档补全（12 个插件）
+
+这 12 个插件此前只有支持矩阵与 `capabilities.md` 的一行说明，补写规格文档时逐条登记
+断言与置信度。`unknown` 表示结构来自本项目合成契约、尚未找到公开出处，**不要**对外
+当作已验证事实引用。
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| Agilent UV-Probe `.kin` | OLE2 容器 + `.kin` 扩展名；无 magic、无 detector，`priority = PRIORITY_CONTAINER(30)` | verified | 插件 `reader.py` / `__init__.py` + 包内 OLE2 合成样本测试 | 2026-12 |
+| Agilent UV-Probe `.kin` | 流 `X Data.1` / `Y Data.1` 为 float64 LE；`Data Header.1` 前 8 字节为点数与模式两个 u32 LE | unknown | 本项目合成契约；catalogue 指向 cheminfo/spc-parser `src/uvProbe/`（未读代码） | 2026-12 |
+| Agilent UV-Probe `.kin` | 存储路径 `DataStorage<K>/DataSetGroup/DataSet<J>/`；模式码 1 透过率 / 2 吸光度 / 4 反射率 | unknown | 同上，社区描述未核实 | 2026-12 |
+| Avantes ASCII | 扩展名 `.ttt/.trt/.tit/.tat/.irr/.txt`；detector 在前 40 行找首格 `wave`；`priority = PRIORITY_WEAK_DETECTOR(60)` | verified | 插件 `__init__.py` + 包内检测测试 | 2026-12 |
+| Avantes ASCII | 分隔符优先级 `;` → tab → 空白；表头后可有一行单位；数据行列数须等于表头列数 | unknown | 本项目合成契约（`fixtures_gen/avantes_ascii.py`） | 2026-12 |
+| Avantes ASCII | 两列 `.IRR` 轨迹：无表头、空白分隔、遇非数值行直接报错 | unknown | 本项目合成契约 | 2026-12 |
+| Bruker OPUS `.dpt` | 两列 ASCII（波数 cm-1 + 数值） | unknown | 两个参考实现都不支持该导出，无权威规格（见上文 OPUS `.dpt` 行） | 2026-12 |
+| Bruker OPUS `.dpt` | detector 要求后缀 `.dpt` 且前 20 行至少 3 行两列数字；`priority = PRIORITY_VENDOR_DETECTOR(20)` | verified | 插件 `reader.py` + 内容识别测试 | 2026-12 |
+| Bruker OPUS `.dpt` | 非数值行跳过并计 `dpt.skipped_lines`；递减轴反转并写 `x.reversed` | unknown | 本项目合成契约（`fixtures_gen/bruker_dpt.py`） | 2026-12 |
+| SCiO CSV | band 布局要求 ≥32 个 `band*` 列；developer 布局要求 `num_wavelengths` 与 `wavelengths_start` 同时存在 | verified | 插件 `reader.py` + 检测测试（含普通 CSV 反例） | 2026-12 |
+| SCiO CSV | band 布局取列名作波长、`x.unit` 固定 `nm` | unknown | 本项目合成契约（`fixtures_gen/scio.py`）；catalogue 仅给未读线索 | 2026-12 |
+| SCiO CSV | developer 布局按 `spectrum` / `wr_raw` / `sample_raw` 前缀分组，X 为点序号却标 `nm` | unknown | 插件 `reader.py` 分支，无生成器与测试 | 2026-12 |
+| EMSA/MAS MSA | `#KEY: value` 头 + `#SPECTRUM` / `#ENDOFDATA` 数据区；`#FORMAT` 参与内容识别 | reported | catalogue 条目 + nirs4all-formats 文档（AGPL，仅取事实）；ISO 22029 正文未核对 | 2026-12 |
+| EMSA/MAS MSA | `#DATATYPE: Y` 时 X 重算为 0..N-1 | verified | 包内测试内联构造的文件（生成器无该分支） | 2026-12 |
+| EMSA/MAS MSA | `#XPER` / `#YPER` 块压缩与多段 `#SPECTRUM` 均不支持 | unknown | 读取器无对应分支；ISO 正文未获取 | 2026-12 |
+| ENVI `.sli` | 头首行 `ENVI` + `key = value`；`samples` / `lines` / `data type` / `byte order` 语义 | reported | 公开 ENVI 头描述（同 envi-cube 行） | 2026-12 |
+| ENVI `.sli` | data type 1–5 / 12–15 与 byte order 0/1 的 numpy 映射 | verified | 合成样本 + 包内参数化测试 | 2026-12 |
+| ENVI `.sli` | detector 匹配 `.hdr` 首行，对二进制 `.sli` 永不命中；识别实际只靠扩展名 | verified | 插件 `reader.py` 的 `detect` + sniff 计分 | 2026-12 |
+| Horiba LabSpec 文本 | 三种布局（两列 / 逐谱行 / 地图行）与 `#key=value` 表头 | reported | horiba-raman（MIT）参考 + nirs4all-formats 文档（AGPL，仅取事实） | 2026-12 |
+| Horiba LabSpec 文本 | 布局判定顺序（`AxisType[2]/[3]`、行首缩进、列数差）、单位别名表与 `labspec.*` 键名 | unknown | 插件 `reader.py`；无外部出处 | 2026-12 |
+| Shimadzu UVProbe 文本 | `Spectrum Data` 标题 + 轴优先表结构 | reported | 社区导出描述 + 合成样本；未用真实文件 | 2026-12 |
+| Shimadzu UVProbe 文本 | detector 只匹配 `Spectrum Data` 子串（不区分大小写） | verified | 插件 `reader.py` + 内容识别测试 | 2026-12 |
+| Spectral Evolution `.sed` | `key: value` 头 → `Data:` → 列名行 → 逐点行的 ASCII 结构 | reported | nirs4all-formats 文档线索 + 合成样本 | 2026-12 |
+| Spectral Evolution `.sed` | 列语义推断：`Reflect. %` → reflectance、`DN` → raw_counts | verified | 包内测试 `test_signal_kinds_are_guessed` | 2026-12 |
+| Spectral Evolution `.sed` | 轴单位硬编码 `nm`，不读文件内波长单位字段 | unknown | 插件 `reader.py`；无外部出处 | 2026-12 |
+| NumPy `.npy` | `\x93NUMPY` 魔数、v1 头长 u16 / v2–v3 为 u32、Latin-1 头、`descr` / `shape` / `fortran_order` | spec | NumPy 官方 `.npy` 格式说明（`numpy.lib.format`） | 2026-12 |
+| NumPy `.npy` | 写端恒定 v1.0、`<f8`、C 顺序、数据 64 字节对齐 | verified | 插件 `writer.py` + 往返测试 | 2026-12 |
+| 轴优先表格 | 前言 + 表头（首列为轴）+ 数值区；单位取 `_nm` / `_cm-1` 后缀或 `X Units` 类键 | reported | `spectra_io.table` + 合成样本 + nirs4all-formats 线索 | 2026-12 |
+| 轴优先表格 | detector 出现 `axis` 子串即命中（宽泛），靠 priority 让位厂商插件 | verified | `spectra_io.table` 的 `looks_like_axis_first` + 检测测试 | 2026-12 |
+| USGS AREF | 一行标题 + 单列反射率，文件不含波长轴 | reported | catalogue 线索 + 合成样本 | 2026-12 |
+| USGS AREF | detector：前 10 行含 `AREF` 且首 token 非数字；轴为生成索引 | verified | 包内测试 `test_the_axis_is_a_generated_index` | 2026-12 |

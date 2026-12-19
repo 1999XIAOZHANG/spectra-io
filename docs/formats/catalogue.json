@@ -34,7 +34,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-viavi-micronir-sam",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "nirs4all-formats docs/formats/viavi-micronir.md",
       "notes": "合成样本 / header 反向工程；absorbance（125）+ raw_single_beam（128）两条 Signal；无真实样本，experimental=True；`.pri` 仍 blocked。"
     },
@@ -81,7 +81,7 @@
       "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-trivista-tvf",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/princeton-instruments/trivista-tvf.md"
     },
     {
@@ -218,7 +218,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-raman-open-database",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "docs/formats/raman-open-database/rod.md"
     },
     {
@@ -252,7 +252,7 @@
       "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-parquet",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "docs/formats/standards/parquet.md"
     },
     {
@@ -263,7 +263,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-openspecy-rds",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/openspecy/rds.md"
     },
     {
@@ -308,7 +308,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-netcdf",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "docs/formats/standards/netcdf.md"
     },
     {
@@ -319,7 +319,7 @@
       "nirs4all_status": "Detected / refused",
       "our_status": "implemented",
       "our_package": "spectra-io-mzml",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/hupo-psi/mzml.md",
       "our_scope": "MS1 only"
     },
@@ -354,7 +354,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-matlab",
-      "priority": "P0",
+      "priority": "done",
       "reference_doc": "docs/formats/mathworks/matlab.md",
       "our_scope": "v7.3 (HDF5) route via hdf5 extra"
     },
@@ -399,7 +399,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-hdf5",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "docs/formats/standards/hdf5.md"
     },
     {
@@ -410,7 +410,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-hamamatsu-img",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "docs/formats/hamamatsu/img.md"
     },
     {
@@ -480,7 +480,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-fgi-hdf5-xml",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "docs/formats/fgi/hdf5-xml.md"
     },
     {
@@ -503,7 +503,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-excel",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "nirs4all-formats docs/formats/excel.md"
     },
     {
@@ -514,7 +514,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-envi-cube",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "public BIL/HEAD74 layout; Spectral Python (MIT) as behaviour oracle",
       "notes": "1.1.0 与 ENVI 立方体同包实现：HEAD74 + 128 字节头，uint16 BIL 读成单条 3 维 Signal；band 轴为索引，不读 .spc/.GIS 旁车。"
     },
@@ -538,7 +538,7 @@
       "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-digitalsurf",
-      "priority": "P2",
+      "priority": "done",
       "reference_doc": "docs/formats/digitalsurf/sur-pro.md"
     },
     {
@@ -549,7 +549,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-buchi-nircal",
-      "priority": "P0",
+      "priority": "done",
       "reference_doc": "nirs4all-formats docs/formats/buchi-nircal.md"
     },
     {
@@ -582,7 +582,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-asd",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "nirs4all-formats docs/formats/asd.md"
     },
     {
@@ -593,7 +593,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-animl",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/standards/animl.md"
     },
     {
@@ -616,7 +616,7 @@
       "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-allotrope-asm",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/allotrope/asm.md"
     },
     {
@@ -627,7 +627,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-allotrope-adf",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/allotrope/adf.md"
     },
     {
@@ -780,7 +780,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-brml",
-      "priority": "P0",
+      "priority": "done",
       "reference_doc": "GSAS-II (BSD-3) and fairmat-readers-xrd (Apache-2.0) as behaviour oracles",
       "notes": "1.1.0 新增，XRD 模态。ZIP + Experiment0/RawData*.xml、单 XML + Datum 文本、单 XML + base64 BinaryData 三种子形态；多扫描为多 Signal。仅合成样本，experimental。"
     },
@@ -792,7 +792,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-agilent-cary",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "parseuv (BSD-3) as isolated oracle only",
       "notes": "1.1.0 新增，UV-Vis 二进制。Pascal 字符串魔数，内容优先于扩展名；单谱 .DSW / 批谱 .BSW；递减扫描归一为升序。谱块定位为启发式，仅合成样本，experimental。"
     },
@@ -804,7 +804,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-bes3t",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "BES3T public description; DeerLab (MIT) as behaviour oracle",
       "notes": "EPR 成对文件：`.DSC`+`.DTA` 与 ESP `.par`+`.spc`。`.dsc` 不写进 extensions，靠 `#DESC`+`IKKF` 内容识别，避免误判热分析；`.spc` 不认领以免抢 GRAMS/Shimadzu。仅合成样本，experimental。"
     },
@@ -816,7 +816,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-topspin",
-      "priority": "P0",
+      "priority": "done",
       "reference_doc": "TopSpin data layout (public); nmrglue (BSD-3) as behaviour oracle",
       "notes": "首个目录型插件：处理后谱为 `sample`，FID 为 `fid` role（轴单位 s）。目录嗅探要求 acqus + fid/ser 且 acqus 以 ## 开头。仅合成样本，experimental。"
     },
@@ -828,7 +828,7 @@
       "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-agilent-varian-nmr",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "Varian VNMR data layout (public); nmrglue (BSD-3) as behaviour oracle",
       "notes": "目录型：procpar 首键命中 VNMR 标记才认领；FID 用 `fid` role，处理谱为 `sample`。仅合成样本，experimental。"
     },
@@ -839,7 +839,7 @@
       "extensions": "`.xy`, `.xye`, `.ras`, `.uxd`",
       "our_status": "implemented",
       "our_package": "spectra-io-xrd-ascii",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/xrd/ascii.md",
       "notes": "合成样本；内容探测 + 结构判定，不抢 .csv/.txt 与 spectral-table；仅合成样本，experimental=True。"
     },
@@ -850,7 +850,7 @@
       "extensions": "`.xrdml`",
       "our_status": "implemented",
       "our_package": "spectra-io-xrdml",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/xrd/xrdml.md",
       "notes": "合成样本；命名空间剥离 + 多扫描各出一条 Signal；仅合成样本，experimental=True。"
     },
@@ -861,7 +861,7 @@
       "extensions": "`.vms`",
       "our_status": "implemented",
       "our_package": "spectra-io-vamas-xps",
-      "priority": "P1",
+      "priority": "done",
       "reference_doc": "docs/formats/xps/vamas.md",
       "notes": "合成样本；REGULAR/IRREGULAR + 包含/排除列表 + 按块区域拆分；ISO 正文未复制，置信度 reported，experimental=True。"
     }
