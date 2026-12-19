@@ -105,8 +105,8 @@ GitHub 侧（Settings → Environments）：
 
 | environment | 需要做的事 |
 |---|---|
-| `testpypi` | 新建即可；建议限制 deployment branches 为 `v*` |
-| `pypi` | 新建；**Required reviewers 添加至少 1 人**（这是“人工批准”闸门）；同样限制为 `v*` |
+| `testpypi` | 新建即可；**不要**限制 deployment branches 为 `v*`，否则 `workflow_dispatch` 演练会被 environment 规则挡下 |
+| `pypi` | 新建；**Required reviewers 添加至少 1 人**（这是“人工批准”闸门）；限制 deployment branches 为 `v*` |
 
 PyPI 侧，**逐个**添加 pending trusted publisher（包尚未存在时入口是
 `Publishing → Add a pending publisher`）。先配 rehearsal 的 5 个包就能演练，通过后再补
@@ -130,7 +130,7 @@ trusted publisher 记录，environment 分别填 `testpypi` 与 `pypi`。
 ```bash
 uv sync --all-packages
 uv run python tools/release/check-metadata.py --tag v1.5.0   # 元数据 + 版本一致性
-uv run pytest -q                                             # numpy-only：1184 passed / 72 skipped
+uv run pytest -q                                             # numpy-only：1185 passed / 72 skipped / 1 xfailed
 uv sync --all-packages --all-extras                          # 装 h5py / openpyxl / pyarrow
 uv run pytest -q --require-extras                            # 可选依赖
 uv sync --all-packages                                       # 回到默认的 numpy-only 环境
@@ -172,13 +172,15 @@ python -m venv /tmp/spectra-io-all
 ### 5.2 两套测试环境（P1-4）
 
 默认只装 numpy，因此 8 个走可选依赖的格式（hdf5、netcdf、nexus、allotrope-adf、
-fgi、matlab、excel、parquet）长期零覆盖：`pytest` 报 `951 passed / 56 skipped`，
+fgi、matlab、excel、parquet）长期零覆盖：默认环境只跑 1185 passed / 72 skipped，
+另有 1 个 strict xfail（XPS 路由）；`--all-extras` 下为 1263 passed / 19 skipped /
+1 xfailed，多执行 78 个可选依赖用例，skip 减少 53 个。
 被跳过的是 68 个用例。CI 的 `test-extras` job 用矩阵跑两套：
 
 | 环境 | 安装 | pytest | 期望 |
 |---|---|---|---|
-| numpy-only | `uv sync --all-packages` | `pytest -q -rs` | 951 passed / 56 skipped（skip 带原因） |
-| optional-dependencies | `uv sync --all-packages --all-extras` | `pytest -q -rs --require-extras` | 1019 passed / 13 skipped |
+| numpy-only | `uv sync --all-packages --no-install-package spectra-io --no-install-package h5py --no-install-package pyarrow --no-install-package openpyxl` | `pytest -q -rs` | 1185 passed / 72 skipped / 1 xfailed（skip 带原因） |
+| optional-dependencies | `uv sync --all-packages --all-extras` | `pytest -q -rs --require-extras` | 1263 passed / 19 skipped / 1 xfailed |
 
 `--require-extras` 是 [tests/conftest.py](../../tests/conftest.py) 里的开关：装了 extras
 还缺 `h5py`/`openpyxl`/`pyarrow` 就**直接报错退出**，所以“缺 extra 的 skip”在第二套里
@@ -211,7 +213,7 @@ pending publisher 数量都是最小的。
    python -m venv /tmp/tp && /tmp/tp/bin/pip install \
      --index-url https://test.pypi.org/simple/ \
      --extra-index-url https://pypi.org/simple/ \
-     spectra-io-cli==1.4.0
+     spectra-io-cli==1.5.0
    /tmp/tp/bin/spectra-io formats    # 必须列出 csv / jcamp-dx / bruker-opus
    ```
 
@@ -288,4 +290,4 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
    `spectra-io`、`spectra-io-csv`、`spectra-io-jcamp-dx`、`spectra-io-bruker-opus`、
    `spectra-io-cli`），演练通过后再补其余 8 个 wave-1 包。
 4. 手动触发一次 `workflow_dispatch`（`rehearsal=true`）跑 TestPyPI 演练。
-5. 推 tag `v1.4.0`（或演练通过后再推），在 `pypi` 环境的审批卡片上批准正式发布。
+5. 推 tag `v1.5.0`（或演练通过后再推），在 `pypi` 环境的审批卡片上批准正式发布。

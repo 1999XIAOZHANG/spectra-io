@@ -7,7 +7,7 @@
 
 # Real corpus payloads must round-trip byte for byte: PROVENANCE.json pins their
 # sha256, so git must never normalise line endings or convert encodings here.
-tests/corpus/public/samples/** -text
+tests/corpus/public/samples/** -text -diff
 
 # Binary fixtures and payloads are stored as they are
 *.spc binary

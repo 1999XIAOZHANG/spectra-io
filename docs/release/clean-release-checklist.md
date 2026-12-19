@@ -13,6 +13,16 @@ python tools/release/check_clean.py --rules    # 列出全部规则
 python tools/release/check_clean.py --strict   # warning 也当作失败
 ```
 
+## 0. 补丁与 corpus 行尾
+
+`tests/corpus/public/samples/**` 下的真实样本按字节校验 sha256，`.gitattributes`
+已标为 `-text -diff`，checkout 与补丁应用都不能改写行尾。
+
+- mbox 必须用 `git am --3way --keep-cr`；默认 `git am` 会把 CRLF 变成 LF，导致
+  corpus 校验假失败。
+- 纯 diff 用 `git apply --3way --binary`；`git apply` 不改行尾。
+- 交付 `integrated.patch` 时在应用说明里写明 `git am --keep-cr`。
+
 ## 1. 发布边界
 
 仓库保留：

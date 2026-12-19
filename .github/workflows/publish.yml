@@ -74,6 +74,8 @@ jobs:
     name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal && 'rehearsal' || 'wave-1' }} to TestPyPI
     needs: build
     runs-on: ubuntu-latest
+    # GitHub environment note: do NOT add a v* deployment-branch rule to
+    # `testpypi`; a workflow_dispatch rehearsal runs from main and must pass.
     environment:
       name: testpypi
       url: https://test.pypi.org/p/spectra-io
@@ -102,7 +104,8 @@ jobs:
     name: Publish wave-1 to PyPI
     needs: publish-testpypi
     # Only a tag releases for real. A manual dispatch stops after TestPyPI, and
-    # the `pypi` environment (required reviewers) is the human approval gate.
+    # the `pypi` environment is the human approval gate. Configure it in GitHub
+    # with a v* deployment-branch rule plus at least one required reviewer.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:

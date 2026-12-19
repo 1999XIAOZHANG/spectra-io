@@ -15,6 +15,7 @@
 | [contributing/adding-a-format.md](contributing/adding-a-format.md) | 怎么写一个新格式插件 |
 | [contributing/independent-implementation.md](contributing/independent-implementation.md) | 独立实现原则：什么可参考、什么必须自己写 |
 | [contributing/fixtures-policy.md](contributing/fixtures-policy.md) | 测试样本的合规政策 |
+| [contributing/integration.md](contributing/integration.md) | 集成分支、patch 应用顺序与 `--keep-cr` 要求 |
 
 ## 格式规格文档索引
 
