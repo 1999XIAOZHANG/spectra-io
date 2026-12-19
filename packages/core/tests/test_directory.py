@@ -96,6 +96,25 @@ def test_directory_plugin_is_not_used_for_a_file(tmp_path):
         Registry([plugin]).detect(path)
 
 
+def test_a_directory_name_alone_never_claims(tmp_path):
+    """An empty ``.d/`` must not become data just because a plugin lists ``.d``.
+
+    Vendors reuse the same directory suffixes for unrelated instruments, so the
+    suffix is only a tie-breaker on top of entry or detector evidence.
+    """
+    empty = tmp_path / "empty.d"
+    empty.mkdir()
+    stray = tmp_path / "stray.d"
+    stray.mkdir()
+    (stray / "scan.ms").write_bytes(b"\x00" * 16)
+
+    plugin = make_directory_plugin()
+    registry = Registry([plugin])
+    for folder in (empty, stray):
+        with pytest.raises(UnknownFormatError):
+            registry.detect(folder)
+
+
 def test_ambiguous_directories_are_reported(tmp_path):
     folder = tmp_path / "sample.d"
     folder.mkdir()

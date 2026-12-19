@@ -76,6 +76,11 @@ def score_directory(
     required-entry match is structural evidence, and the directory suffix is a
     weak hint. The weights mirror the file pipeline so the two rankings stay
     comparable.
+
+    The suffix is additive only on top of structural or content evidence. A
+    directory *name* is weaker than a file extension: many vendors use ``.d``,
+    ``.raw`` or ``.D`` for unrelated instruments, so an empty ``sample.D/``
+    must stay unknown rather than becoming Bruker TopSpin data.
     """
     if not plugin.supports_directories:
         return 0
@@ -87,9 +92,10 @@ def score_directory(
         except Exception:
             return 0
 
-    total = 0
-    if plugin.directory_entries and _entries_match(plugin.directory_entries, facts.names):
-        total += MAGIC_SCORE + len(plugin.directory_entries)
+    if not plugin.directory_entries or not _entries_match(plugin.directory_entries, facts.names):
+        return 0
+
+    total = MAGIC_SCORE + len(plugin.directory_entries)
     if facts.suffix and facts.suffix in plugin.extensions:
         total += EXTENSION_SCORE
     return total

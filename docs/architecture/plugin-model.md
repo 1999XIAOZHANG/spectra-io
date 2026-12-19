@@ -118,6 +118,10 @@ plugin = FormatPlugin(
 - 目录证据与文件证据使用同一套权重：detector 命中 5000，目录项命中
   `MAGIC_SCORE + 项数`，扩展名 100。同分仍按 `priority`，有内容证据的同分
   抛 `AmbiguousFormatError`。
+- **目录名本身不能单独认领**：扩展名分只在目录项或 detector 已经命中时叠加。
+  空目录 `sample.D/` 会保持 `UnknownFormatError`，不会因为某个插件声明了 `.d`
+  就变成 NMR 数据——厂商对 `.d` / `.raw` / `.D` 的复用太多，目录名比文件扩展名
+  更弱。这条规则使「目录型格式」不会退化成按名字猜。
 - `PLUGIN_API_VERSION = 2`；核心仍接受 v1 插件，但 v1 插件声明目录字段会被
   注册层拒绝。v1 插件保持“只收文件”的原行为。
 - `Registry.detect()` 在 `path.is_dir()` 时走目录探测；`read_dataset()`、
