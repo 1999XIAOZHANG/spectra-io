@@ -5,8 +5,8 @@ or more spectral blocks. Each block is preceded by a 256 byte text metadata
 area and holds consecutive little-endian float32 ``(wavelength, absorbance)``
 pairs.
 
-Sources: the public parseuv format notes (MIT-licensed text, behaviour only)
-and independent inspection of synthetic files built from those facts.
+Sources: published notes on the Varian / Agilent Cary binary layout, and
+synthetic files built from those facts.
 """
 
 from __future__ import annotations

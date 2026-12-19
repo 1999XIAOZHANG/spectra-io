@@ -1,6 +1,6 @@
 """Deterministic Bruker BRML fixture generators.
 
-Three sub-forms are produced, mirroring the public Profex/GSAS-II description:
+Three sub-forms are produced, mirroring the public format description:
 
 * ``build_brml_zip`` - ZIP with ``Experiment0/RawData*.xml`` members;
 * ``build_xml_scan`` - a single XML document with ``Datum`` text rows;

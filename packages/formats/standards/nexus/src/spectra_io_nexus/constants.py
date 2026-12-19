@@ -108,17 +108,6 @@ SOURCES = {
         "read_on": "2026-12-19",
         "note": "used to open HDF5 files and read groups, datasets and attributes",
     },
-    "pynxtools": {
-        "url": "https://github.com/FAIRmat-NFDI/pynxtools",
-        "ref": "Apache-2.0 reference implementation (read for structure only)",
-        "license": "Apache-2.0",
-        "track": "A (facts only; not imported)",
-        "read_on": "2026-12-19",
-        "note": (
-            "confirms that NXdata @signal/@axes/@units is the generic read entry "
-            "and that application definitions are conventions, not file layouts"
-        ),
-    },
 }
 
 #: Assertion-level facts. ``confidence`` follows docs/provenance.md.

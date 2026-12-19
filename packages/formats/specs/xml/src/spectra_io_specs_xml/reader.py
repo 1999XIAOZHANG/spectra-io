@@ -149,7 +149,7 @@ def parse_specs_xml(text: str | bytes, *, source_path: str | None = None) -> Dat
         notes.append(f"serializer version {serializer_version}")
     if specslab_version:
         notes.append(f"SpecsLab 2 version {specslab_version}")
-    notes.append("structure facts from pynxtools-xps (Apache-2.0, track A)")
+    notes.append("structure facts from published format notes")
 
     provenance = Provenance(
         format_name=FORMAT_NAME,

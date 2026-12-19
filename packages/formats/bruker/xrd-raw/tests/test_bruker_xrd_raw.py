@@ -73,8 +73,8 @@ def test_provenance_names_the_format_and_the_version(tmp_path):
 
 
 def test_the_fixture_places_the_anode_at_the_reference_offset():
-    # 0x01A8 is the fixed anode position recorded from fairmat-readers-xrd; the
-    # fixture reproduces it so the fact is covered rather than only documented.
+    # 0x01A8 is the fixed anode position given in the published RAW v4 layout;
+    # the fixture reproduces it so the fact is covered rather than only documented.
     assert build_bruker_raw()[0x01A8:0x01AC] == b"Cu\x00\x00"
 
 

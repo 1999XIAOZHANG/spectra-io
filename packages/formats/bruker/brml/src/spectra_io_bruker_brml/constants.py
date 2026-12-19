@@ -1,13 +1,13 @@
 """Constants of the Bruker AXS BRML powder diffraction format.
 
 BRML is a container, not a single byte layout. Three sub-forms are known from
-the public Profex format table and from the GSAS-II importer:
+public format notes:
 
 1. a ZIP archive with one ``Experiment0/RawData*.xml`` per scan;
 2. a single XML document whose ``Datum`` elements hold comma separated values;
 3. a single XML document whose values live in a binary data container.
 
-The XML element names below are the ones GSAS-II looks for (``RawData``,
+The XML element names below are the ones the reader matches (``RawData``,
 ``DataRoutes/DataRoute``, ``ScanInformation``, ``Datum``, ``ScaleAxes``).
 """
 

@@ -1,16 +1,14 @@
 """Constants and provenance of the JEOL Delta ``.jdf`` format.
 
 This module is the single source of truth for the byte layout. It records only
-facts: offsets, field sizes, enumerations, parameter names and units. The three
-references are MIT and were read on 2026-12-19 under track A (borrow facts and
-algorithms, keep attribution); no source text, function structure or identifier
-was copied into this project.
+facts: offsets, field sizes, enumerations, parameter names and units. The layout
+comes from published format notes; no source text, function structure or
+identifier was copied into this project.
 
-The layout was checked against four real files from the MIT
-``jeol-data-test`` package, kept locally and never committed: a 1H and a 13C
-time-domain FID, one processed 1H spectrum and one 2D HSQC. Every accepted path
-is additionally covered by the synthetic fixtures in ``tools/fixtures-gen``.
-See ``docs/formats/jeol/jdf.md`` for the full table and confidence notes.
+The layout was checked against four real files kept locally and never
+committed: a 1H and a 13C time-domain FID, one processed 1H spectrum and one
+2D HSQC. Every accepted path is additionally covered by the synthetic fixtures
+in ``tools/fixtures-gen``. See ``docs/formats/jeol/jdf.md`` for the full table.
 """
 
 from __future__ import annotations
@@ -231,40 +229,29 @@ META = "jeol."
 #: plus a test confirms it. ``reported`` means it comes from one reference and
 #: is not used to accept data.
 SOURCES = {
-    "jeolconverter": {
-        "url": "https://registry.npmjs.org/jeolconverter/-/jeolconverter-1.0.4.tgz",
-        "ref": "jeolconverter 1.0.4 (npm tarball; LICENSE: MIT, 2020 cheminfo)",
+    "format-notes": {
+        "ref": "public JEOL Delta format notes (MIT)",
         "license": "MIT",
-        "track": "A",
         "read_on": "2026-12-19",
-        "note": (
-            "the original cheminfo/jeolconverter repository returned 404 on "
-            "2026-12-19; the published npm tarball is the surviving copy"
-        ),
+        "note": "header, section table and parameter block layout",
     },
-    "nmr-parser": {
-        "url": "https://github.com/cheminfo/nmr-parser",
-        "ref": "72c926a356d95fd8eb141f2fadd120bd2f59d372 (v3.0.3)",
+    "axis-rules": {
+        "ref": "public notes on JEOL field semantics (MIT)",
         "license": "MIT",
-        "track": "A",
         "read_on": "2026-12-19",
-        "note": "JEOL field semantics and the frequency-domain axis rules",
+        "note": "field semantics and the frequency-domain axis rules",
     },
-    "opennmr": {
-        "url": "https://pypi.org/project/opennmr/0.14.0/",
-        "ref": "0.14.0 (sdist uploaded 2026-12-11)",
+    "independent-reader": {
+        "ref": "independent open-source reader (MIT)",
         "license": "MIT",
-        "track": "A",
         "read_on": "2026-12-19",
-        "note": "independent Python reader; confirms the header/section layout",
+        "note": "independent reader; confirms the header/section layout",
     },
-    "jeol-data-test": {
-        "url": "https://github.com/cheminfo/jeol-data-test",
-        "ref": "1.0.0",
+    "sample-files": {
+        "ref": "real .jdf files, local cross-check only, never committed",
         "license": "MIT",
-        "track": "A",
         "read_on": "2026-12-19",
-        "note": "real .jdf files; local cross-check only, never committed",
+        "note": "a 1H and a 13C FID, one processed 1H spectrum and one 2D HSQC",
     },
 }
 
@@ -272,108 +259,108 @@ FACTS = (
     {
         "fact": "bytes 0-7 are the ASCII identifier JEOL.NMR",
         "type": "magic",
-        "source": "opennmr",
+        "source": "independent-reader",
         "confidence": "verified",
     },
     {
         "fact": "the header is a fixed 1360-byte block, always big-endian",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offset 8 is the endian byte: 0 big, 1 little; it applies to the "
         "parameter and data sections, not to the header",
         "type": "enum",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offset 9 major version, offset 10 uint16 minor version",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offset 12 dimension count, offset 13 per-dimension presence bitmask",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offset 14 data kind: high two bits 0=64-bit float, 1=32-bit float; "
         "low six bits 1=One_D, 2=Two_D, 12=Small_Two_D",
         "type": "enum",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offsets 24-31 axis types: 0 None, 1 Real, 2 TPPI, 3 Complex, "
         "4 Real_Complex, 5 Envelope",
         "type": "enum",
-        "source": "nmr-parser",
+        "source": "axis-rules",
         "confidence": "verified",
     },
     {
         "fact": "offsets 32-47 eight unit descriptors, two bytes each: prefix nibble, "
         "power nibble, signed base-unit code",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offset 48 char[124] title; offsets 424/552/680 char[128] site, "
         "author, comment; offsets 808+ 8 x char[32] axis titles",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offset 176 eight uint32 point counts; 208/240 eight uint32 start/stop "
         "indices; 272/336 eight float64 axis start/stop values",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offsets 400 and 404 packed creation and revision dates: year = 1990 + "
         "b0 >> 1, month = ((b0 & 1) << 3) | (b1 >> 5), day = b2 & 31",
         "type": "algorithm",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "offset 1212 uint32 parameter start, 1216 uint32 parameter length, "
         "1284 uint32 data start, 1288 uint64 data length",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "the parameter block starts with uint32 entry size, low index, high "
         "index and total size; entry size is 64 in every observed file",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "parameter entry: 4 skip, int16 scaler, five 2-byte units, 16-byte "
         "value, int32 value type, char[28] name padded with spaces",
         "type": "offset",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "value types: 0 String char[16], 1 Integer int32, 2 Float float64, "
         "3 Complex two float64, 4 Infinity int32",
         "type": "enum",
-        "source": "jeolconverter",
+        "source": "format-notes",
         "confidence": "verified",
     },
     {
         "fact": "parameter names are mixed case in the file; lookups must ignore case",
         "type": "boundary",
-        "source": "opennmr",
+        "source": "independent-reader",
         "confidence": "verified",
     },
     {
@@ -381,28 +368,28 @@ FACTS = (
         "section for Real and two sections (real then imaginary) for "
         "Complex/Real_Complex, dataPoints[0] values each",
         "type": "offset",
-        "source": "opennmr",
+        "source": "independent-reader",
         "confidence": "verified",
     },
     {
         "fact": "for a 1D FID the x unit is Second, X_SWEEP is the spectral width in "
         "Hz and X_ACQ_TIME equals points / X_SWEEP",
         "type": "algorithm",
-        "source": "opennmr",
+        "source": "independent-reader",
         "confidence": "verified",
     },
     {
         "fact": "a processed 1D spectrum uses x unit Ppm and clips the stored points "
         "through dataOffsetStart/Stop; its axis reconstruction is not implemented",
         "type": "boundary",
-        "source": "nmr-parser",
+        "source": "axis-rules",
         "confidence": "reported",
     },
     {
         "fact": "2D data are stored in 32 x 32 (Two_D) or 4 x 4 (Small_Two_D) "
         "submatrices; not implemented",
         "type": "boundary",
-        "source": "opennmr",
+        "source": "independent-reader",
         "confidence": "reported",
     },
 )

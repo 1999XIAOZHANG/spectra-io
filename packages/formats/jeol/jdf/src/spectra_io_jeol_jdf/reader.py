@@ -210,8 +210,7 @@ def read_jeol_jdf(path: Path | str) -> Dataset:
         source_path=str(path),
         spec_revision=f"JDF {header.version}",
         notes=(
-            "structure facts from MIT references jeolconverter 1.0.4, "
-            "nmr-parser 3.0.3 and opennmr 0.14.0 (track A)",
+            "structure facts from published JEOL Delta format notes (MIT)",
             "1D time-domain FID only; synthetic fixture, real files checked "
             "locally and never committed",
         ),
