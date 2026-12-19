@@ -65,7 +65,7 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
 ```
 1. Probe：读文件头 4096 字节，收集事实 —— 容器、magic 命中、detector 命中、扩展名。
 2. Detection：把事实施加权重并排序：
-   - detector 命中                +5000（最强）
+   - detector 命中                +5000（权重最高）
    - magic 命中                   +1000 + 签名长度（每条）
    - 扩展名命中                   +100
    - 容器命中且已有格式证据       +10
