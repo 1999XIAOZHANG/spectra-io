@@ -371,8 +371,7 @@ def _require_supported_1d_fid(header: _Header, path: Path) -> None:
     if unit != UNIT_SECOND:
         _fail(
             path,
-            f"has x unit {unit!r}; a 1D FID is only verified with the Second unit. "
-            + _SUGGESTION,
+            f"has x unit {unit!r}; a 1D FID is only verified with the Second unit. " + _SUGGESTION,
         )
 
 
@@ -387,8 +386,7 @@ def _parse_parameters(raw: bytes, header: _Header, path: Path) -> dict[str, _Par
     if start < HEADER_SIZE or start + PARAM_HEADER_SIZE > len(raw):
         _fail(
             path,
-            f"points at a parameter table at offset {start}, outside the "
-            f"{len(raw)}-byte file.",
+            f"points at a parameter table at offset {start}, outside the {len(raw)}-byte file.",
         )
 
     entry_size, _low, high, _total = struct.unpack_from(order + "4I", raw, start)
@@ -479,9 +477,7 @@ def _integer(params: dict[str, _Parameter], key: str) -> int | None:
 # --------------------------------------------------------------------------- #
 
 
-def _read_sections(
-    raw: bytes, header: _Header, path: Path, points: int
-) -> dict[str, np.ndarray]:
+def _read_sections(raw: bytes, header: _Header, path: Path, points: int) -> dict[str, np.ndarray]:
     axis_type = header.axis_types[0]
     sections = FID_SECTION_COUNTS[axis_type]
     itemsize = DATA_TYPE_BYTES[header.data_type]
