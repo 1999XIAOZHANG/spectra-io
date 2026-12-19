@@ -229,3 +229,8 @@
 | 轴优先表格 | detector 出现 `axis` 子串即命中（宽泛），靠 priority 让位厂商插件 | verified | `spectra_io.table` 的 `looks_like_axis_first` + 检测测试 | 2026-12 |
 | USGS AREF | 一行标题 + 单列反射率，文件不含波长轴 | reported | catalogue 线索 + 合成样本 | 2026-12 |
 | USGS AREF | detector：前 10 行含 `AREF` 且首 token 非数字；轴为生成索引 | verified | 包内测试 `test_the_axis_is_a_generated_index` | 2026-12 |
+| Bruker RAW | 魔数 `RAW4.00` / `RAW1.01` / `RAW2` / `RAW `（v1 无公开布局，明确拒绝） | reported | rietx 1.14.0（MIT）的 Bruker RAW 事实表 | 2026-12 |
+| Bruker RAW v4 | 61 字节前导后是 `(uint32 type, uint32 length)` 段链；type 0/160 是 range 标记 | reported | 同上 | 2026-12 |
+| Bruker RAW v4 | range 头：扫描类型 +32、起点 +72、步长 +80、点数 +88、stepTime(ms) +92、datumSize +136、hdrSize +140、drive 链 +160 | reported | 同上 | 2026-12 |
+| Bruker RAW v4 | 每条记录前 4 字节为 float32 强度，其余按 datumSize 跳过；v4 不声明强度单位 | reported | 同上 | 2026-12 |
+| Bruker RAW v4 | 阳极符号、Kα1/Kα2/Kβ 查表、单轴 θ–2θ；“阳极在参考布局偏移 `0x01A8`” | reported | fairmat-readers-xrd 0.2.0（Apache-2.0）的 Bruker RAW 读取器 + International Tables C | 2026-12 |
