@@ -110,9 +110,8 @@
     }
   ],
   "full": {
-    "rationale": "one-shot API-token upload of every distributable: core, meta, CLI, bundle, fixtures-gen and all 73 format packages. Not used for the TestPyPI rehearsal, which is limited to five packages.",
+    "rationale": "one-shot API-token upload of every distributable: core, CLI, bundle, fixtures-gen and all 73 format packages, with the spectra-io metapackage last so a partial upload never leaves it pointing at missing formats. Not used for the TestPyPI rehearsal, which is limited to five packages.",
     "packages": [
-      "spectra-io",
       "spectra-io-agilent-cary",
       "spectra-io-agilent-chemstation",
       "spectra-io-agilent-uvprobe",
@@ -189,7 +188,8 @@
       "spectra-io-viavi-micronir-csv",
       "spectra-io-viavi-micronir-sam",
       "spectra-io-xrd-ascii",
-      "spectra-io-xrdml"
+      "spectra-io-xrdml",
+      "spectra-io"
     ]
   }
 }

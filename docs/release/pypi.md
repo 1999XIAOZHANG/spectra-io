@@ -46,7 +46,7 @@ git push origin v1.5.0
 | wave-1 | 核心 `spectra-io-core`、CLI、`spectra-io-thermo` bundle、Top 10 插件 | 13 |
 | wave-2 | 其余 63 个插件 | 63 |
 | `meta` | 元包 `spectra-io`，依赖 core + CLI + 全部 73 个格式包 | 1 |
-| `full` | core、meta、CLI、bundle、fixtures-gen、73 个格式包；供 API token 一次性上传 | 78 |
+| `full` | core、CLI、bundle、fixtures-gen、73 个格式包、最后 `meta`；供 API token 一次性上传 | 78 |
 
 wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`、`jcamp-dx`（开放交换格式）、
 `bruker-opus`（FTIR 事实标准）、`bruker-topspin`（NMR）、`thermo-omnic`、`thermo-grams`
@@ -100,8 +100,10 @@ spectra-io-core
 
 ### 2.3 full 一次性集合
 
-`full` 是 78 个包的全集，供 API token 一次性上传：core、meta、CLI、thermo bundle、
-fixtures-gen 与 73 个格式包。它**不用于** TestPyPI 演练；演练仍然只有 5 个包。
+`full` 是 78 个包的全集，供 API token 一次性上传：core、CLI、thermo bundle、
+fixtures-gen 与 73 个格式包，元包 `spectra-io` 排在数组**最后**，所以
+`select-dist.py --wave full` 复制出来的目录里元包也在最后。元包只要排在格式包之前，
+`select-dist.py` 就会直接报错退出。它**不用于** TestPyPI 演练；演练仍然只有 5 个包。
 
 ```bash
 uv run python tools/release/select-dist.py --dist dist --wave full --out dist/full

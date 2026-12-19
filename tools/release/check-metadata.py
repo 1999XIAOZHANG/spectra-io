@@ -3,7 +3,7 @@
 Usage:
 
     python tools/release/check-metadata.py
-    python tools/release/check-metadata.py --tag v1.4.0
+    python tools/release/check-metadata.py --tag v1.5.0
 
 Every package under ``packages/`` is a separate distribution on PyPI, so every
 package has to carry the full metadata on its own: a README, an SPDX license
@@ -112,7 +112,7 @@ def check_package(package_dir: Path, version: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="check-metadata")
-    parser.add_argument("--tag", default=None, help="release tag, e.g. v1.4.0")
+    parser.add_argument("--tag", default=None, help="release tag, e.g. v1.5.0")
     args = parser.parse_args(argv)
 
     version = tomllib.loads(CORE.read_text(encoding="utf-8"))["project"]["version"]
