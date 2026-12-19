@@ -135,11 +135,12 @@ def test_legacy_single_channel_processed_variant(tmp_path):
     assert dataset.roles == ("sample",)
     assert np.allclose(dataset.y, 35.0 + np.arange(8))
 
+
 def test_legacy_ambiguous_channel_count_is_rejected(tmp_path):
     raw = build_legacy(mode="trm", points=8)
     # Two values per pixel are neither one channel nor three interleaved ones.
     path = tmp_path / "ambiguous.trm"
-    path.write_bytes(raw[:400 + 2 * 8 * 4])
+    path.write_bytes(raw[: 400 + 2 * 8 * 4])
 
     with pytest.raises(FormatError) as info:
         read_avantes_binary(path)

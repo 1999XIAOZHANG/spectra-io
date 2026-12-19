@@ -39,7 +39,6 @@ def _intensity(points: int, index: int = 0) -> list[float]:
     return values
 
 
-
 def build_labspec(*, n_points: int = 32) -> str:
     """Build a two column LabSpec text export."""
     lines = [
@@ -121,14 +120,12 @@ def build_labspec_xml(
         raise ValueError("nav1 must match the row count when nav2 is absent")
 
     axis = [round(start + step * index, 6) for index in range(points)]
-    axis_body = (
-        _xml_element("0x7C696E75", unit, fmt="7")
-        + _xml_element("0x7D6CD4DB", _xml_row(axis), fmt="7")
+    axis_body = _xml_element("0x7C696E75", unit, fmt="7") + _xml_element(
+        "0x7D6CD4DB", _xml_row(axis), fmt="7"
     )
-    axis_children = (
-        _xml_element("0x0", _xml_element("0x6D707974", "Raman Shift", fmt="7"))
-        + _xml_element("0x1", axis_body)
-    )
+    axis_children = _xml_element(
+        "0x0", _xml_element("0x6D707974", "Raman Shift", fmt="7")
+    ) + _xml_element("0x1", axis_body)
     if nav1:
         nav1_body = (
             _xml_element("0x6D707974", "X", fmt="7")
@@ -145,12 +142,15 @@ def build_labspec_xml(
         axis_children += _xml_element("0x3", nav2_body)
     axis_root = _xml_element("0x7B697861", axis_children)
 
-    setup_entries = (
-        _xml_element("0x0", _xml_element("0x6D6D616E", "Laser (nm)", fmt="7")
-                     + _xml_element("0x7D6C61DB", "532.0", fmt="7")
-                     + _xml_element("0x8736F70", "532.04", fmt="5"))
-        + _xml_element("0x0", _xml_element("0x6D6D616E", "Acq. time (s)", fmt="7")
-                       + _xml_element("0x7D6C61DB", "1.0", fmt="7"))
+    setup_entries = _xml_element(
+        "0x0",
+        _xml_element("0x6D6D616E", "Laser (nm)", fmt="7")
+        + _xml_element("0x7D6C61DB", "532.0", fmt="7")
+        + _xml_element("0x8736F70", "532.04", fmt="5"),
+    ) + _xml_element(
+        "0x0",
+        _xml_element("0x6D6D616E", "Acq. time (s)", fmt="7")
+        + _xml_element("0x7D6C61DB", "1.0", fmt="7"),
     )
     date_entry = _xml_element(
         "0x0",

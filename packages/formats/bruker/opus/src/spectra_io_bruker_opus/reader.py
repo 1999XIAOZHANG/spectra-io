@@ -391,9 +391,7 @@ def _name(kind: BlockType) -> str:
 
 def _block_inventory(opus: OpusFile, decoded: list[dict]) -> list[dict]:
     """The block directory plus the role and signal index of data blocks."""
-    owners = {
-        id(item["entry"]["data"]): (index, item) for index, item in enumerate(decoded)
-    }
+    owners = {id(item["entry"]["data"]): (index, item) for index, item in enumerate(decoded)}
     inventory: list[dict] = []
     for block in opus.blocks:
         record = {
@@ -434,7 +432,6 @@ def _rank(item: dict) -> tuple[int, int]:
     if quantity == 1:
         return (2, kind.pos1)
     return (9, kind.pos1)
-
 
 
 def _producer(opus: OpusFile) -> str | None:

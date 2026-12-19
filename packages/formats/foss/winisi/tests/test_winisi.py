@@ -86,9 +86,7 @@ def test_file_without_trailer_index_is_read_as_plain_blocks(tmp_path):
 
 def test_truncated_trailer_degrades_to_whole_blocks(tmp_path):
     path = tmp_path / "sample.nir"
-    path.write_bytes(
-        build_winisi(file_type=1, constituents=0, samples=2, trailer_prefix=7)
-    )
+    path.write_bytes(build_winisi(file_type=1, constituents=0, samples=2, trailer_prefix=7))
 
     dataset = read_winisi(path)
 

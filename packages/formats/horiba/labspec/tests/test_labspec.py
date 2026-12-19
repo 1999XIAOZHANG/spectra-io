@@ -142,9 +142,7 @@ def test_xml_map_rows_keep_file_order_and_navigation(tmp_path):
 
 def test_xml_descending_axis_is_reversed(tmp_path):
     path = tmp_path / "descending.xml"
-    path.write_text(
-        build_labspec_xml(points=8, start=1000.0, step=-1.0), encoding="utf-8"
-    )
+    path.write_text(build_labspec_xml(points=8, start=1000.0, step=-1.0), encoding="utf-8")
 
     dataset = read_labspec(path)
 
@@ -161,7 +159,7 @@ def test_xml_without_a_matrix_is_rejected(tmp_path):
 
 
 def test_xml_row_length_must_match_the_axis(tmp_path):
-    text = build_labspec_xml(points=8).replace("<LSX_Row Size=\"8\">", "<LSX_Row Size=\"7\">")
+    text = build_labspec_xml(points=8).replace('<LSX_Row Size="8">', '<LSX_Row Size="7">')
     row_values = " ".join(["1.0"] * 7)
     text = text.replace(
         " ".join(f"{value:.6f}" for value in _intensity(8)),
