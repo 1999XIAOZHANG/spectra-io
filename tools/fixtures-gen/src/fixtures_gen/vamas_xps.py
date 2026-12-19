@@ -30,7 +30,14 @@ def counts(binding_energy: float, *, scale: float = 1.0) -> float:
     return round(scale * total, 1)
 
 
-def _header(scan_mode: str, blocks: int, *, inclusion: tuple[int, ...] = ()) -> list[str]:
+def _header(
+    scan_mode: str,
+    blocks: int,
+    *,
+    inclusion: tuple[int, ...] = (),
+    exp_mode: str = "NOEXP",
+    regions: int = 0,
+) -> list[str]:
     lines = [
         MARKER,
         "spectra-io synthetic fixture",
@@ -39,8 +46,12 @@ def _header(scan_mode: str, blocks: int, *, inclusion: tuple[int, ...] = ()) -> 
         "XPS-SYNTHETIC-001",
         "1",
         "Synthetic survey and narrow scans",
-        "NOEXP",
+        exp_mode,
         scan_mode,
+    ]
+    if exp_mode in ("MAP", "MAPDP", "NORM", "SDP"):
+        lines.append(str(regions))
+    lines += [
         "0",
         str(len(inclusion) if inclusion else 0),
     ]
@@ -120,9 +131,13 @@ def _regular_block(
     pass_energy: float = 100.0,
     dwell: float = 100.0,
     scans: int = 5,
+    variables: tuple[str, ...] = ("Intensity",),
 ) -> list[str]:
     axis = [round(start + step * index, 4) for index in range(n_points)]
-    values = [counts(energy) for energy in axis]
+    columns = [
+        [counts(energy, scale=1.0 + 0.1 * index) for energy in axis]
+        for index in range(len(variables))
+    ]
     lines = _block_prefix(block_id, "SAMPLE-1", pass_energy=pass_energy)
     lines += [
         species,
@@ -132,13 +147,19 @@ def _regular_block(
         "eV",
         f"{start:.4f}",
         f"{step:.4f}",
-        "1",
-        "Intensity",
-        "counts",
+        str(len(variables)),
     ]
+    for name in variables:
+        lines += [name, "counts"]
     lines += _block_suffix(dwell=dwell, scans=scans)
-    lines += [str(n_points), f"{min(values):.1f}", f"{max(values):.1f}"]
-    lines += [f"{value:.1f}" for value in values]
+    lines += [str(n_points * len(variables))]
+    for column in columns:
+        minimum = min(column) if column else 0.0
+        maximum = max(column) if column else 0.0
+        lines += [f"{minimum:.1f}", f"{maximum:.1f}"]
+    for point in range(n_points):
+        for column in columns:
+            lines.append(f"{column[point]:.1f}")
     return lines
 
 
@@ -211,6 +232,129 @@ def build_vamas_inclusion() -> str:
     # carries its ordinal count, the per-variable limits and the values.
     values = [counts(1200.0 - index) for index in range(201)]
     lines += ["201", f"{min(values):.1f}", f"{max(values):.1f}"]
+    lines += [f"{value:.1f}" for value in values]
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_regions(*, regions: int = 3) -> str:
+    """A REGULAR file with ``regions`` narrow scans and a declared region count."""
+    definitions = (
+        ("survey", 1200.0, -1.0, 201, "", "", 100.0),
+        ("narrow-c", 290.0, 0.05, 101, "C", "1s", 20.0),
+        ("narrow-o", 540.0, 0.05, 101, "O", "1s", 20.0),
+    )
+    chosen = definitions[:regions]
+    lines = _header("REGULAR", len(chosen), exp_mode="NORM", regions=len(chosen))
+    for block_id, start, step, n_points, species, transition, pass_energy in chosen:
+        lines += _regular_block(
+            block_id,
+            start=start,
+            step=step,
+            n_points=n_points,
+            species=species,
+            transition=transition,
+            pass_energy=pass_energy,
+        )
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_multivariable() -> str:
+    """One REGULAR block with two corresponding variables."""
+    lines = _header("REGULAR", 1)
+    lines += _regular_block(
+        "multi",
+        start=100.0,
+        step=0.5,
+        n_points=11,
+        species="C",
+        transition="1s",
+        variables=("Intensity", "Background"),
+    )
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_irregular_multivariable() -> str:
+    """An IRREGULAR block with the abscissa plus two variables."""
+    axis = [round(1200.0 - 0.5 * index - 0.02 * index**2, 4) for index in range(121)]
+    first = [counts(energy) for energy in axis]
+    second = [counts(energy, scale=0.5) for energy in axis]
+    lines = _header("IRREGULAR", 1)
+    lines += _block_prefix("irregular-multi", "SAMPLE-2", pass_energy=50.0)
+    lines += [
+        "O",
+        "1s",
+        "0",
+        "3",
+        "binding energy",
+        "eV",
+        "Intensity",
+        "counts",
+        "Background",
+        "counts",
+    ]
+    lines += _block_suffix(dwell=150.0, scans=4)
+    lines += [str(len(axis) * 3), f"{min(axis):.4f}", f"{max(axis):.4f}"]
+    for column in (first, second):
+        lines += [f"{min(column):.1f}", f"{max(column):.1f}"]
+    for energy, one, two in zip(axis, first, second, strict=True):
+        lines += [f"{energy:.4f}", f"{one:.1f}", f"{two:.1f}"]
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_zero_ordinates() -> str:
+    """A block whose ordinate count is zero."""
+    lines = _header("REGULAR", 1)
+    lines += _regular_block("empty", n_points=0)
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_non_finite() -> str:
+    """A block whose last ordinate is ``nan``."""
+    lines = build_vamas(blocks=1).splitlines()
+    lines[-1] = "nan"
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_non_monotonic() -> str:
+    """An IRREGULAR block whose first two abscissa values are equal."""
+    lines = build_vamas_irregular().splitlines()
+    data_start = len(lines) - 2 * 121
+    lines[data_start] = lines[data_start + 2]
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_region_mismatch() -> str:
+    """Two blocks behind a header that declares three regions."""
+    lines = _header("REGULAR", 2, exp_mode="NORM", regions=3)
+    lines += _regular_block("survey", start=1200.0, step=-1.0, n_points=101)
+    lines += _regular_block(
+        "narrow", start=290.0, step=0.05, n_points=101, species="C", transition="1s"
+    )
+    return "\n".join(lines) + "\n"
+
+
+def build_vamas_additional_parameters() -> str:
+    """A block carrying one additional parameter record."""
+    axis = [round(1000.0 - 0.5 * index, 4) for index in range(21)]
+    values = [counts(energy) for energy in axis]
+    lines = _header("REGULAR", 1)
+    lines += _block_prefix("parameters", "SAMPLE-3")
+    lines += ["C", "1s", "0", "binding energy", "eV", "1000.0", "-0.5", "1"]
+    lines += ["Intensity", "counts"]
+    lines += [
+        "pulse counting",
+        "100.0",
+        "5",
+        "1.0",
+        "0.0",
+        "0.0",
+        "0.0",
+        "1",
+        "operator note",
+        "text",
+        "calibrated",
+    ]
+    lines += [str(len(values)), f"{min(values):.1f}", f"{max(values):.1f}"]
     lines += [f"{value:.1f}" for value in values]
     return "\n".join(lines) + "\n"
 

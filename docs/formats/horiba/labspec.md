@@ -1,30 +1,42 @@
-# Horiba LabSpec 文本导出（.txt / .dat）
+# Horiba LabSpec 文本 / `.l6s` / XML 导出
 
 ## 状态
 
 - 插件：`spectra-io-horiba-labspec`
 - 格式键：`horiba-labspec`（入口点 `horiba_labspec`，`docs/formats/catalogue.json` 同名）
-- 扩展名：`.txt`、`.dat`
-- 读：三种数值布局的文本导出（两列、逐谱行、地图行）
+- 扩展名：`.txt`、`.dat`、`.l6s`、`.xml`
+- 读：三种文本布局（两列、逐谱行、地图行）、LabSpec 6 单光谱二进制 `.l6s`、
+  LabSpec XML 导出
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 的 `build_labspec` 与 `build_labspec_series`）；插件未声明 `experimental`；真实 LabSpec 导出未交叉验证；`map_rows` 布局没有生成器
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 的
+  `build_labspec`、`build_labspec_series`、`build_l6s`、`build_labspec_xml`）；
+  插件未声明 `experimental`；真实 LabSpec 导出未交叉验证；`map_rows` 布局没有生成器
 
 ## 检测
 
 | 项 | 取值 |
 |---|---|
 | `magic` | `()`，没有格式魔数 |
-| `detector` | `detect`（`reader.py`），`suffix` 参数未使用 |
+| `detector` | `detect`（`reader.py`），读取后缀与头部 4096 字节 |
 | `container` | 无（`None`） |
 | `priority` | `PRIORITY_VENDOR_DETECTOR` = 20 |
-| 扩展名 | `.txt`、`.dat` |
+| 扩展名 | `.txt`、`.dat`、`.l6s`、`.xml` |
 
-`detect` 的判定顺序（头部 4096 字节按 UTF-8、`errors="replace"` 解码后转小写）：
-`labram` = 文本含 `#instrument=labram` 或 `#instrument=\tlabram`；
-含 `#acq. time` 且（含 `#axis` 或 `labram` 或含 `#laser`）即命中；
-否则要求 `labram` 且同时含 `#spectro` 与 `#laser`。
-detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不再叠加分数；
-`.txt`/`.dat` 与 `spectral-table` 等通用文本插件共用，靠 priority 20 对 80 分胜负。
+`detect` 的分派顺序：
+
+1. 后缀 `.l6m` → 直接 `False`（面扫属于 `horiba-l6m`，即使两者共享 `LabSpec6` 签名）。
+2. 后缀 `.l6s` → 只认 `LabSpec6` 签名。
+3. 头部以 `LabSpec6` 开头但后缀不是 `.l6s` → `False`（不抢 `.l6m` 或无后缀的映射文件）。
+4. 头部是 XML 且出现 `LSX_` 元素前缀 → 仅后缀为空或 `.xml` 时命中。
+5. 后缀 `.xml` / `.l6s` 但内容不匹配 → `False`。
+6. 其余按文本线索：`#instrument=labram`，或含 `#acq. time` 且（含 `#axis` 或
+   `labram` 或含 `#laser`），或 `labram` 且同时含 `#spectro` 与 `#laser`。
+
+`read_labspec` 按后缀与内容二次分派：`.l6s`（或 `LabSpec6` 开头）走 `_l6s`，
+XML 走 `_xml`，其余走文本解析；`.l6m` 显式拒绝并提示改用 `horiba-l6m`。
+
+互斥用例覆盖：`.l6m` 映射由 l6m 插件读取；LabSpec XML 与 XRDML、通用 XML 共存时
+按内容判定；通用 `.txt` 表格不会被本插件的文本 detector 认领。
 
 ## 行格式
 
@@ -70,6 +82,47 @@ detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不再叠加分�
 | `#` 表头、布局名、谱数 | `metadata["labspec.<键>"]`、`["labspec.layout"]`、`["labspec.spectrum_count"]` |
 | 轴单位、降序 | `metadata["x.unit"]`；降序时反转 x 与 y 并写 `metadata["x.reversed"] = True` |
 
+## `.l6s` 单光谱二进制
+
+`.l6s` 与 `.l6m` 共用 LabSpec 6 容器（`LabSpec6` 签名），但只承载一条光谱：
+
+- 前缀 20 字节：12 字节签名 + `u32 @0x0c` 标志位 + 4 字节保留；
+- 标志位 `0x01` = 压缩、`0x04` = 字节重排；两种容器均明确拒绝，只解码未压缩载荷；
+- 带标签的 `float32` 块与 `.l6m` 相同：`typm` 类型标签命名 `Spectr`/`Intens`，
+  `uni` 标签给单位，计数标签给值个数，数据标签给载荷起点；
+- 取第一个严格单调的 `Spectr` 作为轴，取最大的、长度是轴长整数倍的 `Intens`；
+- 光谱数必须恰好为 1，多条谱的 `.l6s` 报错而不是取第一条；
+- 轴降序时反转为升序并写 `labspec.*` 元数据。
+
+写入 `labspec.container="labspec6_binary"`、`labspec.layout="single_spectrum"`、
+`labspec.spectrum_count=1`、`labspec.warnings=["horiba_labspec6_binary_experimental"]`。
+
+## XML 导出
+
+LabSpec XML 的标签名没有语义，`ID` 属性才有；读取器只依赖以下稳定结构：
+
+| 结构 | `ID` / 标签 | 含义 |
+|---|---|---|
+| `LSX_Tree` | 元素 | 元数据与轴树 |
+| `LSX_Matrix` | 元素 | 数据矩阵 |
+| `LSX_Row` | 元素，`Size` 属性 | 一条光谱；每行空格分隔的强度 |
+| 元数据根 | `0x6C62D4D9` | 日期、实验参数、文件信息三组 |
+| 标题 / 测量类型 | `0x6C7469D9` / `0x6D707974` | 文本 |
+| 轴容器 / 轴根 | `0x7A74D9D6` / `0x7B697861` | 轴树 |
+| 信号类型 / 信号轴 | `0x0` / `0x1` | 轴树子项 |
+| 导航轴 | `0x2` / `0x3` | 面扫/线扫的 X、Y |
+| 轴数组 / 单位 / 名称 | `0x7D6CD4DB` / `0x7C696E75` / `0x6D707974` | 文本或空格分隔数值 |
+| 元数据键 / 两个值 | `0x6D6D616E` / `0x7D6C61DB` / `0x8736F70` | 键、显示值、校准值 |
+
+- 一行 `LSX_Row` → 一维光谱；多行 → `(点数, 行数)`，保持文件顺序；
+- 每行数值个数必须等于轴长；非数值或空轴报错；
+- 轴降序时反转轴与所有行，并写 `x.reversed=True`；
+- 导航轴只作为数组写入 `labspec.xml.navigation`，并给出
+  `labspec.xml.navigation_matches_rows`，不重排数据；
+- 元数据树平铺为 `labspec.xml.<section>.<key>` 字符串；`Objective`、`Grating`、
+  `ND Filter`、`Laser (nm)`、`Spectro (nm)` 优先取第二个（校准）值；
+- 单位去掉绝对波数后缀 `abs` 后按文本别名表归一。
+
 ## 已知缺口
 
 - 轴优先的**多列逐点表**（首行 `波长,样品1,样品2`，每行一点）没有分支：不满足任何布局条件时直接 `FormatError`。
@@ -77,9 +130,11 @@ detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不再叠加分�
 - `series_rows` 的行标签（首列）被丢弃，不进入 series 名称。
 - 只认 `#` 注释；`;` 或 `//` 注释不支持，带这些前缀的表头行会被当成数值行解析（首 token 非数字 → 静默跳过），
   且 `_numbers` 在第一个非数字 token 处截断，行内后续数字静默丢失。
-- 没有读 LabSpec XML 导出的分支（catalogue 把 `.xml` 列在本格式名下，插件只声明 `.txt`/`.dat`）。
-- 采集参数（激光、光栅、积分时间）只以原始键值对进 metadata，没有类型化字段。
-- 仅合成样本，且 `map_rows` 与真实 LabSpec 导出均未交叉验证。
+- `.l6s` 只解码未压缩容器；压缩（`0x01`）与字节重排（`0x04`）容器明确拒绝。
+- XML 只按上表的 `ID` 结构读取；标签改名或 `ID` 变化的导出会报错而不是猜测。
+- 采集参数（激光、光栅、积分时间）在文本分支只以原始键值对进 metadata，
+  XML 分支只平铺为字符串，没有类型化字段。
+- 仅合成样本，且 `map_rows`、真实 `.l6s` 与真实 XML 导出均未交叉验证。
 
 ## 来源与许可
 
@@ -88,3 +143,8 @@ detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不再叠加分�
 | 三种数值布局（两列 / 逐谱行 / 地图行）与 `#key=value` 表头 | `docs/research/reference-projects.md` 第 18 项 horiba-raman（“处理多列/逐谱行布局”）；`docs/formats/catalogue.json` 的 `horiba-labspec` 条目把 `reference_doc` 指向 nirs4all-formats `docs/formats/horiba-labspec.md` | MIT / AGPL，仅读事实 | reported |
 | 布局判定顺序、缩进与列数条件、单位别名表、`labspec.*` 键名 | 仓库 `reader.py` 的既有实现；`docs/formats/catalogue.json` 的 `nirs4all_status: Partial` 与 `docs/capabilities.md` 的三布局描述 | 本项目自有 | unknown（社区描述，未核实） |
 | `detect` 的 `#instrument=LabRAM`、`#acq. time`、`#laser`、`#spectro` 线索 | 同上，仅由合成样本验证 | 本项目自有 | unknown（社区描述，未核实） |
+| `.l6s` 与 `.l6m` 共用 `LabSpec6` 容器；20 字节前缀、`u32 @0x0c` 标志位（`0x01` 压缩、`0x04` 字节重排） | SPECTROview 开发者文档与 `L6sReader` 结构事实（GPL-3.0-or-later，仅读事实，未复制代码） | 仅事实 | reported |
+| XML 导出的 `LSX_Tree`/`LSX_Matrix`/`LSX_Row`、`ID` 值与轴/元数据树结构 | RosettaSciIO `JobinYvon` 读取器（GPL-3.0，仅读结构事实，未复制代码） | 仅事实 | reported |
+| XML 中 `Objective`/`Grating`/`ND Filter`/`Laser (nm)`/`Spectro (nm)` 取第二个值 | 同上 | 仅事实 | reported |
+
+测试样本由 `tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 生成；未提交厂商样本。

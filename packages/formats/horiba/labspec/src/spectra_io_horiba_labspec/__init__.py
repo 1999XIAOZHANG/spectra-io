@@ -4,18 +4,27 @@ from __future__ import annotations
 
 from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
 
-from .reader import detect, parse_labspec, read_labspec
+from .constants import EXTENSIONS
+from .reader import detect, parse_l6s, parse_labspec, parse_labspec_xml, read_labspec
 
 plugin = FormatPlugin(
     name="horiba-labspec",
     vendor="Horiba",
-    extensions=(".txt", ".dat"),
+    extensions=EXTENSIONS,
     magic=(),
     detector=detect,
     reader=read_labspec,
     writer=None,
-    description="Horiba LabSpec text exports",
+    description="Horiba LabSpec text, .l6s single-spectrum and XML exports",
     priority=PRIORITY_VENDOR_DETECTOR,
 )
 
-__all__ = ["detect", "parse_labspec", "plugin", "read_labspec"]
+__all__ = [
+    "EXTENSIONS",
+    "detect",
+    "parse_labspec",
+    "parse_labspec_xml",
+    "parse_l6s",
+    "plugin",
+    "read_labspec",
+]
