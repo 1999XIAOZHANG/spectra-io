@@ -11,7 +11,7 @@ They are marked ``xfail`` on purpose:
 - the reader is not wrong, the detector is;
 - fixing detectors is out of scope for the corpus work and needs its own PR;
 - when a case starts passing, pytest reports ``XPASS`` and the marker should be
-  removed. See docs/testing/sample-roadmap.md, section "路由缺口".
+  removed. The routing gaps are recorded in the xfail reasons below.
 """
 
 from __future__ import annotations

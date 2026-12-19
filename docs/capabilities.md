@@ -9,8 +9,7 @@
   但**没有**用真实仪器文件交叉验证过。
 - **真实样本（L2）**：用真实、可合法再分发的文件验证过，关键字段在
   `tests/conformance/test_corpus_l2.py` 中断言。截至 2026-12-19 有 4 个格式达到 L2：
-  轴优先光谱表格、NetCDF、Raman Open Database、Bruker TopSpin。逐格式证据与下一步见
-  [testing/sample-gap-matrix.md](testing/sample-gap-matrix.md)；厂商私有文件仍只走
+  轴优先光谱表格、NetCDF、Raman Open Database、Bruker TopSpin。厂商私有文件仍只走
   `SPECTRA_IO_LOCAL_FIXTURES` 本地验证。
 
 ## 汇总

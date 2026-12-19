@@ -71,10 +71,8 @@ uv run pytest tests/conformance/test_corpus_routing.py -q -rxX
 - `test_corpus_provenance.py`：每个公开文件都有且只有一条记录、路径不越界、许可在
   白名单内、sha256 与文件一致、external 目录没有载荷。
 - `test_corpus_l2.py`：真实样本的 `expect` / `expect_error` 与读取结果一致。
-- `test_sample_gap.py`：每个插件与 catalogue 条目都有矩阵行，L2 声明必须有入库证据，
-  矩阵文档不过期。
 - `test_corpus_routing.py`：真实文件被默认 `read_dataset` 误判的路由缺口，以 `xfail`
   固化；修好后会报 `XPASS`，届时删除标记并升级等级。
 
-等级定义、L2/L3 验收口径与 Top 10 样本请求见
-[docs/testing/sample-roadmap.md](../../docs/testing/sample-roadmap.md)。
+等级定义与 L2/L3 验收口径以本文件上半部分与 `tests/conformance/test_corpus_l2.py`
+为准。

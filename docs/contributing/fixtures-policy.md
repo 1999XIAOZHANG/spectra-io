@@ -73,12 +73,9 @@
 - `expect` 的数值必须来自实际读取，不能手抄或推算；
 - 目录型数据集每个文件各一条记录，只有入口文件带 `dataset` 与 `expect`；
 - 读不了的真实文件放 `public/samples/known-gap/` 或 `external/`，**不要**为了过测试
-  放松断言，也不要顺手改 reader；
-- 等级变更要同步 `tools/corpus/sample-gap.json` 并重跑
-  `python tools/corpus/gap_matrix.py`，`test_sample_gap.py` 会检查 L2 声明是否有入库证据。
+  放松断言，也不要顺手改 reader。
 
-验收口径（L1/L1+/L2/L3 定义与 L2/L3 清单）见
-[testing/sample-roadmap.md](../testing/sample-roadmap.md)。
+等级定义（L1/L1+/L2/L3）见 [tests/corpus/README.md](../../tests/corpus/README.md)。
 
 ## 外部清单（`tests/corpus/external/`）
 
