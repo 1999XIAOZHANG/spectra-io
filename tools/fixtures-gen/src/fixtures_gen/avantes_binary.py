@@ -24,12 +24,13 @@ def _spectrum(points: int, index: int) -> list[float]:
     return values
 
 
-def build_legacy(*, mode: str = "trm", points: int = 16) -> bytes:
+def build_legacy(*, mode: str = "trm", points: int = 16, channels: int = 3) -> bytes:
     """Build an AvaSoft 6/7 legacy record.
 
     ``mode`` selects the payload layout: ``trm``/``abs`` store interleaved
     scope, white and dark channels, the raw modes store one channel plus
-    trailing acquisition values.
+    trailing acquisition values. ``channels=1`` writes the already processed
+    value only, the variant some exports use instead of the triplet.
     """
     first_pixel = 3
     last_pixel = first_pixel + points - 1
@@ -48,7 +49,9 @@ def build_legacy(*, mode: str = "trm", points: int = 16) -> bytes:
     white = [800.0 + 10.0 * point for point in range(points)]
     dark = [20.0 for _ in range(points)]
     payload: list[float] = []
-    if mode in ("trm", "abs"):
+    if mode in ("trm", "abs") and channels == 1:
+        payload.extend(35.0 + float(point) for point in range(points))
+    elif mode in ("trm", "abs"):
         for point in range(points):
             ratio = 0.35 + 0.01 * point
             scope = dark[point] + ratio * (white[point] - dark[point])
@@ -65,9 +68,21 @@ def build_legacy(*, mode: str = "trm", points: int = 16) -> bytes:
     return struct.pack(f"<{len(header)}f", *header) + struct.pack(f"<{len(payload)}f", *payload)
 
 
-def build_avasoft8(*, points: int = 16, mode: int = 2, subfiles: int = 1) -> bytes:
-    """Build an AvaSoft 8 container with one or more subfiles."""
-    out = bytearray(b"AVS84")
+def build_avasoft8(
+    *,
+    points: int = 16,
+    mode: int = 2,
+    subfiles: int = 1,
+    magic: bytes = b"AVS84",
+    lanes: int = 4,
+) -> bytes:
+    """Build an AvaSoft 8 container with one or more subfiles.
+
+    ``lanes`` limits the payload to the first N float32 vectors (x, scope,
+    dark, reference), which reproduces the older ``AVS82`` subfiles that carry
+    fewer lanes.
+    """
+    out = bytearray(magic)
     out.append(subfiles)
     for subfile in range(subfiles):
         first_pixel = 2
@@ -87,7 +102,8 @@ def build_avasoft8(*, points: int = 16, mode: int = 2, subfiles: int = 1) -> byt
         header[5] = mode
 
         payload = b"".join(
-            struct.pack(f"<{points}f", *lane) for lane in (x, scope, dark, reference)
+            struct.pack(f"<{points}f", *lane)
+            for lane in (x, scope, dark, reference)[:lanes]
         )
         struct.pack_into("<I", header, 0, len(header) + len(payload) - AVS8_TRAILER_BYTES)
         out += header + payload

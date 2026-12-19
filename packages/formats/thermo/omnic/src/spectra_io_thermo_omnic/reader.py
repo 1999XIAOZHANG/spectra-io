@@ -1,4 +1,15 @@
-"""Read Thermo Fisher OMNIC files (``.spa``, ``.spg`` and ``.srs``)."""
+"""Read Thermo Fisher OMNIC files (``.spa``, ``.spg``, ``.srs`` and ``.srsx``).
+
+The container is decided by the file signature and the directory contents, not
+by the suffix: a ``.spa`` that holds several spectrum headers is a group, and a
+group named ``.spa`` is still read as a group. The suffix is compared against
+the detected container afterwards and a mismatch is reported in metadata
+instead of silently renaming the data.
+
+``.srsx`` is the newer series spelling. It shares the ``Spectral Exte File``
+signature and the ``.srs`` payload here; the additional navigation arrays are
+not decoded.
+"""
 
 from __future__ import annotations
 
@@ -21,6 +32,10 @@ from spectra_io import (
 from .constants import (
     ANCHOR_TO_DATA,
     ANCHOR_TO_HEADER,
+    CONTAINER_SERIES,
+    CONTAINER_SPA,
+    CONTAINER_SPG,
+    CONTAINER_SUFFIXES,
     DATA_UNITS,
     DIRECTORY_ENTRY_SIZE,
     DIRECTORY_OFFSET,
@@ -69,19 +84,43 @@ def read_omnic(path: Path | str) -> Dataset:
     """Read an OMNIC file into a Dataset."""
     path = Path(path)
     buffer = path.read_bytes()
+    suffix = path.suffix.lower()
 
     if buffer[: len(SIGNATURE_SPA)] == SIGNATURE_SPA:
         entries = _walk_key_table(buffer)
         headers = [entry for entry in entries if entry["key"] == KEY_HEADER]
         if len(headers) > 1:
-            return _read_spg(buffer, entries, source_path=str(path))
-        return _read_spa(buffer, entries, source_path=str(path))
-    if buffer[: len(SIGNATURE_SRS)] == SIGNATURE_SRS:
-        return _read_srs(buffer, source_path=str(path))
-    raise FormatError(
-        "not an OMNIC file: expected the Spectral Data File signature",
-        format_name="thermo-omnic",
-    )
+            dataset = _read_spg(buffer, entries, source_path=str(path))
+            container = CONTAINER_SPG
+        else:
+            dataset = _read_spa(buffer, entries, source_path=str(path))
+            container = CONTAINER_SPA
+    elif buffer[: len(SIGNATURE_SRS)] == SIGNATURE_SRS:
+        dataset = _read_srs(buffer, source_path=str(path), suffix=suffix)
+        container = CONTAINER_SERIES
+    else:
+        raise FormatError(
+            "not an OMNIC file: expected the Spectral Data File signature",
+            format_name="thermo-omnic",
+        )
+
+    _tag_container(dataset.metadata, container, suffix)
+    return dataset
+
+
+def _tag_container(metadata: Metadata, container: str, suffix: str) -> None:
+    """Record what the bytes say and whether the suffix agrees."""
+    metadata["omnic.container"] = container
+    metadata["omnic.extension"] = suffix or None
+    accepted = CONTAINER_SUFFIXES[container]
+    matches = suffix in accepted
+    metadata["omnic.extension_matches_content"] = matches
+    if suffix and not matches:
+        metadata["omnic.extension_mismatch"] = {
+            "suffix": suffix,
+            "container": container,
+            "expected_suffixes": list(accepted),
+        }
 
 
 def _walk_key_table(buffer: bytes) -> list[dict]:
@@ -243,7 +282,7 @@ def _read_spg(buffer: bytes, entries: list[dict], source_path: str | None) -> Da
     )
 
 
-def _read_srs(buffer: bytes, source_path: str | None) -> Dataset:
+def _read_srs(buffer: bytes, source_path: str | None, suffix: str) -> Dataset:
     """Read a time series by locating its anchors."""
     anchors: list[int] = []
     start = 0
@@ -299,6 +338,9 @@ def _read_srs(buffer: bytes, source_path: str | None) -> Dataset:
     metadata = Metadata()
     metadata.update(_common_metadata(header))
     metadata["omnic.series_length"] = len(spectra)
+    metadata["omnic.series_variant"] = "srsx" if suffix == ".srsx" else "srs"
+    if suffix == ".srsx":
+        metadata["omnic.navigation_axis_decoded"] = False
     metadata["omnic.collection_length_minutes"] = _float_at(
         buffer, header_position, SERIES_COLLECTION_LENGTH
     )

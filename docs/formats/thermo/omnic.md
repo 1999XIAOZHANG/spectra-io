@@ -1,6 +1,6 @@
 # Thermo Fisher OMNIC
 
-Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa/.spg/.srs)**
+Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa/.spg/.srs/.srsx)**
 
 ## 文件家族
 
@@ -9,6 +9,33 @@ Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **imp
 | `.spa` | 单条光谱 | **已实现** |
 | `.spg` | 光谱组 | **已实现** |
 | `.srs` | 时间序列 | **已实现** |
+| `.srsx` | 时间序列（较新的写法） | **已实现**（与 `.srs` 共用签名与载荷） |
+
+`.srsx` 没有观察到独立签名，因此按 `Spectral Exte File` 签名识别、按 `.srs` 布局读取；
+它新增的导航数组（`ORGN`/`WMAP`）不解码。`.srsx` 暂不写进 `plugin.extensions`
+（本批次冻结生成的支持矩阵），但签名证据足以让注册表选中本插件。
+
+## 容器判定（内容优先）
+
+容器由签名与目录内容决定，扩展名只用于事后对照：
+
+| 内容 | `omnic.container` | 接受的扩展名 |
+|---|---|---|
+| `Spectral Data File` + 1 个谱头 | `spa` | `.spa` |
+| `Spectral Data File` + 多个谱头 | `spg` | `.spg` |
+| `Spectral Exte File` | `series` | `.srs`、`.srsx` |
+
+metadata 固定写入：
+
+- `omnic.container`：`spa` / `spg` / `series`；
+- `omnic.extension`：实际后缀；
+- `omnic.extension_matches_content`：后缀是否属于该容器；
+- 不匹配时另写 `omnic.extension_mismatch`（`suffix` / `container` / `expected_suffixes`），
+  只报告，不重命名、不换读取路径。
+
+序列容器另写 `omnic.series_variant`（`srs` / `srsx`）；`.srsx` 还写
+`omnic.navigation_axis_decoded = False`。
+
 
 ## .spa 结构
 
@@ -63,6 +90,10 @@ OMNIC 通常是**递减**波数（实测 6000.04 → 649.90），我们规范为
 - `.spa/.spg/.srs` 已接入注册表：插件同时声明三种扩展名与两种文件签名
   （`Spectral Data File` / `Spectral Exte File`）。
 - `.spa` 目录中的 key 102/103（样品/背景干涉图）会作为额外 `Signal` 暴露：
-  样品干涉图 `role="interferogram"`，背景干涉图 `role="background"`。
+  样品干涉图 `role="interferogram"`、`name="sample"`；背景干涉图 `role="background"`、
+  `name="background"`。长度为 0 或不足 4 字节的块直接忽略。
+- `.spg` 的多个谱头堆叠成一条 `(x, series)` 信号；`.srs` 的序列同样堆叠，
+  `series` 轴单位是分钟。两者主信号 `role` 都是 `sample`。
 - 谱头 +0 的 u32 实测为 3，含义未知。
-- `.srsx`、`ORGN`/`WMAP` 导航轴数值仍未实现。
+- `.srsx` 的独立签名、导航轴数值、子文件注释仍未验证；当前按 `.srs` 布局读取。
+- 扩展名与内容不一致时只写 `omnic.extension_mismatch`，不做纠正。
