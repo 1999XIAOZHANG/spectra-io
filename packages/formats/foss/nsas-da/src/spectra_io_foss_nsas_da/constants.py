@@ -20,12 +20,24 @@ RECORD_ALIGNMENT = 128
 INSTRUMENT_WORDS = (0, 5000, 6500)
 
 #: Accepted geometries: points -> (wavelength start, wavelength end).
+#: Every entry is a content-level whitelist: a record whose point count is not
+#: a key here is rejected, not guessed.
 GEOMETRIES = {
     700: (1100, 2500),
     1050: (400, 2500),
     1700: (800, 1650),
     4200: (400, 2500),
 }
+
+#: Point counts that are recognised as NSAS but deliberately rejected. The
+#: 3101 point Vision geometry is outside the observed record span, so the reader
+#: names it instead of reporting a generic unsupported geometry.
+REJECTED_GEOMETRIES = {
+    3101: "Vision",
+}
+
+#: Point counts accepted by the reader, in ascending order.
+SUPPORTED_POINT_COUNTS = tuple(sorted(GEOMETRIES))
 
 #: Header fields, relative to the start of a record.
 OFFSET_INSTRUMENT = 0x00

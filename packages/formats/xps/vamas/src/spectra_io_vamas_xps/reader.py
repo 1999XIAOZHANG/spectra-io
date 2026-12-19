@@ -535,6 +535,8 @@ def _read_variables(
 
 def _read_data(cursor: _Cursor, header: _Header, block: _Block) -> None:
     ordinate_count = cursor.pop_int("number of ordinate values")
+    if ordinate_count < 1:
+        raise _reject("a block declares fewer than one ordinate value")
     variables = len(block.variable_labels) or 1
 
     # The ordinate count is followed by the abscissa limits (IRREGULAR only)
@@ -544,6 +546,13 @@ def _read_data(cursor: _Cursor, header: _Header, block: _Block) -> None:
         cursor.skip(2, "abscissa minimum and maximum")
     cursor.skip(2 * variables, "ordinate minimum and maximum")
 
+    raw = np.asarray(
+        [cursor.pop_float("ordinate value") for _ in range(ordinate_count)],
+        dtype=np.float64,
+    )
+    if not np.all(np.isfinite(raw)):
+        raise _reject("a block holds a non-finite ordinate value")
+
     if header.scan_mode == SCAN_REGULAR:
         if block.abscissa_start is None or block.abscissa_step is None:
             raise _reject("a REGULAR block has no abscissa start or increment")
@@ -552,10 +561,6 @@ def _read_data(cursor: _Cursor, header: _Header, block: _Block) -> None:
                 f"{ordinate_count} ordinate values cannot be split over {variables} variables"
             )
         n_points = ordinate_count // variables
-        raw = np.asarray(
-            [cursor.pop_float("ordinate value") for _ in range(ordinate_count)],
-            dtype=np.float64,
-        )
         axis = block.abscissa_start + block.abscissa_step * np.arange(n_points, dtype=np.float64)
         values = raw.reshape(n_points, variables)
     else:
@@ -566,10 +571,6 @@ def _read_data(cursor: _Cursor, header: _Header, block: _Block) -> None:
                 "plus the abscissa"
             )
         n_points = ordinate_count // stride
-        raw = np.asarray(
-            [cursor.pop_float("ordinate value") for _ in range(ordinate_count)],
-            dtype=np.float64,
-        )
         axis = raw[0::stride].copy()
         values = np.column_stack([raw[offset::stride] for offset in range(1, stride)])
 
@@ -650,6 +651,16 @@ def _build_dataset(header: _Header, blocks: list[_Block], *, source_path: str | 
                 "species": block.species,
                 "transition": block.transition,
                 "signal_mode": block.signal_mode,
+                "source_label": block.source_label,
+                "source_energy": block.source_energy,
+                "source_strength": block.source_strength,
+                "work_function": block.work_function,
+                "target_bias": block.target_bias,
+                "experiment_variables": list(block.experiment_variables),
+                "x_coordinate": block.x_coordinate,
+                "y_coordinate": block.y_coordinate,
+                "comments": list(block.comments),
+                "additional_parameters": dict(block.additional_parameters),
                 "n_points": block.n_points,
                 "variables": list(block.variable_labels),
                 "abscissa_label": block.abscissa_label,
@@ -677,11 +688,13 @@ def _build_dataset(header: _Header, blocks: list[_Block], *, source_path: str | 
     metadata["vamas.blocks"] = header.num_blocks
     metadata["vamas.regions"] = [record["region"] for record in records]
     metadata["vamas.region_records"] = records
+    metadata["vamas.region_split"] = "one_block_per_region"
     metadata["vamas.header_comments"] = list(header.comments)
     metadata["vamas.confidence"] = "reported"
     metadata["vamas.synthetic_only"] = True
     if header.region_count is not None:
         metadata["vamas.declared_regions"] = header.region_count
+        metadata["vamas.declared_regions_match_blocks"] = header.region_count == len(blocks)
     if reordered:
         metadata["x.reordered"] = True
 

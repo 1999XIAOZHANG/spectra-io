@@ -41,10 +41,31 @@ VAMAS 是**位置语义**文本格式：每行一个裸值，含义由前面的�
 
 - 每个块输出一条 Signal；`name` 优先取 `species + transition`（如 `C 1s`），
   否则用块标识（如 `survey`）。
-- 一个块声明多个对应变量时，每个变量一条 Signal，变量名追加在区域名后。
+- 一个块声明多个对应变量时，每个变量一条 Signal，变量名追加在区域名后
+  （如 `C 1s Background`）；REGULAR 与 IRREGULAR 的拆分规则一致。
 - 逐块信息（technique、analyser mode、pass energy、dwell time、scans、species、
-  transition、点数、横坐标起点/步长、是否反排）写入
+  transition、source label/energy/strength、work function、target bias、实验变量、
+  空间坐标、块注释、附加参数、点数、横坐标起点/步长、是否反排）写入
   `metadata["vamas.region_records"]`。
+- `metadata["vamas.region_split"]="one_block_per_region"` 明确“一块 = 一个谱区”。
+- 实验模式声明了谱区数时，`vamas.declared_regions` 记录声明值，
+  `vamas.declared_regions_match_blocks` 记录它与实际块数是否一致；不一致只报告，
+  不丢块、不改写数据。
+
+## 异常块
+
+解析器按状态机逐条消费记录，异常不会被猜成数据：
+
+| 异常 | 处理 |
+|---|---|
+| 序数值个数 < 1 | `FormatError`（`fewer than one ordinate value`） |
+| 序数非有限（`nan`/`inf`） | `FormatError`（`non-finite ordinate value`） |
+| REGULAR 序数个数不能被变量数整除 | `FormatError` |
+| IRREGULAR 序数个数不能被“变量数 + 横坐标”整除 | `FormatError` |
+| 横坐标非单调（含重复值） | 严格递减时反转；否则 `FormatError` |
+| 块省略了槽位且前面没有默认值 | `FormatError`（不猜测） |
+| 包含列表槽位越界 | `FormatError` |
+| 声明谱区数与块数不一致 | 记录 mismatch 标志，继续读取 |
 
 ## 提取与映射
 
@@ -53,8 +74,10 @@ VAMAS 是**位置语义**文本格式：每行一个裸值，含义由前面的�
 - `Dataset.y`：强度；`metadata["y.label"]` 默认 `intensity`。
 - 元数据：`vamas.format_id`、`vamas.institution`、`vamas.instrument_model`、
   `vamas.operator`、`vamas.experiment_id`、`vamas.exp_mode`、`vamas.scan_mode`、
-  `vamas.blocks`、`vamas.regions`、`vamas.region_records`、`vamas.header_comments`、
-  `vamas.confidence="reported"`、`vamas.synthetic_only=True`。
+  `vamas.blocks`、`vamas.regions`、`vamas.region_split`、`vamas.region_records`、
+  `vamas.header_comments`、`vamas.declared_regions`（存在时）、
+  `vamas.declared_regions_match_blocks`（存在时）、`vamas.confidence="reported"`、
+  `vamas.synthetic_only=True`。
 - 溯源：`format_name="vamas-xps"`。
 
 ## 已知缺口

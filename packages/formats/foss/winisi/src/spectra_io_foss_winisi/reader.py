@@ -115,7 +115,7 @@ def read_winisi(path: Path | str) -> Dataset:
     names = _constituent_names(data)
     padding = _aligned(points * 4)
     record_bytes = SAMPLE_HEADER_BYTES + padding + CONSTITUENT_SLOTS * CONSTITUENT_BYTES
-    blocks, has_trailer, tail = _block_count(len(data), record_bytes)
+    blocks, has_trailer, tail = _block_count(data, record_bytes)
 
     spectra: list[np.ndarray] = []
     sample_numbers: list[str] = []
@@ -203,6 +203,10 @@ def read_winisi(path: Path | str) -> Dataset:
     metadata["foss_winisi.acquired_unix_time"] = acquired
     metadata["foss_winisi.acquired_utc"] = [_utc(value) for value in acquired]
     metadata["foss_winisi.has_trailer_index"] = has_trailer
+    metadata["foss_winisi.layout"] = (
+        "degraded" if tail else ("indexed" if has_trailer else "unindexed")
+    )
+    metadata["foss_winisi.record_bytes"] = record_bytes
     if tail:
         metadata["foss_winisi.unaligned_tail_bytes"] = tail
     metadata["x.unit"] = "nm"
@@ -298,16 +302,63 @@ def _build_axis(
     return axis
 
 
-def _block_count(size: int, record_bytes: int) -> tuple[int, bool, int]:
-    """How many sample blocks fit, and whether the trailing index is present."""
-    body = size - HEADER_BYTES
-    with_trailer = record_bytes + TRAILER_ENTRY_BYTES
-    if body % with_trailer == 0:
-        return body // with_trailer, True, 0
-    if body % record_bytes == 0:
-        return body // record_bytes, False, 0
-    blocks = body // with_trailer
-    return blocks, True, body - blocks * with_trailer
+def _block_count(data: bytes, record_bytes: int) -> tuple[int, bool, int]:
+    """How many sample blocks fit, and whether the trailing index is present.
+
+    Two record spans are possible: a sample block alone, and a block followed by
+    its 16 byte index entry. Arithmetic alone is ambiguous because a whole file
+    can be divisible by both spans, so the trailing index is validated against
+    the block headers before it is believed. When neither span divides the body
+    exactly the reader degrades to whole blocks and reports the leftover bytes
+    instead of inventing samples from a partial index.
+    """
+    body = len(data) - HEADER_BYTES
+    if body <= 0:
+        return 0, False, max(body, 0)
+
+    trailer_span = record_bytes + TRAILER_ENTRY_BYTES
+    trailer_blocks, trailer_tail = divmod(body, trailer_span)
+    plain_blocks, plain_tail = divmod(body, record_bytes)
+
+    if trailer_tail == 0 and plain_tail == 0:
+        # Both spans fit the file; only a matching index disambiguates them.
+        if _index_matches(data, record_bytes, trailer_blocks):
+            return trailer_blocks, True, 0
+        return plain_blocks, False, 0
+    if trailer_tail == 0:
+        return trailer_blocks, True, 0
+    if plain_tail == 0:
+        return plain_blocks, False, 0
+
+    if trailer_blocks and _index_matches(data, record_bytes, trailer_blocks):
+        return trailer_blocks, True, trailer_tail
+    if plain_blocks:
+        return plain_blocks, False, plain_tail
+    return trailer_blocks, True, trailer_tail
+
+
+def _index_matches(data: bytes, record_bytes: int, blocks: int) -> bool:
+    """True when the trailing 16 byte entries mirror the block headers.
+
+    A real index repeats the sample number and the sequence word of the block it
+    points at. A file without an index only reaches this test by coincidence, so
+    one mismatching entry is enough to reject the indexed interpretation.
+    """
+    if blocks <= 0:
+        return False
+    index_start = HEADER_BYTES + blocks * record_bytes
+    if index_start + blocks * TRAILER_ENTRY_BYTES != len(data):
+        return False
+    for index in range(blocks):
+        entry = index_start + index * TRAILER_ENTRY_BYTES
+        block = HEADER_BYTES + index * record_bytes
+        if data[entry : entry + LENGTH_SAMPLE_NUMBER] == data[block : block + LENGTH_SAMPLE_NUMBER]:
+            continue
+        entry_sequence = struct.unpack_from("<H", data, entry + SAMPLE_OFFSET_SEQUENCE)[0]
+        block_sequence = struct.unpack_from("<H", data, block + SAMPLE_OFFSET_SEQUENCE)[0]
+        if entry_sequence != block_sequence:
+            return False
+    return True
 
 
 def _constituent_names(data: bytes) -> list[str]:
