@@ -1,6 +1,43 @@
 {
   "schema_version": 1,
   "tier": "external",
-  "note": "只登记不能入库的外部样本：来源、许可、期望 sha256 与署名。载荷文件不得出现在本目录。",
-  "files": []
+  "note": "只登记不能入库的外部样本：来源、许可、期望 sha256 与署名。载荷文件不得出现在本目录。字段 format/blocker 用于说明这条样本为什么还不能支撑 L2。",
+  "files": [
+    {
+      "path": "nist-webbook/methanol-ir-coblentz-6985.jdx",
+      "format": "jcamp-dx",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?JCAMP=C67561&Index=0&Type=IR",
+      "license": "NIST/Combletz, all rights reserved",
+      "sha256": "03cb8e49dba864adecf7be82b287cd307b260528fa05e30f8a7f938fcfb59350",
+      "attribution": "NIST Chemistry WebBook, SRD 69; Coblentz Society spectrum 6985",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?JCAMP=C67561&Index=0&Type=IR",
+      "retrieved": "2026-12-19",
+      "blocker": "license",
+      "notes": "文件头写明 Collection (C) 2018 U.S. Secretary of Commerce, All rights reserved，不能入库；只做本地对照。若需入库，改用 ROD 或 Zenodo 的 CC0/CC-BY JCAMP。"
+    },
+    {
+      "path": "zenodo-24635618/qExactive01819.mzML",
+      "format": "mzml",
+      "source": "https://zenodo.org/records/24635618 (file qExactive01819.mzML)",
+      "license": "CC-BY-4.0",
+      "sha256": "da758ceb5c4329a9d6118cde87e143d4b131354ea3cb65c1b298f9240c07510c",
+      "attribution": "Zenodo record 24635618, CC-BY-4.0",
+      "url": "https://zenodo.org/api/records/24635618/files/qExactive01819.mzML/content",
+      "retrieved": "2026-12-19",
+      "blocker": "payload-size + read-gap",
+      "notes": "3.9 MB 真实 Q Exactive 输出，只有 MS2 谱，读取器按设计抛 KnownButRejectedError('only contains MS2 spectra')。许可允许，但体量大且不能支撑 L2，暂不入库。"
+    },
+    {
+      "path": "zenodo-25243685/Ilm-NMR-Rh103.rda",
+      "format": "matlab",
+      "source": "https://zenodo.org/records/25243685 (file Ilm-NMR-Rh103.rda)",
+      "license": "CC-BY-4.0",
+      "sha256": "92e02b016156f48467a5eb2c7db7160292f852a2d17a4dce58240fdebb88805f",
+      "attribution": "Zenodo record 25243685 'Ilm-NMR-Rh103', CC-BY-4.0",
+      "url": "https://zenodo.org/api/records/25243685/files/Ilm-NMR-Rh103.rda/content",
+      "retrieved": "2026-12-19",
+      "blocker": "read-gap",
+      "notes": "真实 R 数据文件（530 KB），读取器报 FormatError: unsupported RData SEXP type 5（PROMSXP）。等 RData 路径支持该类型后再入库。"
+    }
+  ]
 }
