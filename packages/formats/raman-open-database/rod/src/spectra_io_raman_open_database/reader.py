@@ -192,10 +192,12 @@ def _spectrum(loops: list[tuple[list[str], list[str]]]) -> tuple[np.ndarray, np.
         for start in range(0, len(values) - width + 1, width):
             row = values[start : start + width]
             try:
-                x_values.append(float(row[x_index]))
-                y_values.append(float(row[y_index]))
+                shift = float(row[x_index])
+                intensity = float(row[y_index])
             except ValueError:
                 continue
+            x_values.append(shift)
+            y_values.append(intensity)
         if x_values:
             return np.asarray(x_values, dtype=np.float64), np.asarray(y_values, dtype=np.float64)
     return None
