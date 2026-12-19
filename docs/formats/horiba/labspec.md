@@ -146,7 +146,7 @@ LabSpec XML 的标签名没有语义，`ID` 属性才有；读取器只依赖以
 
 | 事实 | 来源 | 许可 | 置信度 |
 |---|---|---|---|
-| 三种数值布局（两列 / 逐谱行 / 地图行）与 `#key=value` 表头 | `docs/research/reference-projects.md` 第 18 项 horiba-raman（“处理多列/逐谱行布局”）；`docs/formats/catalogue.json` 的 `horiba-labspec` 条目把 `reference_doc` 指向 nirs4all-formats `docs/formats/horiba-labspec.md` | MIT / AGPL，仅读事实 | reported |
+| 三种数值布局（两列 / 逐谱行 / 地图行）与 `#key=value` 表头 | horiba-raman（GitHub，MIT）README 对多列/逐谱行布局的说明；`docs/formats/catalogue.json` 的 `horiba-labspec` 条目把 `reference_doc` 指向 nirs4all-formats `docs/formats/horiba-labspec.md` | MIT / AGPL，仅读事实 | reported |
 | 布局判定顺序、缩进与列数条件、单位别名表、`labspec.*` 键名 | 仓库 `reader.py` 的既有实现；`docs/formats/catalogue.json` 的 `nirs4all_status: Partial` 与 `docs/capabilities.md` 的三布局描述 | 本项目自有 | unknown（社区描述，未核实） |
 | `detect` 的 `#instrument=LabRAM`、`#acq. time`、`#laser`、`#spectro` 线索 | 同上，仅由合成样本验证 | 本项目自有 | unknown（社区描述，未核实） |
 | `.l6s` 与 `.l6m` 共用 `LabSpec6` 容器；20 字节前缀、`u32 @0x0c` 标志位（`0x01` 压缩、`0x04` 字节重排） | SPECTROview 开发者文档与 `L6sReader` 结构事实（GPL-3.0-or-later，仅读事实，未复制代码） | 仅事实 | reported |

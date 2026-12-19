@@ -181,6 +181,23 @@ rejections = (
   不打印 traceback。
 - `reason` 必填，`suggestion` 应给出导出路径或替代格式；注册契约测试会拒绝空值。
 
+## 扩展名冲突
+
+同一个扩展名被多家厂商占用时，按**证据强度**决定归属，不按注册顺序：
+
+| 冲突 | 处理 | 原因 |
+|---|---|---|
+| `.dat`：ENVI 立方体 / Horiba LabSpec 文本 / 轴优先表格 | ENVI 去掉 `.dat`，改用二进制内容探测（含 NUL 或非 UTF-8 头部） | detector 5000 分远高于扩展名 100 分；只靠扩展名会让 `envi-cube` 抢走两列文本 |
+| `.img`：ENVI 立方体 / Hamamatsu ITEX | 两边都保留扩展名，Hamamatsu 靠 ITEX 魔数胜出 | `EVF` 有真魔数，ENVI 立方体没有 |
+| `.spc`：Thermo GRAMS / Bruker ESP / Shimadzu 原生 | GRAMS 用版本字节 + 头长，ESP 用 `DOS` 键 + 成对 `.par`，Shimadzu 走 OLE2 容器 | 三方都有内容证据，纯扩展名不参与决胜 |
+
+原则：
+
+1. 有魔数的一方写 `magic`，没有的一方写 `detector`；
+2. 双方都只有扩展名时，靠 `priority` 让位，并在格式文档里写明谁是兜底；
+3. 目录型格式（`.d`、`.raw`）必须 `supports_files=False`，否则会抢普通文件；
+4. 每次调整冲突都要在对应格式文档的「检测」一节写清理由，并补一条反例测试。
+
 ## 契约测试
 
 `tests/conformance/test_plugin_contract.py` 对所有能内容自识别的插件跑同一组断言：
@@ -231,8 +248,7 @@ rejections = (
    `MissingDependencyError`，消息里给出 `spectra-io-<plugin>[<extra>]` 安装命令。
 3. 核心与检测层永远不 import 可选依赖；`probe.py` / `sniff.py` 只看字节。
 4. conformance 遇到 `MissingDependencyError` 会 skip 该格式的可选路径，而不是让全量测试失败。
-5. 新增 extra 必须同步 `uv.lock`，锁文件只允许 pypi.org 源（见
-   [contributing/integration.md](../contributing/integration.md)）。
+5. 新增 extra 必须同步 `uv.lock`，锁文件只允许 pypi.org 源。
 6. 默认套件必须在**没有安装任何 extra** 的环境下通过；`uv sync --all-packages`
    只安装默认依赖，装了 extra 才跑可选路径。
 
