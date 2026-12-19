@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-foss-nsas-da"
-version = "1.4.0"
+version = "1.5.0"
 description = "FOSS NIRSystems / Rapitec NSAS .DA spectra and .CN references for spectra-io"
 readme = "README.md"
 requires-python = ">=3.10"

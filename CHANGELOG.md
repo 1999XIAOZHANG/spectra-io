@@ -4,9 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — 目标 1.5.0
+## [1.5.0] - 2026-12-19
 
-核心检测/性能批次，未改动任何格式 reader、catalogue、支持矩阵与 `uv.lock`。
+1.5.0 汇总核心检测/性能、二进制与文本格式深度、P0 仲裁修复、鲁棒性加固、
+PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包与
+`spectra_io.__version__` 统一到 1.5.0；必需运行时依赖仍只有 numpy。
 
 ### Changed
 - **探测窗口 4 KiB → 64 KiB**：`spectra_io.sniff.HEAD_BYTES` 现为
@@ -33,6 +35,29 @@ All notable changes to this project are documented here. The format follows
 - 测试：`tests/conformance/test_detection_window.py`、
   `packages/core/tests/test_head_window.py`、`packages/core/tests/test_lazy.py`、
   `tests/perf/test_bench_core.py`。
+
+### Formats and detection
+- **二进制深度批次**：Bruker OPUS 多块解码与 role/name 映射、Thermo OMNIC `.srsx`、
+  Avantes 二进制变体。
+- **文本/XML 深度批次**：FOSS WinISI/NSAS、Horiba LabSpec `.l6s`/XML、VAMAS 多区域
+  与多变量解析。
+- **P0 修复**：CSV/通用文本回退不再静默丢行；Allotrope ASM `.asm.json` 写读对称，
+  并按完整文件名匹配多段扩展名，避免 `shimadzu-uvprobe` 误认领。
+- **鲁棒性加固**：截断/畸形输入只抛 `SpectraIOError` 子类；12 个仅合成样本格式补
+  `experimental=True`；补登 JASCO `.jws`、PerkinElmer `.sp` 的 unknown 断言。
+- **`bruker-dpt` 补登记**：插件与测试此前已在 workspace，catalogue 现补独立条目；
+  计数 81 项 = 已实现 74 + 已收口 5 + 开放 2。
+
+### Packaging and release
+- 所有 78 个 workspace `pyproject.toml`、core/CLI/bundle/fixtures-gen 与插件版本、
+  `spectra_io.__version__` 统一 1.5.0；双语 README 的 badge/status/install/citation
+  与 `SECURITY.md` 同步。
+- `uv.lock` 用 `uv lock --default-index https://pypi.org/simple` 重算，522 个
+  `mirrors.volces.com` 下载地址全部替换为 pypi.org / files.pythonhosted.org。
+- 新增 PyPI/TestPyPI 发布工具、metadata 检查、dist 选择与干净 venv 冒烟脚本；
+  新增公开样本语料与路由缺口 xfail。
+- 发布树清理：移除 `docs/research`、`docs/testing`、`tools/acceptance` 与内部验收
+  快照；新增 `tools/release/check_clean.py` 在 CI 中守住发布树。
 
 ## [1.4.0] - 2026-12-19
 

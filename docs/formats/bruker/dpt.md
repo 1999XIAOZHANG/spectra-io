@@ -3,7 +3,7 @@
 ## 状态
 
 - 插件：`spectra-io-bruker-dpt`
-- 格式键：`bruker-dpt`（入口点 `bruker_dpt`；`catalogue.json` 没有独立键，`.dpt` 只在 `bruker-opus` 条目里作为“ASCII export”出现）
+- 格式键：`bruker-dpt`（入口点 `bruker_dpt`，`docs/formats/catalogue.json` 独立键）
 - 扩展名：`.dpt`
 - 读：两列文本（波数 cm-1 + 数值）
 - 写：不支持（`writer=None`）

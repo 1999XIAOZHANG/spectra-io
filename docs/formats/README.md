@@ -41,7 +41,7 @@
 | foss-winisi-text | FOSS NIRSystems | .txt .csv | yes | no | - | `spectra-io-foss-winisi-text` |
 | hamamatsu-img | Hamamatsu | .img | yes | no | - | `spectra-io-hamamatsu-img` |
 | horiba-l6m | Horiba | .l6m | yes | no | synthetic samples (experimental) | `spectra-io-horiba-l6m` |
-| horiba-labspec | Horiba | .txt .dat | yes | no | synthetic samples (experimental) | `spectra-io-horiba-labspec` |
+| horiba-labspec | Horiba | .txt .dat .l6s .xml | yes | no | synthetic samples (experimental) | `spectra-io-horiba-labspec` |
 | mzml | HUPO PSI | .mzml | yes | no | - | `spectra-io-mzml` |
 | jasco-jws | JASCO | .jws | yes | no | synthetic samples (experimental) | `spectra-io-jasco-jws` |
 | jeol-jdf | JEOL | .jdf | yes | no | synthetic samples (experimental) | `spectra-io-jeol-jdf` |
@@ -90,7 +90,7 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 80 项：已实现 73 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
+完整清单见 [catalogue.json](catalogue.json)，共 81 项：已实现 74 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|
