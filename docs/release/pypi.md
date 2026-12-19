@@ -5,9 +5,11 @@ TestPyPI 演练、首次发布检查表、回滚与撤销、tag 规则，以及�
 
 上传走 **PyPI API token**：`TEST_PYPI_API_TOKEN` 与 `PYPI_API_TOKEN` 存放在仓库
 secrets 里，工作流用 `password:` 把它们交给 `pypa/gh-action-pypi-publish`。token 用
-Entire account 作用域，一个 token 覆盖全部 78 个包，不需要逐包配置发布者。工作流仍保留
-`id-token: write`，只用于给每个产物附 PEP 740 证明（attestation），不参与上传认证。
-trusted publisher 作为备选方案写在 §4.3。
+Entire account 作用域，一个 token 覆盖全部 78 个包，不需要逐包配置发布者。
+**token 上传不生成 PEP 740 证明（attestation）**：`pypa/gh-action-pypi-publish` 在显式
+设置 `password` 时会关闭 trusted publishing，`attestations` 输入被忽略，所以工作流把
+两步都写成 `attestations: false`，也不再申请 `id-token: write`。需要 attestation 时
+只能改走 §4.3 的 OIDC trusted publisher。
 
 | 环节 | 位置 |
 |---|---|
@@ -161,7 +163,8 @@ spectra-io-core
 
 ### 4.3 Trusted Publisher（备选）
 
-如果以后想回到 OIDC，把工作流里的 `password:` 两行删掉即可（`id-token: write` 已在），
+如果以后想回到 OIDC（并要回 PEP 740 证明），把两个上传步骤的 `password:` 删掉、
+`attestations:` 改成 `true`，并在两个 job 的 `permissions` 里加回 `id-token: write`，
 然后按下面配置。
 
 PyPI 侧，**逐个**添加 pending trusted publisher（包尚未存在时入口是
@@ -320,7 +323,7 @@ pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 - [ ] tag `vX.Y.Z` 已推送，`build` job 绿
 - [ ] TestPyPI 上传成功，`testpypi` 环境的部署记录可查
 - [ ] 在 `pypi` 环境的审批卡片上逐项确认后批准
-- [ ] PyPI 上传成功：wave-1 为 13 个包，`full` 为 78 个包，页面显示 attestation
+- [ ] PyPI 上传成功：wave-1 为 13 个包，`full` 为 78 个包（token 上传不带 attestation，属预期）
 
 
 发布后：

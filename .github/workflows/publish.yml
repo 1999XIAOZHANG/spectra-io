@@ -1,10 +1,10 @@
 name: Publish
 
 # Uploads authenticate with PyPI API tokens held in repository secrets:
-# TEST_PYPI_API_TOKEN for TestPyPI and PYPI_API_TOKEN for PyPI. The OIDC token
-# (id-token: write) is kept only so pypa/gh-action-pypi-publish can attach a
-# PEP 740 attestation to every artifact; it is not used as the upload credential.
-# Trusted publishing remains a documented fallback (docs/release/pypi.md §4).
+# TEST_PYPI_API_TOKEN for TestPyPI and PYPI_API_TOKEN for PyPI. A token upload
+# cannot produce PEP 740 attestations, so both publish steps set
+# `attestations: false` and the jobs do not request `id-token: write`.
+# Attestations require trusted publishing (docs/release/pypi.md §4.3).
 #
 # Two sets live in tools/release/publish-set.json:
 #   rehearsal  five packages, the smallest dependency closure (TestPyPI only)
@@ -87,7 +87,6 @@ jobs:
       url: https://test.pypi.org/p/spectra-io
     permissions:
       contents: read
-      id-token: write
     steps:
       - name: Download the distributions
         uses: actions/download-artifact@v4
@@ -100,7 +99,7 @@ jobs:
           repository-url: https://test.pypi.org/legacy/
           packages-dir: dist
           password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-          attestations: true
+          attestations: false
           print-hash: true
           # A rehearsal uploads the same version that the tag run will upload.
           # TestPyPI refuses duplicates, so tolerate them here; PyPI below stays
@@ -120,7 +119,6 @@ jobs:
       url: https://pypi.org/p/spectra-io
     permissions:
       contents: read
-      id-token: write
     steps:
       - name: Download the distributions
         uses: actions/download-artifact@v4
@@ -132,5 +130,5 @@ jobs:
         with:
           packages-dir: dist
           password: ${{ secrets.PYPI_API_TOKEN }}
-          attestations: true
+          attestations: false
           print-hash: true
