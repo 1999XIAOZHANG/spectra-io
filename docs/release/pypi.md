@@ -219,7 +219,15 @@ python -m venv /tmp/spectra-io-all
 fgi、matlab、excel、parquet）长期零覆盖：默认环境只跑 1185 passed / 72 skipped，
 另有 1 个 strict xfail（XPS 路由）；`--all-extras` 下为 1263 passed / 19 skipped /
 1 xfailed，多执行 78 个可选依赖用例，skip 减少 53 个。
-被跳过的是 68 个用例。CI 的 `test-extras` job 用矩阵跑两套：
+
+两套的 skip 构成必须能对上：
+
+- numpy-only：72 = 53 个缺 h5py/pyarrow/openpyxl + 2 个本地样本 + 6 个 corpus 去重
+  + 11 个 oracle 未启用。
+- all-extras：19 = 2 个本地样本 + 6 个 corpus 去重 + 11 个 oracle 未启用，没有缺
+  extra 的 skip。
+
+CI 的 `test-extras` job 用矩阵跑两套：
 
 | 环境 | 安装 | pytest | 期望 |
 |---|---|---|---|
@@ -228,8 +236,9 @@ fgi、matlab、excel、parquet）长期零覆盖：默认环境只跑 1185 passe
 
 `--require-extras` 是 [tests/conftest.py](../../tests/conftest.py) 里的开关：装了 extras
 还缺 `h5py`/`openpyxl`/`pyarrow` 就**直接报错退出**，所以“缺 extra 的 skip”在第二套里
-不可能出现，剩下的 13 个 skip 只有两类——`SPECTRA_IO_LOCAL_FIXTURES` 未设置（2 个）和
-oracle 对拍需显式 `-m oracle`（11 个）。这样两套的结果就能区分：
+不可能出现，剩下的 19 个 skip 只有三类——`SPECTRA_IO_LOCAL_FIXTURES` 未设置（2 个）、
+corpus 正负记录去重（6 个）和 oracle 对拍需显式 `-m oracle`（11 个）。这样两套的结果
+就能区分：
 
 - numpy-only 的 skip = 预期内的能力缺口，日志里带安装提示；
 - optional-dependencies 的失败 = 真失败（读不出来、写入不对、元数据缺失）。

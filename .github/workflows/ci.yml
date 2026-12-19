@@ -43,7 +43,20 @@ jobs:
           enable-cache: true
       - name: Install (numpy only)
         if: matrix.extras == 'false'
-        run: uv sync --all-packages
+        # Exclude the meta package *and* the optional-dependency packages it
+        # would otherwise pull in; `--no-install-package spectra-io` alone still
+        # leaves h5py/pyarrow/openpyxl in the environment.
+        run: uv sync --all-packages --no-install-package spectra-io --no-install-package h5py --no-install-package pyarrow --no-install-package openpyxl
+      - name: Verify the numpy-only lane has no optional dependencies
+        if: matrix.extras == 'false'
+        run: |
+          uv run python - <<'PY'
+          import importlib.util
+
+          leaked = [name for name in ("h5py", "pyarrow", "openpyxl") if importlib.util.find_spec(name)]
+          assert not leaked, f"optional dependencies leaked into the numpy-only lane: {leaked}"
+          print("numpy-only lane: no h5py, pyarrow or openpyxl")
+          PY
       - name: Install (h5py, openpyxl, pyarrow)
         if: matrix.extras == 'true'
         run: uv sync --all-packages --all-extras
