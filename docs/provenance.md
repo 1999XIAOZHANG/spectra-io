@@ -266,7 +266,7 @@
 | Bruker RAW v4 | 每条记录前 4 字节为 float32 强度，其余按 datumSize 跳过；v4 不声明强度单位 | reported | 同上 | 2026-12 |
 | Bruker RAW v4 | 阳极符号、Kα1/Kα2/Kβ 查表、单轴 θ–2θ；“阳极在参考布局偏移 `0x01A8`” | reported | fairmat-readers-xrd 0.2.0（Apache-2.0）的 Bruker RAW 读取器 + International Tables C | 2026-12 |
 
-### 1.3.0 批次 2 二进制：JEOL Delta JDF
+### 1.4.0 批次 2 二进制：JEOL Delta JDF
 
 参考实现 `jeolconverter` 1.0.4、`nmr-parser` `72c926a`（v3.0.3）与 `opennmr` 0.14.0
 均为 MIT，走轨道 A：只取偏移、枚举、单位与字段语义，保留 attribution，未复制代码。

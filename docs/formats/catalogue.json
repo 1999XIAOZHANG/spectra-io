@@ -3,8 +3,8 @@
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
-    "total": 77,
-    "implemented": 70,
+    "total": 78,
+    "implemented": 71,
     "planned": 0,
     "closed": 5,
     "open": 2,
@@ -855,6 +855,18 @@
       "priority": "done",
       "reference_doc": "Varian VNMR data layout (public); nmrglue (BSD-3) as behaviour oracle",
       "notes": "目录型：procpar 首键命中 VNMR 标记才认领；FID 用 `fid` role，处理谱为 `sample`。仅合成样本，experimental。"
+    },
+    {
+      "key": "jeol-jdf",
+      "name": "JEOL Delta JDF (1D FID)",
+      "vendor": "JEOL",
+      "extensions": "`.jdf`（`JEOL.NMR` 魔数）",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-jeol-jdf",
+      "priority": "done",
+      "reference_doc": "docs/formats/jeol/jdf.md",
+      "notes": "1.4.0 新增，NMR 模态。仅 1D 时域 FID（One_D / Second）；频域 Ppm、2D、TPPI/Envelope 与非 1 主版本明确拒绝。仅合成样本 + 本地真实文件抽查，experimental。"
     },
     {
       "key": "xrd-ascii",

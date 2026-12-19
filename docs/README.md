@@ -43,6 +43,7 @@
 | `horiba` | [l6m](formats/horiba/l6m.md) · [labspec](formats/horiba/labspec.md) |
 | `hupo-psi` | [mzml](formats/hupo-psi/mzml.md) |
 | `jasco` | [jws](formats/jasco/jws.md) |
+| `jeol` | [jdf](formats/jeol/jdf.md) |
 | `mathworks` | [matlab](formats/mathworks/matlab.md) |
 | `metrohm` | [vision](formats/metrohm/vision.md) |
 | `ocean-optics` | [procspec](formats/ocean-optics/procspec.md) · [text](formats/ocean-optics/text.md) |

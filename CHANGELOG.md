@@ -4,6 +4,37 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-19
+
+1.4.0 先集成批次 2 的 JEOL Delta `.jdf` 1D 读取器；批次 3 稍后并入。插件数 69 → 70，
+catalogue 77 → 78 项（已实现 70 → 71 + 已收口 5 + 开放 2）；运行时依赖仍只有 numpy。
+
+### Added
+- **JEOL Delta JDF**（`spectra-io-jeol-jdf`）：`JEOL.NMR` 魔数的 1D 时域 FID；
+  1360 字节 big-endian 定长头 + 64 字节参数条目 + 数据段，端序由偏移 8 的字节决定；
+  只接受 JDF 主版本 1、`dataFormat=One_D`、x 单位 `Second`，Real 一段、
+  Complex/Real_Complex 实部+虚部两段，`t = i / X_SWEEP`。
+  频域 `Ppm`、2D、TPPI/Envelope、非 1 主版本等明确拒绝。仅合成样本 + 本地真实文件
+  抽查（真实文件不入库），`experimental=True`。
+- 格式规格文档：[docs/formats/jeol/jdf.md](docs/formats/jeol/jdf.md)。
+- `docs/provenance.md` 登记 JEOL Delta JDF 的 14 条断言（jeolconverter 1.0.4、
+  nmr-parser 3.0.3、opennmr 0.14.0，均 MIT；真实文件来自 jeol-data-test，本地抽查）。
+
+### Changed
+- `docs/formats/catalogue.json`：新增 `jeol-jdf`，计数 78 项 = 已实现 71 + 已收口 5 +
+  开放 2。
+- 重新生成 [docs/formats/README.md](docs/formats/README.md) 支持矩阵（70 个已安装插件）。
+- 双语 README 的 NMR/EPR 行补入 JEOL Delta JDF；`docs/capabilities.md` 增加汇总行与
+  逐格式明细；`docs/README.md` 规格文档索引新增 `jeol` 分组。
+- `uv.lock` 加入 `spectra-io-jeol-jdf` workspace 包。
+
+### Known limitations
+- 只接受 JDF 主版本 1；其他主版本即使布局相同也拒绝。
+- 频域 `Ppm` 处理谱与 2D/Small_Two_D 不读；TPPI/Envelope 因两份参考的段数规则不一致
+  而拒绝，不做猜测。
+- 数字滤波群延迟（`FILTER_FACTOR`）只暴露在 metadata，未从 FID 中移除。
+- 置信度 L1：合成样本覆盖接受/拒绝路径，真实文件只做本地抽查，未入库。
+
 ## [1.3.0] - 2026-12-19
 
 1.3.0 集成批次 2 的两个新格式：Bruker AXS XRD `.raw` v4 单轴 θ–2θ 与 SPECS

@@ -44,6 +44,7 @@
 | horiba-labspec | Horiba | .txt .dat | yes | no | - | `spectra-io-horiba-labspec` |
 | mzml | HUPO PSI | .mzml | yes | no | - | `spectra-io-mzml` |
 | jasco-jws | JASCO | .jws | yes | no | - | `spectra-io-jasco-jws` |
+| jeol-jdf | JEOL | .jdf | yes | no | synthetic samples (experimental) | `spectra-io-jeol-jdf` |
 | matlab | MATLAB / R | .mat .MAT .rdata .RData .rda | yes | no | - | `spectra-io-matlab` |
 | metrohm-vision | Metrohm | .csv | yes | no | - | `spectra-io-metrohm-vision` |
 | ocean-optics-procspec | Ocean Optics | .procspec | yes | no | - | `spectra-io-ocean-optics-procspec` |
@@ -87,7 +88,7 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 77 项：已实现 70 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
+完整清单见 [catalogue.json](catalogue.json)，共 78 项：已实现 71 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|

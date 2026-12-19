@@ -46,6 +46,7 @@ members = [
     "spectra-io-horiba-labspec",
     "spectra-io-jasco-jws",
     "spectra-io-jcamp-dx",
+    "spectra-io-jeol-jdf",
     "spectra-io-matlab",
     "spectra-io-metrohm-vision",
     "spectra-io-mfr-sun-photometer",
@@ -1139,6 +1140,22 @@ requires-dist = [
 name = "spectra-io-jcamp-dx"
 version = "1.3.0"
 source = { editable = "packages/formats/standards/jcamp-dx" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-jeol-jdf"
+version = "1.3.0"
+source = { editable = "packages/formats/jeol/jdf" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },

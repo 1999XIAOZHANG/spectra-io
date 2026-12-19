@@ -116,7 +116,7 @@ spectra-io convert sample.spc sample.jdx
 | **NIR** | 台式与手持 NIR、定标包、地物光谱 | BUCHI NIRCal、FOSS WinISI / NSAS、ASD FieldSpec、VIAVI MicroNIR `.sam` / CSV、Si-Ware NeoSpectra CSV、Metrohm Vision CSV |
 | **XRD** | 衍射仪导出的粉末图谱 | Bruker BRML、Bruker AXS RAW v4（`.raw`，单轴 θ–2θ）、PANalytical `.xrdml`、ASCII 导出（`.xy`、`.xye`、`.ras`、`.uxd`） |
 | **XPS** | 表面分析 | SPECS SpecsLab 2 XML、VAMAS / ISO 14976（`.vms`） |
-| **NMR 与 EPR** | 时域与处理后谱，含目录型数据集 | Bruker TopSpin（`.d/`）、Agilent/Varian（`fid` + `procpar`）、Bruker BES3T / ESP |
+| **NMR 与 EPR** | 时域与处理后谱，含目录型数据集 | Bruker TopSpin（`.d/`）、JEOL Delta JDF（`.jdf`，1D FID）、Agilent/Varian（`fid` + `procpar`）、Bruker BES3T / ESP |
 | **成像** | 高光谱立方体与整景，读成单条 3 维信号 | ENVI 立方体（`.img`/`.dat` + `.hdr`）、ERDAS LAN |
 | **质谱** | 开放质谱数据 | mzML（MS1）；ANDI/MS 已识别但拒绝 |
 | **容器与通用标准** | 科学容器、开放标准、表格兜底 | MATLAB MAT / RData、HDF5、NetCDF、Parquet、Excel、CSV/TSV、JCAMP-DX、AnIML、Allotrope ASM |

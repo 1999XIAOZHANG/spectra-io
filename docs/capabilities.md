@@ -84,6 +84,7 @@
 | Bruker BES3T / ESP | .par（`.DSC` 按内容） | ✅ | — | `.DSC`+`.DTA`、`.par`+`.spc` 成对 | 合成样本 |
 | Bruker TopSpin | `.d/` 目录 | ✅ | — | acqus/procs，处理后谱 + `fid` | 合成样本 |
 | Agilent/Varian NMR | `.fid/` 目录 | ✅ | — | `fid` + `procpar`，浮点/int32/int16 | 合成样本 |
+| JEOL Delta JDF | .jdf（`JEOL.NMR`） | ✅ | — | 1D 时域 FID，Real/Complex/Real_Complex | 合成样本 + 本地真实文件抽查 |
 | VIAVI MicroNIR `.sam` | .sam | ✅ | — | 125 通道 absorbance + 128 原生像素 | 合成样本 + header 反向工程 |
 
 ## 逐格式明细
@@ -629,6 +630,15 @@
 - **读**：`fid` + `procpar` 目录；`VDataFileHead` 32 字节 + `VDataBlockHead` 28 字节；
   `status` 位区分 float32 / int32 / int16 与 Motorola 字节序；输出 `fid` role，轴 `s`。
 - **不支持**：`procpar` 中相位/窗函数不参与处理；仅合成样本，`experimental=True`。
+
+### JEOL Delta JDF（`spectra-io-jeol-jdf`）
+
+- **读**：`JEOL.NMR` 魔数；1360 字节 big-endian 定长头 + 参数表 + 数据段；只接受 JDF
+  主版本 1、`dataFormat=One_D`、x 单位 `Second` 的 1D 时域 FID；参数名忽略大小写，
+  `t = i / X_SWEEP`，Real 为 1 段、Complex/Real_Complex 为实部+虚部 2 段。
+- **不支持**：频域 `Ppm` 处理谱、2D/Small_Two_D、TPPI/Envelope 轴、非 1 主版本、
+  非 32/64 位浮点数据、参数条目非 64 字节；数字滤波群延迟只暴露不校正；
+  仅合成样本 + 本地真实文件抽查（真实文件不入库），`experimental=True`。
 
 ### VIAVI MicroNIR `.sam`（`spectra-io-viavi-micronir-sam`）
 
