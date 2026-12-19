@@ -13,7 +13,8 @@ TestPyPI rehearsal set; ``--wave wave-1`` (the default) selects the first real
 release wave. ``--wave meta`` selects the final metapackage, and ``--wave full``
 selects all 78 distributable packages for a one-shot token upload. A set that is
 missing a wheel or an sdist fails the run instead of silently publishing an
-incomplete set.
+incomplete set, and the ``full`` set fails if ``spectra-io`` is not last: the
+metapackage depends on every format package, so it must upload after them.
 """
 
 from __future__ import annotations
@@ -44,7 +45,14 @@ def load_wave(wave: str | None) -> tuple[str, list[str]]:
     if chosen is None:
         available = ", ".join(sets)
         raise SystemExit(f"unknown wave {wave!r}; available: {available}")
-    return chosen.get("id", "rehearsal"), list(chosen["packages"])
+    wave_id = chosen.get("id", "rehearsal")
+    packages = list(chosen["packages"])
+    if wave_id == "full" and packages[-1] != "spectra-io":
+        raise SystemExit(
+            "the full set must upload the spectra-io metapackage last: it depends on all 73 "
+            f"format packages, but {packages[-1]!r} is last in publish-set.json"
+        )
+    return wave_id, packages
 
 
 def main(argv: list[str] | None = None) -> int:
