@@ -6,13 +6,38 @@ build-backend = "hatchling.build"
 name = "spectra-io-avantes-ascii"
 version = "1.4.0"
 description = "Avantes AvaSoft ASCII exports for spectra-io"
+readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "spectra-io contributors" }]
-dependencies = ["spectra-io", "numpy>=1.24"]
+keywords = ["spectroscopy", "spectrometer", "ascii", "file-format", "avantes", "spectra-io"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["spectra-io>=1.4,<2", "numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://github.com/1999XIAOZHANG/spectra-io"
+Documentation = "https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/avantes/ascii.md"
+Repository = "https://github.com/1999XIAOZHANG/spectra-io"
+Issues = "https://github.com/1999XIAOZHANG/spectra-io/issues"
+Changelog = "https://github.com/1999XIAOZHANG/spectra-io/blob/main/CHANGELOG.md"
 
 [project.entry-points."spectra_io.formats"]
 avantes_ascii = "spectra_io_avantes_ascii:plugin"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/spectra_io_avantes_ascii"]
+core-metadata-version = "2.4"
+
+[tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
