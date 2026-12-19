@@ -47,8 +47,23 @@ LEGACY_LAST_PIXEL_OFFSET = 320
 #: Measure mode word.
 LEGACY_MEASURE_MODE_OFFSET = 324
 
-#: Processed legacy modes store three interleaved channels per pixel.
+#: Processed legacy modes store three interleaved channels per pixel. A few
+#: exports write the already processed value only; the payload length tells the
+#: two apart, and nothing is inferred beyond it.
 LEGACY_PROCESSED_CHANNELS = 3
+
+#: Names of the payload layouts the legacy record can carry.
+LEGACY_LAYOUT_PROCESSED = "processed-3-channel"
+LEGACY_LAYOUT_SINGLE = "single-channel"
+LEGACY_LAYOUT_RAW = "raw-1-channel"
+
+#: Fields the legacy header is known to contain but whose offset is not
+#: verified. They are recorded as unknown instead of being guessed.
+LEGACY_UNRESOLVED_FIELDS = {
+    "integration_time": "offset not verified",
+    "detector_temperature": "offset not verified",
+    "average_count": "offset not verified",
+}
 
 #: Bytes of the AvaSoft 8 fixed header, and the minimal size a subfile needs.
 AVS8_HEADER_BYTES = 322
@@ -63,12 +78,27 @@ AVS8_MODE_OFFSET = 5
 AVS8_START_PIXEL_OFFSET = 83
 AVS8_STOP_PIXEL_OFFSET = 85
 
-#: Four float32 vectors follow the header: x, scope, dark, reference.
+#: Four float32 vectors follow the header: x, scope, dark, reference. Older
+#: ``AVS82`` subfiles can carry fewer; the declared subfile length bounds how
+#: many are present, so the reader decodes exactly those and records the rest
+#: as missing rather than inventing them.
 AVS8_PAYLOAD_OFFSET = 322
 AVS8_PAYLOAD_VECTORS = 4
+AVS8_PAYLOAD_LANES = ("x", "scope", "dark", "reference")
+AVS8_MIN_PAYLOAD_VECTORS = 2
 
 #: The next subfile starts at ``subfile_start + length + trailer``.
 AVS8_TRAILER_BYTES = 10
+
+#: Fields the AvaSoft 8 subfile header is known to contain but whose offsets are
+#: not verified. They are recorded as unknown instead of being guessed.
+AVS8_UNRESOLVED_FIELDS = {
+    "integration_time": "subfile header offset not verified",
+    "detector_temperature": "subfile header offset not verified",
+    "average_count": "subfile header offset not verified",
+    "spc_date": "subfile header offset not verified",
+    "comment": "subfile header offset not verified",
+}
 
 #: Legacy extension -> measurement mode.
 LEGACY_MODES = {

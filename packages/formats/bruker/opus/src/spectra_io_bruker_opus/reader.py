@@ -9,6 +9,17 @@ Layout of an OPUS file:
 The blocks are **not** stored consecutively: every block is placed at the absolute
 offset given by its directory entry, and the space between blocks can hold stale
 copies of earlier blocks. Always go through the directory.
+
+One OPUS file can hold several measured blocks: the sample spectrum, the
+background spectrum it was ratioed against and either interferogram. Each data
+block becomes one Signal. The role comes from the block type bit fields:
+
+* quantity ``2`` (``CODE_3``) is an interferogram;
+* beam ``2`` (``CODE_1``, reference) is a background spectrum;
+* every other data block is a sample spectrum.
+
+The full block type inventory stays in ``metadata["opus.blocks"]`` so callers
+can inspect the raw six bit fields even when the role is a simplification.
 """
 
 from __future__ import annotations
@@ -18,7 +29,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance
+from spectra_io import (
+    ROLE_BACKGROUND,
+    ROLE_INTERFEROGRAM,
+    ROLE_SAMPLE,
+    Axis,
+    Dataset,
+    FormatError,
+    Metadata,
+    Provenance,
+    Signal,
+)
 
 from .constants import (
     CODE_1,
@@ -209,14 +230,91 @@ def _match_by_extremes(block: OpusBlock, candidates: list[dict]) -> dict:
 
 
 def _build_dataset(opus: OpusFile, source_path: str | None) -> Dataset:
-    """Turn the parsed file into the canonical Dataset."""
+    """Turn the parsed file into the canonical Dataset.
+
+    Every data block becomes one Signal. A block that holds fewer than one
+    point is skipped: the header is inconsistent, and an empty signal cannot be
+    part of a valid dataset.
+    """
     entries = [entry for entry in opus.spectra if entry["data"] is not None]
     if not entries:
         raise FormatError("no data blocks found", format_name="bruker-opus")
 
-    chosen = _pick_primary(entries)
-    status = chosen["status"] or {}
-    block = chosen["data"]
+    decoded = [_decode_entry(entry) for entry in entries]
+    decoded = [item for item in decoded if item["y"].size]
+    if not decoded:
+        raise FormatError("no data block holds any point", format_name="bruker-opus")
+
+    chosen_index = _primary_index(decoded)
+    chosen = decoded[chosen_index]
+    status = chosen["status"]
+
+    metadata = Metadata()
+    for key, value in opus.parameters.items():
+        metadata[f"opus.{key.lower()}"] = value
+    for key, value in status.items():
+        if key in {"NPT", "DPF", "CSF", "FXV", "LXV"}:
+            continue
+        metadata[f"opus.status.{key.lower()}"] = value
+    if status.get("DXU"):
+        metadata["opus.dxu"] = status["DXU"]
+
+    metadata["opus.blocks"] = _block_inventory(opus, decoded)
+    metadata["opus.signals"] = [
+        {
+            "index": index,
+            "role": item["role"],
+            "name": item["name"],
+            "kind": item["kind"].kind,
+            "block_type": item["entry"]["data"].type_int,
+            "n_points": int(item["y"].size),
+            "unit": item["unit"],
+            "reversed": item["reversed"],
+        }
+        for index, item in enumerate(decoded)
+    ]
+    if len(decoded) > 1:
+        metadata["opus.signal_roles"] = [item["role"] for item in decoded]
+
+    if opus.history:
+        metadata["opus.history"] = "\n".join(opus.history)
+
+    for key, label in PARAM_LABELS.items():
+        if key in opus.parameters:
+            metadata.set_path(f"opus.labels.{key.lower()}", label)
+
+    if chosen["reversed"]:
+        metadata["x.reversed"] = True
+
+    signals = [
+        Signal(
+            values=item["y"],
+            dims=("x",),
+            coords={"x": Axis(item["x"], unit=item["unit"], label="x")},
+            role=item["role"],
+            name=item["name"],
+        )
+        for item in decoded
+    ]
+
+    provenance = Provenance(
+        format_name="bruker-opus",
+        producer=_producer(opus),
+        source_path=source_path,
+        notes=(
+            "OPUS acquisition block"
+            if len(signals) == 1
+            else f"OPUS file with {len(signals)} blocks",
+        ),
+    )
+
+    return Dataset(signals=signals, primary=chosen_index, metadata=metadata, provenance=provenance)
+
+
+def _decode_entry(entry: dict) -> dict:
+    """Decode one data block into an axis, values and a role."""
+    status = entry["status"] or {}
+    block = entry["data"]
 
     npt = int(status.get("NPT", 0) or 0)
     dpf = int(status.get("DPF", 1) or 1)
@@ -231,73 +329,97 @@ def _build_dataset(opus: OpusFile, source_path: str | None) -> Dataset:
     last = float(status.get("LXV", 0.0) or 0.0)
     x = np.linspace(first, last, y.size) if y.size else np.zeros(0)
 
-    metadata = Metadata()
-    for key, value in opus.parameters.items():
-        metadata[f"opus.{key.lower()}"] = value
-    for key, value in status.items():
-        if key in {"NPT", "DPF", "CSF", "FXV", "LXV"}:
-            continue
-        metadata[f"opus.status.{key.lower()}"] = value
-
     unit_code = status.get("DXU")
     unit = X_UNITS.get(str(unit_code), str(unit_code)) if unit_code else None
-    if unit_code:
-        metadata["opus.dxu"] = unit_code
 
     reversed_axis = bool(x.size > 1 and x[0] > x[-1])
     if reversed_axis:
         x = x[::-1].copy()
         y = y[::-1].copy()
-        metadata["x.reversed"] = True
 
-    metadata["opus.blocks"] = [
-        {
+    return {
+        "entry": entry,
+        "status": status,
+        "kind": block.kind,
+        "x": x,
+        "y": y,
+        "unit": unit,
+        "reversed": reversed_axis,
+        "role": _role(block.kind),
+        "name": _name(block.kind),
+    }
+
+
+def _role(kind: BlockType) -> str:
+    """Map a block type to a data model role.
+
+    The block type records what was measured, so an interferogram stays an
+    interferogram even when it was acquired against the reference beam. A
+    reference beam spectrum without interferogram quantity is the background
+    the sample was ratioed against.
+    """
+    if kind.pos3 == 2:
+        return ROLE_INTERFEROGRAM
+    if kind.pos1 == 2:
+        return ROLE_BACKGROUND
+    return ROLE_SAMPLE
+
+
+def _name(kind: BlockType) -> str:
+    """A stable signal name that keeps same-role blocks apart."""
+    if kind.pos3 == 2:
+        return "background_interferogram" if kind.pos1 == 2 else "sample_interferogram"
+    if kind.pos1 == 2:
+        return "background"
+    return kind.kind
+
+
+def _block_inventory(opus: OpusFile, decoded: list[dict]) -> list[dict]:
+    """The block directory plus the role and signal index of data blocks."""
+    owners = {
+        id(item["entry"]["data"]): (index, item) for index, item in enumerate(decoded)
+    }
+    inventory: list[dict] = []
+    for block in opus.blocks:
+        record = {
             "type": block.type_int,
             "kind": block.kind.kind,
             "size": block.size_bytes,
             "offset": block.start,
             "beam": CODE_1.get(block.kind.pos1),
             "quantity": CODE_3.get(block.kind.pos3),
+            "pos0": block.kind.pos0,
+            "pos1": block.kind.pos1,
+            "pos2": block.kind.pos2,
+            "pos3": block.kind.pos3,
+            "pos4": block.kind.pos4,
+            "pos5": block.kind.pos5,
         }
-        for block in opus.blocks
-    ]
-    if opus.history:
-        metadata["opus.history"] = "\n".join(opus.history)
-
-    for key, label in PARAM_LABELS.items():
-        if key in opus.parameters:
-            metadata.set_path(f"opus.labels.{key.lower()}", label)
-
-    provenance = Provenance(
-        format_name="bruker-opus",
-        producer=_producer(opus),
-        source_path=source_path,
-        notes=("OPUS acquisition block",),
-    )
-
-    return Dataset(
-        x=Axis(x, unit=unit, label="x"),
-        y=y,
-        metadata=metadata,
-        provenance=provenance,
-    )
+        owner = owners.get(id(block))
+        if owner is not None:
+            record["signal"] = owner[0]
+            record["role"] = owner[1]["role"]
+        inventory.append(record)
+    return inventory
 
 
-def _pick_primary(entries: list[dict]) -> dict:
-    """Prefer the ratioed result, then the sample spectrum."""
+def _primary_index(decoded: list[dict]) -> int:
+    """Index of the signal the compatibility properties expose."""
+    return min(range(len(decoded)), key=lambda index: _rank(decoded[index]))
 
-    def rank(entry: dict) -> tuple[int, int]:
-        kind = entry.get("kind") or BlockType()
-        quantity = kind.pos3
-        if quantity == 4:
-            return (0, kind.pos1)
-        if quantity == 5:
-            return (1, kind.pos1)
-        if quantity == 1:
-            return (2, kind.pos1)
-        return (9, kind.pos1)
 
-    return sorted(entries, key=rank)[0]
+def _rank(item: dict) -> tuple[int, int]:
+    """Prefer the ratioed result, then the sample spectrum, then the rest."""
+    kind = item["kind"]
+    quantity = kind.pos3
+    if quantity == 4:
+        return (0, kind.pos1)
+    if quantity == 5:
+        return (1, kind.pos1)
+    if quantity == 1:
+        return (2, kind.pos1)
+    return (9, kind.pos1)
+
 
 
 def _producer(opus: OpusFile) -> str | None:

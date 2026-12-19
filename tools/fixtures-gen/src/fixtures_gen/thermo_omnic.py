@@ -267,6 +267,32 @@ def build_srs(
     return result
 
 
+def build_srsx(
+    *,
+    n_spectra: int = 3,
+    n_points: int = 128,
+    first: float = 4000.0,
+    last: float = 400.0,
+    x_unit_code: int = 1,
+    data_unit_code: int = 17,
+    minutes: float = 2.5,
+) -> bytes:
+    """Build a ``.srsx`` sample.
+
+    No distinct ``.srsx`` signature is documented, so the fixture carries the
+    ``Spectral Exte File`` signature and the ``.srs`` payload the reader accepts.
+    """
+    return build_srs(
+        n_spectra=n_spectra,
+        n_points=n_points,
+        first=first,
+        last=last,
+        x_unit_code=x_unit_code,
+        data_unit_code=data_unit_code,
+        minutes=minutes,
+    )
+
+
 def generate_thermo_omnic(path: Path | str) -> None:
     """Write a deterministic OMNIC fixture."""
     Path(path).write_bytes(build_spa())

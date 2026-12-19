@@ -64,6 +64,8 @@
 | Thermo OMNIC (.spa) | 目录键：2=光谱头位置、3=强度数据、4=用户文本、27=历史、102/103=样品/背景干涉图 | verified | 同上 | 2026-12 |
 | Thermo OMNIC (.spa) | 光谱头内 nx@+4、x 单位@+8、数据单位@+12、firstx@+16、lastx@+20 | verified | 同上 | 2026-12 |
 | Thermo OMNIC (.spg/.srs) | 目录与序列轴布局 | reported | 同上 + spectrochempy 的 .srs 互操作文档 | 2026-12 |
+| Thermo OMNIC (.srsx) | 与 `.srs` 共用 `Spectral Exte File` 签名与序列载荷；导航数组未解码 | unknown | 本项目推断 + 合成样本；无真实 `.srsx` 文件 | 2026-12 |
+| Bruker OPUS | 块类型 `pos3=2` 为干涉图、`pos1=2` 为参考光束，用于 signal 角色映射 | reported | joshduran/brukeropus 的块类型说明 + 合成多块样本 | 2026-12 |
 | JCAMP-DX | `XYDATA` / `XYPOINTS` / `XUNITS` 语义 | spec | JCAMP-DX 标准 v6 | 2026-01 |
 | Renishaw WDF | 文件头 512 字节，块头 16 字节（name[4]/uid u32/size u64） | verified | nirs4all-formats 的 renishaw_wdf.rs（AGPL，仅取结构事实）+ cheminfo/wdf-parser 的 FORMAT.md（MIT） | 2026-12 |
 | Renishaw WDF | 文件头字段偏移（点数 0x3C、容量 0x40、光谱数 0x48、测量类型 0x84 …） | verified | 同上 | 2026-12 |
@@ -99,6 +101,9 @@
 | Unscrambler CSV | CSV 导出布局 | reported | nirs4all-formats docs/formats/unscrambler.md + 合成样本 | 2026-12 |
 | Ocean Optics 文本 | SpectraSuite/OceanView/Jaz/CRAIC 文本布局 | reported | nirs4all-formats docs/formats/ocean-optics.md + 合成样本 | 2026-12 |
 | Avantes 二进制 | `AVS82/AVS84` 容器 + legacy version 70 | reported | nirs4all-formats docs/formats/avantes-binary.md + 合成样本 | 2026-12 |
+| Avantes 二进制 | legacy 处理模式载荷可为单通道（点数个 float32），载荷长度决定布局 | unknown | 本项目合成契约（`fixtures_gen/avantes_binary.py`）+ 边界测试 | 2026-12 |
+| Avantes 二进制 | AvaSoft 8 子文件载荷向量数由声明长度界定，`AVS82` 可少于 4 条 | unknown | 本项目合成契约 + 边界测试 | 2026-12 |
+| Avantes 二进制 | legacy/AVS8 的积分时间、探测器温度、平均次数偏移未验证 | unknown | 无公开可核验偏移；读取器显式记为 unknown | 2026-12 |
 | FOSS WinISI 原生 | `0x380` 头、segment table、deleted blocks | reported | nirs4all-formats docs/formats/foss-winisi.md + 合成样本 | 2026-12 |
 | FOSS NSAS DA | 四种观测几何 + 可选 `.CN` | reported | nirs4all-formats docs/formats/foss-nsas-da.md + 合成样本 | 2026-12 |
 | PP Systems UniSpec | `.SPT` / `.SPU` 通道布局 | reported | nirs4all-formats docs/formats/pp-systems-unispec.md + 合成样本 | 2026-12 |

@@ -29,9 +29,9 @@
 | USGS AREF | .txt .asc | ✅ | — | 单列反射率（索引轴） | 合成样本 |
 | Shimadzu UVProbe | .txt | ✅ | — | Spectrum Data 标题 + 轴优先表 | 合成样本 |
 | ENVI 光谱库 | .sli + .hdr | ✅ | — | 文本头 + float32 载荷，9 种数据类型 | 合成样本 |
-| Bruker OPUS | .0–.9 | ✅ | — | 常规块 + 数据块配对 | 合成样本 |
+| Bruker OPUS | .0–.9 | ✅ | — | 常规块 + 多块 role（sample/background/interferogram） | 合成样本 |
 | Thermo GRAMS | .spc .spn | ✅ | ✅ | 0x4B / 0x4C / 0x4D | 合成样本 |
-| Thermo OMNIC | .spa .spg .srs | ✅ | — | 单谱 / 光谱组 / 时间序列 | 合成样本 |
+| Thermo OMNIC | .spa .spg .srs .srsx | ✅ | — | 单谱 / 光谱组 / 时间序列 | 合成样本 |
 | PerkinElmer | .sp | ✅ | — | 二进制 PEPE + ASCII PEDS | 合成样本 |
 | JASCO | .jws | ✅ | — | 单通道 / 多通道 / 迷你流容器 | 合成样本 |
 | Renishaw WDF | .wdf | ✅ | — | 单谱 / 多谱 | 合成样本 |
@@ -66,7 +66,7 @@
 | Microtops 太阳光度计 | .txt .csv .lev10 .lev15 .lev20 | ✅ | — | AOT + AERONET MAN | 合成样本 |
 | Unscrambler CSV | .csv | ✅ | — | CSV 导出 | 合成样本 |
 | Ocean Optics 文本 | .txt .csv .jaz .jazirrad .transmission | ✅ | — | 5 类文本布局 | 合成样本 |
-| Avantes 二进制 | .trm .abs .roh .drk .ref .raw8 ... | ✅ | — | AvaSoft 6/7/8 | 合成样本 |
+| Avantes 二进制 | .trm .abs .roh .drk .ref .raw8 ... | ✅ | — | AvaSoft 6/7/8（含少通道变体） | 合成样本 |
 | FOSS WinISI 原生 | .nir .cal | ✅ | — | .nir/.cal + targets | 合成样本 |
 | FOSS NSAS DA/CN | .da (.cn) | ✅ | — | 4 种观测几何 | 合成样本 |
 | PP Systems UniSpec | .spt .spu | ✅ | — | SC / DC | 合成样本 |
@@ -214,8 +214,10 @@
     强度块（float32 小端）、用户注释、History。
   - `.spg`：自包含的光谱组，逐谱各有谱头与数据块，Z 轴为采集时间，谱标题来自 key 107。
   - `.srs`：时间序列，靠锚点特征串定位（数据头=锚点1−152、背景头=锚点2−152、数据区=锚点3+60），
-    序列轴为分钟。
-- **不支持**：写出；`ORGN`/`WMAP` 导航轴数值解码；背景干涉图；`.srsx`。
+    序列轴为分钟。`.srsx` 按同一签名与载荷读取，标注 `series_variant="srsx"`。
+  - 容器按内容判定（`.spa` 单谱 / `.spg` 组 / 序列），扩展名不符只写
+    `omnic.extension_mismatch`。
+- **不支持**：写出；`ORGN`/`WMAP` 导航轴数值解码；`.srsx` 的独立签名未验证。
 
 ### PerkinElmer（`spectra-io-perkinelmer-sp`）
 
@@ -476,10 +478,10 @@
 
 ### Avantes 二进制（`spectra-io-avantes-binary`）
 
-- **读**：AvaSoft 6/7 processed `TRM/ABS`（scope+white+dark 三元组）、raw `ROH/DRK/REF`；
-  AvaSoft 8 单/多子文件容器（`AVS82/AVS84`）。
-- **不支持**：legacy integration time、探测器温度、AvaSoft 8 SPC 日期偏移未解码；
-  仅合成样本。
+- **读**：AvaSoft 6/7 processed `TRM/ABS`（scope+white+dark 三元组，或单通道变体）、
+  raw `ROH/DRK/REF`；AvaSoft 8 单/多子文件容器（`AVS82/AVS84`，载荷向量数按声明长度）。
+- **不支持**：legacy integration time、探测器温度、AvaSoft 8 SPC 日期偏移未验证，
+  这些键显式记为 `None` + `avantes.unresolved_fields`；仅合成样本。
 
 ### FOSS WinISI 原生（`spectra-io-foss-winisi`）
 

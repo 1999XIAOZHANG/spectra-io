@@ -44,6 +44,30 @@ blocks          参数块 + 裸 float32 数据块
 - 数据块与 data-status 块按类型位域配对（`pos0/pos1/pos3/pos4/pos5` 相同、`pos2` 不同）；
   同类型多份时用 `MNY`/`MXY` 数值校验。
 
+## 多条 Signal 与角色
+
+一个 OPUS 文件可以同时存样品谱、背景谱和干涉图。每个数据块输出为一条 `Signal`，
+角色由块类型位域决定（不按文件顺序）：
+
+| 块类型条件 | `role` | `name` |
+|---|---|---|
+| `pos3 == 2`（干涉图），`pos1 == 2`（参考光束） | `interferogram` | `background_interferogram` |
+| `pos3 == 2`（干涉图） | `interferogram` | `sample_interferogram` |
+| `pos1 == 2`（参考光束） | `background` | `background` |
+| 其他数据块 | `sample` | `pos3` 的名称（`absorbance`、`transmittance`、`spectrum`…） |
+
+- 主信号（`Dataset.primary`）按块类型排序选择，与块在文件中的先后无关：
+  先 `pos3 == 4`（吸光度），再 `5`（透过率），再 `1`（原始谱），最后其余；
+  同一档里 `pos1` 小者优先（样品 < 参考 < 比值）。
+- `metadata["opus.blocks"]` 是完整块目录：每个块含 `type`、`kind`、`size`、`offset`、
+  `beam`、`quantity`、六个位域 `pos0..pos5`；数据块另含 `signal`（Signal 下标）与 `role`。
+- `metadata["opus.signals"]` 每个 Signal 一条：`index`、`role`、`name`、`kind`、
+  `block_type`、`n_points`、`unit`、`reversed`。多块文件另写 `opus.signal_roles`。
+- 每条 Signal 的 X 轴独立按自身的 `FXV`/`LXV`/`NPT` 重建，单位取该块的 `DXU`；
+  因此干涉图可以是 `points` 轴，而样品谱是 `cm-1`。
+- `NPT` 为 0 或数据块为空时不产生 Signal；若所有数据块都为空则报 `FormatError`。
+
+
 ## 坐标轴
 
 **文件不存 X 轴**，用 `linspace(FXV, LXV, NPT)` 重建；单位取 `DXU`：
@@ -54,3 +78,7 @@ blocks          参数块 + 裸 float32 数据块
 - `.dpt` 文本格式未实现（两个参考实现都不支持）。
 - Compact 数据块（`pos5==4`）与 3D 数据系列块（`pos5==2`）未实现。
 - 参数名 → 人类可读标签的字典属于客户端知识库，我们只收了常用的一小部分。
+- 角色映射只保留 `sample`/`background`/`interferogram` 三种；更细的测量类型
+  （phase、power、ATR…）仍可从 `opus.signals[*].kind` 与块位域读回。
+- 多块只按块类型配对 status 与 data；同类块超过一份时仍以 `MNY`/`MXY` 校验，
+  校验失败时取该类型的第一份，不按扫描序号推测。
