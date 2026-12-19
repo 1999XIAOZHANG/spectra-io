@@ -2,12 +2,13 @@
 
 ## Supported versions
 
-The project is pre-alpha. Security fixes land on `main` and ship with the next
-patch of the current minor series.
+Security fixes land on `main` and ship with the next patch of the current minor
+series.
 
 | Version | Supported |
 |---|---|
-| 0.0.x | yes |
+| 1.4.x | yes |
+| < 1.4 | no |
 
 ## Reporting a vulnerability
 

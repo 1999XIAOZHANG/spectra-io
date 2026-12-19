@@ -5,7 +5,7 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/<org>/spectra-io
+git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
 uv sync
 uv run pytest
@@ -27,8 +27,8 @@ uv run pytest
 
 ## 架构决策
 
-涉及数据模型、插件边界、打包的决策走 ADR，记录在 `docs/adr/`（目录尚未建立，
-第一次架构决策时创建）。
+涉及数据模型、插件边界与打包的决策记录在 [docs/architecture/](docs/architecture/)；
+改变公开契约需要同步更新对应文档与 conformance 测试。
 
 ## 报告问题
 

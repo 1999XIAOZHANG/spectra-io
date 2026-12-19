@@ -94,7 +94,7 @@ python -m fixtures_gen acme-acm --out tests/fixtures/acme/acm/basic.acm
 - 哪些是文件事实（字节 / 类型 / 含义），哪些只是参考实现的内部细节？后者不写进规格。
 - 规格里有没有源码片段、逐行伪代码、对方的函数名/变量名/注释原文？有就删掉重写。
 - 如果读过 GPL/AGPL 源码，是否只产出了事实，没有把代码、命名或结构带进实现？
-- `manifest.json`、`docs/provenance.md`、`NOTICE` 是否登记了来源、置信度和宽松许可署名？
+- `docs/provenance.md` 与 `NOTICE` 是否登记了来源、置信度和宽松许可署名？
 
 五条中有一条答不上来，先补规格，不要开始写 reader。完整规则见
 [independent-implementation.md](independent-implementation.md)。

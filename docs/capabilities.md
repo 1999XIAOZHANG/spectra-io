@@ -230,7 +230,7 @@
 
 ### JASCO（`spectra-io-jasco-jws`）
 
-- **读**：文件是 OLE2 复合文档，由**我们自研**的最小 OLE2 读取器解析（`ole.py`：
+- **读**：文件是 OLE2 复合文档，由项目自带的 OLE2 读取器解析（`ole.py`：
   文件头、DIFAT/FAT 链、目录项、迷你流 mini FAT 全支持，不依赖任何第三方包）。
   `DataInfo` 给通道数、每通道点数、首末 X；`Y-Data` 为 float32，**通道优先**切分；
   `BaseInfo` 给仪器路径（UTF-16BE）；`ModuleInfo`/`SampleInfo`/`UserInfo`/`MeasParam` 进 metadata。
