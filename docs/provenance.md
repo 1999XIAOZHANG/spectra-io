@@ -265,3 +265,27 @@
 | Bruker RAW v4 | range 头：扫描类型 +32、起点 +72、步长 +80、点数 +88、stepTime(ms) +92、datumSize +136、hdrSize +140、drive 链 +160 | reported | 同上 | 2026-12 |
 | Bruker RAW v4 | 每条记录前 4 字节为 float32 强度，其余按 datumSize 跳过；v4 不声明强度单位 | reported | 同上 | 2026-12 |
 | Bruker RAW v4 | 阳极符号、Kα1/Kα2/Kβ 查表、单轴 θ–2θ；“阳极在参考布局偏移 `0x01A8`” | reported | fairmat-readers-xrd 0.2.0（Apache-2.0）的 Bruker RAW 读取器 + International Tables C | 2026-12 |
+
+### 1.3.0 批次 2 二进制：JEOL Delta JDF
+
+参考实现 `jeolconverter` 1.0.4、`nmr-parser` `72c926a`（v3.0.3）与 `opennmr` 0.14.0
+均为 MIT，走轨道 A：只取偏移、枚举、单位与字段语义，保留 attribution，未复制代码。
+真实文件来自 MIT `jeol-data-test` 1.0.0，仅本地抽查，不入库。逐条细节见
+`docs/formats/jeol/jdf.md`。
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| JEOL JDF | 偏移 0 为 8 字节 ASCII `JEOL.NMR` | verified | opennmr 0.14.0（MIT）的 JEOL reader + 本地真实文件 | 2026-12-19 |
+| JEOL JDF | 头固定 1360 字节且始终 big-endian；偏移 8 的 endian 字节只作用于参数表与数据段 | verified | jeolconverter 1.0.4（MIT，npm）的 offset 表 + 本地真实文件 | 2026-12-19 |
+| JEOL JDF | 偏移 9 主版本 / 10 uint16 次版本；本地真实文件为 1.2 | verified | 同上 | 2026-12-19 |
+| JEOL JDF | 偏移 14 高 2 位数据类型、低 6 位数据格式（1=One_D、2=Two_D、12=Small_Two_D） | verified | 同上 | 2026-12-19 |
+| JEOL JDF | 偏移 24 的 8 个轴类型：0 None、1 Real、2 TPPI、3 Complex、4 Real_Complex、5 Envelope | verified | nmr-parser `72c926a`（MIT）+ jeolconverter | 2026-12-19 |
+| JEOL JDF | 偏移 32 的 8 个单位描述，每个 2 字节：前缀/power + 有符号基本单位码 | verified | jeolconverter + 本地真实文件 | 2026-12-19 |
+| JEOL JDF | 参数表：16 字节头 + 64 字节条目（4 跳过、int16 scaler、5×2 单位、16 值、int32 类型、char[28] 名） | verified | jeolconverter + 本地真实文件（entrySize 恒 64） | 2026-12-19 |
+| JEOL JDF | 值类型 0 String / 1 Integer / 2 Float / 3 Complex / 4 Infinity | verified | jeolconverter | 2026-12-19 |
+| JEOL JDF | 参数名大小写混用，查表须忽略大小写 | verified | opennmr + 本地真实文件（`X_SWEEP` 与 `solvent` 并存） | 2026-12-19 |
+| JEOL JDF | 1D 数据从 dataStart 起按文件字节序存 float32/float64；Real 1 段，Complex/Real_Complex 2 段（实部后虚部） | verified | opennmr + jeolconverter + 合成样本测试 | 2026-12-19 |
+| JEOL JDF | 1D FID 的 x 单位为 Second，`t = i / X_SWEEP`，`X_ACQ_TIME = 点数 / X_SWEEP` | verified | opennmr + 本地真实文件（32768 / 10016.0256 = 3.27155712 s） | 2026-12-19 |
+| JEOL JDF | 已处理频域谱的 x 单位为 Ppm，轴需 dataOffsetStart/Stop 裁剪 | reported | nmr-parser `72c926a`；本项目未实现，遇到即拒绝 | 2026-12-19 |
+| JEOL JDF | 2D 数据按 32×32（Two_D）或 4×4（Small_Two_D）分块 | reported | opennmr 0.14.0；本项目未实现，遇到即拒绝 | 2026-12-19 |
+| JEOL JDF | TPPI/Envelope 轴在 1D 下的段数两份参考不一致 | unknown | jeolconverter 与 opennmr 的段数规则不同；本项目拒绝而不猜 | 2026-12-19 |
