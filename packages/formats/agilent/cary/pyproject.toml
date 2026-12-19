@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-agilent-cary"
-version = "1.4.0"
+version = "1.5.0"
 description = "Varian/Agilent Cary .DSW and .BSW UV-Vis reader for spectra-io"
 readme = "README.md"
 requires-python = ">=3.10"

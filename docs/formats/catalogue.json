@@ -3,8 +3,8 @@
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
-    "total": 80,
-    "implemented": 73,
+    "total": 81,
+    "implemented": 74,
     "planned": 0,
     "closed": 5,
     "open": 2,
@@ -574,6 +574,18 @@
       "our_package": "spectra-io-bruker-opus",
       "priority": "done",
       "reference_doc": "nirs4all-formats docs/formats/bruker-opus.md"
+    },
+    {
+      "key": "bruker-dpt",
+      "name": "Bruker OPUS ASCII export (.dpt)",
+      "vendor": "Bruker",
+      "extensions": "`.dpt`（两列 ASCII）",
+      "nirs4all_status": "Experimental",
+      "our_status": "implemented",
+      "our_package": "spectra-io-bruker-dpt",
+      "priority": "done",
+      "reference_doc": "docs/formats/bruker/dpt.md",
+      "notes": "补登记：插件与测试早已在 workspace 中，catalogue 此前只在 bruker-opus 条目里以 ASCII export 提及。`.dpt` 后缀 + 前 20 行至少 3 行两列数字；仅合成样本，experimental。"
     },
     {
       "key": "avantes",

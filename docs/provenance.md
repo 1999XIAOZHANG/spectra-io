@@ -359,6 +359,8 @@ ISO 14976 的公开结构事实，不复制付费标准正文。逐条细节见�
 这两个格式此前在登记表里没有任何行。补登记只依据仓库既有的规格文档与 `catalogue.json`
 线索：没有可核验的公开 URL/commit，也没有入库样本，因此全部断言按规则 1 与规则 5 记 `unknown`。
 逐条细节见 `docs/formats/jasco/jws.md` 与 `docs/formats/perkinelmer/sp.md`。
+同一批补登记 `bruker-dpt`：插件与测试早已存在，本次只补 catalogue 独立键；
+`.dpt` 的断言仍见上文 Bruker OPUS `.dpt` 行，置信度未升级。
 
 | 格式 | 断言 | 置信度 | 来源 | 日期 |
 |---|---|---|---|---|
