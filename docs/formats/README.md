@@ -88,5 +88,5 @@
 | 已覆盖 | Ocean Optics / Ocean Insight | Ocean Optics / Ocean Insight | `.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers) | 主体由文本与 ProcSpec 两个包覆盖；QE Pro/Maya/Apex 等变体没有样本。 |
 | 已覆盖 | Sun Photometer Text Exports | Solar Light / YES Inc. | `.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`) | 主体由 MFR + Microtops 两个包覆盖；厂商专有的 .nc 变体没有样本。 |
 | 已拒绝 | ANDI/MS NetCDF | ASTM / vendor-neutral | `.cdf`, `.nc` | 已按设计完成：按 mass_values/intensity_values/scan_acquisition_time 判定并拒绝。 |
-| 已覆盖 | Rapitec / NSAS calibration workflow | FOSS NIRSystems | .DA .CN | 由 foss-nsas-da 的 .DA 光谱 + 可选 .CN 参考实现覆盖。 |
+| 已覆盖 | Rapitec / NSAS calibration workflow | FOSS NIRSystems | .DA .CN | 由 foss-nsas-da 的 .DA 光谱 + 可选 .CN 覆盖。 |
 | 已拒绝 | WiTec WIP / WID | WiTec | `.wip`, `.wid` | 已按设计完成：FormatRejection 抛 KnownButRejectedError，并提示导出 TXT/CSV。 |

@@ -30,7 +30,6 @@ def _entry(key: str, status: str = "planned", package: str = "") -> dict:
         "our_status": status,
         "our_package": package,
         "priority": "P1",
-        "reference_doc": "docs/formats/example.md",
     }
 
 

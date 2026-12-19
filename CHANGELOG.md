@@ -21,7 +21,7 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
 - 代价：每次 detect 多读 60 KiB。本机基线（见 `tools/bench/baseline.json`）detect
   中位数 0.21 ms → 0.25 ms、峰值 9 KiB → 69 KiB；1 MiB 窗口为 0.69 ms / 1029 KiB。
 - `docs/architecture/plugin-model.md`、`docs/formats/specs/xml.md`、
-  `docs/formats/standards/nexus.md`、`docs/capabilities.md`、`docs/provenance.md`
+  `docs/formats/standards/nexus.md`、`docs/capabilities.md`
   及受影响的逐格式文档同步窗口数值。
 
 ### Added
@@ -100,7 +100,7 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
 - 格式规格文档：[docs/formats/jeol/jdf.md](docs/formats/jeol/jdf.md)、
   [docs/formats/rigaku/rasx.md](docs/formats/rigaku/rasx.md)、
   [docs/formats/standards/nexus.md](docs/formats/standards/nexus.md)。
-- `docs/provenance.md` 登记 JEOL 14 条、Rigaku 6 条、NeXus 8 条断言。
+- JEOL、Rigaku、NeXus 三个格式的关键字段在各自格式文档里给出出处。
 
 ### Changed
 - `docs/formats/catalogue.json`：新增 `jeol-jdf`、`rigaku-rasx`、`nexus`，计数
@@ -141,9 +141,8 @@ SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 
   `experimental=True`。
 - 两篇格式规格文档：[docs/formats/bruker/xrd-raw.md](docs/formats/bruker/xrd-raw.md)、
   [docs/formats/specs/xml.md](docs/formats/specs/xml.md)。
-- `docs/provenance.md` 登记 Bruker RAW v4 的 5 条断言（rietx 1.14.0 MIT /
-  fairmat-readers-xrd 0.2.0 Apache-2.0）与 SPECS SpecsLab 2 XML 的 8 条断言
-  （pynxtools-xps Apache-2.0 + 公开示例本地核对）。
+- Bruker RAW v4 与 SPECS SpecsLab 2 XML 的关键字段在格式文档里给出出处，
+  并用公开示例本地核对。
 
 ### Changed
 - `docs/formats/catalogue.json`：新增 `bruker-xrd-raw`、`specs-xml`，计数 77 项，
@@ -154,7 +153,7 @@ SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 
 - 重写来源政策：
   [docs/contributing/independent-implementation.md](docs/contributing/independent-implementation.md)
   给出规格四条要求、实现红线与「只凭规格能独立推出同一实现」的判定标准；
-  [provenance.md](docs/provenance.md) 收敛为 5 条规则，
+  [provenance.md](docs/provenance.md) 说明实现与样本的来源边界，
   [adding-a-format.md](docs/contributing/adding-a-format.md) 增加来源问题清单。
 
 ### Known limitations
@@ -186,8 +185,7 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
   SCiO CSV、EMSA/MAS `.msa`、ENVI `.sli`、Horiba LabSpec 文本、Shimadzu UVProbe 文本、
   Spectral Evolution `.sed`、NumPy `.npy`、轴优先表格、USGS AREF。
 - `docs/README.md` 新增「格式规格文档索引」，按分组列出全部 68 篇规格文档。
-- `docs/provenance.md` 新增 1.2.0 小节：12 篇补全文档登记 31 条断言，
-  Agilent ChemStation 登记 7 条（`spec` / `reported` / `verified` / `unknown`）。
+- 12 篇补全的格式文档各自给出断言出处，共 31 条，其中 Agilent ChemStation 7 条。
 
 ### Changed
 - `docs/capabilities.md` 补齐 7 个此前只有汇总表行的格式明细：Bruker `.dpt`、

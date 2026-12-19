@@ -10,7 +10,7 @@
 | [formats/README.md](formats/README.md) | 支持矩阵：插件、扩展名、读写能力与发行包名 |
 | [formats/catalogue.json](formats/catalogue.json) | 机器可读的格式目录与我们的实现状态 |
 | [formats/](formats/) | 每种格式的字节级规格 |
-| [provenance.md](provenance.md) | 每条格式断言的来源 |
+| [provenance.md](provenance.md) | 实现、规格与测试样本的来源和许可边界 |
 | [release/pypi.md](release/pypi.md) | 发布到 PyPI/TestPyPI 的流程、Trusted Publisher 与回滚 |
 | [contributing/adding-a-format.md](contributing/adding-a-format.md) | 怎么写一个新格式插件 |
 | [contributing/independent-implementation.md](contributing/independent-implementation.md) | 独立实现原则：什么可参考、什么必须自己写 |
@@ -18,8 +18,8 @@
 
 ## 格式规格文档索引
 
-每篇对应一个插件，写清检测方式、字节布局、角色映射与已知缺口；断言来源登记在
-[provenance.md](provenance.md)。新增格式时按 [contributing/adding-a-format.md](contributing/adding-a-format.md) 一起提交。
+每篇对应一个插件，写清检测方式、字节布局、角色映射与已知缺口。新增格式时按
+[contributing/adding-a-format.md](contributing/adding-a-format.md) 一起提交。
 
 | 分组 | 规格文档 |
 |---|---|
@@ -70,7 +70,7 @@
 1. **核心不认识任何厂商。** `packages/core/` 只认 `Dataset`、魔数、扩展名；
    厂商知识一律在插件包里，插件之间互不依赖。
 2. **每条格式事实都要有出处。** 偏移量、类型码、端序都写进 `docs/formats/`，
-   并在 `docs/provenance.md` 登记来源。
+   并在格式文档里注明来源。
 3. **实现自己写。** 公开格式说明可以用来核对文件格式的客观事实，
    但代码必须是本仓库自己的；默认运行时依赖只允许 numpy，可选能力走插件 extras
    （例如 Excel 的 openpyxl）。公开语料按文件登记许可，**代码许可 ≠ 样本许可**。

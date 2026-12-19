@@ -31,7 +31,7 @@ STATUSES = {
 }
 CLOSED_STATUSES = {"rejected", "covered"}
 OPEN_STATUSES = {"planned", "partial", "unsupported", "research", "archived"}
-REQUIRED = ("key", "name", "vendor", "extensions", "our_status", "priority", "reference_doc")
+REQUIRED = ("key", "name", "vendor", "extensions", "our_status", "priority")
 
 
 def load_json(path: Path) -> dict:

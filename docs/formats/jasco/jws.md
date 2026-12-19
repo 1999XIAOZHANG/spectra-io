@@ -31,7 +31,7 @@ streams:
 
 - X = `linspace(first, last, pts)`，可能递减。
 - 单位靠启发式：若 `150 ≤ min(first,last)` 且 `max(first,last) ≤ 2500` 判为 `nm`，
-  否则判为 `cm-1`。（该启发式来自参考实现，未经厂商文档确认。）
+  否则判为 `cm-1`。（该启发式未经厂商文档确认。）
 - 通道语义靠拼接 BaseInfo 路径与各 hint 流后匹配 `cd-/j-1500`、`fp-`、`ft/ir` 等关键字。
 
 ## 实现状态

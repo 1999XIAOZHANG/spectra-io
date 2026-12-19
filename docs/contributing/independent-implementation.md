@@ -62,7 +62,7 @@ tag：v1.2.3（可选）
 2. **写事实清单**：每条事实带来源 URL、commit/tag 与日期。
 3. **照着规格写实现**：`constants.py` 与 reader 都基于事实清单。
 4. **自己造样本**：在 `tools/fixtures-gen/` 按规格逐字节构造，测试不依赖厂商文件。
-5. **记录溯源**：把断言写进 `docs/provenance.md`。
+5. **写明来源**：在格式文档里列出每条断言的出处。
 6. **跑契约测试**：新插件自动进入 `tests/conformance/test_plugin_contract.py` 的检查。
 
 ## 遇到不确定的地方怎么办

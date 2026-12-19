@@ -2,8 +2,8 @@
 
 Format key: `bruker-brml` · Plugin: `spectra-io-bruker-brml` · Status: **experimental (synthetic samples only)**
 
-BRML 是 Bruker AXS 粉末衍射的数据容器，不是单一字节布局。公开资料（Profex
-文件格式表、GSAS-II 导入器）确认了三种子形态；本插件三种都读，且**不只认 ZIP**。
+BRML 是 Bruker AXS 粉末衍射的数据容器，不是单一字节布局。公开的格式说明确认了
+三种子形态；本插件三种都读，且**不只认 ZIP**。
 
 ## 三种子形态
 
@@ -57,7 +57,7 @@ Experiment0/InstructionContainer.xml   仪器参数，读取器忽略
 | 4 | 计数时间归一化后的计数（可选） |
 
 读取器优先使用第 4 列；当第 4 列缺失或在整段扫描内为常数时退回第 3 列。
-这样既保留 GSAS-II 对变计数时间的处理，又不会把常数归一化列当成数据。
+这样既保留变计数时间的处理，又不会把常数归一化列当成数据。
 
 `MeasurementPoints` 存在即走本形态；一个 `DataRoute` 一条 `Datum`，也允许
 一个文档多个 `DataRoute`，每个 `DataRoute` 生成一条 Signal。

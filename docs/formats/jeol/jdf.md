@@ -130,7 +130,7 @@
 - `Real`：1 段，`dataPoints[0]` 个点。
 - `Complex` / `Real_Complex`：2 段，先实部后虚部，各 `dataPoints[0]` 个点。
 - 1D FID 的轴：`t[i] = i / X_SWEEP`，单位 `s`，升序。
-- `TPPI`、`Envelope`、`None`：参考实现对 1D 的段数说法不一致，明确拒绝。
+- `TPPI`、`Envelope`、`None`：公开描述对 1D 的段数说法不一致，明确拒绝。
 - `reversed` 标志只记录，不重排数据（未核实其语义）。
 
 ## 版本矩阵

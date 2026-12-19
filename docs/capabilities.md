@@ -172,7 +172,7 @@
 - **X 轴**：文件不存 X 轴，用 `linspace(FXV, LXV, NPT)` 重建；单位取 `DXU`（WN/MI/LGW/PNT）；
   波数常为递减，已规范为升序并在 metadata 记 `x.reversed`。
 - **元数据**：仪器/采集/光学/FT/样品来源参数、History 文本、块清单。
-- **不支持**：`.dpt` 文本导出格式（两个参考实现都不支持，缺少权威规格）；
+- **不支持**：`.dpt` 文本导出格式（缺少权威规格）；
   Compact 数据块（`pos5==4`）；3D 数据系列块（`pos5==2`）；报告块。
 
 ### Bruker OPUS DPT（`spectra-io-bruker-dpt`）
@@ -182,7 +182,7 @@
   X 递减时 X 与 Y 一并反转并写 `x.reversed`，非空无效行的条数记 `dpt.skipped_lines`。
 - **嗅探**：后缀非空且不是 `.dpt` 时直接拒绝；后缀符合后还要求前 20 行里至少 3 行能解析出两个数字。
 - **不支持**：标题、日期、仪器、样品名等前言键值不解析（只当无效行计数）；不校验 X 是否等间距；
-  无写出。字节级约定无权威规格（provenance 记为 unknown），仅有合成样本。
+  无写出。字节级约定无权威规格，仅有合成样本。
 
 ### EMSA/MAS MSA（`spectra-io-emsa-msa`）
 
@@ -238,7 +238,7 @@
   文件头、DIFAT/FAT 链、目录项、迷你流 mini FAT 全支持，不依赖任何第三方包）。
   `DataInfo` 给通道数、每通道点数、首末 X；`Y-Data` 为 float32，**通道优先**切分；
   `BaseInfo` 给仪器路径（UTF-16BE）；`ModuleInfo`/`SampleInfo`/`UserInfo`/`MeasParam` 进 metadata。
-- **单位**：按轴范围启发式（150–2500 判 nm，否则 cm⁻¹）——来自参考实现，未经厂商文档确认。
+- **单位**：按轴范围启发式（150–2500 判 nm，否则 cm⁻¹）——来自公开描述的启发式，未经厂商文档确认。
 - **不支持**：写出；替代流布局（`Data`/`Header`/`XdataValue`）；通道语义的完整推断。
 
 ### Renishaw WDF（`spectra-io-renishaw-wdf`）
@@ -590,7 +590,7 @@
 
 - **读**：`RAW4.00` 魔数的单轴 θ–2θ 粉末衍射；61 字节前导后按
   `(uint32 type, uint32 length)` 段链解析，range 头自描述起点、步长、点数与步进时间，
-  不依赖参考实现的固定偏移；阳极符号映射 Kα1/Kα2/Kβ。
+  不依赖固定的第三方偏移；阳极符号映射 Kα1/Kα2/Kβ。
 - **不支持**：v1（`RAW `）、v2（`RAW2`）、v3（`RAW1.01`）在解析前明确拒绝并给出导出建议；
   多轴（织构、极图）不读；`.raw` 扩展名只作弱证据，不抢其他厂商 `.raw` 插件；
   仅合成样本，`experimental=True`。

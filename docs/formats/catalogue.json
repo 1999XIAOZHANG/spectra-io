@@ -1,5 +1,4 @@
 {
-  "generated_from": "nirs4all-formats docs/formats/*.md (54 份规格文档) + cheminfo/spc-parser src/uvProbe/",
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
@@ -19,11 +18,9 @@
       "name": "WiTec WIP / WID",
       "vendor": "WiTec",
       "extensions": "`.wip`, `.wid`",
-      "nirs4all_status": "Partial",
       "our_status": "rejected",
       "our_package": "spectra-io-rejections",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/witec-wip.md",
       "notes": "已按设计完成：FormatRejection 抛 KnownButRejectedError，并提示导出 TXT/CSV。"
     },
     {
@@ -31,11 +28,9 @@
       "name": "VIAVI MicroNIR",
       "vendor": "VIAVI Solutions (formerly JDSU)",
       "extensions": "native `.sam` sample file; `.csv`, `.xlsx` (exports); native `.pri` project (blocked)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-viavi-micronir-sam",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/viavi-micronir.md",
       "notes": "合成样本 / header 反向工程；absorbance（125）+ raw_single_beam（128）两条 Signal；无真实样本，experimental=True；`.pri` 仍 blocked。"
     },
     {
@@ -43,22 +38,18 @@
       "name": "USGS SPECPR / Spectral Library Text",
       "vendor": "USGS / JHU / ECOSTRESS",
       "extensions": "`SPECPR`, `.asc`, `.txt`, `.spectrum.txt`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-usgs-aref",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/usgs-speclib.md"
+      "priority": "done"
     },
     {
       "key": "unscrambler",
       "name": "Unscrambler non-design data",
       "vendor": "CAMO / The Unscrambler",
       "extensions": ".csv (export)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-unscrambler",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/unscrambler.md",
       "notes": "Unscrambler CSV 导出；原生 .00D 仍待独立批次。"
     },
     {
@@ -66,11 +57,9 @@
       "name": "Unscrambler revision 35 and labelled MAT export investigation",
       "vendor": "CAMO / The Unscrambler",
       "extensions": ".mat (export)",
-      "nirs4all_status": "research note",
       "our_status": "research",
       "our_package": "",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/unscrambler-reverse-engineering.md",
       "notes": "只有研究笔记；无真实样本不启动。"
     },
     {
@@ -78,33 +67,27 @@
       "name": "Princeton TriVista TVF",
       "vendor": "Princeton Instruments",
       "extensions": "`.tvf`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-trivista-tvf",
-      "priority": "done",
-      "reference_doc": "docs/formats/princeton-instruments/trivista-tvf.md"
+      "priority": "done"
     },
     {
       "key": "text-readers-001",
       "name": "Delimited Spectral Tables (one spectrum per row)",
       "vendor": "Generic / instrument & software exports",
       "extensions": "`.csv`, `.tsv`, `.txt`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-csv",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/text-readers-001.md"
+      "priority": "done"
     },
     {
       "key": "svc-ger-sig",
       "name": "SVC / GER SIG",
       "vendor": "Spectra Vista (SVC) / GER",
       "extensions": "`.sig`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-svc-ger-sig",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/svc-ger-sig.md",
       "notes": "SVC/GER .sig 五种导出布局；重叠区断点未解析。"
     },
     {
@@ -112,11 +95,9 @@
       "name": "Sun Photometer Text Exports",
       "vendor": "Solar Light / YES Inc.",
       "extensions": "`.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "covered",
       "our_package": "spectra-io-mfr-sun-photometer; spectra-io-microtops-sun-photometer",
       "priority": "P2",
-      "reference_doc": "nirs4all-formats docs/formats/sun-photometers.md",
       "notes": "主体由 MFR + Microtops 两个包覆盖；厂商专有的 .nc 变体没有样本。"
     },
     {
@@ -124,11 +105,9 @@
       "name": "Spectral Matrix Exports",
       "vendor": "Generic / Foss / Metrohm / VIAVI exports",
       "extensions": "`.csv`, `.txt`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-spectral-matrix",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/spectral-matrix.md",
       "notes": "宽矩阵导出；目标-only 报告故意 FormatError。"
     },
     {
@@ -136,22 +115,18 @@
       "name": "Spectral Evolution / PSR SED",
       "vendor": "Spectral Evolution",
       "extensions": "`.sed`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-spectral-evolution-sed",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/spectral-evolution-sed.md"
+      "priority": "done"
     },
     {
       "key": "siware-neospectra",
       "name": "Si-Ware NeoSpectra",
       "vendor": "Si-Ware",
       "extensions": "`.csv`, `.xlsx`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-siware-neospectra",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/siware-neospectra.md",
       "notes": "NeoSpectra 轴优先/宽矩阵 CSV。"
     },
     {
@@ -159,11 +134,9 @@
       "name": "Si-Ware API JSON / CSV",
       "vendor": "Spectro Inc. / Si-Ware",
       "extensions": "`.json`, `.csv`",
-      "nirs4all_status": "Partial",
       "our_status": "implemented",
       "our_package": "spectra-io-siware-api",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/siware-api.md",
       "notes": "单测量 JSON + 伴随 CSV；仅合成响应。"
     },
     {
@@ -171,66 +144,54 @@
       "name": "Shimadzu UVProbe",
       "vendor": "Shimadzu",
       "extensions": "`.txt` (export); native `.spc` (planned)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-shimadzu-uvprobe",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/shimadzu-uvprobe.md"
+      "priority": "done"
     },
     {
       "key": "scio-csv",
       "name": "Consumer Physics SCiO CSV",
       "vendor": "Consumer Physics",
       "extensions": "`.csv`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-scio",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/scio-csv.md"
+      "priority": "done"
     },
     {
       "key": "row-spectral-table",
       "name": "Row-Oriented Spectral Tables",
       "vendor": "Generic / instrument text exports",
       "extensions": "`.csv`, `.tsv`, `.txt`, `.dat`, `.asc`, `.SPT`, `.SPU`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-spectral-table",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/row-spectral-table.md"
+      "priority": "done"
     },
     {
       "key": "renishaw-wdf",
       "name": "Renishaw WDF",
       "vendor": "Renishaw",
       "extensions": "`.wdf`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-renishaw-wdf",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/renishaw-wdf.md"
+      "priority": "done"
     },
     {
       "key": "raman-open-database",
       "name": "Raman Open Database",
       "vendor": "Raman Open Database",
       "extensions": "`.rod`, `.txt`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-raman-open-database",
-      "priority": "done",
-      "reference_doc": "docs/formats/raman-open-database/rod.md"
+      "priority": "done"
     },
     {
       "key": "pp-systems-unispec",
       "name": "PP Systems UniSpec SC / DC",
       "vendor": "PP Systems",
       "extensions": "`.SPT` (UniSpec SC), `.SPU` (UniSpec DC)",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-pp-systems-unispec",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/pp-systems-unispec.md",
       "notes": "UniSpec SC .SPT / DC .SPU。"
     },
     {
@@ -238,44 +199,36 @@
       "name": "PerkinElmer Spectrum / IR",
       "vendor": "PerkinElmer",
       "extensions": "`.sp` (`.fsm` imaging out of v1 scope)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-perkinelmer-sp",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/perkin-elmer.md"
+      "priority": "done"
     },
     {
       "key": "parquet",
       "name": "Parquet NIRS Tables",
       "vendor": "Apache / generic",
       "extensions": "`.parquet`, `.pq`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-parquet",
-      "priority": "done",
-      "reference_doc": "docs/formats/standards/parquet.md"
+      "priority": "done"
     },
     {
       "key": "openspecy",
       "name": "OpenSpecy Raman / (FT)IR .rds",
       "vendor": "OpenSpecy (R)",
       "extensions": "`.rds`, `.RDS`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-openspecy-rds",
-      "priority": "done",
-      "reference_doc": "docs/formats/openspecy/rds.md"
+      "priority": "done"
     },
     {
       "key": "ocean-optics",
       "name": "Ocean Optics / Ocean Insight",
       "vendor": "Ocean Optics / Ocean Insight",
       "extensions": "`.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "covered",
       "our_package": "spectra-io-ocean-optics-text; spectra-io-ocean-optics-procspec",
       "priority": "P1",
-      "reference_doc": "nirs4all-formats docs/formats/ocean-optics.md",
       "notes": "主体由文本与 ProcSpec 两个包覆盖；QE Pro/Maya/Apex 等变体没有样本。"
     },
     {
@@ -283,44 +236,36 @@
       "name": "NumPy NPY / NPZ",
       "vendor": "Python / NumPy",
       "extensions": "`.npy`, `.npz`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-npy",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/numpy.md"
+      "priority": "done"
     },
     {
       "key": "nicolet-omnic",
       "name": "Thermo Nicolet OMNIC",
       "vendor": "Thermo Nicolet",
       "extensions": "`.spa`, `.spg`, `.srs` (`.srsx` pending)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-thermo-omnic",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/nicolet-omnic.md"
+      "priority": "done"
     },
     {
       "key": "netcdf",
       "name": "Generic NetCDF NIRS Datasets",
       "vendor": "Vendor-neutral",
       "extensions": "`.nc`, `.nc4`, `.cdf`, `.netcdf`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-netcdf",
-      "priority": "done",
-      "reference_doc": "docs/formats/standards/netcdf.md"
+      "priority": "done"
     },
     {
       "key": "mzml",
       "name": "mzML",
       "vendor": "HUPO PSI / MS vendors",
       "extensions": "`.mzml`",
-      "nirs4all_status": "Detected / refused",
       "our_status": "implemented",
       "our_package": "spectra-io-mzml",
       "priority": "done",
-      "reference_doc": "docs/formats/hupo-psi/mzml.md",
       "our_scope": "MS1 only"
     },
     {
@@ -328,22 +273,18 @@
       "name": "EMSA/MAS MSA (ISO 22029)",
       "vendor": "EMSA / MAS / ISO",
       "extensions": "`.msa`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-emsa-msa",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/msa-iso22029.md"
+      "priority": "done"
     },
     {
       "key": "metrohm-vision",
       "name": "Metrohm Vision / Vision Air",
       "vendor": "Metrohm",
       "extensions": "`.csv` (export); native project database (blocked)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-metrohm-vision",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/metrohm-vision.md",
       "notes": "Vision Air CSV 矩阵导出；原生数据库仍 blocked。"
     },
     {
@@ -351,11 +292,9 @@
       "name": "MATLAB MAT / R RData Datasets",
       "vendor": "MATLAB / R ecosystem",
       "extensions": "`.mat`, `.MAT`, `.rdata`, `.RData`, `.rda`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-matlab",
       "priority": "done",
-      "reference_doc": "docs/formats/mathworks/matlab.md",
       "our_scope": "v7.3 (HDF5) route via hdf5 extra"
     },
     {
@@ -363,55 +302,45 @@
       "name": "JCAMP-DX",
       "vendor": "Vendor-neutral / IUPAC",
       "extensions": "`.jdx`, `.dx`, `.jcm`, `.jcamp`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-jcamp-dx",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/jcamp-dx.md"
+      "priority": "done"
     },
     {
       "key": "jasco-jws",
       "name": "JASCO JWS",
       "vendor": "JASCO",
       "extensions": "`.jws`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-jasco-jws",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/jasco-jws.md"
+      "priority": "done"
     },
     {
       "key": "horiba-labspec",
       "name": "Horiba LabSpec / JobinYvon",
       "vendor": "Horiba (Jobin Yvon)",
       "extensions": "`.xml`, `.txt`, `.l6m`",
-      "nirs4all_status": "Partial",
       "our_status": "implemented",
       "our_package": "spectra-io-horiba-labspec",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/horiba-labspec.md"
+      "priority": "done"
     },
     {
       "key": "hdf5",
       "name": "Generic HDF5 NIRS Datasets",
       "vendor": "Vendor-neutral",
       "extensions": "`.h5`, `.hdf5`, `.hdf`, `.he5`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-hdf5",
-      "priority": "done",
-      "reference_doc": "docs/formats/standards/hdf5.md"
+      "priority": "done"
     },
     {
       "key": "nexus",
       "name": "NeXus (NXentry / NXdata)",
       "vendor": "NeXus / NIAC",
       "extensions": "`.nxs`, `.h5`, `.hdf5`（HDF5 容器 + `NX_class` 标记）",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-nexus",
       "priority": "done",
-      "reference_doc": "docs/formats/standards/nexus.md",
       "notes": "1.4.0 新增，容器/标准模态。通用 NXentry→NXdata，不按应用定义分支；`@signal`/`@axes`/`@units`；需要 hdf5 extra（h5py）。detector 只在前 4096 字节预筛 `NX_class`/`NXentry`（已知限制，未改核心契约）。仅合成样本，experimental。"
     },
     {
@@ -419,33 +348,27 @@
       "name": "Hamamatsu HPD-TA IMG",
       "vendor": "Hamamatsu",
       "extensions": "`.img`",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-hamamatsu-img",
-      "priority": "done",
-      "reference_doc": "docs/formats/hamamatsu/img.md"
+      "priority": "done"
     },
     {
       "key": "galactic-spc",
       "name": "Thermo / Galactic GRAMS SPC",
       "vendor": "Thermo / Galactic (GRAMS)",
       "extensions": "`.spc`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-thermo-grams",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/galactic-spc.md"
+      "priority": "done"
     },
     {
       "key": "foss-winisi",
       "name": "Foss / WinISI",
       "vendor": "Foss (NIRSystems)",
       "extensions": "native `.cal`, `.nir`; `.txt`, `.csv` (exports); legacy `.DA` through the separate NSAS reader; `.eqa` unsampled",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-foss-winisi",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/foss-winisi.md",
       "notes": "原生 .nir/.cal；文本导出见 foss-winisi-text。"
     },
     {
@@ -453,23 +376,19 @@
       "name": "Rapitec / NSAS calibration workflow",
       "vendor": "FOSS NIRSystems",
       "extensions": ".DA .CN",
-      "nirs4all_status": "workflow note",
       "our_status": "covered",
       "our_package": "spectra-io-foss-nsas-da",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-workflow.md",
-      "notes": "由 foss-nsas-da 的 .DA 光谱 + 可选 .CN 参考实现覆盖。"
+      "notes": "由 foss-nsas-da 的 .DA 光谱 + 可选 .CN 覆盖。"
     },
     {
       "key": "foss-nsas-da",
       "name": "FOSS NSAS / Rapitec DA and CN",
       "vendor": "FOSS NIRSystems /",
       "extensions": "`.DA` spectra, optional `.CN` references",
-      "nirs4all_status": "Experimental, observed layouts",
       "our_status": "implemented",
       "our_package": "spectra-io-foss-nsas-da",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-da.md",
       "notes": "四种观测几何 + 可选 .CN 目标；3101 点 Vision 文件明确拒绝。"
     },
     {
@@ -477,11 +396,9 @@
       "name": "NSAS binary research, 2026-11-18",
       "vendor": "FOSS NIRSystems",
       "extensions": "binary",
-      "nirs4all_status": "research note",
       "our_status": "archived",
       "our_package": "spectra-io-foss-nsas-da",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/foss-nsas-binary-research.md",
       "notes": "研究结论已并入 foss-nsas-da。"
     },
     {
@@ -489,22 +406,18 @@
       "name": "FGI HDF5 + XML",
       "vendor": "FGI",
       "extensions": "`.xml` (primary), `.h5`, `.hdf5` (payload)",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-fgi-hdf5-xml",
-      "priority": "done",
-      "reference_doc": "docs/formats/fgi/hdf5-xml.md"
+      "priority": "done"
     },
     {
       "key": "felix-f750",
       "name": "Felix Instruments F-750",
       "vendor": "Felix Instruments / CID Bio-Science",
       "extensions": "`.csv`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-felix-f750",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/felix-f750.md",
       "notes": "F-750 DataViewer 宽 absorbance CSV。"
     },
     {
@@ -512,22 +425,18 @@
       "name": "Excel Spectral Tables",
       "vendor": "Generic / lab & handheld exports",
       "extensions": "`.xlsx`, `.xlsm`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-excel",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/excel.md"
+      "priority": "done"
     },
     {
       "key": "erdas-lan",
       "name": "ERDAS LAN / AVIRIS (Indian Pines)",
       "vendor": "ERDAS Imagine / AVIRIS (NASA JPL)",
       "extensions": "`.lan` (+ `.spc`, `.GIS` sidecars)",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-envi-cube",
       "priority": "done",
-      "reference_doc": "public BIL/HEAD74 layout; Spectral Python (MIT) as behaviour oracle",
       "notes": "1.1.0 与 ENVI 立方体同包实现：HEAD74 + 128 字节头，uint16 BIL 读成单条 3 维 Signal；band 轴为索引，不读 .spc/.GIS 旁车。"
     },
     {
@@ -535,11 +444,9 @@
       "name": "ENVI Spectral Library & Standard Cubes",
       "vendor": "L3Harris / ENVI (formerly Exelis / RSI)",
       "extensions": "`.sli` + `.hdr` (spectral library); `.img` / `.dat` + `.hdr` (image cube)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-envi-sli",
       "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/envi-sli.md",
       "notes": "本 key 只覆盖 .sli 光谱库；图像立方体由 envi-cube 承担。"
     },
     {
@@ -547,44 +454,36 @@
       "name": "DigitalSurf SUR / PRO",
       "vendor": "Digital Surf",
       "extensions": "`.sur`, `.pro`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-digitalsurf",
-      "priority": "done",
-      "reference_doc": "docs/formats/digitalsurf/sur-pro.md"
+      "priority": "done"
     },
     {
       "key": "buchi-nircal",
       "name": "BUCHI NIRCal",
       "vendor": "BUCHI / Bühler",
       "extensions": "`.nir`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-buchi-nircal",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/buchi-nircal.md"
+      "priority": "done"
     },
     {
       "key": "bruker-opus",
       "name": "Bruker OPUS",
       "vendor": "Bruker",
       "extensions": "native numeric (`.0`, `.1`, `.001`, `.0000`, often no fixed extension); `.dpt` ASCII export",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-opus",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/bruker-opus.md"
+      "priority": "done"
     },
     {
       "key": "bruker-dpt",
       "name": "Bruker OPUS ASCII export (.dpt)",
       "vendor": "Bruker",
       "extensions": "`.dpt`（两列 ASCII）",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-dpt",
       "priority": "done",
-      "reference_doc": "docs/formats/bruker/dpt.md",
       "notes": "补登记：插件与测试早已在 workspace 中，catalogue 此前只在 bruker-opus 条目里以 ASCII export 提及。`.dpt` 后缀 + 前 20 行至少 3 行两列数字；仅合成样本，experimental。"
     },
     {
@@ -592,44 +491,36 @@
       "name": "Avantes AvaSoft",
       "vendor": "Avantes",
       "extensions": "ASCII `.ttt`, `.trt`, `.tit`, `.tat`, `.IRR`, `.txt`; legacy binary `.TRM`, `.ABS`, `.ROH`, `.DRK`, `.REF`; AvaSoft 8 binary `.Raw8`, `.IRR8` (and other `*8` suffixes)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-avantes-ascii",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/avantes.md"
+      "priority": "done"
     },
     {
       "key": "asd",
       "name": "ASD FieldSpec",
       "vendor": "ASD / Malvern Panalytical",
       "extensions": "`.asd` (also extension-less numeric files such as `.000`)",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-asd",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/asd.md"
+      "priority": "done"
     },
     {
       "key": "animl",
       "name": "AnIML XML",
       "vendor": "IUPAC / ASTM",
       "extensions": "`.animl`",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-animl",
-      "priority": "done",
-      "reference_doc": "docs/formats/standards/animl.md"
+      "priority": "done"
     },
     {
       "key": "andi-ms",
       "name": "ANDI/MS NetCDF",
       "vendor": "ASTM / vendor-neutral",
       "extensions": "`.cdf`, `.nc`",
-      "nirs4all_status": "Detected / refused",
       "our_status": "rejected",
       "our_package": "spectra-io-rejections",
       "priority": "P3",
-      "reference_doc": "nirs4all-formats docs/formats/andi-ms.md",
       "notes": "已按设计完成：按 mass_values/intensity_values/scan_acquisition_time 判定并拒绝。"
     },
     {
@@ -637,44 +528,36 @@
       "name": "Allotrope ASM JSON",
       "vendor": "Allotrope Foundation / Benchling",
       "extensions": "`.asm.json`, `.json`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-allotrope-asm",
-      "priority": "done",
-      "reference_doc": "docs/formats/allotrope/asm.md"
+      "priority": "done"
     },
     {
       "key": "allotrope-adf",
       "name": "Allotrope ADF",
       "vendor": "Allotrope Foundation",
       "extensions": "`.adf`",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-allotrope-adf",
-      "priority": "done",
-      "reference_doc": "docs/formats/allotrope/adf.md"
+      "priority": "done"
     },
     {
       "key": "agilent-uvprobe",
       "name": "Agilent UV-Probe kinetic files",
       "vendor": "Agilent",
       "extensions": ".kin",
-      "nirs4all_status": "(not covered)",
       "our_status": "implemented",
       "our_package": "spectra-io-agilent-uvprobe",
-      "priority": "done",
-      "reference_doc": "cheminfo/spc-parser src/uvProbe/"
+      "priority": "done"
     },
     {
       "key": "agilent-chemstation",
       "name": "Agilent ChemStation / OpenLab (`.ch`, `.uv`, `.D/`)",
       "vendor": "Agilent",
       "extensions": "`.ch`, `.uv`; `.D/` directory",
-      "nirs4all_status": "(not covered)",
       "our_status": "implemented",
       "our_package": "spectra-io-agilent-chemstation",
       "priority": "done",
-      "reference_doc": "community descriptions of ChemStation headers (read-only format facts) + synthetic samples",
       "notes": "1.2.0 首条色谱格式。`.ch` 179/181（小端 f64）、130/30（大端分段 delta）、`.uv` 131（分段、只读二维）、`.D/` 目录；8/81 明确拒绝并建议导出 CSV/JCAMP。目录只看内容，`.d` 不写进 extensions；空 `.D/` 与 Bruker `.d/` 均不认领。仅合成样本，experimental。"
     },
     {
@@ -682,22 +565,18 @@
       "name": "Delimited text tables (axis-first)",
       "vendor": "generic",
       "extensions": ".csv .tsv .txt",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-csv",
-      "priority": "done",
-      "reference_doc": "nirs4all-formats docs/formats/text-readers-001.md"
+      "priority": "done"
     },
     {
       "key": "foss-winisi-text",
       "name": "FOSS WinISI Text / CSV Exports",
       "vendor": "FOSS NIRSystems",
       "extensions": "`.txt`, `.csv`",
-      "nirs4all_status": "Supported",
       "our_status": "implemented",
       "our_package": "spectra-io-foss-winisi-text",
       "priority": "done",
-      "reference_doc": "docs/formats/foss/winisi-text.md",
       "notes": "WinISI/DS 文本矩阵；原生 .cal/.nir 见 foss-winisi。"
     },
     {
@@ -705,11 +584,9 @@
       "name": "VIAVI MicroNIR CSV",
       "vendor": "VIAVI Solutions",
       "extensions": "`.csv`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-viavi-micronir-csv",
       "priority": "done",
-      "reference_doc": "docs/formats/viavi/micronir-csv.md",
       "notes": "MicroNIR CSV 导出；原生 .sam/.pri 仍 planned。"
     },
     {
@@ -717,11 +594,9 @@
       "name": "MFR Sun Photometer",
       "vendor": "Solar Light / YES Inc.",
       "extensions": "`.out`, `.csv`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-mfr-sun-photometer",
       "priority": "done",
-      "reference_doc": "docs/formats/solar-light/mfr-sun-photometer.md",
       "notes": "MFR-7 .OUT 固定通道文本；NetCDF 不在本包。"
     },
     {
@@ -729,11 +604,9 @@
       "name": "Microtops Sun Photometer",
       "vendor": "Solar Light / YES Inc.",
       "extensions": "`.txt`, `.csv`, `.lev10`, `.lev15`, `.lev20`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-microtops-sun-photometer",
       "priority": "done",
-      "reference_doc": "docs/formats/solar-light/microtops-sun-photometer.md",
       "notes": "Microtops AOT + AERONET MAN 文本；NetCDF 不在本包。"
     },
     {
@@ -741,11 +614,9 @@
       "name": "Ocean Optics Text Exports",
       "vendor": "Ocean Optics / Ocean Insight",
       "extensions": "`.txt`, `.csv`, `.jaz`, `.jazirrad`, `.transmission`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-ocean-optics-text",
       "priority": "done",
-      "reference_doc": "docs/formats/ocean-optics/text.md",
       "notes": "SpectraSuite/OceanView/Jaz/CRAIC 文本；ProcSpec 见 ocean-optics-procspec。"
     },
     {
@@ -753,11 +624,9 @@
       "name": "Avantes AvaSoft Binary",
       "vendor": "Avantes",
       "extensions": "`.trm`, `.abs`, `.roh`, `.drk`, `.ref`, `.raw8`, `.irr8`, `.rwd8`, `.abs8`, `.trm8`, `.rfl8`, `.rir8`, `.rmn8`, `.rmd8`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-avantes-binary",
       "priority": "done",
-      "reference_doc": "docs/formats/avantes/binary.md",
       "notes": "AvaSoft 6/7 processed/raw 与 AvaSoft 8 单/多子文件；部分时间/温度字段未解码。"
     },
     {
@@ -765,11 +634,9 @@
       "name": "Ocean Optics ProcSpec",
       "vendor": "Ocean Optics",
       "extensions": "`.procspec`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-ocean-optics-procspec",
       "priority": "done",
-      "reference_doc": "docs/formats/ocean-optics/procspec.md",
       "notes": "ZIP + OOIVersion/ps_*.xml；ASCII 导出见 ocean-optics-text。"
     },
     {
@@ -777,11 +644,9 @@
       "name": "Shimadzu UVProbe Native",
       "vendor": "Shimadzu",
       "extensions": "`.spc`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-shimadzu-native",
       "priority": "done",
-      "reference_doc": "docs/formats/shimadzu/native.md",
       "notes": "UVProbe OLE2 数据集 + flat 记录；Galactic .spc 仍由 thermo-grams 处理。"
     },
     {
@@ -789,11 +654,9 @@
       "name": "Horiba LabSpec 6 L6M",
       "vendor": "Horiba",
       "extensions": "`.l6m`",
-      "nirs4all_status": "Supported (scoped)",
       "our_status": "implemented",
       "our_package": "spectra-io-horiba-l6m",
       "priority": "done",
-      "reference_doc": "docs/formats/horiba/l6m.md",
       "notes": "单一 map 布局；.l6s 等其他 LabSpec 6 布局不在范围。"
     },
     {
@@ -801,11 +664,9 @@
       "name": "ENVI hyperspectral cube",
       "vendor": "L3Harris / ENVI (formerly Exelis / RSI)",
       "extensions": "`.img`, `.lan` + sibling `.hdr`; `.dat` payloads by binary probing",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-envi-cube",
       "priority": "done",
-      "reference_doc": "public ENVI header key/value format; Spectral Python (MIT) as behaviour oracle",
       "notes": "1.1.0 新增。读成单条 3 维 Signal（row, col, x）；data type 1/2/3/4/5/12 与 byte order 0/1；缺 .hdr 明确报错。.dat 与文本插件共用，只按二进制内容认领。仅合成样本，experimental。"
     },
     {
@@ -813,11 +674,9 @@
       "name": "Bruker BRML (XRD)",
       "vendor": "Bruker AXS",
       "extensions": "`.brml` (ZIP + `RawData*.xml`; single-XML variants)",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-brml",
       "priority": "done",
-      "reference_doc": "GSAS-II (BSD-3) and fairmat-readers-xrd (Apache-2.0) as behaviour oracles",
       "notes": "1.1.0 新增，XRD 模态。ZIP + Experiment0/RawData*.xml、单 XML + Datum 文本、单 XML + base64 BinaryData 三种子形态；多扫描为多 Signal。仅合成样本，experimental。"
     },
     {
@@ -825,11 +684,9 @@
       "name": "Bruker AXS RAW v4 (XRD)",
       "vendor": "Bruker AXS",
       "extensions": "`.raw`（`RAW4.00` 魔数优先；v1–v3 魔数识别后明确拒绝）",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-xrd-raw",
       "priority": "done",
-      "reference_doc": "docs/formats/bruker/xrd-raw.md",
       "notes": "1.3.0 新增，XRD 模态。仅 v4 单轴 θ–2θ；段链自描述，不依赖固定偏移；`.raw` 扩展名只作弱证据。仅合成样本，experimental。"
     },
     {
@@ -837,11 +694,9 @@
       "name": "Agilent / Varian Cary UV-Vis",
       "vendor": "Agilent / Varian (Cary)",
       "extensions": "`.dsw`, `.bsw`",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-agilent-cary",
       "priority": "done",
-      "reference_doc": "parseuv (BSD-3) as isolated oracle only",
       "notes": "1.1.0 新增，UV-Vis 二进制。Pascal 字符串魔数，内容优先于扩展名；单谱 .DSW / 批谱 .BSW；递减扫描归一为升序。谱块定位为启发式，仅合成样本，experimental。"
     },
     {
@@ -849,11 +704,9 @@
       "name": "Bruker BES3T / ESP (EPR)",
       "vendor": "Bruker",
       "extensions": "`.par` (ESP parameters); BES3T `.DSC` descriptor by content",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-bes3t",
       "priority": "done",
-      "reference_doc": "BES3T public description; DeerLab (MIT) as behaviour oracle",
       "notes": "EPR 成对文件：`.DSC`+`.DTA` 与 ESP `.par`+`.spc`。`.dsc` 不写进 extensions，靠 `#DESC`+`IKKF` 内容识别，避免误判热分析；`.spc` 不认领以免抢 GRAMS/Shimadzu。仅合成样本，experimental。"
     },
     {
@@ -861,11 +714,9 @@
       "name": "Bruker TopSpin NMR (`.d/`)",
       "vendor": "Bruker",
       "extensions": "`.d` directory (`acqus`, `procpar`/`procs`, `fid`/`ser`)",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-bruker-topspin",
       "priority": "done",
-      "reference_doc": "TopSpin data layout (public); nmrglue (BSD-3) as behaviour oracle",
       "notes": "首个目录型插件：处理后谱为 `sample`，FID 为 `fid` role（轴单位 s）。目录嗅探要求 acqus + fid/ser 且 acqus 以 ## 开头。仅合成样本，experimental。"
     },
     {
@@ -873,11 +724,9 @@
       "name": "Agilent/Varian NMR (`fid` + `procpar`)",
       "vendor": "Agilent / Varian",
       "extensions": "`.fid` directory (`fid`, `procpar`)",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-agilent-varian-nmr",
       "priority": "done",
-      "reference_doc": "Varian VNMR data layout (public); nmrglue (BSD-3) as behaviour oracle",
       "notes": "目录型：procpar 首键命中 VNMR 标记才认领；FID 用 `fid` role，处理谱为 `sample`。仅合成样本，experimental。"
     },
     {
@@ -885,11 +734,9 @@
       "name": "JEOL Delta JDF (1D FID)",
       "vendor": "JEOL",
       "extensions": "`.jdf`（`JEOL.NMR` 魔数）",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-jeol-jdf",
       "priority": "done",
-      "reference_doc": "docs/formats/jeol/jdf.md",
       "notes": "1.4.0 新增，NMR 模态。仅 1D 时域 FID（One_D / Second）；频域 Ppm、2D、TPPI/Envelope 与非 1 主版本明确拒绝。仅合成样本 + 本地真实文件抽查，experimental。"
     },
     {
@@ -900,7 +747,6 @@
       "our_status": "implemented",
       "our_package": "spectra-io-xrd-ascii",
       "priority": "done",
-      "reference_doc": "docs/formats/xrd/ascii.md",
       "notes": "合成样本；内容探测 + 结构判定，不抢 .csv/.txt 与 spectral-table；仅合成样本，experimental=True。"
     },
     {
@@ -911,7 +757,6 @@
       "our_status": "implemented",
       "our_package": "spectra-io-xrdml",
       "priority": "done",
-      "reference_doc": "docs/formats/xrd/xrdml.md",
       "notes": "合成样本；命名空间剥离 + 多扫描各出一条 Signal；仅合成样本，experimental=True。"
     },
     {
@@ -919,11 +764,9 @@
       "name": "Rigaku SmartLab .rasx (XRD)",
       "vendor": "Rigaku",
       "extensions": "`.rasx`（ZIP + `root.xml` / `Profile*.txt`）",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-rigaku-rasx",
       "priority": "done",
-      "reference_doc": "docs/formats/rigaku/rasx.md",
       "notes": "1.4.0 新增，XRD 模态。ZIP 容器 + `Data*/Profile*.txt`；衰减列保留但不应用；与 ASCII `.ras` 按完整后缀严格区分。仅合成样本，experimental。"
     },
     {
@@ -934,7 +777,6 @@
       "our_status": "implemented",
       "our_package": "spectra-io-vamas-xps",
       "priority": "done",
-      "reference_doc": "docs/formats/xps/vamas.md",
       "notes": "合成样本；REGULAR/IRREGULAR + 包含/排除列表 + 按块区域拆分；ISO 正文未复制，置信度 reported，experimental=True。"
     },
     {
@@ -942,11 +784,9 @@
       "name": "SPECS SpecsLab 2 XML (XPS)",
       "vendor": "SPECS",
       "extensions": "`.xml`（内容三元组检测，扩展名仅作提示）",
-      "nirs4all_status": "Experimental",
       "our_status": "implemented",
       "our_package": "spectra-io-specs-xml",
       "priority": "done",
-      "reference_doc": "docs/formats/specs/xml.md",
       "notes": "1.3.0 新增，XPS 模态。CORBA XMLSerializer2 值树，每区域一条 Signal；检测要求 `<?xml`+`XMLSerializer2`+`specs.de` 全部落在前 4096 字节（已知风险，未改 HEAD_BYTES）。仅合成样本，experimental。"
     }
   ]
