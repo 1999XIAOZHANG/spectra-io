@@ -44,7 +44,11 @@ jobs:
         with:
           enable-cache: true
       - name: Install the workspace
-        run: uv sync --all-packages
+        # Pin the interpreter here: the steps below all run with --python 3.12,
+        # and an unpinned sync builds the venv with the runner default (3.14),
+        # which makes `uv run --python 3.12` rebuild it without the workspace
+        # packages and their entry points.
+        run: uv sync --all-packages --python 3.12
       - name: Metadata gate
         run: uv run --python 3.12 python tools/release/check-metadata.py --tag "${{ github.ref_name }}"
         if: startsWith(github.ref, 'refs/tags/')
