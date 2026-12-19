@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-agilent-varian-nmr"
-version = "1.3.0"
+version = "1.4.0"
 description = "Agilent/Varian VNMR fid + procpar dataset reader for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }

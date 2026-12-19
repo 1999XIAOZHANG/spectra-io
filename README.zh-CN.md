@@ -9,13 +9,13 @@
 [![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![Status: 1.3.0](https://img.shields.io/badge/status-1.3.0-2ea44f.svg)](CHANGELOG.md)
+[![Status: 1.4.0](https://img.shields.io/badge/status-1.4.0-2ea44f.svg)](CHANGELOG.md)
 
 **面向光谱与仪器数据的厂商无关 I/O 层。** 把 Bruker、Thermo Fisher、PerkinElmer、JASCO、Renishaw、Agilent、FOSS、BUCHI 等厂商的私有文件读成同一个 `Dataset`，并写出分析流水线可直接使用的开放格式。
 
 `spectra-io` 是从零实现的独立项目。我们只用公开的格式文档与开源实现核对客观的文件格式事实——魔数、字段偏移、类型码、字节序；不复制、翻译、内置或链接这些项目的代码。见 [NOTICE](NOTICE) 与 [docs/provenance.md](docs/provenance.md)。
 
-> **状态：** 1.3.0。`Dataset` 与插件契约已稳定。各发行包**尚未发布到 PyPI**，请从仓库安装。
+> **状态：** 1.4.0。`Dataset` 与插件契约已稳定。各发行包**尚未发布到 PyPI**，请从仓库安装。
 
 ## 为什么选 spectra-io
 
@@ -27,7 +27,7 @@
 
 ## 安装
 
-项目版本 1.3.0，尚未发布到 PyPI。请从仓库安装。
+项目版本 1.4.0，尚未发布到 PyPI。请从仓库安装。
 
 ### 使用 uv
 
@@ -114,12 +114,12 @@ spectra-io convert sample.spc sample.jdx
 | **UV-Vis** | 分光光度计动力学、二极管阵列与二进制导出、太阳光度计 | Agilent UV-Probe、Varian/Agilent Cary DSW/BSW、Shimadzu UVProbe、Ocean Optics、Avantes、Solar Light |
 | **色谱** | 色谱信号与二极管阵列光谱，单文件与数据目录 | Agilent ChemStation / OpenLab（`.ch`、`.uv`、`.D/`） |
 | **NIR** | 台式与手持 NIR、定标包、地物光谱 | BUCHI NIRCal、FOSS WinISI / NSAS、ASD FieldSpec、VIAVI MicroNIR `.sam` / CSV、Si-Ware NeoSpectra CSV、Metrohm Vision CSV |
-| **XRD** | 衍射仪导出的粉末图谱 | Bruker BRML、Bruker AXS RAW v4（`.raw`，单轴 θ–2θ）、PANalytical `.xrdml`、ASCII 导出（`.xy`、`.xye`、`.ras`、`.uxd`） |
+| **XRD** | 衍射仪导出的粉末图谱 | Bruker BRML、Bruker AXS RAW v4（`.raw`，单轴 θ–2θ）、Rigaku SmartLab `.rasx`、PANalytical `.xrdml`、ASCII 导出（`.xy`、`.xye`、`.ras`、`.uxd`） |
 | **XPS** | 表面分析 | SPECS SpecsLab 2 XML、VAMAS / ISO 14976（`.vms`） |
 | **NMR 与 EPR** | 时域与处理后谱，含目录型数据集 | Bruker TopSpin（`.d/`）、JEOL Delta JDF（`.jdf`，1D FID）、Agilent/Varian（`fid` + `procpar`）、Bruker BES3T / ESP |
 | **成像** | 高光谱立方体与整景，读成单条 3 维信号 | ENVI 立方体（`.img`/`.dat` + `.hdr`）、ERDAS LAN |
 | **质谱** | 开放质谱数据 | mzML（MS1）；ANDI/MS 已识别但拒绝 |
-| **容器与通用标准** | 科学容器、开放标准、表格兜底 | MATLAB MAT / RData、HDF5、NetCDF、Parquet、Excel、CSV/TSV、JCAMP-DX、AnIML、Allotrope ASM |
+| **容器与通用标准** | 科学容器、开放标准、表格兜底 | MATLAB MAT / RData、HDF5、NeXus（NXentry / NXdata）、NetCDF、Parquet、Excel、CSV/TSV、JCAMP-DX、AnIML、Allotrope ASM |
 
 这是一张地图，不是完整清单；精确盘点以支持矩阵为准。
 
@@ -245,7 +245,7 @@ MIT，见 [LICENSE](LICENSE)。独立实现声明见 [NOTICE](NOTICE)。厂商�
   title        = {spectra-io: vendor-agnostic I/O for spectroscopy and instrument data},
   author       = {{spectra-io contributors}},
   year         = {2026},
-  version      = {1.3.0},
+  version      = {1.4.0},
   url          = {https://github.com/1999XIAOZHANG/spectra-io},
   note         = {Pre-1.0 software; no DOI assigned}
 }

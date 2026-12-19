@@ -9,13 +9,13 @@
 [![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![Status: 1.3.0](https://img.shields.io/badge/status-1.3.0-2ea44f.svg)](CHANGELOG.md)
+[![Status: 1.4.0](https://img.shields.io/badge/status-1.4.0-2ea44f.svg)](CHANGELOG.md)
 
 **Vendor-agnostic I/O for spectroscopy and instrument data.** Read Bruker, Thermo Fisher, PerkinElmer, JASCO, Renishaw, Agilent, FOSS, BUCHI and other proprietary files into a single `Dataset`; write the open formats your analysis pipeline already speaks.
 
 `spectra-io` is an independent, from-scratch implementation. Published format documentation and open-source readers are used only to verify objective file-format facts — magic numbers, field offsets, type codes, byte order. No code is copied, translated, vendored, or linked from those projects. See [NOTICE](NOTICE) and [docs/provenance.md](docs/provenance.md).
 
-> **Status:** 1.3.0. The `Dataset` and plugin contracts are stable. The packages are **not yet published on PyPI** — install from a checkout.
+> **Status:** 1.4.0. The `Dataset` and plugin contracts are stable. The packages are **not yet published on PyPI** — install from a checkout.
 
 ## Why spectra-io
 
@@ -27,7 +27,7 @@
 
 ## Install
 
-The project is 1.3.0 and not yet on PyPI. Install from a checkout.
+The project is 1.4.0 and not yet on PyPI. Install from a checkout.
 
 ### With uv
 
@@ -114,12 +114,12 @@ The format catalogue is the source of truth for coverage and priority: [docs/for
 | **UV-Vis** | Spectrophotometer kinetics, diode-array and binary exports, sun photometers | Agilent UV-Probe, Varian/Agilent Cary DSW/BSW, Shimadzu UVProbe, Ocean Optics, Avantes, Solar Light |
 | **Chromatography** | Chromatograms and diode-array spectra, single files and data directories | Agilent ChemStation / OpenLab (`.ch`, `.uv`, `.D/`) |
 | **NIR** | Benchtop and handheld NIR, calibration packages, field spectroscopy | BUCHI NIRCal, FOSS WinISI / NSAS, ASD FieldSpec, VIAVI MicroNIR `.sam` / CSV, Si-Ware NeoSpectra CSV, Metrohm Vision CSV |
-| **XRD** | Powder patterns from diffractometer exports | Bruker BRML, Bruker AXS RAW v4 (`.raw`, single-axis θ–2θ), PANalytical `.xrdml`, ASCII exports (`.xy`, `.xye`, `.ras`, `.uxd`) |
+| **XRD** | Powder patterns from diffractometer exports | Bruker BRML, Bruker AXS RAW v4 (`.raw`, single-axis θ–2θ), Rigaku SmartLab `.rasx`, PANalytical `.xrdml`, ASCII exports (`.xy`, `.xye`, `.ras`, `.uxd`) |
 | **XPS** | Surface-analysis depth of information | SPECS SpecsLab 2 XML, VAMAS / ISO 14976 (`.vms`) |
 | **NMR and EPR** | Time-domain and processed spectra, directories included | Bruker TopSpin (`.d/`), JEOL Delta JDF (`.jdf`, 1D FID), Agilent/Varian (`fid` + `procpar`), Bruker BES3T / ESP |
 | **Imaging** | Hyperspectral cubes and scenes as a single 3-D signal | ENVI cubes (`.img`/`.dat` + `.hdr`), ERDAS LAN |
 | **Mass spectrometry** | Open mass-spec data | mzML (MS1); ANDI/MS is recognized but rejected |
-| **Containers and standards** | Scientific containers, open standards, tabular fallbacks | MATLAB MAT / RData, HDF5, NetCDF, Parquet, Excel, CSV/TSV, JCAMP-DX, AnIML, Allotrope ASM |
+| **Containers and standards** | Scientific containers, open standards, tabular fallbacks | MATLAB MAT / RData, HDF5, NeXus (NXentry / NXdata), NetCDF, Parquet, Excel, CSV/TSV, JCAMP-DX, AnIML, Allotrope ASM |
 
 This is a map, not an exhaustive list. The matrix is the exact inventory.
 
@@ -245,7 +245,7 @@ If you use spectra-io in academic work, cite the repository. No DOI has been ass
   title        = {spectra-io: vendor-agnostic I/O for spectroscopy and instrument data},
   author       = {{spectra-io contributors}},
   year         = {2026},
-  version      = {1.3.0},
+  version      = {1.4.0},
   url          = {https://github.com/1999XIAOZHANG/spectra-io},
   note         = {Pre-1.0 software; no DOI assigned}
 }

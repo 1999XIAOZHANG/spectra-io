@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-foss-winisi-text"
-version = "1.3.0"
+version = "1.4.0"
 description = "FOSS WinISI / ISIscan text and CSV spectral exports for spectra-io"
 requires-python = ">=3.10"
 license = { text = "MIT" }
