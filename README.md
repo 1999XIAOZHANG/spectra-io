@@ -56,6 +56,8 @@ pip install spectra-io-core
 pip install spectra-io-csv spectra-io-jcamp-dx
 ```
 
+`pip install spectra-io-cli` installs the CLI plus core, csv and jcamp-dx only; it does **not** pull in every format. Use `spectra-io` for the full set.
+
 From a checkout, the meta package installs the same set:
 
 ```bash
@@ -162,7 +164,7 @@ flowchart TB
     class MODEL contract
 ```
 
-The dependency direction is strict: `spectra-io-cli → plugin → spectra-io → numpy`. The core knows nothing about vendors; plugins never import each other; shared parsing code lives in core. OLE2 compound documents — used by JASCO, Agilent, Shimadzu, and others — are parsed by the core's own reader, not by a third-party dependency.
+The dependency direction is strict: `spectra-io → spectra-io-cli → plugin → spectra-io-core → numpy`. The meta package only aggregates; the core knows nothing about vendors; plugins never import each other; shared parsing code lives in core. OLE2 compound documents — used by JASCO, Agilent, Shimadzu, and others — are parsed by the core's own reader, not by a third-party dependency.
 
 The core keeps the source tree readable by vendor (`packages/formats/bruker/opus`) while the package boundary stays per format (`spectra-io-bruker-opus`). The directory tree is for humans; the distribution boundary is for pip.
 

@@ -56,6 +56,8 @@ pip install spectra-io-core
 pip install spectra-io-csv spectra-io-jcamp-dx
 ```
 
+`pip install spectra-io-cli` 只装 CLI、core、csv 与 jcamp-dx，**不会**自动装全部格式；要全量请用 `spectra-io`。
+
 从仓库安装时，元包会装齐同一组：
 
 ```bash
@@ -162,7 +164,7 @@ flowchart TB
     class MODEL contract
 ```
 
-依赖方向是硬约束：`spectra-io-cli → 插件 → spectra-io → numpy`。核心不认识任何厂商；插件之间不互相 import；共用解析代码上移到 core。JASCO、Agilent、Shimadzu 等共用的 OLE2 复合文档由 core 自带的 reader 解析，不引入第三方依赖。
+依赖方向是硬约束：`spectra-io → spectra-io-cli → 插件 → spectra-io-core → numpy`。元包只做聚合；核心不认识任何厂商；插件之间不互相 import；共用解析代码上移到 core。JASCO、Agilent、Shimadzu 等共用的 OLE2 复合文档由 core 自带的 reader 解析，不引入第三方依赖。
 
 源码树按厂商组织，便于查找（`packages/formats/bruker/opus`）；发行边界按格式拆分（`spectra-io-bruker-opus`）。目录树服务于人，包边界服务于 pip。
 

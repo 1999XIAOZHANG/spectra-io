@@ -58,8 +58,9 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
   `pip install spectra-io` 一条命令装全；`pip install spectra-io-core` 只要核心。
 - 所有内部依赖改为 `spectra-io-core>=1.5.0` / `>=1.5.0`；`importlib.metadata.version`
   查 core，避免元包顶替后拿错版本。
-- `publish-set.json` rehearsal 改为 `spectra-io-core`、csv、jcamp-dx、bruker-opus、cli；
-  元包因依赖 73 个包不进 TestPyPI 演练，正式发布方式待定。
+- `publish-set.json` rehearsal 保持 5 个（`spectra-io-core`、csv、jcamp-dx、bruker-opus、
+  cli）；wave-1 保持 13 个；新增 `meta` 最终批（`spectra-io` 最后发）与 `full` 78 包
+  一次性集合。元包不进 TestPyPI 演练，只发 wave-1 时也不能发元包。
 - 新增本地 wheelhouse 验证：`pip install --no-index --find-links dist spectra-io`
   在干净 venv 中装全并列出 72 个插件。
 - 所有 78 个 workspace `pyproject.toml`、core/CLI/bundle/fixtures-gen 与插件版本、
