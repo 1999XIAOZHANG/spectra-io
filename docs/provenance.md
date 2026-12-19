@@ -328,3 +328,29 @@ ZIP 布局与列语义；SudachiTech 转换说明、Toney Group 笔记与 FileXT
 | NeXus | HDF5 superblock 签名 `89 48 44 46 0d 0a 1a 0a` 位于 offset 0 或 512 | spec | HDF5 File Format Specification | 2026-12-19 |
 | NeXus | detector 只拿到文件头（`HEAD_BYTES`，1.5.0 起 64 KiB），`NX_class`/`NXentry` 标记只是前筛，不是完整树遍历 | verified | 本插件实现与包内检测测试 | 2026-12-19 |
 | NeXus | detector 在 `h5py` 缺失时返回 False；reader 抛 `MissingExtraError(extra="hdf5")` | verified | 包内无 h5py 路径测试 | 2026-12-19 |
+
+### 1.5.0 批次 文本/XML 深度：FOSS、Horiba LabSpec、VAMAS
+
+本批次不引入新依赖或新契约，全部样本为合成样本。Horiba 的结构事实来自
+SPECTROview（GPL-3.0-or-later）与 RosettaSciIO（GPL-3.0）的公开文档与读取器结构，
+只取字节布局、标志位与 `ID` 语义，未复制代码、未进入依赖或 `uv.lock`。VAMAS 仍只写
+ISO 14976 的公开结构事实，不复制付费标准正文。逐条细节见各格式文档。
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| FOSS WinISI | 记录跨度有两个候选（块、块 + 16 字节索引项）；两者都整除时必须用索引项内容消歧 | verified | 本插件实现 + 合成 32/33 块边界测试 | 2026-12-19 |
+| FOSS WinISI | 索引项重复块的样本号与序号；不匹配则不按有索引解释 | verified | 同上 | 2026-12-19 |
+| FOSS WinISI | 尾部索引缺失或截断时退化为完整块，剩余字节记入 `unaligned_tail_bytes` | verified | 本插件实现 + 截断索引测试 | 2026-12-19 |
+| FOSS NSAS | 支持 700/1050/1700/4200 点几何，波长起止必须与点数成对 | verified | 本插件实现 + 四几何参数化测试 | 2026-12-19 |
+| FOSS NSAS | 3101 点 Vision 几何明确拒绝，错误信息包含 `Vision` | verified | 本插件实现 + 边界测试 | 2026-12-19 |
+| FOSS NSAS | `.CN` 每行 32 个 f32 槽位，只有前 `成分数` 个有效；0 是合法值，非有限值报错 | verified | 本插件实现 + 零值/NaN 槽位测试 | 2026-12-19 |
+| FOSS NSAS | 成分为 0 时忽略同名 `.CN`，记录 `reference_file_ignored` | verified | 本插件实现 + 测试 | 2026-12-19 |
+| Horiba LabSpec | `.l6s` 与 `.l6m` 共用 `LabSpec6` 容器；20 字节前缀，`u32 @0x0c` 为标志位（`0x01` 压缩、`0x04` 重排） | reported | SPECTROview 开发者文档与 `L6sReader` 结构事实（GPL-3.0-or-later，仅事实） | 2026-12-19 |
+| Horiba LabSpec | `.l6s` 单光谱容器含 `Spectr` 轴与 `Intens` 强度块；压缩/重排容器拒绝 | verified | 本插件实现 + 合成 `.l6s` 测试 | 2026-12-19 |
+| Horiba LabSpec | XML 导出由 `LSX_Tree`/`LSX_Matrix`/`LSX_Row` 组成，标签无语义，`ID` 属性决定含义 | reported | RosettaSciIO `JobinYvon` 读取器（GPL-3.0，仅结构事实） | 2026-12-19 |
+| Horiba LabSpec | XML 轴/元数据 `ID`：`0x7B697861` 轴根、`0x1` 信号轴、`0x7D6CD4DB` 数组、`0x7C696E75` 单位、`0x2`/`0x3` 导航轴 | reported | 同上 | 2026-12-19 |
+| Horiba LabSpec | XML 元数据键 `0x6D6D616E`、显示值 `0x7D6C61DB`、校准值 `0x8736F70` | reported | 同上 | 2026-12-19 |
+| Horiba LabSpec | XML 导出与 `.l6m`、文本、通用 XML/表格互不认领；`.l6s` 只认 `LabSpec6` 签名 | verified | 双向边界与并发注册测试 | 2026-12-19 |
+| VAMAS | 一个块按谱区拆分，多变量块每变量一条 Signal；REGULAR 与 IRREGULAR 规则一致 | verified | 本插件实现 + 合成多变量/多区域测试 | 2026-12-19 |
+| VAMAS | 声明谱区数与块数不一致时只记录 mismatch，不丢块 | verified | 本插件实现 + 合成 NORM 头测试 | 2026-12-19 |
+| VAMAS | 序数个数为 0、序数非有限、横坐标非单调均拒绝 | verified | 本插件实现 + 异常块测试 | 2026-12-19 |

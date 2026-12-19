@@ -41,11 +41,15 @@ def build_winisi(
     instrument: int = 11,
     marker: str = "ISIscan",
     deleted: int = 0,
+    with_trailer: bool = True,
+    trailer_prefix: int | None = None,
 ) -> bytes:
     """Build a native WinISI container.
 
     ``file_type`` is 1 for spectra only and 2 for spectra plus constituents.
-    ``deleted`` marks that many trailing samples as deleted.
+    ``deleted`` marks that many trailing samples as deleted. ``with_trailer``
+    controls the trailing index; ``trailer_prefix`` keeps only that many bytes
+    of it, which is how a truncated index is simulated.
     """
     header = bytearray(HEADER_BYTES)
     struct.pack_into("<H", header, 0x00, file_type)
@@ -105,7 +109,11 @@ def build_winisi(
         struct.pack_into("<H", entry, 13, index + 1)
         entry[15] = 1 if index >= samples else 0
         trailer += entry
+    if not with_trailer:
+        return bytes(out)
     out += trailer
+    if trailer_prefix is not None:
+        out = out[: len(out) - len(trailer) + trailer_prefix]
     return bytes(out)
 
 

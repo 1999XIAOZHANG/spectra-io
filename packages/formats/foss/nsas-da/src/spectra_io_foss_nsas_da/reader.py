@@ -41,6 +41,8 @@ from .constants import (
     OFFSET_TRANSDUCERS,
     OFFSET_WAVELENGTH_END,
     OFFSET_WAVELENGTH_START,
+    REJECTED_GEOMETRIES,
+    SUPPORTED_POINT_COUNTS,
     TIMESTAMP_WORDS,
     TRANSDUCER_COUNT,
     record_bytes,
@@ -106,6 +108,9 @@ def read_nsas_da(path: Path | str) -> Dataset:
     metadata["foss_nsas_da.points"] = points
     metadata["foss_nsas_da.records"] = count
     metadata["foss_nsas_da.geometry"] = f"{start}-{end}/{points}"
+    metadata["foss_nsas_da.geometry_supported"] = True
+    metadata["foss_nsas_da.supported_point_counts"] = list(SUPPORTED_POINT_COUNTS)
+    metadata["foss_nsas_da.rejected_point_counts"] = sorted(REJECTED_GEOMETRIES)
     metadata["foss_nsas_da.instrument_word"] = header["instrument"]
     metadata["foss_nsas_da.constituents"] = header["constituents"]
     metadata["foss_nsas_da.sample_ids"] = [record["sample_id"] for record in records]
@@ -122,17 +127,20 @@ def read_nsas_da(path: Path | str) -> Dataset:
     metadata["x.unit"] = "nm"
     metadata["y.unit"] = "absorbance"
 
-    targets, cn_note = _read_companion(path, count, header["constituents"])
-    if targets is None:
-        metadata["foss_nsas_da.missing_reference_file"] = (
-            header["constituents"] > 0 and cn_note is None
-        )
-        if cn_note:
-            metadata["foss_nsas_da.reference_error"] = cn_note
+    if header["constituents"] == 0:
+        metadata["foss_nsas_da.reference_file_ignored"] = "the records declare no constituent"
     else:
-        metadata["foss_nsas_da.constituent_names"] = targets["names"]
-        metadata["foss_nsas_da.targets"] = targets["rows"]
-        metadata["foss_nsas_da.cn_header_hex"] = targets["header_hex"]
+        targets, cn_note = _read_companion(path, count, header["constituents"])
+        if targets is None:
+            metadata["foss_nsas_da.missing_reference_file"] = cn_note is None
+            if cn_note:
+                metadata["foss_nsas_da.reference_error"] = cn_note
+        else:
+            metadata["foss_nsas_da.constituent_names"] = targets["names"]
+            metadata["foss_nsas_da.targets"] = targets["rows"]
+            metadata["foss_nsas_da.reference_rows"] = targets["rows_count"]
+            metadata["foss_nsas_da.reference_slots"] = targets["slots"]
+            metadata["foss_nsas_da.cn_header_hex"] = targets["header_hex"]
 
     return Dataset.from_arrays(
         axis,
@@ -185,9 +193,17 @@ def _record_header(raw: bytes) -> dict:
             format_name="foss-nsas-da",
         )
     points = _u16(raw, OFFSET_POINTS)
+    if points in REJECTED_GEOMETRIES:
+        raise FormatError(
+            f"the {REJECTED_GEOMETRIES[points]} geometry ({points} points) is recognised "
+            "but not supported by this reader",
+            offset=OFFSET_POINTS,
+            format_name="foss-nsas-da",
+        )
     if points not in GEOMETRIES:
         raise FormatError(
-            f"unsupported .DA geometry: {points} points",
+            f"unsupported .DA geometry: {points} points; supported point counts are "
+            f"{', '.join(str(value) for value in SUPPORTED_POINT_COUNTS)}",
             offset=OFFSET_POINTS,
             format_name="foss-nsas-da",
         )
@@ -246,7 +262,12 @@ def _timestamp(words: tuple) -> str | None:
 
 
 def _read_companion(path: Path, rows: int, constituents: int) -> tuple[dict | None, str | None]:
-    """Read the optional same-basename ``.CN`` reference file."""
+    """Read the optional same-basename ``.CN`` reference file.
+
+    Zero is a legal reference value, so it is never treated as missing. Only the
+    first ``constituents`` of the 32 float32 slots per row are read; the extra
+    slots are outside the declared record and may hold padding or stale values.
+    """
     companion = _companion_path(path)
     if companion is None:
         return None, None
@@ -277,6 +298,8 @@ def _read_companion(path: Path, rows: int, constituents: int) -> tuple[dict | No
     return {
         "names": names[:constituents],
         "rows": targets,
+        "rows_count": row_count,
+        "slots": CN_SLOTS,
         "header_hex": raw[:CN_HEADER_BYTES].hex(),
     }, None
 

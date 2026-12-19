@@ -13,6 +13,8 @@ ALIGNMENT = 128
 GEOMETRIES = {
     700: (1100, 2500),
     1050: (400, 2500),
+    1700: (800, 1650),
+    4200: (400, 2500),
 }
 
 CONSTITUENT_NAMES = ("Water", "Oil")
@@ -69,15 +71,25 @@ def build_da(
     return bytes(out)
 
 
-def build_cn(*, rows: int = 2, constituents: int = 2) -> bytes:
-    """Build a ``.CN`` reference file for the matching ``.DA`` records."""
+def build_cn(
+    *,
+    rows: int = 2,
+    constituents: int = 2,
+    names: tuple[str, ...] = CONSTITUENT_NAMES,
+    padding: float = 0.0,
+) -> bytes:
+    """Build a ``.CN`` reference file for the matching ``.DA`` records.
+
+    ``padding`` fills the slots beyond ``constituents``; a caller can use a
+    non-finite value there to prove the reader ignores inactive slots.
+    """
     header = bytearray(384)
-    for slot, name in enumerate(CONSTITUENT_NAMES):
+    for slot, name in enumerate(names):
         offset = slot * 10
         header[offset : offset + 10] = name.encode("ascii")[:10].ljust(10, b"\x00")
     out = bytearray(header)
     for index in range(rows):
-        values = [0.0] * 32
+        values = [padding] * 32
         for slot in range(constituents):
             values[slot] = round(1.5 + slot * 0.25 + index, 4)
         out += struct.pack("<32f", *values)
