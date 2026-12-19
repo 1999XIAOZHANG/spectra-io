@@ -43,15 +43,16 @@ git push origin v1.5.0
 
 `publish-set.json` 覆盖 78 个可发布包：5 包演练集、13 包 wave-1、63 包 wave-2、
 1 包 `meta` 最终批，以及 78 包的 `full` 一次性集合。`spectra-io` 元包依赖全部
-73 个格式包，只能最后发；只发 wave-1 时不能发元包。
+73 个格式包，只能最后发。**tag push 走 `full`**：一次上传 78 个包、元包最后；
+wave-1 / wave-2 只作为分批手动上传的备选路径，不参与 tag 发布。
 
 | 集合 | 内容 | 数量 |
 |---|---|---|
-| `rehearsal` | 依赖闭包最小的 5 个包（演练用，只发 TestPyPI） | 5 |
-| wave-1 | 核心 `spectra-io-core`、CLI、`spectra-io-thermo` bundle、Top 10 插件 | 13 |
-| wave-2 | 其余 63 个插件 | 63 |
+| `rehearsal` | 依赖闭包最小的 5 个包（`workflow_dispatch` 演练，只发 TestPyPI） | 5 |
+| wave-1 | 核心 `spectra-io-core`、CLI、`spectra-io-thermo` bundle、Top 10 插件（分批上传备选） | 13 |
+| wave-2 | 其余 63 个插件（分批上传备选） | 63 |
 | `meta` | 元包 `spectra-io`，依赖 core + CLI + 全部 73 个格式包 | 1 |
-| `full` | core、CLI、bundle、fixtures-gen、73 个格式包、最后 `meta`；供 API token 一次性上传 | 78 |
+| `full` | core、CLI、bundle、fixtures-gen、73 个格式包、最后 `meta`；**tag push 的上传集** | 78 |
 
 wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`、`jcamp-dx`（开放交换格式）、
 `bruker-opus`（FTIR 事实标准）、`bruker-topspin`（NMR）、`thermo-omnic`、`thermo-grams`
@@ -61,8 +62,9 @@ wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`�
 ### 2.1 元包最终批（meta）
 
 `meta` 只含 `spectra-io` 一个包。它依赖 core、CLI 与全部 73 个格式包，所以必须在
-wave-2 的格式包全部上传成功后再发。只发 wave-1（13 个包）时，PyPI 上还缺 60 个格式
-依赖，`pip install spectra-io` 会解析失败，因此 **wave-1 的 tag 不能包含元包**。
+其余 77 个包之后上传。tag push 用 `full` 一次性带上元包并排在最后，依赖闭包天然完整；
+如果改走 wave-1 / wave-2 分批，则必须等 wave-2 全部成功后才能单独发 `meta`，否则
+`pip install spectra-io` 会因缺少格式依赖而解析失败。
 
 ### 2.2 五包演练集（rehearsal）
 
@@ -80,7 +82,7 @@ wave-2 的格式包全部上传成功后再发。只发 wave-1（13 个包）时
 是因为它只用 numpy、没有可选依赖，演练失败时不会被 `h5py`/`pyarrow` 之类的缺失干扰。
 
 这 5 个都是 wave-1 的子集。演练用 TestPyPI 的 API token（`TEST_PYPI_API_TOKEN`），
-不需要逐包配置发布者；正式 wave-1 用同一个 PyPI token 继续发。
+不需要逐包配置发布者；正式 tag 发布走 `full`，用同一个 PyPI token 一次上传 78 个包。
 
 **依赖顺序**（`select-dist.py` 按此顺序复制，上传顺序也按它）：
 
@@ -105,7 +107,7 @@ spectra-io-core
 
 ### 2.3 full 一次性集合
 
-`full` 是 78 个包的全集，供 API token 一次性上传：core、CLI、thermo bundle、
+`full` 是 78 个包的全集，**tag push 的上传集**：core、CLI、thermo bundle、
 fixtures-gen 与 73 个格式包，元包 `spectra-io` 排在数组**最后**，所以
 `select-dist.py --wave full` 复制出来的目录里元包也在最后。元包只要排在格式包之前，
 `select-dist.py` 就会直接报错退出。它**不用于** TestPyPI 演练；演练仍然只有 5 个包。
@@ -126,8 +128,9 @@ spectra-io-core
   → spectra-io（元包，最后）
 ```
 
-即 **core → csv/jcamp → 格式包 → CLI → 元包**。只发 wave-1 时停在 CLI，不能发元包；
-只有 `full` 或 wave-2 全部完成后，元包才有完整的依赖闭包。
+即 **core → csv/jcamp → 格式包 → CLI → 元包**。`select-dist --wave full` 就按这个顺序
+产出 156 个文件，最后两个是 `spectra_io-1.5.0` 的 sdist 和 wheel；分批上传才需要人工
+保证同样的先后关系。
 
 ## 3. 账号与 2FA（待用户执行）
 
@@ -281,10 +284,12 @@ corpus 正负记录去重（6 个）和 oracle 对拍需显式 `-m oracle`（11 
 pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 
 1. 在 `publish.yml` 上 `Run workflow`，`rehearsal` 保持默认 `true`。
-2. `build` job 只把 5 个包筛进 `dist/release-set`（78 个包仍会全量构建并 twine check，
-   只是不进发布目录）；`publish-testpypi` 只上传这 5 个。
-3. 工作流在 TestPyPI 之后停止：`publish-pypi` 的 `if` 只在 tag push 时成立，
-   手动触发永远不会进 PyPI。
+2. `build` job 按 `rehearsal` 筛选：手动触发只把 5 个包筛进 `dist/release-set`
+   （78 个包仍会全量构建并 twine check，只是不进发布目录）；`publish-testpypi`
+   只上传这 5 个。
+3. `publish-testpypi` 带 `if: github.event_name == 'workflow_dispatch'`，tag push 时
+   直接跳过，不会重复上传 TestPyPI；反过来，手动触发时 `publish-pypi` 的
+   `if: github.event_name == 'push'` 不成立，工作流停在 TestPyPI 之后。
 4. 验证安装（TestPyPI 缺依赖时用 `--extra-index-url` 兜底）：
 
    ```bash
@@ -313,17 +318,17 @@ pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 - [ ] `docs/formats/README.md` 已用 `tools/support-matrix/generate.py` 重新生成
 - [ ] 全量 `uv build` + `twine check --strict` 通过
 - [ ] `smoke-test.py` 全量、wave-1、rehearsal 三种安装都通过
-- [ ] `publish-set.json` 的 wave-1 是本轮要发的包，没有多也没有少
-- [ ] 只发 wave-1 时确认 `meta` 没有进上传目录；全量时确认 `meta` 排在 78 个包最后
+- [ ] `publish-set.json` 的 `full` 是本轮要发的包，没有多也没有少（78 个，`meta` 最后）
+- [ ] 全量确认 `meta` 排在 78 个包最后；分批上传时确认 `meta` 没有提前进上传目录
 - [ ] TestPyPI 演练已跑过，5 个包都能从 TestPyPI 安装
 - [ ] 仓库 secrets 里 `TEST_PYPI_API_TOKEN` / `PYPI_API_TOKEN` 已配置
 
 发布中：
 
-- [ ] tag `vX.Y.Z` 已推送，`build` job 绿
-- [ ] TestPyPI 上传成功，`testpypi` 环境的部署记录可查
+- [ ] tag `vX.Y.Z` 已推送，`build` job 绿，筛选集是 `full`（78 个包）
+- [ ] `publish-testpypi` 在 tag run 里是 skipped（不会重复上传 TestPyPI）
 - [ ] 在 `pypi` 环境的审批卡片上逐项确认后批准
-- [ ] PyPI 上传成功：wave-1 为 13 个包，`full` 为 78 个包（token 上传不带 attestation，属预期）
+- [ ] PyPI 上传成功：78 个包，`spectra-io` 最后（token 上传不带 attestation，属预期）
 
 
 发布后：
@@ -370,6 +375,7 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
 3. 创建两条 Entire account 级 API token：PyPI 存成仓库 secret `PYPI_API_TOKEN`，
    TestPyPI 存成 `TEST_PYPI_API_TOKEN`（见 §4.1）。
 4. 手动触发一次 `workflow_dispatch`（`rehearsal=true`）跑 TestPyPI 演练。
-5. 推 tag `v1.5.0`（或演练通过后再推），在 `pypi` 环境的审批卡片上批准 wave-1 的 13 个包。
-6. 全量发布用同一个 PyPI token 一次性上传 `full` 的 78 个包，元包最后；只发 wave-1 时
-   不要发元包。如果改用 OIDC 备选，则需补齐 78 条 trusted publisher。
+5. 推 tag `v1.5.0`（或演练通过后再推），在 `pypi` 环境的审批卡片上批准 `full` 的 78 个包
+   （`spectra-io` 排在最后）。
+6. 分批上传（wave-1 / wave-2 / `meta`）只作为备选路径；如果改用 OIDC 备选，则需补齐
+   78 条 trusted publisher。
