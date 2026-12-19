@@ -1,0 +1,759 @@
+diff --git a/packages/formats/allotrope/adf/src/spectra_io_allotrope_adf/reader.py b/packages/formats/allotrope/adf/src/spectra_io_allotrope_adf/reader.py
+index c838966..b520674 100644
+--- a/packages/formats/allotrope/adf/src/spectra_io_allotrope_adf/reader.py
++++ b/packages/formats/allotrope/adf/src/spectra_io_allotrope_adf/reader.py
+@@ -56,6 +56,10 @@ def has_hdf5_signature(head: bytes) -> bool:
+     )
+ 
+ 
++#: What h5py raises on a damaged container, beyond the open call.
++HDF5_ERRORS = (OSError, RuntimeError, ValueError)
++
++
+ def read_adf(path: Path | str) -> Dataset:
+     """Read an Allotrope ``.adf`` document into a Dataset."""
+     path = Path(path)
+@@ -65,9 +69,17 @@ def read_adf(path: Path | str) -> Dataset:
+     except OSError as exc:
+         raise FormatError(f"could not open ADF file: {exc}", format_name="allotrope-adf") from exc
+     try:
+-        return _dataset_from_handle(h5py, handle, source_path=str(path))
+-    finally:
+-        handle.close()
++        try:
++            return _dataset_from_handle(h5py, handle, source_path=str(path))
++        finally:
++            handle.close()
++    except FormatError:
++        raise
++    except HDF5_ERRORS as exc:
++        raise FormatError(
++            f"the ADF document is damaged and cannot be traversed: {exc}",
++            format_name="allotrope-adf",
++        ) from exc
+ 
+ 
+ def _import_h5py():
+diff --git a/packages/formats/bruker/brml/src/spectra_io_bruker_brml/reader.py b/packages/formats/bruker/brml/src/spectra_io_bruker_brml/reader.py
+index a72beda..df8a12d 100644
+--- a/packages/formats/bruker/brml/src/spectra_io_bruker_brml/reader.py
++++ b/packages/formats/bruker/brml/src/spectra_io_bruker_brml/reader.py
+@@ -18,6 +18,7 @@ import binascii
+ import io
+ import re
+ import zipfile
++import zlib
+ from pathlib import Path
+ from xml.etree import ElementTree
+ 
+@@ -51,6 +52,9 @@ from .constants import (
+ #: RawData member names inside a ZIP archive, e.g. ``Experiment0/RawData0.xml``.
+ RAWDATA_RE = re.compile(r"RawData(\d+)\.xml$", re.IGNORECASE)
+ 
++#: What a damaged ZIP container can raise while the archive is being read.
++ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, OSError)
++
+ 
+ def read_brml(path: Path | str) -> Dataset:
+     """Read a BRML file into a Dataset."""
+@@ -81,28 +85,27 @@ def detect(head: bytes, suffix: str = "") -> bool:
+ def _read_archive(path: Path, raw: bytes) -> Dataset:
+     """Read the ZIP sub-form."""
+     try:
+-        archive = zipfile.ZipFile(io.BytesIO(raw))
+-    except zipfile.BadZipFile as exc:
++        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
++            members = [name for name in archive.namelist() if RAWDATA_RE.search(name)]
++            members.sort(key=_member_number)
++            if not members:
++                raise FormatError(
++                    "the BRML archive holds no RawData*.xml member; export the scan as "
++                    ".uxd or .xrdml instead",
++                    format_name="bruker-brml",
++                )
++
++            scans: list[_Scan] = []
++            for member in members:
++                text = _decode(archive.read(member))
++                root = _parse_xml(text, member)
++                scans.extend(_scans_from_root(root, source=member))
++    except ZIP_ERRORS as exc:
+         raise FormatError(
+-            "the BRML archive cannot be opened as a ZIP container",
++            f"the BRML archive cannot be decompressed: {exc}",
+             format_name="bruker-brml",
+         ) from exc
+ 
+-    members = [name for name in archive.namelist() if RAWDATA_RE.search(name)]
+-    members.sort(key=_member_number)
+-    if not members:
+-        raise FormatError(
+-            "the BRML archive holds no RawData*.xml member; export the scan as "
+-            ".uxd or .xrdml instead",
+-            format_name="bruker-brml",
+-        )
+-
+-    scans: list[_Scan] = []
+-    for member in members:
+-        text = _decode(archive.read(member))
+-        root = _parse_xml(text, member)
+-        scans.extend(_scans_from_root(root, source=member))
+-
+     return _dataset(path, scans, container="zip", members=members)
+ 
+ 
+diff --git a/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py b/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py
+index 2c1ae4b..9ae7654 100644
+--- a/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py
++++ b/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py
+@@ -66,8 +66,16 @@ class OpusFile:
+ 
+ def read_opus(path: Path | str) -> Dataset:
+     """Read an OPUS acquisition block into a Dataset."""
+-    opus = parse_opus(Path(path))
+-    return opus.to_dataset(source_path=str(path))
++    path = Path(path)
++    try:
++        return parse_opus(path).to_dataset(source_path=str(path))
++    except FormatError:
++        raise
++    except (ValueError, IndexError, KeyError, OverflowError, struct.error) as exc:
++        raise FormatError(
++            f"the OPUS file is malformed: {exc}",
++            format_name="bruker-opus",
++        ) from exc
+ 
+ 
+ def parse_opus(path: Path | str) -> OpusFile:
+@@ -221,6 +229,13 @@ def _build_dataset(opus: OpusFile, source_path: str | None) -> Dataset:
+     npt = int(status.get("NPT", 0) or 0)
+     dpf = int(status.get("DPF", 1) or 1)
+     dtype = "<f4" if dpf == 1 else "<i4"
++    width = np.dtype(dtype).itemsize
++    if len(block.data) % width:
++        raise FormatError(
++            f"the OPUS data block at offset {block.start} holds {len(block.data)} bytes, "
++            f"which is not a whole number of {dtype} samples; the file is truncated",
++            format_name="bruker-opus",
++        )
+     raw = np.frombuffer(block.data, dtype=dtype)
+     if npt and npt <= raw.size:
+         raw = raw[:npt]
+diff --git a/packages/formats/consumer-physics/scio/src/spectra_io_scio/reader.py b/packages/formats/consumer-physics/scio/src/spectra_io_scio/reader.py
+index 62edd93..9b1edc7 100644
+--- a/packages/formats/consumer-physics/scio/src/spectra_io_scio/reader.py
++++ b/packages/formats/consumer-physics/scio/src/spectra_io_scio/reader.py
+@@ -69,7 +69,7 @@ def _read_bands(
+                     f"line {number} is shorter than the header",
+                     format_name="scio",
+                 )
+-            values.append(float(parts[index]))
++            values.append(_float(parts[index], line=number))
+         spectra.append(values)
+ 
+     if not spectra:
+@@ -115,7 +115,7 @@ def _read_developer(rows: list[str], header: list[str], source_path: str | None)
+                         f"line {number} is shorter than the header",
+                         format_name="scio",
+                     )
+-                values.append(float(parts[index]))
++                values.append(_float(parts[index], line=number))
+             series[key].append(values)
+ 
+     columns = []
+@@ -172,3 +172,14 @@ def detect(head: bytes, suffix: str = "") -> bool:
+ def _split(line: str) -> list[str]:
+     """Split a CSV line on commas."""
+     return [part.strip() for part in line.split(",")]
++
++
++def _float(text: str, *, line: int) -> float:
++    """One numeric cell; a non-numeric value makes the file unreadable."""
++    try:
++        return float(text)
++    except ValueError as exc:
++        raise FormatError(
++            f"line {line} of the SCiO export holds the non-numeric value {text!r}",
++            format_name="scio",
++        ) from exc
+diff --git a/packages/formats/mathworks/mat/src/spectra_io_matlab/reader.py b/packages/formats/mathworks/mat/src/spectra_io_matlab/reader.py
+index b5362a7..2b75453 100644
+--- a/packages/formats/mathworks/mat/src/spectra_io_matlab/reader.py
++++ b/packages/formats/mathworks/mat/src/spectra_io_matlab/reader.py
+@@ -253,6 +253,11 @@ def _select_arrays(
+         vectors = [(name, value) for name, value in numeric.items()]
+         x = np.arange(vectors[0][1].size, dtype=np.float64)
+         x_name = None
++    if x is None:
++        raise FormatError(
++            _no_axis_message(metadata, sorted(name for name, _value in vectors)),
++            format_name="matlab",
++        )
+     length = min([x.size] + [value.size for _, value in vectors])
+     x = x[:length]
+     y_values = [value[:length] for _, value in vectors]
+@@ -260,6 +265,17 @@ def _select_arrays(
+     return x, y, x_name, vectors[0][0] if len(vectors) == 1 else None, _axis_unit(x_name)
+ 
+ 
++def _no_axis_message(metadata: Metadata, names: list[str]) -> str:
++    """Explain why a file that holds only 1-D arrays has no axis."""
++    container = "MAT v7.3 file" if metadata.get("mat.container") == "hdf5" else "MAT-file"
++    listed = ", ".join(names) if names else "none"
++    return (
++        f"the {container} has no independent variable array: found the 1-D "
++        f"variable(s) {listed} but none is an axis variable "
++        f"({', '.join(AXIS_NAMES)})"
++    )
++
++
+ def _find_axis(
+     arrays: dict[str, np.ndarray], matrix: np.ndarray | None
+ ) -> tuple[str | None, np.ndarray | None]:
+diff --git a/packages/formats/mathworks/mat/tests/test_matlab.py b/packages/formats/mathworks/mat/tests/test_matlab.py
+index b30089b..04a3224 100644
+--- a/packages/formats/mathworks/mat/tests/test_matlab.py
++++ b/packages/formats/mathworks/mat/tests/test_matlab.py
+@@ -138,6 +138,23 @@ def test_mat_v73_restores_the_matlab_dimension_order(tmp_path):
+     assert np.allclose(dataset.to_2d(), [[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])
+ 
+ 
++def test_mat_v73_without_an_axis_variable_raises_format_error(tmp_path):
++    """A v7.3 file with only 1-D arrays has no independent variable."""
++    h5py = pytest.importorskip("h5py")
++    path = tmp_path / "v73.mat"
++    with h5py.File(path, "w") as handle:
++        handle.create_dataset("values", data=np.asarray([1.0, 2.0, 3.0]))
++        handle["values"].attrs["MATLAB_class"] = "double"
++    assert default_registry().detect(path).name == "matlab"
++
++    with pytest.raises(FormatError) as info:
++        read_matlab(path)
++
++    assert info.value.format_name == "matlab"
++    assert "no independent variable" in str(info.value)
++    assert "values" in str(info.value)
++
++
+ def test_mat_v73_without_h5py_raises_missing_extra_error(tmp_path, monkeypatch):
+     path = tmp_path / "v73.mat"
+     path.write_bytes(HDF5_SIGNATURE + b"\x00" * 128)
+diff --git a/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py
+index a63b9ef..d5e209c 100644
+--- a/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py
++++ b/packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py
+@@ -13,6 +13,7 @@ import io
+ import re
+ import xml.etree.ElementTree as ElementTree
+ import zipfile
++import zlib
+ from pathlib import Path
+ 
+ import numpy as np
+@@ -48,25 +49,27 @@ from .constants import (
+     ZIP_LOCAL_HEADER,
+ )
+ 
++#: What a damaged ZIP container can raise while the archive is being read.
++ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, OSError)
++
+ 
+ def read_procspec(path: Path | str) -> Dataset:
+     """Read an OceanView ``.ProcSpec`` archive into a Dataset."""
+     path = Path(path)
+     raw = path.read_bytes()
+     try:
+-        archive = zipfile.ZipFile(io.BytesIO(raw))
+-    except zipfile.BadZipFile as exc:
++        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
++            names = archive.namelist()
++            member = _spectrum_member(names)
++            xml_bytes = archive.read(member)
++            signature_status = _signature_status(archive, names, member, xml_bytes)
++            version = _version_text(archive, names)
++    except ZIP_ERRORS as exc:
+         raise FormatError(
+-            f"the .ProcSpec archive cannot be opened: {exc}", format_name="ocean-optics-procspec"
++            f"the .ProcSpec archive cannot be decompressed: {exc}",
++            format_name="ocean-optics-procspec",
+         ) from exc
+ 
+-    with archive:
+-        names = archive.namelist()
+-        member = _spectrum_member(names)
+-        xml_bytes = archive.read(member)
+-        signature_status = _signature_status(archive, names, member, xml_bytes)
+-        version = _version_text(archive, names)
+-
+     arrays, metadata = _parse_xml(xml_bytes)
+     wavelengths = arrays.get("wavelengths")
+     if wavelengths is None or wavelengths.size == 0:
+diff --git a/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py
+index ccf71de..03a535b 100644
+--- a/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py
++++ b/packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py
+@@ -192,10 +192,12 @@ def _spectrum(loops: list[tuple[list[str], list[str]]]) -> tuple[np.ndarray, np.
+         for start in range(0, len(values) - width + 1, width):
+             row = values[start : start + width]
+             try:
+-                x_values.append(float(row[x_index]))
+-                y_values.append(float(row[y_index]))
++                shift = float(row[x_index])
++                intensity = float(row[y_index])
+             except ValueError:
+                 continue
++            x_values.append(shift)
++            y_values.append(intensity)
+         if x_values:
+             return np.asarray(x_values, dtype=np.float64), np.asarray(y_values, dtype=np.float64)
+     return None
+diff --git a/packages/formats/standards/hdf5/src/spectra_io_hdf5/reader.py b/packages/formats/standards/hdf5/src/spectra_io_hdf5/reader.py
+index a4f4c5f..0937751 100644
+--- a/packages/formats/standards/hdf5/src/spectra_io_hdf5/reader.py
++++ b/packages/formats/standards/hdf5/src/spectra_io_hdf5/reader.py
+@@ -29,6 +29,9 @@ from .constants import (
+     UNIT_ATTRIBUTES,
+ )
+ 
++#: What h5py raises on a damaged container, beyond the open call.
++HDF5_ERRORS = (OSError, RuntimeError, ValueError)
++
+ 
+ def read_hdf5(path: Path | str) -> Dataset:
+     """Read a generic HDF5 file into a Dataset."""
+@@ -39,9 +42,17 @@ def read_hdf5(path: Path | str) -> Dataset:
+     except OSError as exc:
+         raise FormatError(f"could not open HDF5 file: {exc}", format_name="hdf5") from exc
+     try:
+-        return _dataset_from_handle(h5py, handle, source_path=str(path))
+-    finally:
+-        handle.close()
++        try:
++            return _dataset_from_handle(h5py, handle, source_path=str(path))
++        finally:
++            handle.close()
++    except FormatError:
++        raise
++    except HDF5_ERRORS as exc:
++        raise FormatError(
++            f"the HDF5 file is damaged and cannot be traversed: {exc}",
++            format_name="hdf5",
++        ) from exc
+ 
+ 
+ def _import_h5py():
+diff --git a/packages/formats/standards/nexus/src/spectra_io_nexus/reader.py b/packages/formats/standards/nexus/src/spectra_io_nexus/reader.py
+index a4fe29a..6035f63 100644
+--- a/packages/formats/standards/nexus/src/spectra_io_nexus/reader.py
++++ b/packages/formats/standards/nexus/src/spectra_io_nexus/reader.py
+@@ -60,6 +60,9 @@ from .constants import (
+     UNITS_ATTRIBUTE,
+ )
+ 
++#: What h5py raises on a damaged container, beyond the open call.
++HDF5_ERRORS = (OSError, RuntimeError, ValueError)
++
+ 
+ def read_nexus(path: Path | str) -> Dataset:
+     """Read a NeXus file into a Dataset with one signal per NXdata group."""
+@@ -70,9 +73,17 @@ def read_nexus(path: Path | str) -> Dataset:
+     except OSError as exc:
+         raise FormatError(f"could not open NeXus file: {exc}", format_name="nexus") from exc
+     try:
+-        return _dataset_from_handle(h5py, handle, source_path=str(path))
+-    finally:
+-        handle.close()
++        try:
++            return _dataset_from_handle(h5py, handle, source_path=str(path))
++        finally:
++            handle.close()
++    except FormatError:
++        raise
++    except HDF5_ERRORS as exc:
++        raise FormatError(
++            f"the NeXus file is damaged and cannot be traversed: {exc}",
++            format_name="nexus",
++        ) from exc
+ 
+ 
+ def _import_h5py():
+diff --git a/packages/formats/thermo/grams/src/spectra_io_thermo_grams/__init__.py b/packages/formats/thermo/grams/src/spectra_io_thermo_grams/__init__.py
+index 6a198c9..ad32024 100644
+--- a/packages/formats/thermo/grams/src/spectra_io_thermo_grams/__init__.py
++++ b/packages/formats/thermo/grams/src/spectra_io_thermo_grams/__init__.py
+@@ -4,26 +4,19 @@ from __future__ import annotations
+ 
+ from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
+ 
+-from .constants import VERSION_NEW_BIG_ENDIAN, VERSION_NEW_LITTLE_ENDIAN, VERSION_OLD
+-from .reader import read_spc
++from .reader import detect, read_spc
+ from .writer import render_spc, write_spc
+ 
+-#: The version byte sits at offset 1, not at the start of the file.
+-MAGIC = (
+-    (1, bytes([VERSION_NEW_LITTLE_ENDIAN])),
+-    (1, bytes([VERSION_NEW_BIG_ENDIAN])),
+-    (1, bytes([VERSION_OLD])),
+-)
+-
+ plugin = FormatPlugin(
+     name="thermo-grams",
+     vendor="Thermo Fisher",
+     extensions=(".spc", ".spn"),
+-    magic=MAGIC,
++    magic=(),
++    detector=detect,
+     reader=read_spc,
+     writer=write_spc,
+     description="GRAMS/AI SPC spectra (.spc, .spn)",
+     priority=PRIORITY_FORMAT_MAGIC,
+ )
+ 
+-__all__ = ["MAGIC", "plugin", "read_spc", "render_spc", "write_spc"]
++__all__ = ["detect", "plugin", "read_spc", "render_spc", "write_spc"]
+diff --git a/packages/formats/thermo/grams/src/spectra_io_thermo_grams/constants.py b/packages/formats/thermo/grams/src/spectra_io_thermo_grams/constants.py
+index f9592af..ae521ab 100644
+--- a/packages/formats/thermo/grams/src/spectra_io_thermo_grams/constants.py
++++ b/packages/formats/thermo/grams/src/spectra_io_thermo_grams/constants.py
+@@ -31,6 +31,14 @@ VERSION_NEW_LITTLE_ENDIAN = 0x4B
+ VERSION_NEW_BIG_ENDIAN = 0x4C
+ VERSION_OLD = 0x4D
+ 
++#: ZIP container signatures. The SPC version byte sits at offset 1, so a ZIP
++#: local header (``PK\x03\x04``, byte 1 = ``K`` = 0x4B) would otherwise match the
++#: little-endian version byte and let every ZIP archive claim this format.
++ZIP_SIGNATURES = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")
++
++#: Upper bound of the ``fnpts`` field used by the content detector.
++MAX_POINTS = 16_777_216
++
+ #: File flag bits (byte 0 of the header).
+ TSPREC = 0x01  # 16 bit fixed point Y values
+ TCGRAM = 0x02  # chromatogram
+diff --git a/packages/formats/thermo/grams/src/spectra_io_thermo_grams/reader.py b/packages/formats/thermo/grams/src/spectra_io_thermo_grams/reader.py
+index 89f6dcb..a568c4f 100644
+--- a/packages/formats/thermo/grams/src/spectra_io_thermo_grams/reader.py
++++ b/packages/formats/thermo/grams/src/spectra_io_thermo_grams/reader.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import math
+ import struct
+ from pathlib import Path
+ 
+@@ -14,6 +15,7 @@ from .constants import (
+     FEXP_IEEE,
+     HEADER_SIZE,
+     LOG_HEADER_SIZE,
++    MAX_POINTS,
+     OLD_FIRST_SUBHEADER_OFFSET,
+     OLD_HEADER_SIZE,
+     POSTING,
+@@ -28,18 +30,75 @@ from .constants import (
+     VERSION_OLD,
+     X_UNITS,
+     Y_UNITS,
++    ZIP_SIGNATURES,
+     bytes_per_value,
+     decode_date,
+     effective_exponent,
+ )
+ 
+ 
++def detect(head: bytes, suffix: str = "") -> bool:
++    """True when the head is a plausible SPC header.
++
++    The format identifies itself with a single version byte at offset 1, which
++    is far too weak on its own: the ZIP local header ``PK\\x03\\x04`` carries
++    ``K`` = 0x4B in the very same position, so a bare version byte would let
++    every ZIP archive (BRML, RASX, .ProcSpec, ...) claim this format. The
++    container is therefore excluded explicitly, and the header length plus the
++    point count and axis fields have to agree before the format is claimed.
++    """
++    if len(head) < OLD_HEADER_SIZE:
++        return False
++    if head[:4] in ZIP_SIGNATURES:
++        return False
++    version = head[1]
++    if version == VERSION_OLD:
++        return _old_header_is_plausible(head)
++    if version not in (VERSION_NEW_LITTLE_ENDIAN, VERSION_NEW_BIG_ENDIAN):
++        return False
++    if len(head) < HEADER_SIZE:
++        return False
++    endian = ">" if version == VERSION_NEW_BIG_ENDIAN else "<"
++    return _new_header_is_plausible(head, endian)
++
++
++def _new_header_is_plausible(head: bytes, endian: str) -> bool:
++    """Check the fields of a 512 byte header without decoding the data."""
++    n_points = struct.unpack_from(endian + "I", head, 4)[0]
++    if not 0 < n_points <= MAX_POINTS:
++        return False
++    first = struct.unpack_from(endian + "d", head, 8)[0]
++    last = struct.unpack_from(endian + "d", head, 16)[0]
++    return math.isfinite(first) and math.isfinite(last)
++
++
++def _old_header_is_plausible(head: bytes) -> bool:
++    """Check the fields of a 256 byte old-format header.
++
++    ``0x4D`` is ``M``, a common byte in binary and text files alike, so the
++    version byte is only accepted when the point count is a whole number and
++    the X/Y unit codes exist in the defined tables.
++    """
++    n_points, first, last = struct.unpack_from("<3f", head, 4)
++    if not (math.isfinite(n_points) and math.isfinite(first) and math.isfinite(last)):
++        return False
++    if not 1.0 <= n_points <= MAX_POINTS or n_points != int(n_points):
++        return False
++    return head[16] in X_UNITS and head[17] in Y_UNITS
++
++
+ def read_spc(path: Path | str) -> Dataset:
+     """Read an SPC file into a Dataset."""
+     path = Path(path)
+     buffer = path.read_bytes()
+     if len(buffer) < 3:
+         raise FormatError("file is too short to be an SPC file", format_name="thermo-grams")
++    if buffer[:4] in ZIP_SIGNATURES:
++        raise FormatError(
++            "the file is a ZIP archive, not a Thermo / Galactic SPC spectrum; "
++            "read it with the plugin of the ZIP based format it holds",
++            format_name="thermo-grams",
++        )
+     version = buffer[1]
+     if version == VERSION_OLD:
+         return _read_old_format(buffer, source_path=str(path))
+diff --git a/packages/formats/thermo/grams/tests/test_grams.py b/packages/formats/thermo/grams/tests/test_grams.py
+index 4dc5181..eed9a0f 100644
+--- a/packages/formats/thermo/grams/tests/test_grams.py
++++ b/packages/formats/thermo/grams/tests/test_grams.py
+@@ -2,8 +2,13 @@
+ 
+ from __future__ import annotations
+ 
++import zipfile
++
++import pytest
+ from fixtures_gen.thermo_grams import build_spc
++from spectra_io import FormatError
+ from spectra_io_thermo_grams import plugin
++from spectra_io_thermo_grams.reader import read_spc
+ 
+ 
+ def test_reads_a_single_spectrum(tmp_path):
+@@ -46,4 +51,42 @@ def test_version_byte_is_recognised(tmp_path):
+     path = tmp_path / "synthetic.spc"
+     path.write_bytes(build_spc(n_points=8))
+     assert path.read_bytes()[1] == 0x4B
+-    assert plugin.matches_magic(path.read_bytes()[:64])
++    assert plugin.detector(path.read_bytes()[:4096], ".spc")
++
++
++def test_a_zip_archive_is_never_claimed_as_an_spc_file(tmp_path):
++    """The ZIP local header carries ``K`` = 0x4B at the SPC version byte."""
++    archive = tmp_path / "archive.spc"
++    with zipfile.ZipFile(archive, "w") as handle:
++        handle.writestr("readme.txt", "not a spectrum\n" * 200)
++    head = archive.read_bytes()[:4096]
++    assert head[:4] == b"PK\x03\x04"
++
++    assert not plugin.detector(head, ".spc")
++
++    with pytest.raises(FormatError) as info:
++        read_spc(archive)
++    assert info.value.format_name == "thermo-grams"
++    assert "ZIP" in str(info.value)
++
++
++@pytest.mark.parametrize(
++    "head",
++    [
++        b"\x04MNIR\x073.1.0.0\x01\x00\x00\x00}\x00\x00\x00\x80\x00\x00\x00" + b"\x00" * 240,
++        b"\x00K" + b"\x00" * 510,
++        b"\x00L" + b"\x00" * 510,
++        b"\x00M" + b"\x00" * 510,
++    ],
++    ids=["mnir-text-like", "short-k", "zero-l", "zero-m"],
++)
++def test_a_bare_version_byte_is_not_enough(head):
++    """A single byte at offset 1 is too weak without the rest of the header."""
++    assert not plugin.detector(head, ".spc")
++
++
++def test_a_truncated_spc_is_not_detected_from_content(tmp_path):
++    path = tmp_path / "short.bin"
++    path.write_bytes(build_spc(n_points=8)[:256])
++
++    assert not plugin.detector(path.read_bytes(), ".bin")
+diff --git a/tests/conformance/test_detection.py b/tests/conformance/test_detection.py
+index 3d4d3b6..8575a91 100644
+--- a/tests/conformance/test_detection.py
++++ b/tests/conformance/test_detection.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import pytest
++from fixtures_gen import generate
+ from fixtures_gen.agilent_uvprobe import build_kin
+ from fixtures_gen.bruker_opus import build_opus
+ from fixtures_gen.horiba_labspec import build_labspec
+@@ -44,6 +45,32 @@ def test_opus_magic_does_not_claim_an_spc_file(tmp_path):
+     assert registry.detect(path).name == "thermo-grams"
+ 
+ 
++#: Formats whose files are ZIP archives: byte 1 of ``PK\x03\x04`` is ``K``, the
++#: little-endian SPC version byte.
++ZIP_FORMAT_KEYS = ("bruker-brml", "excel", "ocean-optics-procspec", "rigaku-rasx")
++
++
++@pytest.mark.parametrize("format_key", ZIP_FORMAT_KEYS)
++def test_a_zip_container_is_never_claimed_by_the_spc_version_byte(format_key, tmp_path):
++    from spectra_io import MissingDependencyError, default_registry
++    from spectra_io_thermo_grams import plugin as grams_plugin
++
++    plugin = default_registry().get(format_key)
++    path = tmp_path / ("sample" + plugin.extensions[0])
++    try:
++        generate(format_key, path)
++    except MissingDependencyError as exc:
++        pytest.skip(str(exc))
++    head = path.read_bytes()[:4096]
++    assert head[:4] == b"PK\x03\x04"
++
++    assert not grams_plugin.matches_magic(head)
++    assert not grams_plugin.detector(head, path.suffix.lower())
++
++    registry = Registry([grams_plugin, plugin])
++    assert registry.detect(path).name == format_key
++
++
+ def test_agilent_kin_is_not_claimed_by_jasco(tmp_path):
+     """JASCO and Agilent both live in OLE2; only the extension separates them."""
+     from spectra_io_agilent_uvprobe import plugin as agilent_plugin
+diff --git a/tests/conformance/test_reader_robustness.py b/tests/conformance/test_reader_robustness.py
+new file mode 100644
+index 0000000..f871823
+--- /dev/null
++++ b/tests/conformance/test_reader_robustness.py
+@@ -0,0 +1,117 @@
++"""Damaged input must never escape as a non-``SpectraIOError`` exception.
++
++Every reader is fed the same deterministic battery of truncated and mutated
++copies of its own synthetic fixture. The contract is narrow on purpose: a
++reader may reject the bytes, but it has to reject them through the exception
++hierarchy of the library, so a caller can write ``except SpectraIOError`` and
++the CLI never prints a traceback.
++
++The plugin list below is the set that leaked a foreign exception type before
++this suite existed (``BadZipFile``, ``RuntimeError`` from h5py, ``ValueError``,
++``IndexError``). Keeping it explicit documents why each format is covered.
++"""
++
++from __future__ import annotations
++
++import random
++from pathlib import Path
++
++import pytest
++from fixtures_gen import GENERATORS, generate
++from spectra_io import MissingDependencyError, SpectraIOError, default_registry, read_dataset
++from spectra_io_cli.main import main
++
++#: Format keys that used to leak a foreign exception on damaged input.
++DAMAGED_INPUT_FORMATS = (
++    "allotrope-adf",
++    "bruker-brml",
++    "bruker-opus",
++    "hdf5",
++    "nexus",
++    "ocean-optics-procspec",
++    "raman-open-database",
++    "scio",
++)
++
++#: Deterministic seed: the same bytes are mutated on every run and every host.
++MUTATION_SEED = 20261219
++
++#: How many byte-flip variants are appended to the truncation cases.
++MUTATION_CASES = 6
++
++
++def _truncate(raw: bytes) -> list[bytes]:
++    return [b"", raw[:1], raw[:8], raw[:64], raw[: len(raw) // 2]]
++
++
++def _mutate(raw: bytes) -> list[bytes]:
++    rng = random.Random(MUTATION_SEED)
++    cases: list[bytes] = []
++    flips = max(1, len(raw) // 200)
++    for _ in range(MUTATION_CASES):
++        data = bytearray(raw)
++        for _ in range(flips):
++            data[rng.randrange(len(data))] = rng.randrange(256)
++        cases.append(bytes(data))
++    return cases
++
++
++def _damaged_inputs(format_key: str, tmp_path: Path) -> list[tuple[str, bytes]]:
++    plugin = default_registry().get(format_key)
++    source = tmp_path / ("sample" + plugin.extensions[0])
++    try:
++        generate(format_key, source)
++    except MissingDependencyError as exc:
++        pytest.skip(str(exc))
++    raw = source.read_bytes()
++    cases = _truncate(raw) + _mutate(raw)
++    return [(f"case{index}", payload) for index, payload in enumerate(cases)]
++
++
++@pytest.mark.parametrize("format_key", DAMAGED_INPUT_FORMATS)
++def test_damaged_input_raises_only_spectra_io_errors(format_key, tmp_path):
++    plugin = default_registry().get(format_key)
++    leaks: list[str] = []
++    for name, payload in _damaged_inputs(format_key, tmp_path):
++        path = tmp_path / (name + plugin.extensions[0])
++        path.write_bytes(payload)
++        try:
++            read_dataset(path, format=format_key)
++        except SpectraIOError:
++            continue
++        except Exception as exc:  # noqa: BLE001 - the assertion is the type contract
++            leaks.append(f"{name}: {type(exc).__name__}: {exc}")
++
++    assert not leaks, f"{format_key} leaked a non-SpectraIOError exception: " + "; ".join(leaks)
++
++
++@pytest.mark.parametrize("format_key", DAMAGED_INPUT_FORMATS)
++def test_the_cli_reports_damaged_input_without_a_traceback(format_key, tmp_path, capsys):
++    plugin = default_registry().get(format_key)
++    cases = _damaged_inputs(format_key, tmp_path)
++    broken = tmp_path / ("broken" + plugin.extensions[0])
++    broken.write_bytes(_first_rejected_case(format_key, broken, cases))
++
++    code = main(["info", str(broken), "--format", format_key])
++
++    captured = capsys.readouterr()
++    assert code == 1
++    assert "Traceback" not in captured.err
++    assert captured.err.startswith("error: ")
++
++
++def _first_rejected_case(format_key: str, path: Path, cases: list[tuple[str, bytes]]) -> bytes:
++    """The first damaged payload the reader rejects through SpectraIOError."""
++    for _name, payload in cases:
++        path.write_bytes(payload)
++        try:
++            read_dataset(path, format=format_key)
++        except SpectraIOError:
++            return payload
++    pytest.skip(f"{format_key} accepted every damaged case; nothing to report")
++
++
++def test_every_mutation_suite_format_still_has_a_fixture_generator():
++    """The suite skips nothing silently: each key must be generatable."""
++    missing = [key for key in DAMAGED_INPUT_FORMATS if key not in GENERATORS]
++    assert not missing, "no fixture generator for: " + ", ".join(missing)

@@ -1,0 +1,167 @@
+{
+  "task": "v1.5 binary/container hardening (P1-1, P1-2, P1-3)",
+  "repo": "spectra-io (1999XIAOZHANG/spectra-io)",
+  "audit_report": "/trae/shared/agv2_2b8d6d394dc7bb83fa708897b87d688aa75a635f/v1.5/audit/v1.5-format-audit.md",
+  "baseline": {
+    "commit": "323112d",
+    "tag": "v1.4.0",
+    "branch": "main"
+  },
+  "delivery": {
+    "commit": "54f3ad4d792e82c173f87faf30134a81d487a910",
+    "short": "54f3ad4",
+    "branch": "trae/agent-ed87c1ff526bb651 (based on 323112d; not pushed)",
+    "subject": "fix(formats): harden binary and container readers against damaged input",
+    "patch": "v1.5-binary-hardening.patch",
+    "patch_sha256": "69fb43662681c323728dee67a639bbf588b7a864a56b5e5ce48d1413d842a6a1",
+    "patch_generated_with": "git diff 323112d..54f3ad4",
+    "patch_verified": "git apply --check and a full apply in a clean worktree at 323112d reproduce the delivery tree byte for byte"
+  },
+  "findings": [
+    {
+      "id": "P1-1",
+      "title": "truncated/mutated input must raise only SpectraIOError subclasses",
+      "status": "fixed",
+      "formats": [
+        "allotrope-adf",
+        "bruker-brml",
+        "bruker-opus",
+        "hdf5",
+        "nexus",
+        "ocean-optics-procspec",
+        "raman-open-database",
+        "scio"
+      ],
+      "root_causes": [
+        "bruker-brml / ocean-optics-procspec: archive.read() CRC and zlib failures escaped as zipfile.BadZipFile and zlib.error; only the ZipFile() constructor was guarded",
+        "nexus / allotrope-adf / hdf5: h5py raises RuntimeError while traversing a damaged container; only the File() call was guarded against OSError",
+        "raman-open-database: the shift value was appended before the intensity was converted, so one bad intensity left x and y one point apart and the later argsort indexed out of bounds (IndexError); the arrays are now appended atomically",
+        "scio: float() on a numeric cell raised ValueError; it now raises FormatError naming the line and the offending value",
+        "bruker-opus: np.frombuffer on a half-truncated data block raised ValueError ('buffer size must be a multiple of element size'); the block width is checked first and remaining conversion failures are converted at the reader boundary"
+      ],
+      "fix_shape": "convert BadZipFile/zlib.error/RuntimeError/NotImplementedError/OSError (ZIP) and OSError/RuntimeError/ValueError (h5py) to FormatError(format_name=...) at the reader boundary; no shared core module touched",
+      "tests": "tests/conformance/test_reader_robustness.py (5 truncations + 6 deterministic byte mutations per format, plus the CLI no-traceback contract)"
+    },
+    {
+      "id": "P1-2",
+      "title": "MAT v7.3 file without an independent variable crashed with AttributeError",
+      "status": "fixed",
+      "formats": ["matlab"],
+      "root_cause": "_select_arrays() built min([x.size] + ...) when _find_axis() returned None; the same path is reachable from MAT v5/v7 files whose numeric variables are all 1-D",
+      "fix_shape": "raise FormatError with format_name='matlab' and a message that names the 1-D variables and the accepted axis names; the v7.3 wording is chosen from metadata['mat.container']",
+      "tests": "packages/formats/mathworks/mat/tests/test_matlab.py::test_mat_v73_without_an_axis_variable_raises_format_error"
+    },
+    {
+      "id": "P1-3",
+      "title": "thermo-grams claimed every ZIP archive through its offset-1 single byte magic",
+      "status": "fixed",
+      "formats": ["thermo-grams"],
+      "affected_by_the_old_behaviour": [
+        "bruker-brml",
+        "rigaku-rasx",
+        "ocean-optics-procspec",
+        "excel"
+      ],
+      "root_cause": "magic=((1,b'K'),(1,b'L'),(1,b'M')) matched byte 1 of the ZIP local header PK\\x03\\x04 (K = 0x4B) and scored 1001/1101",
+      "fix_shape": [
+        "magic=() and detector=detect: a ZIP (any of PK\\x03\\x04, PK\\x05\\x06, PK\\x07\\x08) is rejected explicitly",
+        "new format requires >= 512 bytes plus a plausible header (uint32 fnpts in 1..2^24, finite ffirst/flast)",
+        "old format (0x4D) requires >= 256 bytes plus a whole-number fnpts >= 1, finite axis and defined fxtype/fytype codes (the 0x4D byte alone collided with the ViVi MicronIR '.sam' header, which is why the extra checks exist)",
+        "read_spc refuses a ZIP container with an explicit message instead of 'file shorter than the 512 byte SPC header'"
+      ],
+      "tests": [
+        "packages/formats/thermo/grams/tests/test_grams.py (ZIP exclusion, bare-version-byte rejections, truncated header)",
+        "tests/conformance/test_detection.py::test_a_zip_container_is_never_claimed_by_the_spc_version_byte (bruker-brml, excel, ocean-optics-procspec, rigaku-rasx)"
+      ]
+    }
+  ],
+  "unchanged_behaviour_evidence": {
+    "valid_spc_still_read": "build_spc() fixtures are detected as thermo-grams with and without the .spc extension and read back with the same point count",
+    "all_synthetic_fixtures_detected": "71 generator-backed fixtures re-detected after the change; the only mismatch is allotrope-asm -> shimadzu-uvprobe, which is the pre-existing P0-2 writer/detector asymmetry (write-only plugin, out of scope)",
+    "no_other_leak": "68 generator-backed plugins x 11 damaged inputs (748 reads) raise only SpectraIOError subclasses"
+  },
+  "tests": {
+    "environment": "uv sync --all-packages; extras installed with uv pip install h5py pyarrow openpyxl (not added to any manifest, uv.lock untouched)",
+    "with_extras": {
+      "before": "1019 passed, 13 skipped",
+      "after": "1047 passed, 13 skipped",
+      "delta": "+28 tests"
+    },
+    "minimal_dependencies": {
+      "before": "951 passed, 56 skipped",
+      "after": "972 passed, 63 skipped",
+      "delta": "+21 passed, +7 skipped (h5py/openpyxl guarded tests)"
+    },
+    "lint": "uv run ruff check . -> All checks passed; uv run ruff format --check . -> 533 files already formatted",
+    "new_tests": [
+      "tests/conformance/test_reader_robustness.py (17)",
+      "tests/conformance/test_detection.py (+4)",
+      "packages/formats/mathworks/mat/tests/test_matlab.py (+1)",
+      "packages/formats/thermo/grams/tests/test_grams.py (+6, 1 updated from matches_magic to the detector)"
+    ],
+    "reproduce": [
+      "uv sync --all-packages",
+      "uv pip install h5py pyarrow openpyxl",
+      "uv run pytest -q",
+      "uv run ruff check . && uv run ruff format --check ."
+    ]
+  },
+  "files": [
+    {"path": "packages/formats/allotrope/adf/src/spectra_io_allotrope_adf/reader.py", "sha256": "e887ef4f3d8667b41cb4d33cddc186fd253da1dee88dae303182db298644d170"},
+    {"path": "packages/formats/bruker/brml/src/spectra_io_bruker_brml/reader.py", "sha256": "04c8a0611b37f56d45db9872553b225815399fbc102ab60ec692e589d8061ae7"},
+    {"path": "packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py", "sha256": "a2b92e2202e11e5fc0346aa08cdacfc7b93c26a8bc00fc79cd290395ea941ea4"},
+    {"path": "packages/formats/consumer-physics/scio/src/spectra_io_scio/reader.py", "sha256": "b112990908642ebf29094ca93072e7aad64351da2435cd7a3b32b68a80cfed5d"},
+    {"path": "packages/formats/mathworks/mat/src/spectra_io_matlab/reader.py", "sha256": "c63cf9f590e4c16198bb40c0f6e53c0a766bc45656b5fc44a28cbada89ee253d"},
+    {"path": "packages/formats/mathworks/mat/tests/test_matlab.py", "sha256": "c89d9818cabc14b127a0d98de0adbe6c3c7dd817b2bb81e9493771b2440fc8a9"},
+    {"path": "packages/formats/ocean-optics/procspec/src/spectra_io_ocean_optics_procspec/reader.py", "sha256": "dff994ecefc17b8523fbda2be3f8ded5eef7dca0e13e9f0dacf8a26763eaaf11"},
+    {"path": "packages/formats/raman-open-database/rod/src/spectra_io_raman_open_database/reader.py", "sha256": "ea0f0c93839f6864ebc505f725d7ef2cf8ef8e1d1ede01bbded4ff268fa8bfdd"},
+    {"path": "packages/formats/standards/hdf5/src/spectra_io_hdf5/reader.py", "sha256": "753ae178f8ea9f1a4766cb2dfd6b5c39bf9fa9f97629af2589a194b7d4486e8d"},
+    {"path": "packages/formats/standards/nexus/src/spectra_io_nexus/reader.py", "sha256": "af41f048bdb3584f9cd03cce4c5f23298ec09aa50b5bb590fa858abb81f6cf21"},
+    {"path": "packages/formats/thermo/grams/src/spectra_io_thermo_grams/__init__.py", "sha256": "ad64f936d7722dbcce7281e52a838e41c237df7b62fac8f1ce12e0672907bf0e"},
+    {"path": "packages/formats/thermo/grams/src/spectra_io_thermo_grams/constants.py", "sha256": "8857ae0bb89f70103357dbb2104945f49542c0fb70a06fcb39c641171bd2157c"},
+    {"path": "packages/formats/thermo/grams/src/spectra_io_thermo_grams/reader.py", "sha256": "e4f6b50e8b95e33d67cc57e918bdd2b143ac130fc71e702ef0b9d35fa8afe590"},
+    {"path": "packages/formats/thermo/grams/tests/test_grams.py", "sha256": "b0825bd6a7b7db3768f1c93409766a993e728d2c113abcd08ffb700a31dabbae"},
+    {"path": "tests/conformance/test_detection.py", "sha256": "476fe1a65b6db4b64027aa8ec8ccc6a8b05757c1e5026ac509133ae00e411a71"},
+    {"path": "tests/conformance/test_reader_robustness.py", "sha256": "7b44c9dfd3ac928e0836cec824ece8827192789f57642cab26fee50f777a2db9"}
+  ],
+  "contracts": {
+    "dataset_model": "unchanged",
+    "format_plugin": "unchanged (thermo-grams moves from magic to detector; the same fields, no new field)",
+    "entry_points": "unchanged",
+    "shared_core": "ole.py / binary.py / table.py / probe.py / sniff.py untouched",
+    "dependencies": "no new runtime dependency; uv.lock untouched",
+    "docs": "catalogue.json, docs/formats/README.md, root README untouched (the generated matrix renders neither magic nor detector, so it is unchanged)"
+  },
+  "risks": [
+    {
+      "risk": "thermo-grams now claims a file with a detector (score 5000) instead of a one byte magic (score 1001), so it ranks like other content detectors",
+      "impact": "a file that satisfies both the SPC header check and another vendor detector now ties; the SPC plugin keeps PRIORITY_FORMAT_MAGIC (10) and wins the priority tie-break",
+      "mitigation": "all 71 synthetic fixtures were re-detected after the change; the only tie seen was ViVi MicronIR, fixed by tightening the old-format plausibility check"
+    },
+    {
+      "risk": "content detection of SPC is stricter than before",
+      "impact": "a header that is not self-consistent (or a file shorter than 512/256 bytes) is no longer claimed from content alone; it is still claimed through the .spc/.spn extension",
+      "mitigation": "the extension path is unchanged; add a real .spc sample before relying on content-only detection"
+    },
+    {
+      "risk": "old-format 0x4D detection has no fixture and no real sample",
+      "impact": "the plausibility gate (whole-number fnpts, finite axis, defined unit codes) may reject an exotic but valid old file from content alone; the extension path still reads it",
+      "mitigation": "documented; the format doc already lists old-format Y encoding as an unverified gap"
+    },
+    {
+      "risk": "boundary wrapping can hide an internal bug behind a FormatError",
+      "impact": "a programming error inside a reader that happens to be ValueError/IndexError/KeyError would be reported as 'malformed file'",
+      "mitigation": "wrapping is one level only, at the public reader entry point, and each branch keeps the original exception chained with 'from exc'"
+    },
+    {
+      "risk": "the h5py and openpyxl paths are still not exercised by CI",
+      "impact": "the RuntimeError fixes for nexus/allotrope-adf/hdf5 are covered only where h5py is installed; in the minimal-dependency CI run 7 of the new tests skip",
+      "mitigation": "out of scope here; audit P1-4 still asks for an extras CI job"
+    }
+  ],
+  "known_limitations": [
+    "The exact byte-level expectations of real vendor files are still unverified (no real sample in the repository; audit P1-8).",
+    "allotrope-asm still cannot be detected back after writing (audit P0-2), and the CSV/TXT arbitration gaps (audit P0-1) are untouched.",
+    "The MAT v7.3 reader and the MAT v5/v7 reader share _select_arrays, so the new FormatError also applies to MAT v5/v7 files whose variables are all 1-D; that path was previously a crash, not a supported layout."
+  ]
+}
