@@ -1,6 +1,6 @@
 # JASCO .jws
 
-Format key: `jasco-jws` · Plugin: `spectra-io-jasco-jws` · Status: **implemented**
+Format key: `jasco-jws` · Plugin: `spectra-io-jasco-jws` · Status: **experimental (synthetic samples only)**
 
 ## 容器结构
 
@@ -37,6 +37,9 @@ streams:
 ## 实现状态
 
 - 读取：已实现（单通道与多通道）。
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/jasco_jws.py` 与 `jasco_jws_mini.py`）；
+  三个反推样本未入库；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示
+  `synthetic samples (experimental)`）。
 - OLE2 容器由我们自己的 `ole.py` 解析（不依赖 olefile）：文件头、FAT 链、目录项、
   **迷你流（mini FAT）**都支持，两条路径各有合成样本覆盖。
 - 写出：未实现（需要写 OLE2 复合文档）。
@@ -52,5 +55,5 @@ streams:
 | X 单位启发式与通道关键字匹配 | 规格文档自述来自参考实现，参考实现名称与版本未登记 | 未登记 | unknown |
 
 `docs/provenance.md` 已登记本格式的全部断言，置信度均为 `unknown`：既没有可核验的公开规格或 URL，
-也没有入库样本。按 `provenance.md` 规则 5，这类插件应标 `experimental=True`；本次只补登记，
-插件标志保持原状，留给 1.5 统一决定。
+也没有入库样本。按 `provenance.md` 规则 5，插件标记 `experimental=True`，支持矩阵 `Evidence`
+列显示 `synthetic samples (experimental)`。

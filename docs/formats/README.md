@@ -43,14 +43,14 @@
 | horiba-l6m | Horiba | .l6m | yes | no | synthetic samples (experimental) | `spectra-io-horiba-l6m` |
 | horiba-labspec | Horiba | .txt .dat | yes | no | synthetic samples (experimental) | `spectra-io-horiba-labspec` |
 | mzml | HUPO PSI | .mzml | yes | no | - | `spectra-io-mzml` |
-| jasco-jws | JASCO | .jws | yes | no | - | `spectra-io-jasco-jws` |
+| jasco-jws | JASCO | .jws | yes | no | synthetic samples (experimental) | `spectra-io-jasco-jws` |
 | jeol-jdf | JEOL | .jdf | yes | no | synthetic samples (experimental) | `spectra-io-jeol-jdf` |
 | matlab | MATLAB / R | .mat .MAT .rdata .RData .rda | yes | no | - | `spectra-io-matlab` |
 | metrohm-vision | Metrohm | .csv | yes | no | - | `spectra-io-metrohm-vision` |
 | ocean-optics-procspec | Ocean Optics | .procspec | yes | no | - | `spectra-io-ocean-optics-procspec` |
 | ocean-optics-text | Ocean Optics / Ocean Insight | .txt .csv .jaz .jazirrad .transmission | yes | no | - | `spectra-io-ocean-optics-text` |
 | openspecy-rds | OpenSpecy (R) | .rds .RDS | yes | no | synthetic samples (experimental) | `spectra-io-openspecy-rds` |
-| perkinelmer-sp | PerkinElmer | .sp | yes | no | - | `spectra-io-perkinelmer-sp` |
+| perkinelmer-sp | PerkinElmer | .sp | yes | no | synthetic samples (experimental) | `spectra-io-perkinelmer-sp` |
 | pp-systems-unispec | PP Systems | .spt .spu | yes | no | - | `spectra-io-pp-systems-unispec` |
 | trivista-tvf | Teledyne Princeton Instruments | .tvf | yes | no | - | `spectra-io-trivista-tvf` |
 | raman-open-database | Raman Open Database | .rod .txt | yes | no | - | `spectra-io-raman-open-database` |

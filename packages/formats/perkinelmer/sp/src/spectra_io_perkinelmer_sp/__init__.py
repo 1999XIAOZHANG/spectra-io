@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="PerkinElmer Spectrum .sp files (binary and ASCII variants)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_perkinelmer_sp"]

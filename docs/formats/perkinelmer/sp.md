@@ -1,6 +1,11 @@
 # PerkinElmer .sp
 
-Format key: `perkinelmer-sp` · Plugin: `spectra-io-perkinelmer-sp` · Status: **implemented**
+Format key: `perkinelmer-sp` · Plugin: `spectra-io-perkinelmer-sp` · Status: **experimental (synthetic samples only)**
+
+## 状态
+
+- 读：二进制（`PEPE`）与 ASCII（`PEDS`）两种变体；写：不支持（`writer=None`）
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/perkinelmer_sp.py`）；未用真实 `.sp` 文件对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 两种变体
 
@@ -58,4 +63,4 @@ Format key: `perkinelmer-sp` · Plugin: `spectra-io-perkinelmer-sp` · Status: *
 | ASCII（PEDS）变体 `PE ` + `PEDS`、`#GR`/`#DATA` 段与轴重建 | 同上；只有合成样本（`fixtures_gen/perkinelmer_sp.py`） | 未登记 | unknown |
 
 `docs/provenance.md` 已登记本格式的全部断言，置信度均为 `unknown`。按 `provenance.md` 规则 5，
-这类插件应标 `experimental=True`；本次只补登记，插件标志保持原状，留给 1.5 统一决定。
+插件标记 `experimental=True`，支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`。
