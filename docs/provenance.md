@@ -6,9 +6,14 @@
 
 1. 没有出处的断言标记为 `unknown`，对应插件保持 experimental。
 2. 出处只有三种：**公开的格式说明**、**厂商公开的 SDK 结构说明**（只取结构，不抄代码）、
-   **贡献者的独立逆向**（记录确认日期）。
+   **贡献者的独立逆向**（记录确认日期）。每条出处都要能追到 URL 或仓库路径，并记录
+   commit/tag 与阅读日期；只写"某项目"不算可审计。
 3. 绝不复制厂商源码。结构与偏移是文件格式的事实，实现是我们自己的。
-4. 厂商样本默认不入库；允许再分发的公开语料与只登记来源的外部样本，见
+4. 参考过 GPL / AGPL / EPL / CeCILL 源码的，必须走
+   [contributing/independent-implementation.md](contributing/independent-implementation.md)
+   的 clean-room 流程：读源码的人只写事实规格，写代码的人不看源码。规格里不得出现
+   源码片段或逐行伪代码，登记表只写"提取了哪些事实"。
+5. 厂商样本默认不入库；允许再分发的公开语料与只登记来源的外部样本，见
    [contributing/fixtures-policy.md](contributing/fixtures-policy.md) 与
    [../tests/corpus/README.md](../tests/corpus/README.md)。
 

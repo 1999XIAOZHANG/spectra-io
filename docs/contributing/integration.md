@@ -192,6 +192,26 @@ python tools/oracles/oracle_runner.py --help
 3. 目录型格式（`.d`、`.raw`）必须 `supports_files=False`，否则会抢普通文件；
 4. 每次调整冲突都要在对应格式文档的「检测」一节写清理由，并补一条反例测试。
 
+## 代码来源评审（clean-room 闸门）
+
+每个 Wave 合入前，除了测试与目录，必须过一道来源审查。规则见
+[independent-implementation.md](independent-implementation.md)。
+
+1. **先看 manifest 的来源声明**：patch 是否注明参考过 GPL / AGPL / EPL / CeCILL 源码。
+2. 参考过的，要求交付方同时提供：
+   - `docs/formats/<vendor>/<format>.md` 里的**事实规格**（字段、偏移、状态机、边界条件）；
+   - 来源 URL、commit 或 tag、阅读日期，以及逐条列出提取了哪些事实；
+   - `docs/provenance.md` 对应行，置信度为 `reported` 或 `verified`。
+3. 规格里**不允许**出现源码片段或逐行伪代码；出现即打回。
+4. 抽查实现的相似度：同名辅助函数、同样的错误文案、同样的循环嵌套与变量顺序，
+   任一条命中就按**逐行相似**处理，要求**重写**，不接受改名式规避。
+5. 只参考 MIT / BSD / Apache 的，检查 `NOTICE` 或 provenance 是否写了项目、版本、
+   许可与取自部分；样本许可另行确认。
+6. 用 `tools/oracles/` 对拍过的，确认 oracle 仍在隔离 venv 内、默认 pytest 未 import。
+
+这一条从 1.2.0 起强制执行，批次 2 的每个格式都要在 manifest 里显式回答
+「参考了哪个实现、什么许可、规格写在哪篇文档」。
+
 ## 验证
 
 ```bash
@@ -243,4 +263,6 @@ rg -n "mirrors\.|index-url|extra-index" uv.lock
 4. `pytest`、`ruff check`、`ruff format --check` 全绿，验收脚本无 pending；
 5. 没有新增 GPL/AGPL/EPL 依赖，`tools/oracles/` 未被改动；
 6. 没有厂商样本混入；公开语料都有 `PROVENANCE.json` 记录；
-7. `uv.lock` 干净，包版本与 CHANGELOG 一致。
+7. `uv.lock` 干净，包版本与 CHANGELOG 一致；
+8. 来源评审通过：参考过 copyleft 源码的插件有 clean-room 事实规格与来源记录，
+   没有逐行相似的实现。

@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Clean-room 来源政策落地**：允许阅读 GPL / AGPL / EPL / CeCILL 源码，但读源码的人
+  只写事实规格（字段、偏移、状态机、边界条件），写实现的人不看源码；规格登记来源
+  URL、commit/tag、阅读日期与提取的事实，不贴源码片段、不写逐行伪代码；代码、
+  注释、变量名与函数结构不搬运，copyleft 不进依赖与仓库。MIT / BSD / Apache 可直接
+  借鉴但需 attribution。集成评审新增「代码来源评审」闸门与完成标准第 8 条，逐行
+  相似要求重写；批次 2 按此执行。
+
 ## [1.2.0] - 2026-12-19
 
 1.2.0 补的是**色谱模态与文档债务**：新增第一条色谱格式 Agilent ChemStation /

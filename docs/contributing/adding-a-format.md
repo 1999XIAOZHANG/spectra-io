@@ -114,3 +114,9 @@ python tools/support-matrix/generate.py
 
 CI 会跑 ruff、pytest、脚手架自检和支持矩阵一致性检查。一个 PR 只做一个格式，
 review 最容易。
+
+PR 描述里必须回答来源问题：参考了哪个实现、什么许可、事实规格写在哪篇文档。
+读了 GPL / AGPL 源码的，按 [independent-implementation.md](independent-implementation.md)
+的 clean-room 流程走——读源码的人只写规格，写代码的人不看源码；规格里不放源码片段
+或逐行伪代码。参考 MIT / BSD / Apache 代码的，在 `NOTICE` 或 `docs/provenance.md`
+写明项目、版本与取自部分。
