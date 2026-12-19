@@ -19,7 +19,7 @@
 | `priority` | `PRIORITY_VENDOR_DETECTOR` = 20 |
 | 扩展名 | `.txt`、`.dat` |
 
-`detect` 的判定顺序（头部 4096 字节按 UTF-8、`errors="replace"` 解码后转小写）：
+`detect` 的判定顺序（头部，即探测窗口，默认 64 KiB，按 UTF-8、`errors="replace"` 解码后转小写）：
 `labram` = 文本含 `#instrument=labram` 或 `#instrument=\tlabram`；
 含 `#acq. time` 且（含 `#axis` 或 `labram` 或含 `#laser`）即命中；
 否则要求 `labram` 且同时含 `#spectro` 与 `#laser`。

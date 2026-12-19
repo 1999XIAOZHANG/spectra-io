@@ -23,7 +23,7 @@ NeXus 是 HDF5 之上的应用标准，不是单一字节布局。本插件**不
   - 后缀属于 `.nxs`、`.h5`、`.hdf5`；
   - HDF5 签名成立；
   - `h5py` 可导入；
-  - 文件头 4096 字节内同时出现 `NX_class` 与 `NXentry` 标记。
+  - 文件头（探测窗口，默认 64 KiB）内同时出现 `NX_class` 与 `NXentry` 标记。
 - priority 使用 `PRIORITY_VENDOR_DETECTOR(20)`，通用 `spectra-io-hdf5` 是
   `PRIORITY_CONTAINER(30)`。两者对同一 `.h5` 都给内容证据分时，NeXus 先胜。
 - `.nxs` 后缀本身足以选中本插件（通用 hdf5 不声明 `.nxs`），因此即使 detector
@@ -34,15 +34,16 @@ NeXus 是 HDF5 之上的应用标准，不是单一字节布局。本插件**不
 
 ### 检测限制（重要）
 
-核心的 detector 契约只传文件头（`HEAD_BYTES = 4096`）与后缀，**没有路径**，因此
+核心的 detector 契约只传文件头（`HEAD_BYTES`，默认 64 KiB）与后缀，**没有路径**，因此
 detector 无法用 h5py 打开文件做完整的 `NX_class` 遍历。`NX_class` / `NXentry`
 标记只是前筛；权威判定由 reader 完成。
 
-后果：`.nxs` 文件始终能被选中；但 `.h5` / `.hdf5` 的 NeXus 文件如果其
-`NXentry` 对象头恰好落在前 4 KiB 之后（例如先写入了大量其它组或数据），可能被
-通用 `spectra-io-hdf5` 先选中。此时通用读取器会按其启发式规则读取，而不是按
-`@signal` / `@axes`。要消除该风险，需要让 detector 能拿到路径（契约变更），或
-要求 NeXus 文件使用 `.nxs` 后缀。
+后果：`.nxs` 文件始终能被选中；`.h5` / `.hdf5` 的 NeXus 文件只有当
+`NXentry` 对象头落在探测窗口内才会按内容认领。1.5.0 把窗口从 4 KiB 提到 64 KiB，
+`tests/conformance/test_detection_window.py` 覆盖了“先写 8 个 padding 组、`/entry`
+对象头被推到 4 KiB 之后”的真实 h5py 样本。窗口之外仍有一个残余风险：更大的用户块
+会让 NeXus 落到通用 `spectra-io-hdf5`，此时读的是通用启发式而不是 `@signal`/`@axes`。
+彻底消除需要 detector 能拿到路径（契约变更）或要求 NeXus 使用 `.nxs` 后缀。
 
 ## 文件结构
 

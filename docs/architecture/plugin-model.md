@@ -63,7 +63,7 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
 检测分两步，代码分别在 `probe.py` 与 `sniff.py`：
 
 ```
-1. Probe：读文件头 4096 字节，收集事实 —— 容器、magic 命中、detector 命中、扩展名。
+1. Probe：读文件头 `HEAD_BYTES`（默认 64 KiB），收集事实 —— 容器、magic 命中、detector 命中、扩展名。
 2. Detection：把事实施加权重并排序：
    - detector 命中                +5000（最强）
    - magic 命中                   +1000 + 签名长度（每条）
@@ -77,6 +77,10 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
 
 关键规则：
 
+- 探测窗口是 `spectra_io.sniff.DEFAULT_HEAD_BYTES`（64 KiB），可用环境变量
+  `SPECTRA_IO_HEAD_BYTES` 覆盖，上限 `MAX_HEAD_BYTES`（1 MiB）。窗口只影响
+  detector 能看到多少前缀，不改变 reader 读取文件的方式；detector 不得假设
+  “最多只有 4 KiB”，也不得用 `len(head)` 推断文件大小（短文件会少于窗口）。
 - 容器只是开关。`container="ole2"` 的插件在非 OLE2 文件上直接不参与；
   OLE2 文件也不会仅凭容器被任何插件认领。
 - 扩展名是提示，必须有内容证据或“容器 + 扩展名”配合。一个改名为 `.dat`
@@ -90,7 +94,7 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
 ## 目录型输入（Plugin API v2）
 
 有些仪器把一次测量存成目录：Bruker TopSpin 的 `<name>.d/` 里有 `acqus` 和
-`fid`/`ser`，Agilent/Varian 用 `fid` + `procpar`。文件管道读 4096 字节头部，
+`fid`/`ser`，Agilent/Varian 用 `fid` + `procpar`。文件管道读探测窗口内的头部，
 目录没有头部，因此 v1.1.0 增加了一条**独立的目录探测路径**，但不改变文件 API：
 
 ```python
