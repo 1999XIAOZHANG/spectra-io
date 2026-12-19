@@ -40,15 +40,16 @@ def detect_chemstation_file(head: bytes, suffix: str) -> bool:
 def detect_chemstation_directory(facts: DirectoryFacts) -> bool:
     """Claim a ``.D`` directory that contains at least one channel file.
 
-    The suffix is required, so a renamed directory is not guessed. A normal
-    Bruker TopSpin or Varian ``.d`` directory has no ``.ch``/``.uv`` entry and
-    is therefore left to its own plugin; a mixed directory makes both
-    detectors fire, which the core reports as ``AmbiguousFormatError`` instead
-    of silently picking one.
+    The suffix is required, so a renamed directory is not guessed. A Bruker
+    TopSpin or Varian ``.d`` directory is always left to its own plugin, even
+    when a stray ``.ch`` sits next to ``acqus`` / ``procpar``; the NMR layout
+    wins over a chromatography channel.
     """
     if facts.suffix.lower() != ".d":
         return False
     names = {name.lower() for name in facts.names}
+    if "acqus" in names or "procpar" in names:
+        return False
     return any(name.endswith((".ch", ".uv")) for name in names)
 
 

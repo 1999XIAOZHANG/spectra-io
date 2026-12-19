@@ -361,6 +361,22 @@ def test_a_directory_without_channels_is_rejected(tmp_path):
     assert "no .ch or .uv channels" in str(info.value)
 
 
+def test_directory_detection_yields_to_acqus_or_procpar(tmp_path):
+    from spectra_io import DirectoryFacts
+
+    for marker in ("acqus", "procpar"):
+        folder = tmp_path / f"{marker}.D"
+        folder.mkdir()
+        (folder / marker).write_bytes(b"##TITLE= synthetic\n")
+        (folder / "FID1A.ch").write_bytes(build_ch_fid_179())
+        facts = DirectoryFacts(
+            path=folder,
+            names=frozenset(p.name for p in folder.iterdir()),
+            suffix=".d",
+        )
+        assert detect_chemstation_directory(facts) is False
+
+
 def test_directory_detection_requires_the_d_suffix(tmp_path):
     folder = build_chemstation_directory(tmp_path / "renamed.dir")
     from spectra_io import DirectoryFacts
@@ -382,6 +398,33 @@ def test_detection_prefers_content_over_the_extension(tmp_path):
     path.write_bytes(build_ch_fid_179())
 
     assert Registry([plugin]).detect(path).name == "agilent-chemstation"
+
+
+def test_detection_works_on_the_4096_byte_probe_window():
+    ch = build_ch_fid_179()
+    uv = build_uv_131()
+
+    assert len(ch) > 4096
+    assert len(uv) > 4096
+    assert detect_chemstation_file(ch[:4096], ".ch") is True
+    assert detect_chemstation_file(uv[:4096], ".uv") is True
+
+
+def test_detection_does_not_need_fields_beyond_the_probe_window():
+    raw = bytearray(build_ch_fid_179())
+    raw[0x104C] = 0
+    raw[0x1075] = 0
+
+    assert detect_chemstation_file(bytes(raw)[:4096], ".ch") is True
+
+
+def test_segmented_channel_round_trips_delta_boundaries(tmp_path):
+    values = [0, 32_767, -32_768, 1, -1]
+    path = _write(tmp_path, "boundary.ch", build_ch_uv_130(values=values, last_ms=240_000))
+
+    dataset = plugin.reader(path)
+
+    assert dataset.y.tolist() == [float(value) for value in values]
 
 
 def test_detection_cross_checks_suffix_and_type():

@@ -16,7 +16,6 @@ from fixtures_gen.agilent_chemstation import (
 )
 from fixtures_gen.bruker_topspin import build_acqus, build_fid, build_topspin_dataset
 from spectra_io import (
-    AmbiguousFormatError,
     FormatError,
     Registry,
     UnknownFormatError,
@@ -81,15 +80,14 @@ def test_a_synthetic_d_directory_is_claimed(tmp_path):
     assert dataset.primary.name == "DAD1A"
 
 
-def test_a_directory_with_both_layouts_is_ambiguous(tmp_path):
+def test_a_directory_with_acqus_stays_with_bruker(tmp_path):
     folder = tmp_path / "mixed.d"
     folder.mkdir()
     (folder / "acqus").write_bytes(build_acqus())
     (folder / "fid").write_bytes(build_fid())
     (folder / "FID1A.ch").write_bytes(build_ch_fid_179())
 
-    with pytest.raises(AmbiguousFormatError):
-        _registry().detect(folder)
+    assert _registry().detect(folder).name == "bruker-topspin"
 
 
 @pytest.mark.parametrize("entry_name", [None, "scan.ms"], ids=["empty", "ms-only"])

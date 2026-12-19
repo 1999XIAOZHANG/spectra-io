@@ -161,8 +161,8 @@ bytes[8] unknown
 
 - 不依赖 `extensions`，所以普通 `.d` 文件不会被抢；
 - 普通 Bruker TopSpin `.d/`（`acqus` + `fid`/`ser`，没有 `.ch`）不会被认领；
-- 同时含 `acqus` / `procpar` 和 `.ch` 的混合目录会让两个 detector 同分，
-  由核心抛 `AmbiguousFormatError`，不静默选择。
+- 顶层出现 `acqus` 或 `procpar` 时直接让给 Bruker TopSpin / Varian NMR，
+  即使旁边有零散的 `.ch`；NMR 布局优先，不抛 `AmbiguousFormatError`。
 
 ## 输出模型
 
@@ -246,8 +246,9 @@ Signal(
 3. **探测器窗口**：核心只读 4096 字节，规格表中的 `0x104C` / `0x1075` 实际上
    读不到；检测因此改用低偏移的厂商字段。`0x127C` 的校验只在 reader 做。
 4. **130/30 段是否跨保留时间**：当前按整文件一个时间范围处理，未按段切时间轴。
-5. **混合目录**：`.D/` 同时含 `acqus`/`procpar` 与 `.ch`/`.uv` 时抛
-   `AmbiguousFormatError`；这是有意的，不静默选择。
+5. **`acqus` / `procpar` 优先**：目录里出现这些 NMR 标记时，Agilent 目录
+   detector 返回 `False`，由 Bruker TopSpin / Varian 认领；这是测试线 A4 的
+   修正行为。
 6. **空 `.D/`**：只注册本插件时是 `UnknownFormatError`；若同时安装
    `bruker-topspin`，其 `.d` 扩展名会给空目录 100 分并认领，这是既有的弱证据
    行为，不属于本插件。
