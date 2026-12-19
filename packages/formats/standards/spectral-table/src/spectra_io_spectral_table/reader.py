@@ -85,4 +85,4 @@ def signal_kind(label: str) -> str:
 def detect(head: bytes, suffix: str = "") -> bool:
     """True when the head looks like an axis-first spectral table."""
     text = head.decode("utf-8", errors="replace")
-    return looks_like_axis_first(text)
+    return looks_like_axis_first(text, allow_headerless=suffix.lower() == ".csv")

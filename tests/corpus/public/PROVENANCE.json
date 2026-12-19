@@ -93,14 +93,14 @@
       "sha256": "fabd974902369b765283f0c38eb6a4a2af7f661afc5edc9b991388d28f34b364",
       "attribution": "Zenodo record 23112932 'Reproducibility package for ATR-FTIR characterization of Nile tilapia', CC-BY-4.0",
       "added": "2026-12-19",
-      "notes": "真实 ATR-FTIR 导出，两列无表头（波数, 吸光度），3631 点，500.44–4000.61 cm-1。默认 sniff 会把它误判给 felix-f750，见 sample-roadmap.md 的路由缺口；本记录只断言 spectral-table 读取器本身。",
+      "notes": "真实 ATR-FTIR 导出，两列无表头（波数, 吸光度），3632 点，499.47–4000.61 cm-1。默认 sniff 由 spectral-table 认领，第一列为轴、第二列为单条 series。",
       "expect": {
         "n_signals": 1,
         "dims": ["x"],
-        "points": 3631,
+        "points": 3632,
         "n_series": 1,
         "axis_unit": null,
-        "axis_first": 500.4371,
+        "axis_first": 499.4729,
         "axis_last": 4000.605,
         "y_sum": 175.57840858999998
       }
