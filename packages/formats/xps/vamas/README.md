@@ -1,0 +1,45 @@
+# spectra-io-vamas-xps
+
+VAMAS ISO 14976 XPS reader for spectra-io. Part of [spectra-io](https://github.com/1999XIAOZHANG/spectra-io), a vendor-agnostic I/O layer
+for spectroscopy and instrument data.
+
+| | |
+|---|---|
+| Plugin name | `vamas-xps` |
+| Entry point | `vamas_xps` |
+| Vendor | VAMAS / ISO 14976 (surface chemical analysis) |
+| Extensions | `.vms` |
+| Capabilities | read only |
+| Entry point group | `spectra_io.formats` |
+| Optional extras | none |
+| Status | experimental (synthetic samples only) |
+
+## Install
+
+```bash
+pip install spectra-io-vamas-xps
+```
+
+## Usage
+
+```python
+from spectra_io import list_formats, read_dataset
+
+dataset = read_dataset("scan.vms")
+print(dataset.signals[0].values[:5])
+print([format.name for format in list_formats()])
+```
+
+Installing the package is enough: it registers itself through the
+`spectra_io.formats` entry point, so `spectra_io.list_formats()` finds it
+without any further configuration.
+
+## Documentation
+
+- Format specification: [docs/formats/xps/vamas.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/xps/vamas.md)
+- Support matrix: [docs/formats/README.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/README.md)
+- Changelog: [CHANGELOG.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/CHANGELOG.md)
+
+## License
+
+MIT — see [LICENSE](LICENSE).

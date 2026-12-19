@@ -1,0 +1,45 @@
+# spectra-io-foss-winisi-text
+
+FOSS WinISI / ISIscan text and CSV spectral exports for spectra-io. Part of [spectra-io](https://github.com/1999XIAOZHANG/spectra-io), a vendor-agnostic I/O layer
+for spectroscopy and instrument data.
+
+| | |
+|---|---|
+| Plugin name | `foss-winisi-text` |
+| Entry point | `foss_winisi_text` |
+| Vendor | FOSS NIRSystems |
+| Extensions | `.txt` `.csv` |
+| Capabilities | read only |
+| Entry point group | `spectra_io.formats` |
+| Optional extras | none |
+| Status | stable |
+
+## Install
+
+```bash
+pip install spectra-io-foss-winisi-text
+```
+
+## Usage
+
+```python
+from spectra_io import list_formats, read_dataset
+
+dataset = read_dataset("scan.txt")
+print(dataset.signals[0].values[:5])
+print([format.name for format in list_formats()])
+```
+
+Installing the package is enough: it registers itself through the
+`spectra_io.formats` entry point, so `spectra_io.list_formats()` finds it
+without any further configuration.
+
+## Documentation
+
+- Format specification: [docs/formats/foss/winisi-text.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/foss/winisi-text.md)
+- Support matrix: [docs/formats/README.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/docs/formats/README.md)
+- Changelog: [CHANGELOG.md](https://github.com/1999XIAOZHANG/spectra-io/blob/main/CHANGELOG.md)
+
+## License
+
+MIT — see [LICENSE](LICENSE).

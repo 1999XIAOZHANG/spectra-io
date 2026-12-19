@@ -25,6 +25,39 @@ jobs:
       - name: Test
         run: uv run pytest
 
+  test-extras:
+    name: Test (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: numpy-only
+            extras: "false"
+          - label: optional-dependencies
+            extras: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install (numpy only)
+        if: matrix.extras == 'false'
+        run: uv sync --all-packages
+      - name: Install (h5py, openpyxl, pyarrow)
+        if: matrix.extras == 'true'
+        run: uv sync --all-packages --all-extras
+      # The numpy-only run is allowed to skip the extra-gated formats and says
+      # why with -rs. The optional-dependency run must not skip them at all:
+      # --require-extras turns a missing h5py/openpyxl/pyarrow into a hard
+      # failure, so a real regression can never hide behind a skip.
+      - name: Test (numpy only)
+        if: matrix.extras == 'false'
+        run: uv run pytest -q -rs
+      - name: Test (optional dependencies, no extra skips allowed)
+        if: matrix.extras == 'true'
+        run: uv run pytest -q -rs --require-extras
+
   scaffolding:
     runs-on: ubuntu-latest
     steps:
@@ -38,6 +71,9 @@ jobs:
         run: |
           uv run python tools/new-plugin.py --vendor example --format exm --root "$RUNNER_TEMP"
           test -f "$RUNNER_TEMP/packages/formats/example/exm/pyproject.toml"
+      - name: The package metadata must be complete
+        # stdlib only; needs Python 3.11+ for tomllib (the runner ships 3.12)
+        run: python3 tools/release/check-metadata.py
       - name: The support matrix must be up to date
         run: |
           uv run python tools/support-matrix/generate.py
