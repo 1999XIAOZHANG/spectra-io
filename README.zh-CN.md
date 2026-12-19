@@ -79,7 +79,7 @@ python -m pip install -e "packages/formats/mathworks/mat[hdf5]"
 
 缺少 extra 时，插件会抛出专门的依赖错误（`MissingExtraError`；Excel 的 `openpyxl` 为 `MissingDependencyError`）并给出准确的安装提示，而不是在解析器深处失败。
 
-## 30 秒快速开始
+## 快速开始
 
 ```python
 from spectra_io import read_dataset, write_dataset
@@ -238,7 +238,7 @@ MIT，见 [LICENSE](LICENSE)。独立实现声明见 [NOTICE](NOTICE)。厂商�
 
 ## 引用
 
-如果在学术工作中使用 spectra-io，请引用本仓库。目前尚未分配 DOI；1.0 发布并归档后会补充。
+如果在学术工作中使用 spectra-io，请引用本仓库。目前尚未分配 DOI；`version` 字段请写实际使用的版本。
 
 ```bibtex
 @misc{spectra_io,
@@ -247,6 +247,6 @@ MIT，见 [LICENSE](LICENSE)。独立实现声明见 [NOTICE](NOTICE)。厂商�
   year         = {2026},
   version      = {1.4.0},
   url          = {https://github.com/1999XIAOZHANG/spectra-io},
-  note         = {Pre-1.0 software; no DOI assigned}
+  note         = {No DOI assigned}
 }
 ```

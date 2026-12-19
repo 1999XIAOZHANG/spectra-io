@@ -273,42 +273,42 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 ## [0.1.0] - 2026-12-18
 
 ### Added
-- 数据接口 v2：新增 §Signal§（§dims§ / §coords§ / §role§ / §name§ / §axis_dim§），
-  §Dataset§ 可承载多条信号（样品谱、背景谱、干涉图）与多维坐标（高光谱立方体）；
-  §select§ / §mean§ / §to_table§ 支持按名称、role 或索引选择信号。
-- 检测层：§Probe§（容器/魔数事实）与 §Detection§（格式判定）分离，新增
-  §PRIORITY_*§ 语义与 §AmbiguousFormatError§，容器魔数不再被当成格式魔数。
-- 注册契约：新增 §tests/conformance/test_registration.py§，强制 entry point、
+- 数据接口 v2：新增 `Signal`（`dims` / `coords` / `role` / `name` / `axis_dim`），
+  `Dataset` 可承载多条信号（样品谱、背景谱、干涉图）与多维坐标（高光谱立方体）；
+  `select` / `mean` / `to_table` 支持按名称、role 或索引选择信号。
+- 检测层：`Probe`（容器/魔数事实）与 `Detection`（格式判定）分离，新增
+  `PRIORITY_*` 语义与 `AmbiguousFormatError`，容器魔数不再被当成格式魔数。
+- 注册契约：新增 `tests/conformance/test_registration.py`，强制 entry point、
   生成器、支持矩阵与插件集一致；残缺注册会让 CI 直接失败。
-- Thermo OMNIC §.spa§：目录 key 102/103 的样品/背景干涉图作为额外 §Signal§ 暴露。
-- 核心：§Dataset§ 模型、插件注册表（entry points）、格式嗅探（魔数支持带偏移）、
-  §read_dataset§ / §write_dataset§ / §convert§ / §list_formats§。
-- 核心：§Dataset§ 数据操作 —— §to_table§、§to_dataframe§、§select§、§mean§、§normalized§。
+- Thermo OMNIC `.spa`：目录 key 102/103 的样品/背景干涉图作为额外 `Signal` 暴露。
+- 核心：`Dataset` 模型、插件注册表（entry points）、格式嗅探（魔数支持带偏移）、
+  `read_dataset` / `write_dataset` / `convert` / `list_formats`。
+- 核心：`Dataset` 数据操作 —— `to_table`、`to_dataframe`、`select`、`mean`、`normalized`。
 - 格式插件：
-  - §spectra-io-jcamp-dx§（JCAMP-DX，读 + 写）
-  - §spectra-io-csv§（CSV/TSV 表格，读 + 写；通用交换格式）
-  - §spectra-io-bruker-opus§（Bruker OPUS §.0/.1/...§）
-  - §spectra-io-thermo-grams§（GRAMS §.spc/.spn§，读 + 写）
-  - §spectra-io-thermo-omnic§（OMNIC §.spa/.spg/.srs§）
-  - §spectra-io-perkinelmer-sp§（PerkinElmer §.sp§，二进制 + ASCII 两种变体）
-  - §spectra-io-jasco-jws§（JASCO §.jws§，OLE2 复合文档）
-  - §spectra-io-renishaw-wdf§（Renishaw WiRE §.wdf§）
-  - §spectra-io-agilent-uvprobe§（Agilent UV-Probe §.kin§，OLE2 嵌套存储）
-  - §spectra-io-npy§（NumPy §.npy§，v1/v2/v3，读 + 写）
-  - §spectra-io-spectral-table§（通用轴优先光谱表）
-  - §spectra-io-spectral-evolution-sed§（Spectral Evolution §.sed§）
-  - §spectra-io-scio§（Consumer Physics SCiO §.csv§）
-  - §spectra-io-bruker-dpt§（Bruker OPUS §.dpt§ 两列 ASCII）
-  - §spectra-io-emsa-msa§（EMSA/MAS §.msa§，ISO 22029）
-  - §spectra-io-avantes-ascii§（Avantes §.ttt/.trt/.irr/...§）
-  - §spectra-io-horiba-labspec§（Horiba LabSpec §.txt/.dat§，三种布局）
-  - §spectra-io-usgs-aref§（USGS AREF §.txt/.asc§）
-  - §spectra-io-shimadzu-uvprobe§（Shimadzu UVProbe §.txt§）
-  - §spectra-io-envi-sli§（ENVI 光谱库 §.sli§ + §.hdr§）
-- 命令行：§spectra-io formats|info|inspect|read|convert|export§。
-- 工具链：合成样本生成器 §tools/fixtures-gen§、新插件脚手架 §tools/new-plugin.py§、
-  支持矩阵生成器 §tools/support-matrix§。
-- 一致性测试：§tests/conformance/test_plugin_contract.py§ 对所有格式跑同一套契约
+  - `spectra-io-jcamp-dx`（JCAMP-DX，读 + 写）
+  - `spectra-io-csv`（CSV/TSV 表格，读 + 写；通用交换格式）
+  - `spectra-io-bruker-opus`（Bruker OPUS `.0/.1/...`）
+  - `spectra-io-thermo-grams`（GRAMS `.spc/.spn`，读 + 写）
+  - `spectra-io-thermo-omnic`（OMNIC `.spa/.spg/.srs`）
+  - `spectra-io-perkinelmer-sp`（PerkinElmer `.sp`，二进制 + ASCII 两种变体）
+  - `spectra-io-jasco-jws`（JASCO `.jws`，OLE2 复合文档）
+  - `spectra-io-renishaw-wdf`（Renishaw WiRE `.wdf`）
+  - `spectra-io-agilent-uvprobe`（Agilent UV-Probe `.kin`，OLE2 嵌套存储）
+  - `spectra-io-npy`（NumPy `.npy`，v1/v2/v3，读 + 写）
+  - `spectra-io-spectral-table`（通用轴优先光谱表）
+  - `spectra-io-spectral-evolution-sed`（Spectral Evolution `.sed`）
+  - `spectra-io-scio`（Consumer Physics SCiO `.csv`）
+  - `spectra-io-bruker-dpt`（Bruker OPUS `.dpt` 两列 ASCII）
+  - `spectra-io-emsa-msa`（EMSA/MAS `.msa`，ISO 22029）
+  - `spectra-io-avantes-ascii`（Avantes `.ttt/.trt/.irr/...`）
+  - `spectra-io-horiba-labspec`（Horiba LabSpec `.txt/.dat`，三种布局）
+  - `spectra-io-usgs-aref`（USGS AREF `.txt/.asc`）
+  - `spectra-io-shimadzu-uvprobe`（Shimadzu UVProbe `.txt`）
+  - `spectra-io-envi-sli`（ENVI 光谱库 `.sli` + `.hdr`）
+- 命令行：`spectra-io formats|info|inspect|read|convert|export`。
+- 工具链：合成样本生成器 `tools/fixtures-gen`、新插件脚手架 `tools/new-plugin.py`、
+  支持矩阵生成器 `tools/support-matrix`。
+- 一致性测试：`tests/conformance/test_plugin_contract.py` 对所有格式跑同一套契约
   （轴升序、float64、往返表格格式、读取确定性），并强制「运行时只依赖 numpy」这条约束。
 - 自带最小 OLE2 复合文档读取器（JASCO .jws 需要），因此不依赖 olefile；
   读取器已上移到核心（`spectra_io.ole`），支持嵌套存储路径与迷你流。
@@ -317,23 +317,23 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 - 文档：架构说明、每格式字节级规格、格式知识溯源表、参考实现调研报告。
 
 ### Changed
-- 检测层与插件注册重构：插件包目录成为单一注册源，根 §pyproject.toml§ 不再逐插件
-  维护 §tool.uv.sources§ / §pythonpath§；§GENERATORS§ 改为按命名约定自动发现，
-  §tests/conftest.py§ 扫描全部包源码。
-- §FormatPlugin§ 的 §priority§ 在所有插件中显式赋值；内容证据同分时不再按字母序
+- 检测层与插件注册重构：插件包目录成为单一注册源，根 `pyproject.toml` 不再逐插件
+  维护 `tool.uv.sources` / `pythonpath`；`GENERATORS` 改为按命名约定自动发现，
+  `tests/conftest.py` 扫描全部包源码。
+- `FormatPlugin` 的 `priority` 在所有插件中显式赋值；内容证据同分时不再按字母序
   决胜，纯扩展名同分仍由 priority 兜底。
-- OMNIC §.spg§ / §.srs§ 已补入插件扩展名与文件签名，支持矩阵与文档同步。
+- OMNIC `.spg` / `.srs` 已补入插件扩展名与文件签名，支持矩阵与文档同步。
 
 ### Fixed
-- 修复 Agilent §.kin§ 被 §jasco-jws§ 抢走：OLE2 容器只作为 §container§，不再写成
-  JASCO 的格式魔数；合法 §.kin§ 不再报 “the .jws file has no DataInfo stream”。
-- 修复 Horiba/USGS 风格 §.txt§ 被 §avantes-ascii§ 抢占：弱探测器降级，同分场景由
+- 修复 Agilent `.kin` 被 `jasco-jws` 抢走：OLE2 容器只作为 `container`，不再写成
+  JASCO 的格式魔数；合法 `.kin` 不再报 “the .jws file has no DataInfo stream”。
+- 修复 Horiba/USGS 风格 `.txt` 被 `avantes-ascii` 抢占：弱探测器降级，同分场景由
   priority 决定。
-- 修复 OMNIC §.spg§ / §.srs§ 扩展名缺失，以及 Agilent 生成器未注册导致 CI 仍全绿的问题。
+- 修复 OMNIC `.spg` / `.srs` 扩展名缺失，以及 Agilent 生成器未注册导致 CI 仍全绿的问题。
 
 ### Docs
-- 格式目录 §docs/formats/catalogue.json§ 与支持矩阵对齐：ISO 22029 的 §.msa§ 已由
-  §spectra-io-emsa-msa§ 实现，计数改为 20 已实现 / 36 待实现。
+- 格式目录 `docs/formats/catalogue.json` 与支持矩阵对齐：ISO 22029 的 `.msa` 已由
+  `spectra-io-emsa-msa` 实现，计数改为 20 已实现 / 36 待实现。
 - 数据模型文档升级为 Signal/Dataset 双层结构；补充兼容层、多维坐标与多信号选择说明。
 
 ### Notes

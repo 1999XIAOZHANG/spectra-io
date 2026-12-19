@@ -1,6 +1,6 @@
-"""Merge a wave manifest into the format catalogue.
+"""Merge a catalogue manifest into the format catalogue.
 
-Each Wave patch may ship a `catalogue.manifest.json` next to its code. This tool
+A format batch may ship a `catalogue.manifest.json` next to its code. This tool
 applies those entries deterministically and recomputes the counts, so the
 support matrix never drifts from the catalogue.
 

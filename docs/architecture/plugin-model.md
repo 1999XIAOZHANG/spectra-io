@@ -235,11 +235,11 @@ rejections = (
 
 | 能力 | 包 | extra | 依赖 | 状态 |
 |---|---|---|---|---|
-| MAT v7.3（HDF5） | `spectra-io-matlab` | `hdf5` | `h5py>=3.8` | 预留；当前遇到 v7.3 明确报错 |
-| Excel XLSX | `spectra-io-excel` | `xlsx` | `openpyxl>=3.1` | 已实现（唯一的真实 extra） |
-| 未来 HDF5 插件 | 待定 | `hdf5` | `h5py>=3.8` | 预留 |
-| 未来 NetCDF 插件 | 待定 | `netcdf` | `netCDF4>=1.6` | 预留 |
-| 未来 Parquet 插件 | 待定 | `parquet` | `pyarrow>=12` | 预留 |
+| MAT v7.3（HDF5） | `spectra-io-matlab` | `hdf5` | `h5py>=3.8` | 已实现 |
+| Excel XLSX | `spectra-io-excel` | `xlsx` | `openpyxl>=3.1` | 已实现 |
+| 通用 HDF5 | `spectra-io-hdf5` | `hdf5` | `h5py>=3.8` | 已实现 |
+| NetCDF-4 | `spectra-io-netcdf` | `nc4` | `h5py>=3.8` | 已实现 |
+| Parquet | `spectra-io-parquet` | `parquet` | `pyarrow>=14` | 已实现 |
 
 规则：
 
