@@ -2,13 +2,18 @@ name: Publish
 
 # Uploads authenticate with PyPI API tokens held in repository secrets:
 # TEST_PYPI_API_TOKEN for TestPyPI and PYPI_API_TOKEN for PyPI. A token upload
-# cannot produce PEP 740 attestations, so both publish steps set
-# `attestations: false` and the jobs do not request `id-token: write`.
-# Attestations require trusted publishing (docs/release/pypi.md §4.3).
+# cannot produce PEP 740 attestations, so the jobs do not request
+# `id-token: write`. Attestations require trusted publishing
+# (docs/release/pypi.md §4.3).
 #
-# Two sets live in tools/release/publish-set.json:
+# Uploads go through tools/release/upload-all.py, one project per twine call in
+# publish-set.json order: the gh-action-pypi-publish uploader sorts by filename,
+# which puts the `spectra-io` metapackage before its 73 dependencies and makes
+# PyPI answer HTTP 429 on a burst of new project names.
+#
+# Sets live in tools/release/publish-set.json:
 #   rehearsal  five packages, the smallest dependency closure (dispatch only)
-#   full       all 78 distributions, uploaded to PyPI by a tag push
+#   full       all 78 distributions in publish-set.json order, metapackage last
 # docs/release/pypi.md documents the one-time PyPI/TestPyPI setup and the review
 # checklist.
 
@@ -17,10 +22,16 @@ on:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
-      rehearsal:
-        description: "TestPyPI only: on publishes the five-package rehearsal set, off the full wave-1"
-        type: boolean
-        default: true
+      set:
+        description: "Release set to upload"
+        type: choice
+        options: [rehearsal, wave-1, wave-2, meta, full]
+        default: rehearsal
+      target:
+        description: "Index to upload to (tag pushes always publish full to PyPI)"
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
 
 permissions:
   contents: read
@@ -30,14 +41,13 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # A manual run rehearses the five-package set on TestPyPI. A tag push is the
-  # real release and uploads the full 78-package set, so the metapackage and
-  # every format plugin are published together.
-  RELEASE_SET: ${{ github.event_name == 'workflow_dispatch' && (inputs.rehearsal && 'rehearsal' || 'wave-1') || 'full' }}
+  # A manual run publishes whatever `set` names; a tag push is the real
+  # release and uploads the full 78-package set.
+  RELEASE_SET: ${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }}
 
 jobs:
   build:
-    name: Build and verify (${{ github.event_name == 'workflow_dispatch' && (inputs.rehearsal && 'rehearsal' || 'wave-1') || 'full' }})
+    name: Build and verify (${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -78,11 +88,12 @@ jobs:
           retention-days: 7
 
   publish-testpypi:
-    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal && 'rehearsal' || 'wave-1' }} to TestPyPI
+    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }} to TestPyPI
     needs: build
     # TestPyPI is rehearsal-only. A tag push uploads the full set to PyPI and
-    # must not touch TestPyPI again, so this job is dispatch-only.
-    if: github.event_name == 'workflow_dispatch'
+    # must not touch TestPyPI again, so this job is dispatch-only and only runs
+    # when `target` is testpypi.
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
     runs-on: ubuntu-latest
     # GitHub environment note: do NOT add a v* deployment-branch rule to
     # `testpypi`; a workflow_dispatch rehearsal runs from main and must pass.
@@ -92,31 +103,40 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@v4
       - name: Download the distributions
         uses: actions/download-artifact@v4
         with:
           name: release-set
           path: dist
-      - name: Publish
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Install twine
+        run: python3 -m pip install --quiet --disable-pip-version-check twine
+      - name: Publish one package at a time
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.TEST_PYPI_API_TOKEN }}
+        run: |
+          python3 tools/release/upload-all.py \
+            --dist dist --set "$RELEASE_SET" --interval 30 \
+            --repository-url https://test.pypi.org/legacy/ \
+            --report "$RUNNER_TEMP/upload-report.txt"
+      - name: Upload the upload report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          repository-url: https://test.pypi.org/legacy/
-          packages-dir: dist
-          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-          attestations: false
-          print-hash: true
-          # A rehearsal uploads the same version that the tag run will upload.
-          # TestPyPI refuses duplicates, so tolerate them here; PyPI below stays
-          # strict so a real release can never publish a stale file.
-          skip-existing: true
+          name: upload-report-testpypi
+          path: ${{ runner.temp }}/upload-report.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
   publish-pypi:
-    name: Publish the full set to PyPI
-    # Skip the skipped TestPyPI job: a tag releases the full 78-package set, and
-    # the `pypi` environment is the human approval gate. Configure it in GitHub
-    # with a v* deployment-branch rule plus at least one required reviewer.
+    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }} to PyPI
+    # A tag push releases the full set; a manual dispatch can target PyPI too,
+    # which is how a partially published release is resumed. The `pypi`
+    # environment is the human approval gate: v* deployment-branch rule plus at
+    # least one required reviewer.
     needs: build
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -124,15 +144,27 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@v4
       - name: Download the distributions
         uses: actions/download-artifact@v4
         with:
           name: release-set
           path: dist
-      - name: Publish
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Install twine
+        run: python3 -m pip install --quiet --disable-pip-version-check twine
+      - name: Publish one package at a time
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          python3 tools/release/upload-all.py \
+            --dist dist --set "$RELEASE_SET" --interval 30 \
+            --report "$RUNNER_TEMP/upload-report.txt"
+      - name: Upload the upload report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          packages-dir: dist
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          attestations: false
-          print-hash: true
+          name: upload-report-pypi
+          path: ${{ runner.temp }}/upload-report.txt
+          if-no-files-found: ignore
+          retention-days: 7

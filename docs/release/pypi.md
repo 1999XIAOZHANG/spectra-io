@@ -4,12 +4,13 @@
 TestPyPI 演练、首次发布检查表、回滚与撤销、tag 规则，以及本地可复现的构建与验收命令。
 
 上传走 **PyPI API token**：`TEST_PYPI_API_TOKEN` 与 `PYPI_API_TOKEN` 存放在仓库
-secrets 里，工作流用 `password:` 把它们交给 `pypa/gh-action-pypi-publish`。token 用
+secrets 里，工作流把它们作为 `TWINE_PASSWORD` 交给
+[tools/release/upload-all.py](../../tools/release/upload-all.py)，由后者按
+`publish-set.json` 顺序逐包调用 `twine upload --skip-existing`。token 用
 Entire account 作用域，一个 token 覆盖全部 78 个包，不需要逐包配置发布者。
-**token 上传不生成 PEP 740 证明（attestation）**：`pypa/gh-action-pypi-publish` 在显式
-设置 `password` 时会关闭 trusted publishing，`attestations` 输入被忽略，所以工作流把
-两步都写成 `attestations: false`，也不再申请 `id-token: write`。需要 attestation 时
-只能改走 §4.3 的 OIDC trusted publisher。
+**token 上传不生成 PEP 740 证明（attestation）**：显式 token 会关闭 trusted
+publishing，所以工作流不申请 `id-token: write`。需要 attestation 时只能改走 §4.3
+的 OIDC trusted publisher。
 
 | 环节 | 位置 |
 |---|---|
@@ -283,13 +284,15 @@ corpus 正负记录去重（6 个）和 oracle 对拍需显式 `-m oracle`（11 
 `spectra-io-jcamp-dx`、`spectra-io-bruker-opus`、`spectra-io-cli`），产物体积和
 pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 
-1. 在 `publish.yml` 上 `Run workflow`，`rehearsal` 保持默认 `true`。
-2. `build` job 按 `rehearsal` 筛选：手动触发只把 5 个包筛进 `dist/release-set`
+1. 在 `publish.yml` 上 `Run workflow`，`set` 选 `rehearsal`（默认），`target` 选
+   `testpypi`（默认）。
+2. `build` job 按 `set` 筛选：手动触发只把 5 个包筛进 `dist/release-set`
    （78 个包仍会全量构建并 twine check，只是不进发布目录）；`publish-testpypi`
    只上传这 5 个。
-3. `publish-testpypi` 带 `if: github.event_name == 'workflow_dispatch'`，tag push 时
-   直接跳过，不会重复上传 TestPyPI；反过来，手动触发时 `publish-pypi` 的
-   `if: github.event_name == 'push'` 不成立，工作流停在 TestPyPI 之后。
+3. `publish-testpypi` 带 `if: dispatch && target == 'testpypi'`，tag push 时
+   直接跳过，不会重复上传 TestPyPI；`publish-pypi` 的
+   `if: push || (dispatch && target == 'pypi')` 在演练时不成立，工作流停在
+   TestPyPI 之后。
 4. 验证安装（TestPyPI 缺依赖时用 `--extra-index-url` 兜底）：
 
    ```bash
@@ -302,10 +305,10 @@ pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 
 5. 检查这 5 个项目页面的 README、license、classifiers、project URLs 是否渲染正常；
    走 API token 时演练不需要 pending publisher。
-6. 同一版本重复演练会撞上 TestPyPI 的重复文件检查：工作流对 TestPyPI 开了
-   `skip-existing: true`（PyPI 那一步仍是严格模式），所以重跑不会失败；如果想让
-   演练产物与 tag 完全一致，仍建议到 TestPyPI 项目页 `Manage → Delete release`
-   删掉该版本再跑。
+6. 同一版本重复演练会撞上 TestPyPI 的重复文件检查：两个上传步骤都通过
+   `tools/release/upload-all.py` 调 `twine upload --skip-existing`，重复文件会被
+   跳过而不是失败；如果想让演练产物与 tag 完全一致，仍建议到 TestPyPI 项目页
+   `Manage → Delete release` 删掉该版本再跑。
 
 ## 7. 正式发布检查表
 
@@ -358,7 +361,8 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
 | 现象 | 原因与处理 |
 |---|---|
 | `InvalidDistribution: '2.5' is not a valid metadata version` | hatchling ≥1.33 默认输出 Core Metadata 2.5，twine/PyPI 尚不支持。所有包在 `[tool.hatch.build.targets.*]` 固定 `core-metadata-version = "2.4"`，新增包必须带上 |
-| `File already exists` | 该版本已上传过：TestPyPI 步骤开了 `skip-existing`，重复演练不会失败；PyPI 严格失败，需要提升版本号 |
+| `File already exists` | 该版本已上传过。两个上传步骤都带 `--skip-existing`，重复文件会被跳过；被跳过的包不会更新，要换内容只能提升版本号 |
+| `429 Too Many Requests` | PyPI 对短时间新建大量项目限流。`upload-all.py` 每包间隔 30 秒，遇 429 按 60/120/300 秒退避重试 3 次；仍失败的包记进报告的 `failed` 行，用 `target=pypi` 重新 dispatch 续传即可 |
 | `403 Invalid or non-existent authentication information` | token 错了或不是对应站点的：PyPI 与 TestPyPI 的 token 不通用，检查 secret 名与 scope |
 | `trusted publisher mismatch`（仅在切回 OIDC 备选时） | Owner / 仓库名 / 工作流文件名 / environment 四项任一不符；注意 TestPyPI 与 PyPI 各配一次 |
 | `pypi` job 排队等待 | 这是 environment 的 Required reviewers 闸门，等人工批准即可 |
@@ -374,8 +378,10 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
 2. GitHub 仓库创建 `testpypi`、`pypi` 两个 environment；`pypi` 配置 Required reviewers。
 3. 创建两条 Entire account 级 API token：PyPI 存成仓库 secret `PYPI_API_TOKEN`，
    TestPyPI 存成 `TEST_PYPI_API_TOKEN`（见 §4.1）。
-4. 手动触发一次 `workflow_dispatch`（`rehearsal=true`）跑 TestPyPI 演练。
+4. 手动触发一次 `workflow_dispatch`（`set=rehearsal`、`target=testpypi`）跑 TestPyPI 演练。
 5. 推 tag `v1.5.0`（或演练通过后再推），在 `pypi` 环境的审批卡片上批准 `full` 的 78 个包
    （`spectra-io` 排在最后）。
-6. 分批上传（wave-1 / wave-2 / `meta`）只作为备选路径；如果改用 OIDC 备选，则需补齐
+6. 半途失败时不要再推 tag：用 `workflow_dispatch` 选 `set=full`、`target=pypi` 续传，
+   `--skip-existing` 会跳过已经上传的文件。
+7. 分批上传（wave-1 / wave-2 / `meta`）只作为备选路径；如果改用 OIDC 备选，则需补齐
    78 条 trusted publisher。
