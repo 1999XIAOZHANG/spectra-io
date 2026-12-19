@@ -84,7 +84,6 @@ SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 
 - 重建 clean-room 来源政策：重写
   [docs/contributing/independent-implementation.md](docs/contributing/independent-implementation.md)
   的角色分离、规格四条硬要求、实现红线与「只凭规格能独立推出同一实现」判定标准；
-  [integration.md](docs/contributing/integration.md) 新增 6 条代码来源评审，
   [provenance.md](docs/provenance.md) 改为 5 条可审计规则，
   [adding-a-format.md](docs/contributing/adding-a-format.md) 增加来源问题清单。
 
@@ -110,10 +109,9 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
   分段 DAD 光谱，读成 `(n_wavelength, n_time)`），以及 `.D/` 数据目录（每个通道一条
   Signal，目录判定只看内容）；`.ch` 类型 8/81 在解析数据体前明确拒绝并建议导出
   CSV/JCAMP。仅合成样本，`experimental=True`。
-- Agilent ChemStation 边界测试套件（测试线交付）：独立 `struct` 字节构造器避免与插件
-  生成器共用同一错误偏移，A1–A6 覆盖 `.d` 不抢 Bruker、类型路由、8/81 拒绝、`.uv`
-  二维信号、窗口外 scaling 校验与 `.D/` 目录反例；新增
-  `tools/acceptance/check_1_2_0.py`。
+- Agilent ChemStation 边界测试：`tests/conformance/test_agilent_chemstation_boundary.py`
+  用独立 `struct` 字节构造器避免与插件生成器共用同一错误偏移，覆盖 `.d` 不抢 Bruker、
+  类型路由、8/81 拒绝、`.uv` 二维信号、窗口外 scaling 校验与 `.D/` 目录反例。
 - 12 篇缺失的格式规格文档：Agilent UV-Probe `.kin`、Avantes ASCII、Bruker `.dpt`、
   SCiO CSV、EMSA/MAS `.msa`、ENVI `.sli`、Horiba LabSpec 文本、Shimadzu UVProbe 文本、
   Spectral Evolution `.sed`、NumPy `.npy`、轴优先表格、USGS AREF。
@@ -128,9 +126,8 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 - `docs/formats/catalogue.json`：新增 `agilent-chemstation`（与 `agilent-uvprobe`
   并存），计数 75 项 = 已实现 68 + 已收口 5 + 开放 2；27 个已实现条目的 `priority`
   由 `P0`–`P2` 改为 `done`，施工优先级只保留给未实现条目。
-- [docs/contributing/integration.md](docs/contributing/integration.md) 升级到
-  1.1.0/1.2.0 流程：版本基点表、基线 patch 起步、oracle 声明落地、三条扩展名冲突的
-  处理原则与新的完成标准。
+- [docs/architecture/plugin-model.md](docs/architecture/plugin-model.md) 补入扩展名冲突
+  的证据优先级与三条已处理冲突，以及目录插件 `supports_files=False` 的要求。
 - 双语 README 新增「色谱」一行（Agilent ChemStation / OpenLab）。
 
 ### Fixed
@@ -155,11 +152,8 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 - 1.1.0 目录探测契约（Plugin API v2）：`supports_directories` / `supports_files` /
   `directory_entries` / `directory_detector`，目录型数据集可复用 `read_dataset` 与 CLI；
   核心继续接受 v1 文件插件。
-- 1.1.0 调研报告 [docs/research/v1.1-format-candidates.md](docs/research/v1.1-format-candidates.md)，
-  含 9 个候选的批次、许可与样本红线，以及批次 1/2 分工建议。
-- 1.1.0 验收清单与脚本：`tools/acceptance/check_1_1_0.py` 共 37 项检查（D1–D7、N1–N6、
-  E1–E9、X1–X3、V1–V7、C1–C2、G1–G3），依赖未集成时记 PENDING；`--strict` 与
-  `--regression` 用于发版门禁，并有 conformance 自检。
+- 1.1.0 格式候选的取舍记录：9 个候选的批次、许可与样本红线，决定 ENVI、XRD、NMR/EPR
+  与 UV-Vis 二进制先做，色谱放到 1.2.0。
 - `Dataset.to_table()` / `to_dataframe()` 新增常量 `role` 列，表格离开数据集后仍能
   说明信号来源；`x`、`y0..yn` 列保持不变。
 - 支持矩阵新增 `Evidence` 列：声明 `experimental=True` 的插件显示
@@ -225,12 +219,11 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
   MS2+ mzML 等已知但不支持的格式；CLI 打印 `reason` 与 `hint`，不显示 traceback。
 - Oracle 对拍工具链：`tools/oracles/` 独立 venv + 子进程 probe，覆盖 MAT v5/v7、
   RData、ASD、Excel；默认测试不 import 任何 oracle 依赖。
-- 1.0.0 集成基础设施：`release/1.0.0` 集成分支与 Wave patch 流程（`docs/contributing/integration.md`）、
-  D1 依赖边界（核心/默认插件 numpy-only，重容器走插件 extras，GPL/AGPL 只做隔离 oracle）、
-  `tests/corpus/public|external` 语料通道与逐文件 provenance 校验、
+- 依赖边界（D1）：核心与默认插件 numpy-only，重容器走插件 extras，GPL/AGPL 只做隔离
+  oracle；`tests/conformance` 有对应断言。
+- `tests/corpus/public|external` 语料通道与逐文件 provenance 校验；
   `tools/integration/merge_catalogue.py` 目录合并工具。
-- 参考实现调研扩展到 34 个项目，补充 MIT/BSD/Apache/GPL/AGPL/LGPL/EPL 许可红线，
-  并明确「代码许可 ≠ 样本许可」。
+- 许可红线写进文档：只读格式事实、不复制代码，并明确「代码许可 ≠ 样本许可」。
 - 批次 A 文本/表格格式（12 个）：FOSS WinISI 文本、光谱矩阵、VIAVI MicroNIR CSV、
   SVC/GER SIG、Si-Ware NeoSpectra、Metrohm Vision、Felix F-750、Si-Ware API、
   MFR / Microtops 太阳光度计、Unscrambler CSV、Ocean Optics 文本。

@@ -25,7 +25,7 @@
 7. **外部清单不得夹带载荷。** `tests/corpus/external/` 只允许 `manifest.json` 和
    说明文档；出现样本文件即失败。
 8. **不要复制参考实现的代码。** 样本合规与代码许可是两条独立的红线，见
-   [research/reference-projects.md](../research/reference-projects.md)。
+   [independent-implementation.md](independent-implementation.md)。
 
 ## 公开语料（`tests/corpus/public/`）
 
