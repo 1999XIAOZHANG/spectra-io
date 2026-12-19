@@ -43,20 +43,33 @@ uv run spectra-io formats
 
 ### 使用 pip
 
-全量安装——核心、CLI 与全部 73 个格式插件，并自动装上 HDF5/NeXus/Allotrope/FGI/MATLAB、Excel 与 Parquet 的 extras：
+按用途选择安装方式。单格式是按需安装的主路径。
+
+**1. 只装一个格式（大多数用户）。** 每个格式都是独立发行包，会自动带上 `spectra-io-core`：
+
+```bash
+pip install spectra-io-bruker-opus
+# 再按需补其他格式
+pip install spectra-io-csv spectra-io-jcamp-dx
+```
+
+**2. CLI 加所需格式。** CLI 不会自动装全部格式：
+
+```bash
+pip install spectra-io-cli spectra-io-csv spectra-io-jcamp-dx
+```
+
+**3. 只要核心。** 自己写插件，或直接使用 `Dataset`/registry 契约：
+
+```bash
+pip install spectra-io-core
+```
+
+**4. 一次装全（可选）。** 一条命令装 core、CLI 与全部 73 个格式插件，并自动装上 HDF5/NeXus/Allotrope/FGI/MATLAB、Excel 与 Parquet 的 extras：
 
 ```bash
 pip install spectra-io
 ```
-
-只要核心，插件按需安装：
-
-```bash
-pip install spectra-io-core
-pip install spectra-io-csv spectra-io-jcamp-dx
-```
-
-`pip install spectra-io-cli` 只装 CLI、core、csv 与 jcamp-dx，**不会**自动装全部格式；要全量请用 `spectra-io`。
 
 从仓库安装时，元包会装齐同一组：
 

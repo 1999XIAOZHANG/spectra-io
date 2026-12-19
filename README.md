@@ -43,22 +43,35 @@ uv run spectra-io formats
 
 ### With pip
 
-Install everything — core, CLI and all 73 format plugins, including the HDF5/NeXus/Allotrope/FGI/MATLAB, Excel and Parquet extras:
+Choose the install path that matches your job. Installing a single format is the normal path.
+
+**1. One format (most users).** Every format is its own distribution and pulls `spectra-io-core` automatically:
+
+```bash
+pip install spectra-io-bruker-opus
+# add only the formats you need
+pip install spectra-io-csv spectra-io-jcamp-dx
+```
+
+**2. CLI plus the formats you use.** The CLI does not install every format:
+
+```bash
+pip install spectra-io-cli spectra-io-csv spectra-io-jcamp-dx
+```
+
+**3. Core only.** For writing your own plugin or using the `Dataset`/registry contract directly:
+
+```bash
+pip install spectra-io-core
+```
+
+**4. Everything (optional).** One command installs core, CLI and all 73 format plugins, including the HDF5/NeXus/Allotrope/FGI/MATLAB, Excel and Parquet extras:
 
 ```bash
 pip install spectra-io
 ```
 
-Core only, choosing plugins yourself:
-
-```bash
-pip install spectra-io-core
-pip install spectra-io-csv spectra-io-jcamp-dx
-```
-
-`pip install spectra-io-cli` installs the CLI plus core, csv and jcamp-dx only; it does **not** pull in every format. Use `spectra-io` for the full set.
-
-From a checkout, the meta package installs the same set:
+From a checkout, the meta package installs the same full set:
 
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git

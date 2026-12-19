@@ -56,6 +56,7 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
   新增 `spectra-io` 元包（模块 `spectra_io_meta`），依赖 core、CLI 与全部 73 个格式包，
   并对 HDF5/NeXus/Allotrope/FGI/MATLAB、Excel、Parquet 启用 extras。
   `pip install spectra-io` 一条命令装全；`pip install spectra-io-core` 只要核心。
+  README 安装顺序改为按需单格式优先，`spectra-io` 全量元包标注为可选。
 - 所有内部依赖改为 `spectra-io-core>=1.5.0` / `>=1.5.0`；`importlib.metadata.version`
   查 core，避免元包顶替后拿错版本。
 - `publish-set.json` rehearsal 保持 5 个（`spectra-io-core`、csv、jcamp-dx、bruker-opus、
