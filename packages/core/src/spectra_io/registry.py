@@ -10,7 +10,7 @@ from pathlib import Path
 from .directory import DirectoryFacts, directory_facts, score_directory, sniff_directory
 from .errors import KnownButRejectedError, PluginError, UnknownFormatError
 from .model import Dataset
-from .sniff import DEFAULT_PRIORITY, HEAD_BYTES, score, sniff
+from .sniff import DEFAULT_PRIORITY, read_head, score, sniff
 
 #: Bumped whenever the plugin contract changes in a breaking way. Version 2
 #: adds directory inputs; version 1 plugins remain accepted as file-only.
@@ -242,7 +242,7 @@ class Registry:
             return self._detect_directory(path)
 
         with open(path, "rb") as fh:
-            head = fh.read(HEAD_BYTES)
+            head = read_head(fh)
         suffix = path.suffix.lower()
 
         plugin = sniff(head, suffix, self._file_plugins())

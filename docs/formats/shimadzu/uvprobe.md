@@ -19,7 +19,7 @@
 | `priority` | `PRIORITY_VENDOR_DETECTOR` = 20 |
 | 扩展名 | `.txt` |
 
-`detect` 只做一件事：把头部 4096 字节按 UTF-8、`errors="replace"` 解码，
+`detect` 只做一件事：把头部（探测窗口，默认 64 KiB）按 UTF-8、`errors="replace"` 解码，
 判断其中是否出现常量 `TITLE = "Spectrum Data"`（不区分大小写，纯子串匹配）。
 detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不叠加分数；
 与 `spectral-table`（priority 80）同为内容探测时，靠 priority 20 抢先。

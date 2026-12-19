@@ -6,6 +6,7 @@
 | [architecture/overview.md](architecture/overview.md) | 仓库怎么组织的，为什么这么分 |
 | [architecture/data-model.md](architecture/data-model.md) | `Dataset` 是什么，插件必须返回什么 |
 | [architecture/plugin-model.md](architecture/plugin-model.md) | 插件怎么注册、怎么被识别 |
+| [architecture/lazy-loading.md](architecture/lazy-loading.md) | 大立方体/HDF5 的 memmap 与懒加载 RFC（1.5.0 最小实现） |
 | [formats/README.md](formats/README.md) | 支持矩阵（自动生成）与完整路线图 |
 | [formats/catalogue.json](formats/catalogue.json) | 机器可读的格式目录与我们的实现状态 |
 | [formats/](formats/) | 每种格式的字节级规格与置信度 |

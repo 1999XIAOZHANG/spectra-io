@@ -4,6 +4,36 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — 目标 1.5.0
+
+核心检测/性能批次，未改动任何格式 reader、catalogue、支持矩阵与 `uv.lock`。
+
+### Changed
+- **探测窗口 4 KiB → 64 KiB**：`spectra_io.sniff.HEAD_BYTES` 现为
+  `DEFAULT_HEAD_BYTES = 65536`，可用环境变量 `SPECTRA_IO_HEAD_BYTES` 覆盖，
+  上限 `MAX_HEAD_BYTES = 1 MiB`（超限截断，非法值回退默认，不抛异常）。
+  新增 `head_bytes()` / `read_head()`，`Registry.detect` 与 `sniff_file` 共用同一条
+  读取路径。SPECS `.xml`（首个 `specs.de` 在 4 KiB 之后）与 NeXus `.h5`/`.hdf5`
+  （`NXentry` 对象头被前置组推到 4 KiB 之后）从“勉强命中 / 落到通用 HDF5”变为
+  按内容稳定命中；reader 与读取语义不变。
+- 代价：每次 detect 多读 60 KiB。本机基线（见 `tools/bench/baseline.json`）detect
+  中位数 0.21 ms → 0.25 ms、峰值 9 KiB → 69 KiB；1 MiB 窗口为 0.69 ms / 1029 KiB。
+- `docs/architecture/plugin-model.md`、`docs/formats/specs/xml.md`、
+  `docs/formats/standards/nexus.md`、`docs/capabilities.md`、`docs/provenance.md`
+  及受影响的逐格式文档同步窗口数值。
+
+### Added
+- `tools/bench/bench_core.py` 与 `tools/bench/baseline.json`：可重复的 detect/read
+  耗时与峰值内存基线，覆盖小表、JCAMP-DX、ENVI 立方体（512 KiB 与 32 MiB）、
+  NeXus、通用 HDF5、Bruker TopSpin 目录输入，以及 4 KiB / 64 KiB / 1 MiB 窗口对比。
+- 懒加载 RFC [docs/architecture/lazy-loading.md](docs/architecture/lazy-loading.md)
+  与核心最小实现：`MemmapSpec`、`open_memmap()`、`materialize()`、
+  `Signal.is_lazy`/`Signal.load()`、`Dataset.is_lazy`/`Dataset.load()`。
+  `read_dataset` 仍返回完整 Dataset，reader 未改；插件侧 `lazy_reader` 钩子留待 1.6。
+- 测试：`tests/conformance/test_detection_window.py`、
+  `packages/core/tests/test_head_window.py`、`packages/core/tests/test_lazy.py`、
+  `tests/perf/test_bench_core.py`。
+
 ## [1.4.0] - 2026-12-19
 
 1.4.0 集成批次 2 的 JEOL Delta `.jdf` 1D 读取器，以及批次 3 的 Rigaku SmartLab

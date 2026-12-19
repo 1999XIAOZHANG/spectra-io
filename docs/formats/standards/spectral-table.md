@@ -19,7 +19,7 @@
 | `priority` | `PRIORITY_GENERIC_DETECTOR` = 80 |
 | 扩展名 | 见上，7 个 |
 
-`detect` 只看内容，两条判据：① 头部 4096 字节（UTF-8、`errors="replace"`）转小写后含任一 `AXIS_KEYS`
+`detect` 只看内容，两条判据：① 头部（探测窗口，默认 64 KiB；UTF-8、`errors="replace"`）转小写后含任一 `AXIS_KEYS`
 （`first column`、`x axis`、`axis`、`x-axis`、`x values`）；② 否则取第一个非空、非 `;`/`#` 开头的行，
 按逗号→制表符→空白切分后的第一格，小写后属于 `AXIS_LABELS`（`x`、`x-axis`、`axis`、`wavelength`、
 `wavelengths`、`wavelength_nm`、`wavelength_um`、`wavelength_cm-1`、`wavenumber`、`wavenumbers`、

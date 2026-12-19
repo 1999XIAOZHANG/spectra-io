@@ -22,10 +22,11 @@ from .reader import read_agilent_chemstation
 def detect_chemstation_file(head: bytes, suffix: str) -> bool:
     """Claim a file by content: type code, type name and one vendor field.
 
-    ``head`` is at most the 4096-byte probe window. Only fields below that
-    window take part; the header-size and scaling checks belong to the reader,
-    which can stat the whole file. The type code plus type name identify the
-    family, and the vendor string keeps random bytes from matching.
+    ``head`` is at most the core probe window (``HEAD_BYTES``, 64 KiB since
+    1.5.0). Only fixed offsets below ``0x1800`` take part; the header-size and
+    scaling checks belong to the reader, which can stat the whole file. The
+    type code plus type name identify the family, and the vendor string keeps
+    random bytes from matching.
     """
     if len(head) < DETECTOR_MIN_BYTES:
         return False

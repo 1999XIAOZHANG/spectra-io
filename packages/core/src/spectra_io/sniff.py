@@ -13,6 +13,7 @@ must still match an extension or a format detector.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -23,9 +24,48 @@ from .probe import probe
 if TYPE_CHECKING:
     from .registry import FormatPlugin, FormatRejection
 
-#: How many bytes the sniffer reads. Content detectors need enough of the
-#: head to see a whole header line, which can be longer than 64 bytes.
-HEAD_BYTES = 4096
+#: How many bytes the sniffer reads by default. A content detector must be able
+#: to see a whole header, and some headers are long: the first ``specs.de`` of a
+#: SpecsLab 2 document sits around offset 4 KiB in the reference file, and an
+#: HDF5 object header may follow a long user block. 64 KiB covers those layouts
+#: while keeping the read cheap (one buffered read, no whole-file scan).
+DEFAULT_HEAD_BYTES = 64 * 1024
+
+#: The default window, kept as a public constant for plugins and tests.
+HEAD_BYTES = DEFAULT_HEAD_BYTES
+
+#: Upper bound for the configurable window. Detection reads a prefix of every
+#: candidate file, so an unbounded value would turn it into a full file scan.
+MAX_HEAD_BYTES = 1024 * 1024
+
+#: Environment variable that overrides the window, in bytes.
+HEAD_BYTES_ENV = "SPECTRA_IO_HEAD_BYTES"
+
+
+def head_bytes() -> int:
+    """The number of bytes the sniffer reads.
+
+    ``SPECTRA_IO_HEAD_BYTES`` overrides :data:`DEFAULT_HEAD_BYTES`. An
+    unparsable or non-positive value falls back to the default instead of
+    raising: detection is on the read path, so a typo in the environment must
+    not make every read fail. Values above :data:`MAX_HEAD_BYTES` are capped.
+    """
+    override = os.environ.get(HEAD_BYTES_ENV)
+    if override is None or not override.strip():
+        return DEFAULT_HEAD_BYTES
+    try:
+        value = int(override.strip())
+    except ValueError:
+        return DEFAULT_HEAD_BYTES
+    if value <= 0:
+        return DEFAULT_HEAD_BYTES
+    return min(value, MAX_HEAD_BYTES)
+
+
+def read_head(fh) -> bytes:
+    """Read the detection window from an open binary file object."""
+    return fh.read(head_bytes())
+
 
 #: Priority values. Lower wins. Priority is only consulted when two plugins
 #: have exactly the same evidence score; it is not a substitute for evidence.
@@ -112,5 +152,5 @@ def sniff_file(path: Path | str, plugins: Sequence[FormatPlugin]) -> FormatPlugi
     """Read the head of a file and sniff it."""
     path = Path(path)
     with open(path, "rb") as fh:
-        head = fh.read(HEAD_BYTES)
+        head = read_head(fh)
     return sniff(head, path.suffix.lower(), plugins)

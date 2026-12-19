@@ -18,6 +18,7 @@ from .errors import (
     UnknownFormatError,
     WriteNotSupportedError,
 )
+from .lazy import MemmapSpec, materialize, open_memmap
 from .model import (
     ROLE_BACKGROUND,
     ROLE_FID,
@@ -65,6 +66,7 @@ __all__ = [
     "FormatRejection",
     "KnownButRejectedError",
     "Metadata",
+    "MemmapSpec",
     "MissingDependencyError",
     "MissingExtraError",
     "OLE2",
@@ -95,6 +97,8 @@ __all__ = [
     "convert",
     "default_registry",
     "list_formats",
+    "materialize",
+    "open_memmap",
     "read_dataset",
     "write_dataset",
 ]

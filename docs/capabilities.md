@@ -132,7 +132,8 @@
   `(n_wavelength, n_time)` 二维信号）；`.D/` 目录顶层每个 `.ch`/`.uv` 一条 Signal。
   保留时间轴单位 `min`，波长 `nm`。
 - **嗅探**：三重命中才认领——类型号（`0x146`）、类型名（`0x15B`）与窗口内至少一个厂商字段；
-  只用 4096 字节窗口内的偏移，长度门槛由 reader 用 `Path.stat().st_size` 判断。
+  只用固定偏移字段（均远小于探测窗口，1.5.0 起 `HEAD_BYTES` 默认 64 KiB），
+  长度门槛由 reader 用 `Path.stat().st_size` 判断。
   目录要求后缀 `.d` 且顶层至少一个 `.ch`/`.uv`，`.d` 不写进文件扩展名；
   出现 `acqus`/`procpar` 时让给 NMR。
 - **不支持**：`.ch` 类型 8/81（明确 `FormatError` 并建议导出 CSV/JCAMP）、`.ms`/MassHunter、
@@ -274,10 +275,10 @@
   信号展平为 `(n_points, n_series)`，多个 entry/NXdata 成为多条 Signal。
 - **可选依赖**：`h5py>=3.8`，通过 `spectra-io-nexus[hdf5]` 安装；缺失时抛
   `MissingExtraError(extra="hdf5")`。
-- **检测限制**：detector 只拿到前 4096 字节与后缀，无法做完整 `NX_class` 遍历；
-  只用 `NX_class`/`NXentry` 标记预筛，权威判定在 reader。`.nxs` 靠后缀稳定选中；
-  `.h5`/`.hdf5` 若 NXentry 对象头落在 4 KiB 之后，可能落到通用 `spectra-io-hdf5`。
-  本版按约定不改核心 `HEAD_BYTES`。
+- **检测限制**：detector 只拿到文件头（`HEAD_BYTES`，默认 64 KiB）与后缀，无法做完整
+  `NX_class` 遍历；只用 `NX_class`/`NXentry` 标记预筛，权威判定在 reader。`.nxs`
+  靠后缀稳定选中；`.h5`/`.hdf5` 的 `NXentry` 对象头落在 64 KiB 窗口内即可命中
+  （1.5.0 起，原 4 KiB 窗口已放宽），超出窗口仍可能落到通用 `spectra-io-hdf5`。
 - **不支持**：`@indices` 多轴映射、嵌套在中间组下的 NXdata、非一维轴、复数/字符串
   信号、空或标量信号、单个超过 512 MiB 的 dataset；仅合成 NXxas/NXmpes/NXxps 样本，
   `experimental=True`。
@@ -512,7 +513,7 @@
 - **读**：解析委托 core 的 `parse_axis_first_table`；`Spectrum Data` 标题行原文写 `shimadzu.title`，
   其后是轴优先表——首格作轴名、其余数值列各成序列，单列降为一维、多列保持 `(点数, 序列数)`。
   轴单位取表头后缀或 `units` 类元数据，缺失时固定回退 `nm`。
-- **嗅探**：头部 4096 字节内出现 `Spectrum Data` 子串（不区分大小写）即命中，
+- **嗅探**：头部（探测窗口，默认 64 KiB）内出现 `Spectrum Data` 子串（不区分大小写）即命中，
   与通用表格插件同为内容探测时靠 priority 抢先。
 - **不支持**：共享解析器产出的前言元数据与被跳过的坏行都被丢弃，不留告警或计数；
   只认 `Spectrum Data` 一个字面标题（时间扫描、定量等导出不认领）；`.kin` 与原生 `.spc` 不在本插件；无写出。
@@ -529,7 +530,7 @@
 - **读**：`#key=value` 表头归一后进 `labspec.*`，数值区按固定顺序判定三种布局：两列、
   逐谱行（`series_rows`，形状 `(点数, 谱数)`）、地图行（`map_rows`，去掉前两个空间坐标）。
   轴优先多列逐点表与其它形状都不在分支内，直接 `FormatError`。
-- **嗅探**：头部 4096 字节转小写后按 `#instrument=LabRAM`、`#acq. time` 配合 `#axis`/`#laser`/`#spectro`
+- **嗅探**：头部（探测窗口，默认 64 KiB）转小写后按 `#instrument=LabRAM`、`#acq. time` 配合 `#axis`/`#laser`/`#spectro`
   判定；`.txt`/`.dat` 上与通用文本插件靠 priority 抢先。
 - **不支持**：`map_rows` 的空间 x/y 与 `series_rows` 的行标签被丢弃（只用于长度校验）；
   只认 `#` 注释，`;`/`//` 注释与 LabSpec XML 导出均无分支；无写出。
@@ -632,8 +633,9 @@
 - **读**：SpecsLab 2 经 CORBA XMLSerializer2 写出的 XPS 区域数据；`RegionGroup` /
   `RegionData` 值树中按区域解析 counts 与结合能轴，每区域一条 Signal。
 - **嗅探**：要求 `<?xml` + `XMLSerializer2` + `specs.de` 三个标记全部落在
-  `spectra_io.sniff.HEAD_BYTES`（4096）内；真实文件的首个 `specs.de` 可能在 3963 字节附近，
-  这是已知风险，本版没有为此改动核心窗口。
+  `spectra_io.sniff.HEAD_BYTES`（1.5.0 起默认 64 KiB，可用 `SPECTRA_IO_HEAD_BYTES`
+  覆盖）内；真实文件的首个 `specs.de` 在 3963 字节附近，原 4 KiB 窗口只是勉强命中，
+  现在是稳定命中（见 `tests/conformance/test_detection_window.py`）。
 - **不支持**：`compact_cycles` 编码未公开，解析前拒绝并提示导出普通 cycles；`.sle`
   与 Prodigy `.xy` 不在本插件；仅合成样本，`experimental=True`。
 
