@@ -7,7 +7,7 @@
 - 扩展名：`.ttt`、`.trt`、`.tit`、`.tat`、`.irr`、`.txt`
 - 读：wave 表（分号/制表符/空白分隔）与两列 `.IRR` 轨迹
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/avantes_ascii.py` 的 `build_avantes` 与 `build_avantes_irr`）；未用真实 AvaSoft 导出对照；插件未标记 `experimental`
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/avantes_ascii.py` 的 `build_avantes` 与 `build_avantes_irr`）；未用真实 AvaSoft 导出对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 检测
 

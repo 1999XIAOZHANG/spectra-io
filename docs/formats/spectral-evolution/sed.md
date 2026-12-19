@@ -7,7 +7,7 @@
 - 扩展名：`.sed`
 - 读：`key: value` 头 + `Data:` 段 + 列名行 + 逐点数据行
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/spectral_evolution_sed.py` 的 `build_sed`，产出 PSR-3500 风格文本）；插件未声明 `experimental`；真实 `.sed` 文件未交叉验证
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/spectral_evolution_sed.py` 的 `build_sed`，产出 PSR-3500 风格文本）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；真实 `.sed` 文件未交叉验证
 
 ## 检测
 

@@ -7,7 +7,7 @@
 - 扩展名：`.csv`、`.tsv`、`.txt`、`.dat`、`.asc`、`.spt`、`.spu`（来自 `constants.py` 的 `EXTENSIONS`）
 - 读：前言（注释或 `key: value`）+ 一行表头（首列是轴）+ 逐点数值区
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/spectral_table.py` 的 `build_table`）；插件未声明 `experimental`；未用真实厂商文本导出对拍
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/spectral_table.py` 的 `build_table`）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；未用真实厂商文本导出对拍
 
 ## 检测
 

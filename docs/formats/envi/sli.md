@@ -7,7 +7,7 @@
 - 扩展名：`.sli`，头文件为同名 `.hdr`
 - 读：文本头 + 二进制载荷；一行一条谱
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/envi_sli.py` 的 `build_sli` 与 `build_hdr`，`float32` 小端、`data type = 4`）；未用真实 ENVI 库对照；插件未标记 `experimental`
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/envi_sli.py` 的 `build_sli` 与 `build_hdr`，`float32` 小端、`data type = 4`）；未用真实 ENVI 库对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 检测
 

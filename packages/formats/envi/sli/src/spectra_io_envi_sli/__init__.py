@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="ENVI spectral libraries (.sli with .hdr)",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_header", "plugin", "read_sli"]

@@ -7,7 +7,7 @@
 - 扩展名：`.txt`、`.dat`
 - 读：三种数值布局的文本导出（两列、逐谱行、地图行）
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 的 `build_labspec` 与 `build_labspec_series`）；插件未声明 `experimental`；真实 LabSpec 导出未交叉验证；`map_rows` 布局没有生成器
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 的 `build_labspec` 与 `build_labspec_series`）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；真实 LabSpec 导出未交叉验证；`map_rows` 布局没有生成器
 
 ## 检测
 

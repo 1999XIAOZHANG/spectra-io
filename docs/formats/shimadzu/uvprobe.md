@@ -7,7 +7,7 @@
 - 扩展名：`.txt`
 - 读：`Spectrum Data` 标题 + 轴优先表的 ASCII 导出
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/shimadzu_uvprobe.py` 的 `build_uvprobe`）；插件未声明 `experimental`；真实 UVProbe 导出未交叉验证
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/shimadzu_uvprobe.py` 的 `build_uvprobe`）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；真实 UVProbe 导出未交叉验证
 
 ## 检测
 

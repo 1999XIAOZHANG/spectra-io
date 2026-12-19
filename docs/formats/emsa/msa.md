@@ -7,7 +7,7 @@
 - 扩展名：`.msa`
 - 读：`#KEY: value` 头 + `#SPECTRUM` 与 `#ENDOFDATA` 之间的数据区
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/emsa_msa.py` 的 `build_msa`，只生成 `DATATYPE: XY`）；`DATATYPE: Y` 分支由包内测试内联构造，`fixtures_gen` 无对应生成器；插件未标记 `experimental`
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/emsa_msa.py` 的 `build_msa`，只生成 `DATATYPE: XY`）；`DATATYPE: Y` 分支由包内测试内联构造，`fixtures_gen` 无对应生成器；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 检测
 

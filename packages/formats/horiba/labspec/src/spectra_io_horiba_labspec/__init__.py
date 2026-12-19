@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Horiba LabSpec text exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_labspec", "plugin", "read_labspec"]

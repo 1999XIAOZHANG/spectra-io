@@ -7,7 +7,7 @@
 - 扩展名：`.csv`
 - 读：app 的 band 宽表与 developer 的分组宽表
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/scio.py` 的 `build_scio`，只生成 band 布局）；developer 布局没有生成器，只有读取器分支与一条“普通 CSV 不应被认领”的测试；插件未标记 `experimental`
+- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/scio.py` 的 `build_scio`，只生成 band 布局）；developer 布局没有生成器，只有读取器分支与一条“普通 CSV 不应被认领”的测试；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
 
 ## 检测
 
