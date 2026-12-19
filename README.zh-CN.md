@@ -112,6 +112,7 @@ spectra-io convert sample.spc sample.jdx
 | **FT-IR** | 透射、ATR、动力学与仪器导出 | Bruker OPUS / DPT、Thermo OMNIC 与 GRAMS SPC、PerkinElmer Spectrum、JASCO JWS |
 | **Raman** | 色散与 FT-Raman、mapping、仪器导出 | Renishaw WDF、Horiba LabSpec / L6M、Princeton TriVista TVF、Raman Open Database |
 | **UV-Vis** | 分光光度计动力学、二极管阵列与二进制导出、太阳光度计 | Agilent UV-Probe、Varian/Agilent Cary DSW/BSW、Shimadzu UVProbe、Ocean Optics、Avantes、Solar Light |
+| **色谱** | 色谱信号与二极管阵列光谱，单文件与数据目录 | Agilent ChemStation / OpenLab（`.ch`、`.uv`、`.D/`） |
 | **NIR** | 台式与手持 NIR、定标包、地物光谱 | BUCHI NIRCal、FOSS WinISI / NSAS、ASD FieldSpec、VIAVI MicroNIR `.sam` / CSV、Si-Ware NeoSpectra CSV、Metrohm Vision CSV |
 | **XRD** | 衍射仪导出的粉末图谱 | Bruker BRML、PANalytical `.xrdml`、ASCII 导出（`.xy`、`.xye`、`.ras`、`.uxd`） |
 | **XPS** | 表面分析 | VAMAS / ISO 14976（`.vms`） |

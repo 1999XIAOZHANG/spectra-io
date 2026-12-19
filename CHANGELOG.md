@@ -7,22 +7,42 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- 第一条色谱格式 **Agilent ChemStation / OpenLab**（`spectra-io-agilent-chemstation`）：
+  `.ch` 179/181（小端 float64）与 130/30（大端分段 delta）、`.uv` 131（按保留时间的
+  分段 DAD 光谱，读成 `(n_wavelength, n_time)`），以及 `.D/` 数据目录（每个通道一条
+  Signal，目录判定只看内容）；`.ch` 类型 8/81 在解析数据体前明确拒绝并建议导出
+  CSV/JCAMP。仅合成样本，`experimental=True`。
+- Agilent ChemStation 边界测试套件（测试线交付）：独立 `struct` 字节构造器避免与插件
+  生成器共用同一错误偏移，A1–A6 覆盖 `.d` 不抢 Bruker、类型路由、8/81 拒绝、`.uv`
+  二维信号、窗口外 scaling 校验与 `.D/` 目录反例；新增
+  `tools/acceptance/check_1_2_0.py`。
 - 12 篇缺失的格式规格文档：Agilent UV-Probe `.kin`、Avantes ASCII、Bruker `.dpt`、
   SCiO CSV、EMSA/MAS `.msa`、ENVI `.sli`、Horiba LabSpec 文本、Shimadzu UVProbe 文本、
   Spectral Evolution `.sed`、NumPy `.npy`、轴优先表格、USGS AREF。
-- `docs/README.md` 新增「格式规格文档索引」，按分组列出全部 67 篇规格文档。
-- `docs/provenance.md` 新增 1.2.0 小节，为上述文档登记 31 条断言及置信度
-  （`spec` / `reported` / `verified` / `unknown`）。
+- `docs/README.md` 新增「格式规格文档索引」，按分组列出全部 68 篇规格文档。
+- `docs/provenance.md` 新增 1.2.0 小节：12 篇补全文档登记 31 条断言，
+  Agilent ChemStation 登记 7 条（`spec` / `reported` / `verified` / `unknown`）。
 
 ### Changed
 - `docs/capabilities.md` 补齐 7 个此前只有汇总表行的格式明细：Bruker `.dpt`、
   EMSA/MAS MSA、Avantes ASCII、USGS AREF、Horiba LabSpec 文本、Shimadzu UVProbe 文本、
-  ENVI 光谱库。
-- `docs/formats/catalogue.json`：27 个已实现条目的 `priority` 由 `P0`–`P2` 改为
-  `done`，施工优先级只保留给未实现条目。
+  ENVI 光谱库；并新增 Agilent ChemStation 明细与汇总行。
+- `docs/formats/catalogue.json`：新增 `agilent-chemstation`（与 `agilent-uvprobe`
+  并存），计数 75 项 = 已实现 68 + 已收口 5 + 开放 2；27 个已实现条目的 `priority`
+  由 `P0`–`P2` 改为 `done`，施工优先级只保留给未实现条目。
 - [docs/contributing/integration.md](docs/contributing/integration.md) 升级到
   1.1.0/1.2.0 流程：版本基点表、基线 patch 起步、oracle 声明落地、三条扩展名冲突的
   处理原则与新的完成标准。
+- 双语 README 新增「色谱」一行（Agilent ChemStation / OpenLab）。
+
+### Fixed
+- **目录名不再能单独认领数据**：此前目录评分把扩展名当独立证据，任何声明 `.d` 的
+  插件都会认领空目录 `sample.D/`，Agilent 边界测试 A6 因此暴露 Bruker TopSpin 抢走
+  空 `.D/` 目录。现在扩展名分只在目录项或 detector 命中后叠加，空目录保持
+  `UnknownFormatError`；文件路径的扩展名兜底语义不变。`packages/core/tests/test_directory.py`
+  新增参数化用例覆盖 `.d`、`.D`、`.raw`、`.lcd` 四种后缀的空目录与半成品目录，
+  并保留「目录项齐全时正常识别」的正例；规则写进
+  [docs/architecture/plugin-model.md](docs/architecture/plugin-model.md)。
 
 ## [1.1.0] - 2026-12-19
 

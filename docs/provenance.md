@@ -178,6 +178,18 @@
 | VAMAS / ISO 14976 | `experiment`/`block`/`region` 记录、`REGULAR`/`IRREGULAR`、包含/排除列表、`position/energy` 列 | reported | 社区文档与 CasaXPS 手册的字段描述（ISO 正文未复制）+ pynxtools-xps（Apache-2.0，仅作行为对拍）+ 合成样本 | 2026-12 |
 | VIAVI MicroNIR `.sam` | 长度前缀 + `\x04MNIR` 魔数、125 通道、128 原始像素、首末波长线性插值 | reported | nirs4all-formats 公开格式页的反向工程结论；无真实文件，`experimental=True` | 2026-12 |
 
+### 1.2.0 色谱首条：agilent-chemstation
+
+| 格式 | 断言 | 置信度 | 来源 | 日期 |
+|---|---|---|---|---|
+| Agilent ChemStation `.ch` | 固定 `0x1800` 头；类型号 `0x146`、类型名 `0x15B`、单位 `0x104C`、信号串 `0x1075`、scaling `0x127C` | reported | 社区对 ChemStation 头布局的公开描述（只读格式事实，未读 GPL/EPL 解析器代码）+ 合成样本 | 2026-12 |
+| Agilent ChemStation `.ch` | 179/181 数据体为小端 float64，`len = 0x1800 + 8·count`，`y = raw × scaling` | verified | 合成样本 + 包内 `test_reads_a_179_fid` 与 count/长度不符用例 | 2026-12 |
+| Agilent ChemStation `.ch` | 130/30 数据体为大端分段 delta：段 label 16、`0x8000` 重置基准、int16 累加，数值总数由数据体推出 | verified | 合成样本 + 包内 `test_reads_a_130_segmented_channel` | 2026-12 |
+| Agilent ChemStation `.uv` | `0x1000` 头；22 字节段头（label 67、`seg_len`、`time`、`low/high/step` 为波长 ×20）；段体为小端 delta | verified | 合成样本 + 包内 `test_reads_a_131_uv_spectrum` 与波长网格不一致用例 | 2026-12 |
+| Agilent ChemStation `.uv` | 保留时间单位未核实；scaling 不在头部（`0x127C` 落在数据体内） | unknown | 社区描述与头部长度矛盾；实现保留原始整数并写 `time_unit_unverified` | 2026-12 |
+| Agilent ChemStation `.D/` | 目录只按内容认领（后缀 `.d` + 顶层至少一个 `.ch`/`.uv`），`.d` 不写进 `extensions`；`acqus`/`procpar` 让给 NMR | verified | 检测冲突矩阵：Bruker `.d/`、空 `.D/`、只含 `.ms`、随机字节 | 2026-12 |
+| Agilent ChemStation `.ch` | 类型 8/81 布局未公开，在解析数据体前拒绝并给导出建议 | unknown | 社区无字节级描述；包内测试断言 `FormatError` 与建议文本 | 2026-12 |
+
 ### 1.2.0 规格文档补全（12 个插件）
 
 这 12 个插件此前只有支持矩阵与 `capabilities.md` 的一行说明，补写规格文档时逐条登记

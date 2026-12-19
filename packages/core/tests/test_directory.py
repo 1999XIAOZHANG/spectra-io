@@ -115,6 +115,38 @@ def test_a_directory_name_alone_never_claims(tmp_path):
             registry.detect(folder)
 
 
+@pytest.mark.parametrize("suffix", ["d", "D", "raw", "lcd"])
+def test_a_directory_suffix_never_claims_without_layout_evidence(tmp_path, suffix):
+    """``.d/``, ``.raw/`` and ``.lcd/`` stay unknown until the layout matches.
+
+    Each vendor ships an empty or half-written project directory sooner or
+    later; none of them may be read as data because of the directory name.
+    """
+    empty = tmp_path / f"empty.{suffix}"
+    empty.mkdir()
+    partial = tmp_path / f"partial.{suffix}"
+    partial.mkdir()
+    (partial / "method").write_text("scan", encoding="utf-8")
+
+    plugin = FormatPlugin(
+        name=f"project-{suffix.lower()}",
+        vendor="Demo",
+        extensions=(f".{suffix}",),
+        reader=lambda path: _dataset(),
+        supports_directories=True,
+        supports_files=False,
+        directory_entries=("method", ("fid", "data")),
+        priority=20,
+    )
+    registry = Registry([plugin])
+    for folder in (empty, partial):
+        with pytest.raises(UnknownFormatError):
+            registry.detect(folder)
+
+    (partial / "fid").write_bytes(b"\x00\x00")
+    assert registry.detect(partial) is plugin
+
+
 def test_ambiguous_directories_are_reported(tmp_path):
     folder = tmp_path / "sample.d"
     folder.mkdir()

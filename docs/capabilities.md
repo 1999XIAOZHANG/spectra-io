@@ -18,6 +18,7 @@
 | CSV/TSV | .csv .tsv .txt | ✅ | ✅ | 逗号/制表符/分号/空格 | 合成样本 |
 | NumPy | .npy | ✅ | ✅ | v1/v2/v3，一维与二维 | 合成样本 |
 | Agilent UV-Probe | .kin | ✅ | — | OLE2，多数据集 | 合成样本 |
+| Agilent ChemStation | .ch .uv；`.D/` 目录 | ✅ | — | 179/181、130/30、131、目录多通道 | 合成样本 |
 | 轴优先光谱表格 | .csv .tsv .txt .dat .asc .spt .spu | ✅ | — | 通用，前言+表头+数值区 | 合成样本 |
 | Spectral Evolution | .sed | ✅ | — | key:value 头 + Data: 表 | 合成样本 |
 | Consumer Physics SCiO | .csv | ✅ | — | band 导出 / developer 导出 | 合成样本 |
@@ -117,6 +118,21 @@
   （1=透过率 %、2=吸光度、4=反射率 %）。X 为波长（nm），读取时按升序排列。
 - **元数据**：`DataSetHeaderInfo`、`DataSetHistory` 的可读部分。
 - **不支持**：写出；`MethodStorage/PageTextsN` 方法元数据；.NET 序列化结构的完整解码。
+
+### Agilent ChemStation / OpenLab（`spectra-io-agilent-chemstation`）
+
+- **读**：`.ch` 色谱通道 179/181（`0x1800` 头 + 小端 float64，`y = raw × scaling`）与
+  130/30（`0x1800` 头 + 大端分段 delta，段内 `0x8000` 重置基准值）；`.uv` DAD 光谱 131
+  （`0x1000` 头 + 每保留时间一个 22 字节段，波长 = `low/20 … high/20`，读成
+  `(n_wavelength, n_time)` 二维信号）；`.D/` 目录顶层每个 `.ch`/`.uv` 一条 Signal。
+  保留时间轴单位 `min`，波长 `nm`。
+- **嗅探**：三重命中才认领——类型号（`0x146`）、类型名（`0x15B`）与窗口内至少一个厂商字段；
+  只用 4096 字节窗口内的偏移，长度门槛由 reader 用 `Path.stat().st_size` 判断。
+  目录要求后缀 `.d` 且顶层至少一个 `.ch`/`.uv`，`.d` 不写进文件扩展名；
+  出现 `acqus`/`procpar` 时让给 NMR。
+- **不支持**：`.ch` 类型 8/81（明确 `FormatError` 并建议导出 CSV/JCAMP）、`.ms`/MassHunter、
+  `.dx`（OpenLab CDS 2.x ZIP）；`.uv` 的时间单位未核实（保留原始整数）、scaling 不在头部；
+  空 `.D/`、只有 `.ms` 的 `.D/` 与 Bruker `.d/` 均不认领。仅合成样本，`experimental=True`。
 
 ### 轴优先光谱表格（`spectra-io-spectral-table`）
 

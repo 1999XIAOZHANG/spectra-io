@@ -13,6 +13,7 @@
 | Format | Vendor | Extensions | Read | Write | Evidence | Package |
 |---|---|---|---|---|---|---|
 | agilent-cary | Varian / Agilent | .dsw .bsw | yes | no | synthetic samples (experimental) | `spectra-io-agilent-cary` |
+| agilent-chemstation | Agilent | .ch .uv | yes | no | synthetic samples (experimental) | `spectra-io-agilent-chemstation` |
 | agilent-uvprobe | Agilent | .kin | yes | no | - | `spectra-io-agilent-uvprobe` |
 | agilent-varian-nmr | Agilent/Varian | .fid | yes | no | synthetic samples (experimental) | `spectra-io-agilent-varian-nmr` |
 | allotrope-adf | Allotrope Foundation | .adf | yes | no | - | `spectra-io-allotrope-adf` |
@@ -84,7 +85,7 @@
 ## 路线图（尚未实现）
 
 
-完整清单见 [catalogue.json](catalogue.json)，共 74 项：已实现 67 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
+完整清单见 [catalogue.json](catalogue.json)，共 75 项：已实现 68 项，已收口 5 项，开放 2 项（路线图 1 项，归档 1 项）。
 
 | 优先级 | 格式 | 厂商 | 扩展名 | 参考规格 |
 |---|---|---|---|---|

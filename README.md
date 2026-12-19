@@ -112,6 +112,7 @@ The format catalogue is the source of truth for coverage and priority: [docs/for
 | **FT-IR** | Transmission, ATR, kinetics, and instrument exports | Bruker OPUS / DPT, Thermo OMNIC and GRAMS SPC, PerkinElmer Spectrum, JASCO JWS |
 | **Raman** | Dispersive and FT-Raman, mapping, instrument exports | Renishaw WDF, Horiba LabSpec / L6M, Princeton TriVista TVF, Raman Open Database |
 | **UV-Vis** | Spectrophotometer kinetics, diode-array and binary exports, sun photometers | Agilent UV-Probe, Varian/Agilent Cary DSW/BSW, Shimadzu UVProbe, Ocean Optics, Avantes, Solar Light |
+| **Chromatography** | Chromatograms and diode-array spectra, single files and data directories | Agilent ChemStation / OpenLab (`.ch`, `.uv`, `.D/`) |
 | **NIR** | Benchtop and handheld NIR, calibration packages, field spectroscopy | BUCHI NIRCal, FOSS WinISI / NSAS, ASD FieldSpec, VIAVI MicroNIR `.sam` / CSV, Si-Ware NeoSpectra CSV, Metrohm Vision CSV |
 | **XRD** | Powder patterns from diffractometer exports | Bruker BRML, PANalytical `.xrdml`, ASCII exports (`.xy`, `.xye`, `.ras`, `.uxd`) |
 | **XPS** | Surface-analysis depth of information | VAMAS / ISO 14976 (`.vms`) |

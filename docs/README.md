@@ -25,7 +25,7 @@
 
 | 分组 | 规格文档 |
 |---|---|
-| `agilent` | [cary](formats/agilent/cary.md) · [uvprobe](formats/agilent/uvprobe.md) · [varian-nmr](formats/agilent/varian-nmr.md) |
+| `agilent` | [cary](formats/agilent/cary.md) · [chemstation](formats/agilent/chemstation.md) · [uvprobe](formats/agilent/uvprobe.md) · [varian-nmr](formats/agilent/varian-nmr.md) |
 | `allotrope` | [adf](formats/allotrope/adf.md) · [asm](formats/allotrope/asm.md) |
 | `asd` | [fieldspec](formats/asd/fieldspec.md) |
 | `avantes` | [ascii](formats/avantes/ascii.md) · [binary](formats/avantes/binary.md) |

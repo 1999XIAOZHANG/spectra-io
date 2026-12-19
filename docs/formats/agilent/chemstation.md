@@ -257,9 +257,10 @@ Signal(
 5. **`acqus` / `procpar` 优先**：目录里出现这些 NMR 标记时，Agilent 目录
    detector 返回 `False`，由 Bruker TopSpin / Varian 认领；这是测试线 A4 的
    修正行为。
-6. **空 `.D/`**：只注册本插件时是 `UnknownFormatError`；若同时安装
-   `bruker-topspin`，其 `.d` 扩展名会给空目录 100 分并认领，这是既有的弱证据
-   行为，不属于本插件。
+6. **空 `.D/`**：只注册本插件时是 `UnknownFormatError`。1.2.0 同时修了 core 的目录
+   评分——扩展名不再单独认领目录，因此即使装上 `bruker-topspin`，空的 `.D/`、只含
+   `.ms` 的 `.D/` 也保持 `UnknownFormatError`（见 `packages/core/tests/test_directory.py`
+   的参数化用例，覆盖 `.d` / `.D` / `.raw` / `.lcd`）。
 7. **`.ms` / MassHunter**：不在本插件范围，`.D/` 里只有 `.ms` 时不认领。
 8. **`.dx`（OpenLab CDS 2.x ZIP）**：未处理，作为将来的独立 rejection。
 9. **真实样本**：尚未取得，`experimental=True` 保留。

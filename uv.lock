@@ -11,6 +11,7 @@ resolution-markers = [
 members = [
     "spectra-io",
     "spectra-io-agilent-cary",
+    "spectra-io-agilent-chemstation",
     "spectra-io-agilent-uvprobe",
     "spectra-io-agilent-varian-nmr",
     "spectra-io-allotrope-adf",
@@ -552,6 +553,22 @@ provides-extras = ["dev"]
 name = "spectra-io-agilent-cary"
 version = "1.1.0"
 source = { editable = "packages/formats/agilent/cary" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
+    { name = "spectra-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=1.24" },
+    { name = "spectra-io", editable = "packages/core" },
+]
+
+[[package]]
+name = "spectra-io-agilent-chemstation"
+version = "1.2.0"
+source = { editable = "packages/formats/agilent/chemstation" }
 dependencies = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://mirrors.volces.com/pypi/simple/" }, marker = "python_full_version >= '3.11'" },
