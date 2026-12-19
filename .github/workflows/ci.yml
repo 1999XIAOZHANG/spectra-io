@@ -58,6 +58,16 @@ jobs:
         if: matrix.extras == 'true'
         run: uv run pytest -q -rs --require-extras
 
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The release tree must stay clean
+        run: python tools/release/check_clean.py
+
   scaffolding:
     runs-on: ubuntu-latest
     steps:
