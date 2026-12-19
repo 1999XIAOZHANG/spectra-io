@@ -18,6 +18,7 @@ import binascii
 import io
 import re
 import zipfile
+import zlib
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -51,6 +52,9 @@ from .constants import (
 #: RawData member names inside a ZIP archive, e.g. ``Experiment0/RawData0.xml``.
 RAWDATA_RE = re.compile(r"RawData(\d+)\.xml$", re.IGNORECASE)
 
+#: What a damaged ZIP container can raise while the archive is being read.
+ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, OSError)
+
 
 def read_brml(path: Path | str) -> Dataset:
     """Read a BRML file into a Dataset."""
@@ -81,27 +85,26 @@ def detect(head: bytes, suffix: str = "") -> bool:
 def _read_archive(path: Path, raw: bytes) -> Dataset:
     """Read the ZIP sub-form."""
     try:
-        archive = zipfile.ZipFile(io.BytesIO(raw))
-    except zipfile.BadZipFile as exc:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = [name for name in archive.namelist() if RAWDATA_RE.search(name)]
+            members.sort(key=_member_number)
+            if not members:
+                raise FormatError(
+                    "the BRML archive holds no RawData*.xml member; export the scan as "
+                    ".uxd or .xrdml instead",
+                    format_name="bruker-brml",
+                )
+
+            scans: list[_Scan] = []
+            for member in members:
+                text = _decode(archive.read(member))
+                root = _parse_xml(text, member)
+                scans.extend(_scans_from_root(root, source=member))
+    except ZIP_ERRORS as exc:
         raise FormatError(
-            "the BRML archive cannot be opened as a ZIP container",
+            f"the BRML archive cannot be decompressed: {exc}",
             format_name="bruker-brml",
         ) from exc
-
-    members = [name for name in archive.namelist() if RAWDATA_RE.search(name)]
-    members.sort(key=_member_number)
-    if not members:
-        raise FormatError(
-            "the BRML archive holds no RawData*.xml member; export the scan as "
-            ".uxd or .xrdml instead",
-            format_name="bruker-brml",
-        )
-
-    scans: list[_Scan] = []
-    for member in members:
-        text = _decode(archive.read(member))
-        root = _parse_xml(text, member)
-        scans.extend(_scans_from_root(root, source=member))
 
     return _dataset(path, scans, container="zip", members=members)
 

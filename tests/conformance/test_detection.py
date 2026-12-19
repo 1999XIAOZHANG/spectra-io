@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from fixtures_gen import generate
 from fixtures_gen.agilent_uvprobe import build_kin
 from fixtures_gen.bruker_opus import build_opus
 from fixtures_gen.horiba_labspec import build_labspec
@@ -42,6 +43,32 @@ def test_opus_magic_does_not_claim_an_spc_file(tmp_path):
     path = tmp_path / "sample.spc"
     path.write_bytes(build_spc(n_points=8))
     assert registry.detect(path).name == "thermo-grams"
+
+
+#: Formats whose files are ZIP archives: byte 1 of ``PK\x03\x04`` is ``K``, the
+#: little-endian SPC version byte.
+ZIP_FORMAT_KEYS = ("bruker-brml", "excel", "ocean-optics-procspec", "rigaku-rasx")
+
+
+@pytest.mark.parametrize("format_key", ZIP_FORMAT_KEYS)
+def test_a_zip_container_is_never_claimed_by_the_spc_version_byte(format_key, tmp_path):
+    from spectra_io import MissingDependencyError, default_registry
+    from spectra_io_thermo_grams import plugin as grams_plugin
+
+    plugin = default_registry().get(format_key)
+    path = tmp_path / ("sample" + plugin.extensions[0])
+    try:
+        generate(format_key, path)
+    except MissingDependencyError as exc:
+        pytest.skip(str(exc))
+    head = path.read_bytes()[:4096]
+    assert head[:4] == b"PK\x03\x04"
+
+    assert not grams_plugin.matches_magic(head)
+    assert not grams_plugin.detector(head, path.suffix.lower())
+
+    registry = Registry([grams_plugin, plugin])
+    assert registry.detect(path).name == format_key
 
 
 def test_agilent_kin_is_not_claimed_by_jasco(tmp_path):

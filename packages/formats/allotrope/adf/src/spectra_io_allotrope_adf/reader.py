@@ -56,6 +56,10 @@ def has_hdf5_signature(head: bytes) -> bool:
     )
 
 
+#: What h5py raises on a damaged container, beyond the open call.
+HDF5_ERRORS = (OSError, RuntimeError, ValueError)
+
+
 def read_adf(path: Path | str) -> Dataset:
     """Read an Allotrope ``.adf`` document into a Dataset."""
     path = Path(path)
@@ -65,9 +69,17 @@ def read_adf(path: Path | str) -> Dataset:
     except OSError as exc:
         raise FormatError(f"could not open ADF file: {exc}", format_name="allotrope-adf") from exc
     try:
-        return _dataset_from_handle(h5py, handle, source_path=str(path))
-    finally:
-        handle.close()
+        try:
+            return _dataset_from_handle(h5py, handle, source_path=str(path))
+        finally:
+            handle.close()
+    except FormatError:
+        raise
+    except HDF5_ERRORS as exc:
+        raise FormatError(
+            f"the ADF document is damaged and cannot be traversed: {exc}",
+            format_name="allotrope-adf",
+        ) from exc
 
 
 def _import_h5py():

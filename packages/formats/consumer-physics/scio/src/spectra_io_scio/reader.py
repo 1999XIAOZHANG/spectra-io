@@ -69,7 +69,7 @@ def _read_bands(
                     f"line {number} is shorter than the header",
                     format_name="scio",
                 )
-            values.append(float(parts[index]))
+            values.append(_float(parts[index], line=number))
         spectra.append(values)
 
     if not spectra:
@@ -115,7 +115,7 @@ def _read_developer(rows: list[str], header: list[str], source_path: str | None)
                         f"line {number} is shorter than the header",
                         format_name="scio",
                     )
-                values.append(float(parts[index]))
+                values.append(_float(parts[index], line=number))
             series[key].append(values)
 
     columns = []
@@ -172,3 +172,14 @@ def detect(head: bytes, suffix: str = "") -> bool:
 def _split(line: str) -> list[str]:
     """Split a CSV line on commas."""
     return [part.strip() for part in line.split(",")]
+
+
+def _float(text: str, *, line: int) -> float:
+    """One numeric cell; a non-numeric value makes the file unreadable."""
+    try:
+        return float(text)
+    except ValueError as exc:
+        raise FormatError(
+            f"line {line} of the SCiO export holds the non-numeric value {text!r}",
+            format_name="scio",
+        ) from exc

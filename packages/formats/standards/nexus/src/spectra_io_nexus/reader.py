@@ -60,6 +60,9 @@ from .constants import (
     UNITS_ATTRIBUTE,
 )
 
+#: What h5py raises on a damaged container, beyond the open call.
+HDF5_ERRORS = (OSError, RuntimeError, ValueError)
+
 
 def read_nexus(path: Path | str) -> Dataset:
     """Read a NeXus file into a Dataset with one signal per NXdata group."""
@@ -70,9 +73,17 @@ def read_nexus(path: Path | str) -> Dataset:
     except OSError as exc:
         raise FormatError(f"could not open NeXus file: {exc}", format_name="nexus") from exc
     try:
-        return _dataset_from_handle(h5py, handle, source_path=str(path))
-    finally:
-        handle.close()
+        try:
+            return _dataset_from_handle(h5py, handle, source_path=str(path))
+        finally:
+            handle.close()
+    except FormatError:
+        raise
+    except HDF5_ERRORS as exc:
+        raise FormatError(
+            f"the NeXus file is damaged and cannot be traversed: {exc}",
+            format_name="nexus",
+        ) from exc
 
 
 def _import_h5py():
