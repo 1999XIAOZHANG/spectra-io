@@ -16,30 +16,34 @@
 
 ## 1. 版本与 tag 规则
 
-- **一个仓库一个版本**：`packages/` 下 76 个发行包共用 `packages/core/pyproject.toml`
+- **一个仓库一个版本**：`packages/` 下 77 个发行包共用 `packages/core/pyproject.toml`
   里的 `version`；任何包的版本漂移都会被 `check-metadata.py` 拦下。
-- **tag 必须是 `vX.Y.Z`**，且等于工作区版本：`v1.4.0` ↔ `version = "1.4.0"`。
+- **tag 必须是 `vX.Y.Z`**，且等于工作区版本：`v1.5.0` ↔ `version = "1.5.0"`。
   带 `+local`、`rc`、`post` 的版本号不进 tag 流程。
 - **预发布**（`1.5.0rc1`）同样打 tag，但只发 TestPyPI；正式版才允许进入 `pypi` 环境。
 - **不可重复上传**：PyPI 与 TestPyPI 都不允许同一版本覆盖上传。需要重发时提升版本号，
   不要在 tag 上 `--force`。
-- 包版本与 `spectra-io` 的兼容约束绑定：所有插件依赖 `spectra-io>=1.4,<2`，
+- 包版本与 `spectra-io-core` 的兼容约束绑定：所有插件依赖 `spectra-io-core>=1.5.0`，
   CLI 与 bundle 同样约束其内部依赖。跨大版本时必须同时改约束。
+- **发行名分工**：`spectra-io-core` 提供 import 包 `spectra_io`；`spectra-io` 是只含
+  `spectra_io_meta` 标记模块的元包，依赖 core、CLI 与全部格式插件。
 
 ```bash
 # 正确
-git tag -a v1.4.0 -m "spectra-io 1.4.0"
-git push origin v1.4.0
+git tag -a v1.5.0 -m "spectra-io 1.5.0"
+git push origin v1.5.0
 ```
 
 ## 2. 首批发布集
 
-`publish-set.json` 把 76 个包拆成两波，另有一个 5 包的 TestPyPI 演练集：
+`publish-set.json` 把 76 个包拆成两波，另有一个 5 包的 TestPyPI 演练集。
+`spectra-io` 元包依赖全部 73 个格式包，不在 TestPyPI 演练集中；正式全量发布方式
+待发布工程师确认后再写入清单。
 
 | 集合 | 内容 | 数量 |
 |---|---|---|
 | `rehearsal` | 依赖闭包最小的 5 个包（演练用，只发 TestPyPI） | 5 |
-| wave-1 | 核心 `spectra-io`、CLI、`spectra-io-thermo` bundle、Top 10 插件 | 13 |
+| wave-1 | 核心 `spectra-io-core`、CLI、`spectra-io-thermo` bundle、Top 10 插件 | 13 |
 | wave-2 | 其余 63 个插件 | 63 |
 
 wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`、`jcamp-dx`（开放交换格式）、
@@ -51,14 +55,14 @@ wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`�
 
 | 顺序 | 项目名 | 为什么在这一集里 |
 |---|---|---|
-| 1 | `spectra-io` | 所有包的公共依赖；Dataset / registry / sniff 全在这里 |
+| 1 | `spectra-io-core` | 所有包的公共依赖；Dataset / registry / sniff 全在这里 |
 | 2 | `spectra-io-csv` | CLI 的硬依赖，也是冒烟脚本读写用的交换格式 |
 | 3 | `spectra-io-jcamp-dx` | CLI 的硬依赖，同时提供**写**能力（CSV→JCAMP-DX 往返依赖它） |
 | 4 | `spectra-io-bruker-opus` | 唯一一个“纯 numpy 厂商格式”样本：验证非标准格式的 entry point 注册与嗅探，不引入任何 extra |
 | 5 | `spectra-io-cli` | 把上面四个串起来：`spectra-io formats` 能列出插件才说明依赖与 entry point 都对 |
 
-依赖闭包：`spectra-io-cli` → `spectra-io` + `spectra-io-csv` + `spectra-io-jcamp-dx`；
-`spectra-io-bruker-opus` → `spectra-io`。即 5 个包是**闭合**的，装完即可跑通
+依赖闭包：`spectra-io-cli` → `spectra-io-core` + `spectra-io-csv` + `spectra-io-jcamp-dx`；
+`spectra-io-bruker-opus` → `spectra-io-core`。即 5 个包是**闭合**的，装完即可跑通
 `spectra-io convert a.csv a.jdx`，不需要任何 extra。选 `bruker-opus` 而不是别的插件，
 是因为它只用 numpy、没有可选依赖，演练失败时不会被 `h5py`/`pyarrow` 之类的缺失干扰。
 
@@ -68,7 +72,7 @@ wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`�
 **依赖顺序**（`select-dist.py` 按此顺序复制，上传顺序也按它）：
 
 ```
-spectra-io
+spectra-io-core
 ├── spectra-io-csv
 ├── spectra-io-jcamp-dx
 ├── spectra-io-bruker-opus
@@ -80,7 +84,7 @@ spectra-io
 ├── spectra-io-horiba-labspec
 ├── spectra-io-agilent-chemstation
 ├── spectra-io-perkinelmer-sp
-└── spectra-io-cli           (依赖 spectra-io + csv + jcamp-dx)
+└── spectra-io-cli           (依赖 spectra-io-core + csv + jcamp-dx)
 ```
 
 解析层面不要求这个顺序（PyPI 允许先上传依赖者），但按顺序上传让首个正式版在部分失败时
@@ -110,7 +114,7 @@ PyPI 侧，**逐个**添加 pending trusted publisher（包尚未存在时入口
 
 | 字段 | 值 |
 |---|---|
-| PyPI Project Name | `spectra-io`、`spectra-io-csv`、…（13 个） |
+| PyPI Project Name | `spectra-io-core`、`spectra-io-csv`、…（13 个） |
 | Owner | `1999XIAOZHANG` |
 | Repository name | `spectra-io` |
 | Workflow name | `publish.yml` |
@@ -125,12 +129,12 @@ trusted publisher 记录，environment 分别填 `testpypi` 与 `pypi`。
 
 ```bash
 uv sync --all-packages
-uv run python tools/release/check-metadata.py --tag v1.4.0   # 元数据 + 版本一致性
-uv run pytest -q                                             # numpy-only：951 passed / 56 skipped
+uv run python tools/release/check-metadata.py --tag v1.5.0   # 元数据 + 版本一致性
+uv run pytest -q                                             # numpy-only：1184 passed / 72 skipped
 uv sync --all-packages --all-extras                          # 装 h5py / openpyxl / pyarrow
-uv run pytest -q --require-extras                            # 可选依赖：1019 passed / 13 skipped
+uv run pytest -q --require-extras                            # 可选依赖
 uv sync --all-packages                                       # 回到默认的 numpy-only 环境
-uv build --all-packages --out-dir dist                        # 76 个包 + fixtures-gen
+uv build --all-packages --out-dir dist                        # 78 个包（含 meta 与 fixtures-gen）
 uvx twine check --strict dist/*                              # 全部产物
 uv run python tools/release/select-dist.py --dist dist --wave rehearsal --out dist/rehearsal
 uvx twine check --strict dist/rehearsal/*
@@ -142,10 +146,30 @@ uv run python tools/release/smoke-test.py --dist dist --expect-plugins 72
 ```
 
 `smoke-test.py` 会新建一次性 venv，用 `--no-deps` 装本地 wheel（保证解析到刚构建的
-`spectra-io` 而不是索引上的旧版），`pip check` 验证声明完整，然后读一个 CSV、
+`spectra-io-core` 而不是索引上的旧版），`pip check` 验证声明完整，然后读一个 CSV、
 转成 JCAMP-DX 再读回，并核对 entry point 声明数与注册数一致。
 
-### 5.1 两套测试环境（P1-4）
+### 5.1 元包与本地 wheelhouse 验证
+
+`spectra-io` 元包依赖 core、CLI 与全部 73 个格式包；其中 HDF5/NeXus/Allotrope/FGI/
+MATLAB 走 `[hdf5]`、Excel 走 `[xlsx]`、Parquet 走 `[parquet]`，所以一条命令会同时装上
+`h5py`、`openpyxl` 与 `pyarrow`。TestPyPI 上没有这 73 个依赖，元包不进 rehearsal。
+
+本地用 wheelhouse 验证“一条命令装全”（第三方依赖也先下载到同一目录）：
+
+```bash
+rm -rf dist wheelhouse
+uv build --all-packages --out-dir dist
+python -m pip download --dest dist numpy h5py openpyxl pyarrow
+python -m venv /tmp/spectra-io-all
+/tmp/spectra-io-all/bin/python -m pip install --no-index --find-links dist spectra-io
+/tmp/spectra-io-all/bin/spectra-io formats
+```
+
+预期：安装成功，`spectra-io formats` 列出 **72** 个插件；`spectra_io.__version__`
+仍来自 `spectra-io-core`，`spectra_io_meta` 只提供标记模块。
+
+### 5.2 两套测试环境（P1-4）
 
 默认只装 numpy，因此 8 个走可选依赖的格式（hdf5、netcdf、nexus、allotrope-adf、
 fgi、matlab、excel、parquet）长期零覆盖：`pytest` 报 `951 passed / 56 skipped`，

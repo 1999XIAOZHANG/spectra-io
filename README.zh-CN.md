@@ -43,17 +43,25 @@ uv run spectra-io formats
 
 ### 使用 pip
 
-先装核心，再按需安装插件。下面这一组覆盖后文的快速开始——核心、JCAMP-DX、CSV、Thermo GRAMS 与 CLI：
+全量安装——核心、CLI 与全部 73 个格式插件，并自动装上 HDF5/NeXus/Allotrope/FGI/MATLAB、Excel 与 Parquet 的 extras：
+
+```bash
+pip install spectra-io
+```
+
+只要核心，插件按需安装：
+
+```bash
+pip install spectra-io-core
+pip install spectra-io-csv spectra-io-jcamp-dx
+```
+
+从仓库安装时，元包会装齐同一组：
 
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
-
-python -m pip install -e packages/core \
-  -e packages/formats/standards/jcamp-dx \
-  -e packages/formats/standards/csv \
-  -e packages/formats/thermo/grams \
-  -e packages/cli
+python -m pip install -e packages/meta/spectra-io
 ```
 
 厂商合集包可以一次装齐该厂商的插件：`python -m pip install -e packages/bundles/thermo` 会安装两个 Thermo reader。
@@ -62,7 +70,7 @@ python -m pip install -e packages/core \
 
 ### 可选 extras
 
-重容器能力按需启用，`numpy` 始终是唯一的默认运行时依赖：
+`spectra-io` 元包默认启用重容器 extras；核心仍然精简：`pip install spectra-io-core` 只依赖 `numpy`，extras 按需开启：
 
 | Extra | 启用能力 | 新增依赖 |
 |---|---|---|

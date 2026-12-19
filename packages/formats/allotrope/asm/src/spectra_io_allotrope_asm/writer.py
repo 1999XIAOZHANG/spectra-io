@@ -167,7 +167,7 @@ def _data_system(source_name: str | None) -> dict[str, Any]:
 def _converter_version() -> str:
     """Installed spectra-io version, or ``unknown`` outside an installed tree."""
     try:
-        return version("spectra-io")
+        return version("spectra-io-core")
     except PackageNotFoundError:  # pragma: no cover - source checkouts only
         return "unknown"
 
