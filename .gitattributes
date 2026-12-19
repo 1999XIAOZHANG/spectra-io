@@ -20,3 +20,4 @@
 *.0 binary
 *.1 binary
 *.npy binary
+*.rasx binary
