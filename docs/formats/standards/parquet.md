@@ -8,7 +8,7 @@
 - 读：一个数值列作自变量，其余数值列作光谱
 - 写：不支持
 - 可选依赖：`pyarrow>=14`，通过 `spectra-io-parquet[parquet]` 安装
-- 验证：合成样本（pyarrow 生成）；真实 NIRS Parquet 导出尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -39,12 +39,3 @@
 - 不写 Parquet。
 - `pyarrow` 缺失时抛 `MissingExtraError`（`extra="parquet"`，`package="pyarrow"`）。
 - 真实仪器/管线导出的 Parquet 尚未交叉验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `PAR1` 头尾 magic、列式布局、schema metadata | Apache Parquet 格式规范（公开文档） | 文档事实 | verified（合成样本） |
-| 读取实现依赖 | pyarrow | Apache-2.0 | — |
-
-未复制 pyarrow 代码；它是可选运行时依赖。

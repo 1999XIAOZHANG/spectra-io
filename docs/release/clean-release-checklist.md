@@ -1,10 +1,10 @@
 # 发布树洁净检查清单
 
-每次发版前对照本清单走一遍。目标是：外部开发者第一次打开仓库，看到的是一份干净、
-可信、可用的开源项目，而不是中间工作现场。
+每次发版前逐项走一遍。判定标准：外部开发者第一次打开仓库，看到的是干净、可信、
+可用的开源项目，而不是中间工作现场。
 
 检查项由 `tools/release/check_clean.py` 自动执行，CI 的 `hygiene` job 在每次 push
-与 PR 上跑同一条命令。本文件说明它拦什么、拦不住什么、需要人工确认什么。
+与 PR 上跑同一条命令；下面列出它拦什么、拦不住什么、需要人工确认什么。
 
 ```bash
 python tools/release/check_clean.py            # 常规检查
@@ -63,7 +63,7 @@ python tools/release/check_clean.py --strict   # warning 也当作失败
 自动检查看不到语义，以下四条每次发版人工过一遍：
 
 1. **版本一致**：`pyproject.toml`、各包版本、`CHANGELOG.md` 最新小节、README 徽章
-   写的是同一个版本号（版本号本身由发布工程师统一改，本文档不改元数据）。
+   写的是同一个版本号（版本号由发布工程师统一改，文档清理不动元数据）。
 2. **文档不悬空**：新增/删除文件后，`README`、`docs/README.md`、`CHANGELOG` 里的
    相对链接还能打开。可用一次性脚本遍历 Markdown 链接确认。
 3. **承诺可兑现**：README 里的能力、可选依赖、验证程度与 `docs/capabilities.md`、

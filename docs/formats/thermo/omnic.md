@@ -12,8 +12,8 @@ Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **imp
 | `.srsx` | 时间序列（较新的写法） | **已实现**（与 `.srs` 共用签名与载荷） |
 
 `.srsx` 没有观察到独立签名，因此按 `Spectral Exte File` 签名识别、按 `.srs` 布局读取；
-它新增的导航数组（`ORGN`/`WMAP`）不解码。`.srsx` 暂不写进 `plugin.extensions`
-（本批次冻结生成的支持矩阵），但签名证据足以让注册表选中本插件。
+它新增的导航数组（`ORGN`/`WMAP`）不解码。`.srsx` 暂不写进 `plugin.extensions`，
+但签名证据足以让注册表选中本插件。
 
 ## 容器判定（内容优先）
 
@@ -35,7 +35,6 @@ metadata 固定写入：
 
 序列容器另写 `omnic.series_variant`（`srs` / `srsx`）；`.srsx` 还写
 `omnic.navigation_axis_decoded = False`。
-
 
 ## .spa 结构
 

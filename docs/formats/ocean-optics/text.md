@@ -7,23 +7,10 @@
 - 扩展名：`.txt`、`.csv`、`.jaz`、`.jazirrad`、`.transmission`
 - 读：SpectraSuite / OceanView / OOIBase32 / Jaz / CRAIC ASCII
 - 写：不支持
-- 验证：合成样本；`.ProcSpec` 与 `.spc` 不在本包
+- 验证：合成样本；真实文件未验证。
 
-本包只覆盖 ASCII 文本；Ocean Optics 二进制（`.ProcSpec`、`.spc`）由批次 B 的
+本包只覆盖 ASCII 文本；Ocean Optics 二进制（`.ProcSpec`、`.spc`）由独立的
 独立包负责，`.jdx` 交给 JCAMP-DX 插件。
-
-## nirs4all 行与变体
-
-| nirs4all 变体 | 本包状态 | 说明 |
-|---|---|---|
-| SpectraSuite / OceanView text | 已实现 | `>>>>>Begin … Data<<<<<` 数值块 |
-| OOIBase32 `*.Master.Transmission` | 已实现 | 无 banner 时按 `.transmission` 两列读取 |
-| Jaz `.jaz` / `.JazIrrad` | 已实现 | `W/D/R/S/P` 五列 |
-| CRAIC two-column text | 部分 | 需要 `CRAIC` banner 或特殊后缀 |
-| Headerless two-column Ocean CSV | 部分 | 仅在 `.transmission` / `.jaz` / `.jazirrad` 下自动认领 |
-| OceanView `.ProcSpec` ZIP | 不在本包 | 批次 B 独立包 |
-| Ocean JCAMP `.jdx` | 不在本包 | JCAMP-DX 插件 |
-| Ocean `.spc` | 不在本包 | Galactic SPC 插件 |
 
 ## 布局
 
@@ -71,13 +58,3 @@ Jaz Data File
   CSV 读取器。
 - 从文件名后缀推断测量类型的能力有限，主要依赖块标签。
 - 仅合成样本验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `SpectraSuite Data File` / `OOIBase32` / `Jaz Data File` banner 与数据块标记 | nirs4all-formats `docs/formats/ocean-optics.md`（只读事实） | CECILL-2.1 / AGPL-3.0 文档 | reported |
-| Jaz `W/D/R/S/P` 列顺序与信号映射 | 同上 | 同上 | reported |
-| 两列导出与 CRAIC / Master.Transmission 变体 | 同上 | 同上 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/ocean_optics_text.py` 生成；未提交厂商文件。

@@ -30,7 +30,7 @@ x2 y2
 - `XYPOINTS` 作为范围信息读取。
 - 未识别的 `##XXX=` 记录原样保留在 metadata 的 `jdx.*` 键下。
 
-## 尚未支持
+## 不支持
 
 - `XYXY`、`XYM`（多路复用）、`XYIR`（红外）编码。
 - `XINCR` / `YINCR` 增量编码。

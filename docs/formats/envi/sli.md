@@ -7,7 +7,7 @@
 - 扩展名：`.sli`，头文件为同名 `.hdr`
 - 读：文本头 + 二进制载荷；一行一条谱
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/envi_sli.py` 的 `build_sli` 与 `build_hdr`，`float32` 小端、`data type = 4`）；未用真实 ENVI 库对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -76,15 +76,3 @@
 - 载荷超过 `samples × lines` 的尾部数据被静默丢弃；少于声明长度才报错。
 - `spectra names` 与 `envi.spectra_names` 存的是字符串列表，未做名称到信号列的绑定。
 - 不校验 `file type`，立方体头也能被本插件读成“lines 条谱”；无写出支持；未用真实 ENVI 光谱库交叉验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 头首行 `ENVI`、`key = value` 语义、`samples`/`lines`/`data type`/`byte order` | `docs/provenance.md` 第 170 行（公开 ENVI 头格式描述 + 仓库既有 `envi-sli` 实现） | 不适用（公开格式描述） | reported |
-| data type 与 byte order 的 numpy 映射 | `docs/provenance.md` 第 171 行（`envi-cube` 同源映射） | 本项目自有 | verified（仅对合成样本） |
-| `wavelength` 数量不符时退化为索引轴 | `docs/provenance.md` 第 173 行的 cube 行为；`.sli` 侧同样退化但不写标记 | 本项目自有 | verified（仅对合成样本） |
-| 光谱库一行一谱、`spectra names` | `catalogue.json` 的 `envi-sli` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/envi-sli.md`）+ 仓库 `reader.py` | 上游 AGPL-3.0，仅取事实 | reported |
-
-合成样本由 `envi_sli.py` 生成（32 点 × 3 谱，`float32` 小端）；真实 ENVI 光谱库（含 `.HDR` 大小写、
-BIL 交错、复数数据类型）未收集。

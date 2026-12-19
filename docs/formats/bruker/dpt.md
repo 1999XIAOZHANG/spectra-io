@@ -7,7 +7,7 @@
 - 扩展名：`.dpt`
 - 读：两列文本（波数 cm-1 + 数值）
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/bruker_dpt.py` 的 `build_dpt`，逗号分隔并带一行 `# OPUS ASCII export` 注释）；未用真实 OPUS 导出对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -58,14 +58,3 @@ detector 命中记 5000 分；仅后缀匹配时为 100 分。
 - 不检查 X 是否等间距；非等间距或乱序（非纯递减）文件按原顺序返回。
 - 没有写出支持。
 - 无真实 OPUS `.dpt` 样本；`docs/provenance.md` 明确记该格式为 `unknown`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 两列文本、波数 cm-1 的习惯 | `docs/provenance.md` 第 48 行：`Bruker OPUS \| .dpt 文本格式 \| unknown \| 两个参考实现均不支持` | 不适用 | unknown |
-| 逗号/空白均可作为分隔、跳过非数值行 | 仓库 `reader.py` 的既有实现；同一条 provenance 行未给出规格 | 本项目自有 | unknown（本项目合成契约） |
-| 前 20 行需有 ≥3 行两列数字才识别 | 仓库 `reader.py` 的 `detect` + 包内测试 `test_the_export_is_recognised_by_content` | 本项目自有 | verified（仅对合成样本） |
-
-上游两个参考实现（joshduran/brukeropus MIT、qedsoftware/brukeropusreader LGPLv3+）都不解析 `.dpt`，
-仓库没有任何权威规格线索，所以字节级约定只能由本项目的合成样本与读取器互相印证。

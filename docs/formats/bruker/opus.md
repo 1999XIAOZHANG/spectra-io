@@ -7,7 +7,7 @@ Format key: `bruker-opus` · Plugin: `spectra-io-bruker-opus` · Status: **imple
 | 扩展名 | 含义 |
 |---|---|
 | `.0` `.1` `.2` ... | 采集块，按采集顺序编号 |
-| `.dpt` | OPUS 导出的数据点表（文本）——**尚未实现** |
+| `.dpt` | OPUS 导出的数据点表（文本）——由 `spectra-io-bruker-dpt` 读取 |
 
 ## 容器结构
 
@@ -66,7 +66,6 @@ blocks          参数块 + 裸 float32 数据块
 - 每条 Signal 的 X 轴独立按自身的 `FXV`/`LXV`/`NPT` 重建，单位取该块的 `DXU`；
   因此干涉图可以是 `points` 轴，而样品谱是 `cm-1`。
 - `NPT` 为 0 或数据块为空时不产生 Signal；若所有数据块都为空则报 `FormatError`。
-
 
 ## 坐标轴
 

@@ -7,7 +7,7 @@
 - 扩展名：`.trm`、`.abs`、`.roh`、`.drk`、`.ref`；AvaSoft 8 的 `.raw8`、`.irr8`、`.rwd8`、`.abs8`、`.trm8`、`.rfl8`、`.rir8`、`.rmn8`、`.rmd8`
 - 读：AvaSoft 6/7 legacy 记录与 AvaSoft 8 容器
 - 写：不支持
-- 验证：合成样本；真实 Avantes 文件尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -40,7 +40,6 @@
   `avantes.missing_channels = ["white_reference", "dark_reference"]`。
 - 处理信号公式：`(scope - dark) / (white - dark)`，透过率/反射率乘 100，吸光度取 `-log10`；
   分母为 0 时该点写 NaN。
-
 
 ## AvaSoft 8 布局
 
@@ -75,7 +74,6 @@ Legacy 头与 AvaSoft 8 子文件头都包含积分时间、探测器温度、�
 
 因此“缺失”永远不会被误读成“测量到的 0”。
 
-
 ## 角色映射
 
 | 文件内容 | Dataset Signal |
@@ -93,13 +91,4 @@ Legacy 头与 AvaSoft 8 子文件头都包含积分时间、探测器温度、�
 - Legacy 的 `.abs`、`.roh`、`.ref` 没有真实样本，只有合成样本。
 - `IRR8` 不做辐照度校准计算，只暴露校准向量。
 - `AVS82` 少通道子文件只用合成样本覆盖；真实 `AVS82` 文件尚未交叉验证。
-- 真实 Avantes 文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| Legacy 400 字节 `float32` 头、`version_id`=70、系数 296、像素 316/320、数据 400、三通道交错 | lightr 的布局说明与 nirs4all-formats `docs/formats/avantes.md`（仅读事实） | GPL / AGPL，仅读事实 | reported |
-| AvaSoft 8 `AVS82`/`AVS84`、子文件长度与 `+10` 前进、模式字节、像素 83/85、载荷 322 | nirs4all-formats `docs/formats/avantes.md` 与 avantes_binary 读取器的结构事实（仅读事实，未复制代码） | AGPL，仅读事实 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/avantes_binary.py` 生成；未提交厂商样本。
+- 真实 Avantes 文件未交叉验证。

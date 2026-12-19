@@ -7,7 +7,7 @@
 - 扩展名：`.msa`
 - 读：`#KEY: value` 头 + `#SPECTRUM` 与 `#ENDOFDATA` 之间的数据区
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/emsa_msa.py` 的 `build_msa`，只生成 `DATATYPE: XY`）；`DATATYPE: Y` 分支由包内测试内联构造，`fixtures_gen` 无对应生成器；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -78,13 +78,3 @@
 - 数据行只取前两列，第三列及以后丢弃；遇到非数值 token 时静默截断，既不报错也不记 metadata。
 - 头部只按第一个 `:` 切分，值里含冒号（如时间 `12:00`）时会被截断；`#BLOCK`、`#COMMENT` 等结构性记录只当普通键值存 metadata。
 - 无写出支持；ISO 22029 正文未核对，未用真实 `.msa` 文件验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `#KEY: value` 头、`#SPECTRUM`/`#ENDOFDATA`、`XY` 与仅 Y 两种数据 | 插件 docstring 与 `catalogue.json` 的 `msa-iso22029` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/msa-iso22029.md`），标准号为 ISO 22029 | 上游 AGPL-3.0，仅取事实；ISO 正文未获取 | reported |
-| `#XUNITS`/`#YLABEL`/`#DATATYPE` 的读取语义 | 仓库 `reader.py` 的既有实现 + 合成样本与包内测试；`docs/provenance.md` 无对应行 | 本项目自有 | unknown（社区描述，未核实） |
-| 逗号/分号/制表符混用与“先遇非数值即停止” | 仓库 `reader.py` 的 `_numbers`，仅由合成样本确认 | 本项目自有 | unknown |
-
-`docs/provenance.md` 没有 MSA 的登记行；`docs/capabilities.md` 与 CHANGELOG 只说明实现了 ISO 22029 的两种数据类型。

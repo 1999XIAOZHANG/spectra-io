@@ -61,5 +61,5 @@ TopSpin 一个测量就是一个目录，核心插件按目录探测（`supports
 
 ## 合成样本
 
-`tools/fixtures-gen/src/fixtures_gen/bruker_topspin.py` 生成完整 `.d/`：
+`tools/fixtures-gen` 生成完整 `.d/`：
 `acqus`（TD/SW_h/SFO1）、交错 int32 `fid`、`pdata/1/{procs,1r}`。

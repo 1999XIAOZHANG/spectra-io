@@ -60,7 +60,7 @@ Format key: `envi-cube` · Plugin: `spectra-io-envi-cube` · Status: **experimen
 | `bip` | line → sample → band | `(lines, samples, bands)` |
 
 同一合成立方体用三种交错写出后，读出的 `values` 必须逐元素相等；包内测试
-`test_bsq_bil_bip_read_the_same_bytes` 就是这条对拍。
+`test_bsq_bil_bip_read_the_same_bytes` 覆盖这三种交错。
 
 ## 输出模型
 
@@ -119,17 +119,3 @@ LAN 若拆开就是 21025 条，`Dataset` 会不可用。
   `envi.*` 键。
 - 不读 `.spc` / `.GIS`；不把 LAN 的 `.spc` 波段中心自动接到 `x` 轴。
 - 大立方体一次性读入内存；没有 memmap 或分块 API。
-
-## 验收对照
-
-| 验收点 | 对应测试 |
-|---|---|
-| E1 三种交错逐字节对拍 | `test_bsq_bil_bip_read_the_same_bytes` |
-| E2 类型 1/2/3/4/5/12 + 双字节序 | `test_data_types_and_byte_orders` |
-| E3 单条 3 维 Signal | `test_a_cube_is_one_three_dimensional_signal` |
-| E4 不拆成 record | `test_lan_is_one_three_dimensional_signal`、E3 用例 |
-| E5 缺 `.hdr` 报错 | `test_a_missing_header_names_the_expected_file` |
-| E6 无波长退化为波段索引 | `test_without_wavelength_the_band_index_is_used` |
-| E7 LAN 变体 | `test_lan_is_one_three_dimensional_signal` |
-| E8 不与 envi-sli / table 歧义 | `test_dat_does_not_conflict_with_envi_sli_or_text_tables` |
-| E9 `.spc` / `.GIS` 范围外 | 本文「文件家族」与「已知缺口」 |

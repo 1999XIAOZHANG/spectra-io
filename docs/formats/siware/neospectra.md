@@ -7,17 +7,7 @@
 - 扩展名：`.csv`
 - 读：axis-first CSV、OSSL 宽矩阵 CSV
 - 写：不支持
-- 验证：合成样本；OSSL 列名到 `sample_id` / targets 的映射已覆盖
-
-## nirs4all 行与变体
-
-| nirs4all 变体 | 本包状态 | 说明 |
-|---|---|---|
-| Axis-first CSV export | 已实现 | 首列波长 + 一列或多列信号 |
-| Wide OSSL CSV matrix | 已实现 | `id.layer_uuid_txt` → `sample_id` |
-| First-row-wavelength `.xlsx` export | 不在本包 | 由 Excel 插件处理 |
-| OSSL column-name descriptor | 拒绝 | 只有列名、没有光谱轴 |
-| Native single-measurement Scanner export | 未覆盖 | 没有可分发样本 |
+- 验证：合成样本；真实文件未验证。
 
 ## 布局
 
@@ -57,13 +47,3 @@ Wavelength_nm,absorbance
 - 土壤化学目标名原样保留，不做规范化或单位统一。
 - 只支持一个主信号；不把 replicate 分组成额外维度。
 - 仅合成样本验证，未接入 OSSL 真实切片。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 三种开放布局及 OSSL 列名 | nirs4all-formats `docs/formats/siware-neospectra.md`（只读事实） | CECILL-2.1 / AGPL-3.0 文档 | reported |
-| `id.layer_uuid_txt` 提升为 `sample_id` | 同上 | 同上 | reported |
-| axis-first 与宽矩阵的分流 | 同上 | 同上 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/siware_neospectra.py` 生成；未提交厂商文件。

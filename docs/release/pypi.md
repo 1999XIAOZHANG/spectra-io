@@ -1,7 +1,7 @@
 # 发布到 PyPI / TestPyPI
 
-本文是 spectra-io 的发布手册：账号与 2FA、API token 认证（Trusted Publisher 作为备选）、
-TestPyPI 演练、首次发布检查表、回滚与撤销、tag 规则，以及本地可复现的构建与验收命令。
+内容：账号与 2FA、API token 认证（Trusted Publisher 作为备选）、TestPyPI 演练、
+发布检查表、回滚与撤销、tag 规则，以及本地可复现的构建与检查命令。
 
 上传走 **PyPI API token**：`TEST_PYPI_API_TOKEN` 与 `PYPI_API_TOKEN` 存放在仓库
 secrets 里，工作流把它们作为 `TWINE_PASSWORD` 交给
@@ -15,8 +15,8 @@ publishing，所以工作流不申请 `id-token: write`。需要 attestation 时
 | 环节 | 位置 |
 |---|---|
 | 工作流 | [.github/workflows/publish.yml](../../.github/workflows/publish.yml) |
-| 发布集（分波次） | [tools/release/publish-set.json](../../tools/release/publish-set.json) |
-| 元数据闸门 | [tools/release/check-metadata.py](../../tools/release/check-metadata.py) |
+| 发布集 | [tools/release/publish-set.json](../../tools/release/publish-set.json) |
+| 元数据检查 | [tools/release/check-metadata.py](../../tools/release/check-metadata.py) |
 | 构建产物筛选 | [tools/release/select-dist.py](../../tools/release/select-dist.py) |
 | 干净环境冒烟 | [tools/release/smoke-test.py](../../tools/release/smoke-test.py) |
 
@@ -40,22 +40,20 @@ git tag -a v1.5.0 -m "spectra-io 1.5.0"
 git push origin v1.5.0
 ```
 
-## 2. 首批发布集
+## 2. 发布集
 
-`publish-set.json` 覆盖 78 个可发布包：5 包演练集、13 包 wave-1、63 包 wave-2、
-1 包 `meta` 最终批，以及 78 包的 `full` 一次性集合。`spectra-io` 元包依赖全部
-73 个格式包，只能最后发。**tag push 走 `full`**：一次上传 78 个包、元包最后；
-wave-1 / wave-2 只作为分批手动上传的备选路径，不参与 tag 发布。
+`publish-set.json` 把 78 个可发布包分成几组。`spectra-io` 元包依赖全部 73 个格式包，
+只能最后发。**tag push 走 `full`**：一次上传 78 个包、元包最后。
 
 | 集合 | 内容 | 数量 |
 |---|---|---|
-| `rehearsal` | 依赖闭包最小的 5 个包（`workflow_dispatch` 演练，只发 TestPyPI） | 5 |
-| wave-1 | 核心 `spectra-io-core`、CLI、`spectra-io-thermo` bundle、Top 10 插件（分批上传备选） | 13 |
-| wave-2 | 其余 63 个插件（分批上传备选） | 63 |
+| 演练集 | 依赖闭包最小的 5 个包（`workflow_dispatch` 触发，只发 TestPyPI） | 5 |
+| 常用集 | 核心 `spectra-io-core`、CLI、`spectra-io-thermo` bundle、10 个常用插件（手动分批上传时使用） | 13 |
+| 余量集 | 其余 63 个插件（手动分批上传时使用） | 63 |
 | `meta` | 元包 `spectra-io`，依赖 core + CLI + 全部 73 个格式包 | 1 |
 | `full` | core、CLI、bundle、fixtures-gen、73 个格式包、最后 `meta`；**tag push 的上传集** | 78 |
 
-wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`、`jcamp-dx`（开放交换格式）、
+常用集的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`、`jcamp-dx`（开放交换格式）、
 `bruker-opus`（FTIR 事实标准）、`bruker-topspin`（NMR）、`thermo-omnic`、`thermo-grams`
 （FTIR）、`renishaw-wdf`、`horiba-labspec`（Raman）、`agilent-chemstation`（UV-Vis/FTIR）、
 `perkinelmer-sp`（FTIR）。
@@ -64,10 +62,10 @@ wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`�
 
 `meta` 只含 `spectra-io` 一个包。它依赖 core、CLI 与全部 73 个格式包，所以必须在
 其余 77 个包之后上传。tag push 用 `full` 一次性带上元包并排在最后，依赖闭包天然完整；
-如果改走 wave-1 / wave-2 分批，则必须等 wave-2 全部成功后才能单独发 `meta`，否则
+如果改走手动分批，则必须等余量集全部成功后才能单独发 `meta`，否则
 `pip install spectra-io` 会因缺少格式依赖而解析失败。
 
-### 2.2 五包演练集（rehearsal）
+### 2.2 五包演练集
 
 | 顺序 | 项目名 | 为什么在这一集里 |
 |---|---|---|
@@ -82,7 +80,7 @@ wave-1 的 10 个插件按“下载量 × 厂商/格式覆盖”选出：`csv`�
 `spectra-io convert a.csv a.jdx`，不需要任何 extra。选 `bruker-opus` 而不是别的插件，
 是因为它只用 numpy、没有可选依赖，演练失败时不会被 `h5py`/`pyarrow` 之类的缺失干扰。
 
-这 5 个都是 wave-1 的子集。演练用 TestPyPI 的 API token（`TEST_PYPI_API_TOKEN`），
+这 5 个包都在常用集之内。演练用 TestPyPI 的 API token（`TEST_PYPI_API_TOKEN`），
 不需要逐包配置发布者；正式 tag 发布走 `full`，用同一个 PyPI token 一次上传 78 个包。
 
 **依赖顺序**（`select-dist.py` 按此顺序复制，上传顺序也按它）：
@@ -124,7 +122,7 @@ uv run python tools/release/select-dist.py --dist dist --wave full --out dist/fu
 ```text
 spectra-io-core
   → spectra-io-csv / spectra-io-jcamp-dx
-  → 其余格式包（wave-1 十个插件 → wave-2 六十三个插件）
+  → 其余格式包（先 10 个常用插件，再其余 63 个）
   → spectra-io-cli
   → spectra-io（元包，最后）
 ```
@@ -138,7 +136,7 @@ spectra-io-core
 1. 在 <https://pypi.org> 与 <https://test.pypi.org> 各注册一个账号（两个站点账号独立）。
 2. 两个账号都开启 **2FA**：优先 WebAuthn 硬件密钥，其次 TOTP 应用；保存好恢复码。
 3. 确认邮箱已验证，`Account settings → Publishing` 可见。
-4. 13 个包的 owner 都是同一账号即可，不需要 organization；若以后加组织，
+4. 所有包的 owner 都是同一账号即可，不需要 organization；若以后加组织，
    Trusted Publisher 的 owner 字段改成组织名。
 5. **正式全量用 API token**：Entire account 作用域的 token 一次覆盖 `full` 的 78 个包，
    存进仓库 secrets 即可，不需要逐包 pending publisher。trusted publisher 只作为备选
@@ -158,12 +156,12 @@ spectra-io-core
    读取；token 不写进 workflow、文档或命令历史。
 5. 首次用 token 上传某个项目名后，该名字立即归账号所有，后续版本继续用同一个 token。
 
-### 4.2 environment 闸门
+### 4.2 environment 保护规则
 
 | environment | 需要做的事 |
 |---|---|
 | `testpypi` | 不限制 deployment branches（No restriction）；一旦限制成只允许 tag `v*`，从 `main` 手动 `workflow_dispatch` 的演练会被 environment 规则挡下 |
-| `pypi` | 限制 deployment branches 为 `v*`；**Required reviewers 添加至少 1 人**（人工批准闸门） |
+| `pypi` | 限制 deployment branches 为 `v*`；**Required reviewers 添加至少 1 人**（人工批准） |
 
 ### 4.3 Trusted Publisher（备选）
 
@@ -177,7 +175,7 @@ PyPI 侧，**逐个**添加 pending trusted publisher（包尚未存在时入口
 | 场景 | pending publisher 数量 | 说明 |
 |---|---|---|
 | TestPyPI 演练 | **5 条** | core、csv、jcamp-dx、bruker-opus、cli；**不含元包** |
-| PyPI 只发 wave-1（OIDC） | 13 条 | 演练的 5 条 + 其余 8 个 wave-1 包 |
+| PyPI 只发常用集（OIDC） | 13 条 | 演练的 5 条 + 其余 8 个常用包 |
 | PyPI 全量（OIDC） | **78 条** | 每个发行包一条，含 `spectra-io-core` 与 `spectra-io`；不现实 |
 | PyPI 全量（API token） | **0 条** | token 一次性上传 `full`；首次上传即占用包名 |
 
@@ -198,7 +196,7 @@ trusted publisher 记录，environment 分别填 `testpypi` 与 `pypi`。
 
 首次上传成功后，pending publisher 自动转成正式 publisher，不需要再手工确认。
 
-## 5. 本地可复现构建与验收
+## 5. 本地可复现构建与检查
 
 ```bash
 uv sync --all-packages
@@ -209,12 +207,10 @@ uv run pytest -q --require-extras                            # 可选依赖
 uv sync --all-packages                                       # 回到默认的 numpy-only 环境
 uv build --all-packages --out-dir dist                        # 78 个包（含 meta 与 fixtures-gen）
 uvx twine check --strict dist/*                              # 全部产物
-uv run python tools/release/select-dist.py --dist dist --wave rehearsal --out dist/rehearsal
-uvx twine check --strict dist/rehearsal/*
-uv run python tools/release/smoke-test.py --dist dist/rehearsal --expect-plugins 3
-uv run python tools/release/select-dist.py --dist dist --wave wave-1 --out dist/wave-1
-uvx twine check --strict dist/wave-1/*
-uv run python tools/release/smoke-test.py --dist dist/wave-1 --expect-plugins 10
+# 演练集与常用集：--wave 后接 publish-set.json 里的集合标识
+uv run python tools/release/select-dist.py --dist dist --wave <set> --out dist/<set>
+uvx twine check --strict dist/<set>/*
+uv run python tools/release/smoke-test.py --dist dist/<set> --expect-plugins <n>
 uv run python tools/release/smoke-test.py --dist dist --expect-plugins 72
 ```
 
@@ -226,7 +222,7 @@ uv run python tools/release/smoke-test.py --dist dist --expect-plugins 72
 
 `spectra-io` 元包依赖 core、CLI 与全部 73 个格式包；其中 HDF5/NeXus/Allotrope/FGI/
 MATLAB 走 `[hdf5]`、Excel 走 `[xlsx]`、Parquet 走 `[parquet]`，所以一条命令会同时装上
-`h5py`、`openpyxl` 与 `pyarrow`。TestPyPI 上没有这 73 个依赖，元包不进 rehearsal。
+`h5py`、`openpyxl` 与 `pyarrow`。TestPyPI 上没有这 73 个依赖，元包不进演练集。
 
 本地用 wheelhouse 验证“一条命令装全”（第三方依赖也先下载到同一目录）：
 
@@ -242,7 +238,7 @@ python -m venv /tmp/spectra-io-all
 预期：安装成功，`spectra-io formats` 列出 **72** 个插件；`spectra_io.__version__`
 仍来自 `spectra-io-core`，`spectra_io_meta` 只提供标记模块。
 
-### 5.2 两套测试环境（P1-4）
+### 5.2 两套测试环境
 
 默认只装 numpy，因此 8 个走可选依赖的格式（hdf5、netcdf、nexus、allotrope-adf、
 fgi、matlab、excel、parquet）长期零覆盖：默认环境只跑 1185 passed / 72 skipped，
@@ -252,8 +248,8 @@ fgi、matlab、excel、parquet）长期零覆盖：默认环境只跑 1185 passe
 两套的 skip 构成必须能对上：
 
 - numpy-only：72 = 53 个缺 h5py/pyarrow/openpyxl + 2 个本地样本 + 6 个 corpus 去重
-  + 11 个 oracle 未启用。
-- all-extras：19 = 2 个本地样本 + 6 个 corpus 去重 + 11 个 oracle 未启用，没有缺
+  + 11 个需显式标记才运行的对照用例。
+- all-extras：19 = 2 个本地样本 + 6 个 corpus 去重 + 11 个对照用例，没有缺
   extra 的 skip。
 
 CI 的 `test-extras` job 用矩阵跑两套：
@@ -266,7 +262,7 @@ CI 的 `test-extras` job 用矩阵跑两套：
 `--require-extras` 是 [tests/conftest.py](../../tests/conftest.py) 里的开关：装了 extras
 还缺 `h5py`/`openpyxl`/`pyarrow` 就**直接报错退出**，所以“缺 extra 的 skip”在第二套里
 不可能出现，剩下的 19 个 skip 只有三类——`SPECTRA_IO_LOCAL_FIXTURES` 未设置（2 个）、
-corpus 正负记录去重（6 个）和 oracle 对拍需显式 `-m oracle`（11 个）。这样两套的结果
+corpus 正负记录去重（6 个）和需显式 `-m oracle` 才运行的对照用例（11 个）。这样两套的结果
 就能区分：
 
 - numpy-only 的 skip = 预期内的能力缺口，日志里带安装提示；
@@ -275,12 +271,12 @@ corpus 正负记录去重（6 个）和 oracle 对拍需显式 `-m oracle`（11 
 本地等价命令：`make test` / `make test-extras`。
 
 `tools/fixtures-gen` 是仓库内部工具，会被 `uv build --all-packages` 构建，并包含在
-`full` 集合里；wave-1 / wave-2 / rehearsal 的发布目录都不含它。它现在有 README，
-`twine check --strict` 覆盖全部 156 个产物。
+`full` 集合里；演练集与分批集的发布目录都不含它。`twine check --strict` 覆盖全部
+156 个产物。
 
 ## 6. TestPyPI 演练（待用户执行）
 
-演练只构建并发布 `rehearsal` 那 5 个包（`spectra-io-core`、`spectra-io-csv`、
+演练只构建并发布演练集那 5 个包（`spectra-io-core`、`spectra-io-csv`、
 `spectra-io-jcamp-dx`、`spectra-io-bruker-opus`、`spectra-io-cli`），产物体积和
 pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 
@@ -320,7 +316,7 @@ pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 - [ ] `uv sync --all-packages` 后 `uv.lock` 无未提交改动
 - [ ] `docs/formats/README.md` 已用 `tools/support-matrix/generate.py` 重新生成
 - [ ] 全量 `uv build` + `twine check --strict` 通过
-- [ ] `smoke-test.py` 全量、wave-1、rehearsal 三种安装都通过
+- [ ] `smoke-test.py` 的全量、常用集、演练集三种安装都通过
 - [ ] `publish-set.json` 的 `full` 是本轮要发的包，没有多也没有少（78 个，`meta` 最后）
 - [ ] 全量确认 `meta` 排在 78 个包最后；分批上传时确认 `meta` 没有提前进上传目录
 - [ ] TestPyPI 演练已跑过，5 个包都能从 TestPyPI 安装
@@ -333,13 +329,12 @@ pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 - [ ] 在 `pypi` 环境的审批卡片上逐项确认后批准
 - [ ] PyPI 上传成功：78 个包，`spectra-io` 最后（token 上传不带 attestation，属预期）
 
-
 发布后：
 
 - [ ] `pip install spectra-io-cli` 与 `spectra-io formats` 在新环境可用
 - [ ] PyPI 项目页 README、license（MIT）、链接正常
 - [ ] GitHub Release 附带 `CHANGELOG.md` 对应小节与 tag
-- [ ] 观察一周无回滚后，再把 wave-2 加入 `publish-set.json` 发下一波，最后单独发 `meta`
+- [ ] 观察一周无回滚后，再按余量集补发其余插件，最后单独发 `meta`
 
 ## 8. 回滚与撤销
 
@@ -365,7 +360,7 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
 | `429 Too Many Requests` | PyPI 对短时间新建大量项目限流。`upload-all.py` 每包间隔 30 秒，遇 429 按 60/120/300 秒退避重试 3 次；仍失败的包记进报告的 `failed` 行，用 `target=pypi` 重新 dispatch 续传即可 |
 | `403 Invalid or non-existent authentication information` | token 错了或不是对应站点的：PyPI 与 TestPyPI 的 token 不通用，检查 secret 名与 scope |
 | `trusted publisher mismatch`（仅在切回 OIDC 备选时） | Owner / 仓库名 / 工作流文件名 / environment 四项任一不符；注意 TestPyPI 与 PyPI 各配一次 |
-| `pypi` job 排队等待 | 这是 environment 的 Required reviewers 闸门，等人工批准即可 |
+| `pypi` job 排队等待 | 这是 environment 的 Required reviewers 规则，等人工批准即可 |
 | 装完 `spectra-io` 却看不到插件 | 插件包未安装；entry point 组名必须是 `spectra_io.formats`，`smoke-test.py` 会核对声明数与注册数 |
 | `pip check` 报缺依赖 | 某个包的 `dependencies` 漏声明；补在包的 pyproject，而不是在 CI 里放宽 |
 | `--require-extras was passed but ... missing` | extras 没同步：`uv sync --all-packages --all-extras`；如果是 CI 的 optional-dependencies job，说明 extras 声明或 lock 有问题 |
@@ -383,5 +378,5 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
    （`spectra-io` 排在最后）。
 6. 半途失败时不要再推 tag：用 `workflow_dispatch` 选 `set=full`、`target=pypi` 续传，
    `--skip-existing` 会跳过已经上传的文件。
-7. 分批上传（wave-1 / wave-2 / `meta`）只作为备选路径；如果改用 OIDC 备选，则需补齐
-   78 条 trusted publisher。
+7. 手动分批上传（常用集、余量集、`meta`）只作为备选路径；如果改用 OIDC 备选，则需
+   补齐 78 条 trusted publisher。

@@ -8,7 +8,7 @@
 - 容器：ZIP（`PK\x03\x04`）
 - 读：`root.xml` + `Data*/MesurementConditions*.xml` + `Data*/Profile*.txt`
 - 写：不支持
-- 验证：合成 ZIP + 包内测试；真实 SmartLab 文件尚未入库，插件标记 `experimental=True`
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 `.rasx` 与 ASCII `.ras` 是两个独立格式：`.ras` 由 `spectra-io-xrd-ascii` 读取，
 `.rasx` 由本插件读取。两者不看 `path.stem`，也不做 `startswith(".ras")` 判断，
@@ -160,7 +160,7 @@ priority = PRIORITY_VENDOR_DETECTOR
 
 ## 测试与样本
 
-- fixture 生成器：`tools/fixtures-gen/src/fixtures_gen/rigaku_rasx.py`
+- fixture 生成器：`tools/fixtures-gen`（`rigaku_rasx`）
 - 提交样本：`tests/fixtures/rigaku-rasx/sample.rasx`（确定性 ZIP：固定时间戳、STORED）
 - 包内测试：`packages/formats/rigaku/rasx/tests/test_rigaku_rasx.py`
 - 边界测试：`tests/conformance/test_rigaku_rasx_boundary.py`
@@ -173,18 +173,3 @@ python -m fixtures_gen rigaku-rasx --out tests/fixtures/rigaku-rasx/sample.rasx 
 
 合成文件包含两次测量：`Data0` 衰减恒为 1，`Data1` 在中途从 1 变到 4，
 用于证明读取器保留但不应用衰减列。
-
-## 来源与许可
-
-只取结构事实，不复制任何实现代码；真实厂商文件未入库。
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `.rasx` 是 ZIP，含 `root.xml`、`DataN/MesurementConditionsN.xml`、`DataN/ProfileN.txt`；`Mesurement` 为原文拼写 | [SudachiTech 转换程序说明](https://sudachitech.hatenablog.com/entry/2024/09/27/173605) | 博客代码许可待核实；仅取事实 | reported |
-| `root.xml` 的 `Data*` 子元素名给出测量目录；`ProfileN.txt` 为 UTF-8 BOM、制表符分隔三列（角度、强度、衰减） | 同上，以及 [DARA `dara.xrd`](https://cedergrouphub.github.io/dara/_modules/dara/xrd.html) | DARA：MIT；仅取事实 | reported |
-| `Profile*.txt` 列语义为 scan_angle、intensity、attenuation；`.rasx` 读取器保留衰减列而不应用 | [rietx pattern files 文档](https://rietx.org/docs/stable/reference/pattern-files.html) | rietx：MIT；仅取事实 | reported |
-| `.rasx` 为 SmartLab Studio II 的 ZIP 数据文件，内部可含 `Data0/Image0.bin` | [FileXT RASX](https://filext.com/file-extension/RASX)、[Toney Group RASX 说明](https://toneygroupcu.github.io/code_website/Rigaku/intro/) | 仅事实 | reported |
-| 条件 XML 的 `Axes/Axis` 含 `Name`/`State`/`Position`/`Unit`/`Offset`/`Resolution`，`ScanInformation` 含 `Step`/`Speed` | [SudachiTech 转换程序说明](https://sudachitech.hatenablog.com/entry/2024/09/27/173605) | 仅取事实 | reported |
-
-未核实项：`root.xml` 的完整 schema、条件 XML 的完整字段表、`ProfileN.txt` 是否所有版本
-都固定三列。读取器对这三项都采用容忍式解析，并在 metadata 保留原始字段以便后续对拍。

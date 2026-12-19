@@ -7,7 +7,7 @@
 - 扩展名：`.kin`
 - 读：OLE2 复合文档里的动力学数据集
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/agilent_uvprobe.py`，经 `cfb.py` 写出 OLE2）；未用真实 UV-Probe 文件对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -78,13 +78,3 @@ DataStorage<K>/DataSetGroup/DataSet<J>/DataSetHistory
 - 没有对 X 单调性、数据集点数一致性的校验，不一致时静默截断且不写 metadata 标记。
 - 方法存储（`MethodStorage`、`PageTextsN`）与 .NET 序列化结构的解码未实现。
 - 仅合成样本；`cfb.py` 生成的 OLE2 目录与真实 UV-Probe 文件的差异未验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 格式归属与参考线索 | `docs/formats/catalogue.json` 的 `agilent-uvprobe` 条目：nirs4all-formats 记为未覆盖，`reference_doc` 指向 `cheminfo/spc-parser src/uvProbe/` | 上游许可未核实（仅登记线索，未读其代码） | unknown |
-| OLE2 存储路径与流名 `X Data.1`/`Y Data.1`/`Data Header.1` | 仓库 `reader.py`/`constants.py` 的既有实现；`docs/provenance.md` 无对应行 | 本项目自有 | unknown（社区描述，未核实） |
-| 点数与模式两个 `u32`、模式码 1/2/4 | 同上，仅由合成样本与包内测试确认 | 本项目自有 | unknown（本项目合成契约） |
-
-`docs/provenance.md` 没有本格式的登记行，全部布局断言按 `unknown` 处理，需真实文件确认后才能升级。

@@ -7,7 +7,7 @@
 - 扩展名：`.procspec`
 - 读：ZIP 档案中的 `ps_*.xml` 光谱数组、版本成员与可选 SHA-512 签名
 - 写：不支持
-- 验证：合成样本；真实 OceanView 档案尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -51,13 +51,4 @@
 - 档案里其余成员（图像、方法、签名之外的历史）不解析。
 - 数组长度不一致时按轴长度截断；短于轴长度直接报错。
 - 签名使用 SHA-512 之外的算法时只记录状态，不验证。
-- 真实文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `.ProcSpec` 为 ZIP、`ps_*.xml` 成员、数组标签与核心处理器类型、SHA-512 签名 | nirs4all-formats `docs/formats/ocean-optics.md`（仅读事实） | AGPL，仅读事实 | reported |
-| OceanView 的光谱数组与版本成员命名 | Ocean Optics / Ocean Insight 公开文档 | 公开文档 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/ocean_optics_procspec.py` 生成；未提交厂商样本。
+- 真实文件未交叉验证。

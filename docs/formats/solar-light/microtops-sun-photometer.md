@@ -7,16 +7,7 @@
 - 扩展名：`.txt`、`.csv`、`.lev10`、`.lev15`、`.lev20`
 - 读：Microtops `AOT_<nm>` 文本、AERONET MAN `AOD_<nm>nm` 文本
 - 写：不支持
-- 验证：合成样本；NetCDF 路径不在本包
-
-## nirs4all 行与变体
-
-| nirs4all 变体 | 本包状态 | 说明 |
-|---|---|---|
-| Microtops `.TXT`/CSV | 已实现（partial） | `AOT_1020` / `AOT_870` 等列 |
-| AERONET MAN ASCII `.lev10/.lev15/.lev20` | 已实现（scoped） | `AOD_<nm>nm` + 可选 `STD_<nm>nm` |
-| Microtops MAN NetCDF | 不在本包 | 依赖 HDF5/NetCDF 读取器 |
-| 真实 legacy `.TXT` | 未验证 | 需要可再分发样本 |
+- 验证：合成样本；真实文件未验证。
 
 ## 布局
 
@@ -54,18 +45,7 @@ Date(dd:mm:yyyy),Time(hh:mm:ss),AOD_380nm,AOD_440nm,...,STD_380nm,...
 ## 已知缺口
 
 - 不做大气校正或单位换算。
-- 一个 Dataset 只有一条共享轴；某行缺某个通道时只能记 NaN，不能像
-  nirs4all 那样按记录省略该波长。
+- 一个 Dataset 只有一条共享轴；某行缺某个通道时只能记 NaN，不能按记录省略该波长。
 - `STD` 只保留在 metadata，不是独立 uncertainty 信号。
 - NetCDF 路径不在本包。
 - 仅合成样本验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| Microtops `AOT_<nm>` 列与 `-999` 缺失 | nirs4all-formats `docs/formats/sun-photometers.md`（只读事实） | CECILL-2.1 / AGPL-3.0 文档 | reported |
-| AERONET MAN `AOD_<nm>nm` / `STD_<nm>nm` 表头与前导 | 同上 | 同上 | reported |
-| MAN 数据政策与不可再分发 | 同上 | 同上 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/microtops_sun_photometer.py` 生成；未提交厂商文件。

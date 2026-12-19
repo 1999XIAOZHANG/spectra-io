@@ -7,7 +7,7 @@
 - 扩展名：`.spc`
 - 读：UVProbe OLE2 复合文档与仪器 "flat" 记录两种布局
 - 写：不支持
-- 验证：合成样本；真实 Shimadzu 文件尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -52,13 +52,4 @@
   都不解析。
 - 数据集内部的其他数组（`X Data.2` 等）不存在于观测样本中，未处理。
 - Flat 记录的模式码 2/3、间隔码 3 的含义未确认。
-- 真实文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| UVProbe OLE2 存储树、`Data Header.1` 的 `nPoints`/`measuringMode`、模式码 1/2/4 | cheminfo/spc-parser `docs/non-galactic-formats.md`（仅读事实） | MIT | reported |
-| Flat 记录 0x78 头、模式/速度/间隔码、时间日期、点数与载荷 | 同上（367 个真实文件的观测统计） | MIT | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/shimadzu_native.py` 生成；未提交厂商样本。
+- 真实文件未交叉验证。

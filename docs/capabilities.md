@@ -1,16 +1,15 @@
 # 能力清单：到底能解析哪些文件
 
-按格式逐个列出**实际实现范围**、**明确不支持的部分**和**验证程度**。
+按格式逐个列出**实际实现范围**、**明确不支持的部分**和**验证依据**。
 支持矩阵（按插件）见 [formats/README.md](formats/README.md)。
 
-验证程度说明：
+验证依据分两种：
 
-- **合成样本**：我们的生成器按规格逐字节构造，测试覆盖全部代码路径；
-  但**没有**用真实仪器文件交叉验证过。
-- **真实样本（L2）**：用真实、可合法再分发的文件验证过，关键字段在
-  `tests/conformance/test_corpus_l2.py` 中断言。截至 2026-12-19 有 4 个格式达到 L2：
-  轴优先光谱表格、NetCDF、Raman Open Database、Bruker TopSpin。厂商私有文件仍只走
-  `SPECTRA_IO_LOCAL_FIXTURES` 本地验证。
+- **合成样本**：按规格逐字节构造，测试覆盖全部代码路径；没有用真实仪器文件验证过。
+- **真实样本**：用真实、可合法再分发的文件验证过，关键字段在
+  `tests/conformance/test_corpus_l2.py` 中断言。目前有 4 个格式属于这一类：
+  轴优先光谱表格、NetCDF、Raman Open Database、Bruker TopSpin。厂商私有文件仍只用
+  `SPECTRA_IO_LOCAL_FIXTURES` 在本地验证。
 
 ## 汇总
 
@@ -21,7 +20,7 @@
 | NumPy | .npy | ✅ | ✅ | v1/v2/v3，一维与二维 | 合成样本 |
 | Agilent UV-Probe | .kin | ✅ | — | OLE2，多数据集 | 合成样本 |
 | Agilent ChemStation | .ch .uv；`.D/` 目录 | ✅ | — | 179/181、130/30、131、目录多通道 | 合成样本 |
-| 轴优先光谱表格 | .csv .tsv .txt .dat .asc .spt .spu | ✅ | — | 通用，前言+表头+数值区 | 真实样本（L2） |
+| 轴优先光谱表格 | .csv .tsv .txt .dat .asc .spt .spu | ✅ | — | 通用，前言+表头+数值区 | 真实样本 |
 | Spectral Evolution | .sed | ✅ | — | key:value 头 + Data: 表 | 合成样本 |
 | Consumer Physics SCiO | .csv | ✅ | — | band 导出 / developer 导出 | 合成样本 |
 | Bruker OPUS DPT | .dpt | ✅ | — | 两列 ASCII 文本导出 | 合成样本 |
@@ -41,14 +40,14 @@
 | RData | .rdata .RData .rda | ✅ | — | numeric 向量/矩阵/data.frame | 合成样本 |
 | HDF5 | .h5 .hdf5 .hdf .he5 | ✅ | — | 通用数值块 + 一维轴，offset 0/512 | 合成样本 |
 | NeXus | .nxs .h5 .hdf5（`NX_class`） | ✅ | — | 通用 NXentry→NXdata，`@signal`/`@axes`/`@units` | 合成样本 |
-| NetCDF classic / NC4 | .nc .nc4 .cdf .netcdf | ✅ | — | CDF-1/2/5 标准库解析，NC4 走 h5py | 真实样本（L2） |
+| NetCDF classic / NC4 | .nc .nc4 .cdf .netcdf | ✅ | — | CDF-1/2/5 标准库解析，NC4 走 h5py | 真实样本 |
 | Parquet | .parquet .pq | ✅ | — | 数值列选轴，其余数值列为谱 | 合成样本 |
 | BUCHI NIRCal | .nir | ✅ | — | 光谱块 + 文本波数 | 合成样本 |
 | ASD FieldSpec | .asd .ASD | ✅ | — | rev 1/6/7/8 + 内嵌校准 | 合成样本 |
 | Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
 | Princeton TriVista TVF | .tvf | ✅ | — | 单谱 / 多帧时间序列 / 降序轴 | 合成样本 |
-| Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 真实样本（L2） |
-| OpenSpecy `.rds` | .rds .RDS | ✅ | — | OpenSpecy 三段式列表 / data.frame | 合成样本 + 1 真实文件对拍 |
+| Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 真实样本 |
+| OpenSpecy `.rds` | .rds .RDS | ✅ | — | OpenSpecy 三段式列表 / data.frame | 合成样本 + 1 个真实文件 |
 | Allotrope ASM JSON | .asm.json .json | — | ✅ | 分光光度 ASM 信封，每系列一条 measurement | 合成样本 |
 | Allotrope ADF | .adf | ✅ | — | HDF5 data-cube 子集 | 合成样本 |
 | DigitalSurf SUR / PRO | .sur .pro | ✅ | — | 光谱/高光谱/轮廓/表面对象 | 合成样本 |
@@ -86,7 +85,7 @@
 | VAMAS / ISO 14976 | .vms | ✅ | — | REGULAR / IRREGULAR，包含/排除列表，按块拆区 | 合成样本 |
 | SPECS SpecsLab 2 XML | .xml（内容三元组） | ✅ | — | CORBA XMLSerializer2 值树，每区域一条 Signal | 合成样本 |
 | Bruker BES3T / ESP | .par（`.DSC` 按内容） | ✅ | — | `.DSC`+`.DTA`、`.par`+`.spc` 成对 | 合成样本 |
-| Bruker TopSpin | `.d/` 目录 | ✅ | — | acqus/procs，处理后谱 + `fid` | 真实样本（L2） |
+| Bruker TopSpin | `.d/` 目录 | ✅ | — | acqus/procs，处理后谱 + `fid` | 真实样本 |
 | Agilent/Varian NMR | `.fid/` 目录 | ✅ | — | `fid` + `procpar`，浮点/int32/int16 | 合成样本 |
 | JEOL Delta JDF | .jdf（`JEOL.NMR`） | ✅ | — | 1D 时域 FID，Real/Complex/Real_Complex | 合成样本 + 本地真实文件抽查 |
 | VIAVI MicroNIR `.sam` | .sam | ✅ | — | 125 通道 absorbance + 128 原生像素 | 合成样本 + header 反向工程 |
@@ -343,9 +342,8 @@
 - **读**：R `saveRDS()` 单对象流；支持 gzip/bzip2/xz/无压缩、XDR 与 native 字节序、
   版本 2/3 头；OpenSpecy 的 `wavenumber` / `spectra` / `metadata` 三段式列表，
   以及带 wavenumber 列的普通 data.frame；`data.table` 外部指针属性跳过。
-- **验证**：合成样本与 MIT `rdata` 1.0 对拍；另用 OpenSpecy 自带
-  `inst/extdata/raman_hdpe.rds` 做真实文件对拍（样本不入库，本地回归走
-  `SPECTRA_IO_LOCAL_FIXTURES`）。
+- **验证**：合成样本；另用 OpenSpecy 自带的 `inst/extdata/raman_hdpe.rds`
+  验证过真实文件（样本不入库，本地回归走 `SPECTRA_IO_LOCAL_FIXTURES`）。
 - **不支持**：ASCII `A\n` 序列化、部分 ALTREP、环境/闭包/S4/弱引用/外部指针语义、
   多光谱库级 `.rds`；detector 要求 `.rds`/`.RDS` 后缀。
 
@@ -630,7 +628,7 @@
 - **读**：`experiment`/`block`/`region` 记录；`REGULAR`（起点+步长）与 `IRREGULAR`
   （逐点）两种采样；包含/排除列表；按 block 拆成多个区域信号，`position` 与
   `energy` 列都保留。
-- **不支持**：ISO 正文未复制，字段置信度标 `reported`；仅合成样本。
+- **不支持**：测量模式之外的块类型；仅有合成样本。
 
 ### SPECS SpecsLab 2 XML（`spectra-io-specs-xml`）
 

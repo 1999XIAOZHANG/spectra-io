@@ -7,7 +7,7 @@
 - 扩展名：`.xy`、`.xye`、`.ras`、`.uxd`
 - 读：纯文本角度/强度表（Rigaku RAS、Bruker DIFFRAC UXD、通用两列/三列导出）
 - 写：不支持
-- 验证：仅合成样本；真实厂商文件尚未交叉验证，插件标记 `experimental=True`
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 变体
 
@@ -55,13 +55,3 @@
 - 三列 `.xye` 只把第三列原样输出为第二条 Signal，不做权重计算。
 - 不做峰识别、背景拟合或 Rietveld 结构精修；XRD 结构精修明确不在范围。
 - `d-spacing` 轴只改标签与单位，不做 2θ ↔ d 的换算。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `.xy`/`.xye` 两列/三列角度-强度文本布局 | 公开格式描述与多个开源读取器的行为（只取结构事实） | 仅事实，无代码复制 | reported |
-| Rigaku RAS 的 `*...*` 关键字、`*RAS_DATA_START*` 数据块 | Rigaku 导出文件的社区描述 | 仅事实 | reported |
-| Bruker DIFFRAC UXD 的 `_` 头记录与裸两列数据 | DIFFRAC 文本导出的社区描述 | 仅事实 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/xrd_ascii.py` 生成；未提交厂商文件。

@@ -8,10 +8,7 @@
 - 读：三种文本布局（两列、逐谱行、地图行）、LabSpec 6 单光谱二进制 `.l6s`、
   LabSpec XML 导出
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 的
-  `build_labspec`、`build_labspec_series`、`build_l6s`、`build_labspec_xml`）；
-  插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；
-  真实 LabSpec 导出未交叉验证；`map_rows` 布局没有生成器
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -141,16 +138,3 @@ LabSpec XML 的标签名没有语义，`ID` 属性才有；读取器只依赖以
 - 采集参数（激光、光栅、积分时间）在文本分支只以原始键值对进 metadata，
   XML 分支只平铺为字符串，没有类型化字段。
 - 仅合成样本，且 `map_rows`、真实 `.l6s` 与真实 XML 导出均未交叉验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 三种数值布局（两列 / 逐谱行 / 地图行）与 `#key=value` 表头 | horiba-raman（GitHub，MIT）README 对多列/逐谱行布局的说明；`docs/formats/catalogue.json` 的 `horiba-labspec` 条目把 `reference_doc` 指向 nirs4all-formats `docs/formats/horiba-labspec.md` | MIT / AGPL，仅读事实 | reported |
-| 布局判定顺序、缩进与列数条件、单位别名表、`labspec.*` 键名 | 仓库 `reader.py` 的既有实现；`docs/formats/catalogue.json` 的 `nirs4all_status: Partial` 与 `docs/capabilities.md` 的三布局描述 | 本项目自有 | unknown（社区描述，未核实） |
-| `detect` 的 `#instrument=LabRAM`、`#acq. time`、`#laser`、`#spectro` 线索 | 同上，仅由合成样本验证 | 本项目自有 | unknown（社区描述，未核实） |
-| `.l6s` 与 `.l6m` 共用 `LabSpec6` 容器；20 字节前缀、`u32 @0x0c` 标志位（`0x01` 压缩、`0x04` 字节重排） | SPECTROview 开发者文档与 `L6sReader` 结构事实（GPL-3.0-or-later，仅读事实，未复制代码） | 仅事实 | reported |
-| XML 导出的 `LSX_Tree`/`LSX_Matrix`/`LSX_Row`、`ID` 值与轴/元数据树结构 | RosettaSciIO `JobinYvon` 读取器（GPL-3.0，仅读结构事实，未复制代码） | 仅事实 | reported |
-| XML 中 `Objective`/`Grating`/`ND Filter`/`Laser (nm)`/`Spectro (nm)` 取第二个值 | 同上 | 仅事实 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/horiba_labspec.py` 生成；未提交厂商样本。

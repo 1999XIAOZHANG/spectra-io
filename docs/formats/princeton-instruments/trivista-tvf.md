@@ -7,7 +7,7 @@
 - 扩展名：`.tvf`
 - 读：VistaControl 的 XML 测量文件，单谱、多帧（时间序列）与降序轴
 - 写：不支持
-- 验证：合成样本；真实 TriVista 文件尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 布局
 
@@ -44,13 +44,4 @@
 - `Hardware` 树（探测器、光栅、物镜全量参数）不映射到 metadata。
 - 面扫描/线扫描的 `X-Axis`/`Y-Axis` 导航维未重建，多帧一律当时间序列。
 - 轴单位只覆盖常用拼写；其他单位原样保留。
-- 真实文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `XmlMain`/`Documents`/`Document`/`Data` 帧/`xDim` `ValueArray`/`InfoSerialized` 结构 | RosettaSciIO 文档与 TriVista 读取器实现（仅读格式事实，未复制代码） | GPL-3.0（本项目不引入其代码） | reported |
-| `Document` 属性与 `Detector`/`Calibration`/`Experiment` 字段名 | 同上 | GPL-3.0（仅字段事实） | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/trivista_tvf.py` 生成；未提交厂商样本。
+- 真实文件未交叉验证。

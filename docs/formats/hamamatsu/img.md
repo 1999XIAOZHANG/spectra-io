@@ -66,13 +66,3 @@ ScalingXType=2,ScalingXUnit=nm,ScalingXScalingFile="#0012,32"
   此时轴回退为像素索引。
 - 未做背景、灵敏度、曲率、jitter 校正，只读原始像素。
 - 不写 `.img`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| ITEX 64 字节头字段顺序、文件类型编码、`#offset,count` 标定表 | Hamamatsu HPD-TA 公开手册描述，并与 RosettaSciIO 文档/实现核对 | GPL-3.0 仅作格式事实参考 | 结构 verified（合成样本），真实文件 reported |
-| 注释段与缩放键名 | RosettaSciIO Hamamatsu 文档 | GPL-3.0 仅作格式事实参考 | reported |
-
-实现为独立编写的解析器，未复制 RosettaSciIO 或任何 GPL/AGPL 代码；未提交厂商样本。
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/hamamatsu_img.py` 生成。

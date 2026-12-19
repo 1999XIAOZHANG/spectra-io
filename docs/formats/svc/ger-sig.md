@@ -7,18 +7,7 @@
 - 扩展名：`.sig`
 - 读：Spectra Vista / GER 四列 ASCII 光谱
 - 写：不支持
-- 验证：合成样本；覆盖 PDA / laptop 共用头、三条信号通道
-
-## nirs4all 行与变体
-
-| nirs4all 变体 | 本包状态 | 说明 |
-|---|---|---|
-| Acer-PDA export | 已实现 | 四列数值块 |
-| Laptop-firmware export | 已实现 | 同一 `data=` 布局 |
-| Matched-overlap-corrected | 部分 | 保留 `factors` 与 overlap 头字段，不重算重叠区 |
-| GER 3700 PDA | 已实现 | 头字段按 key=value 统一读取 |
-| HR-1024i field / resampled | 部分 | 轴范围不限，但未按固件版本分支 |
-| HR-1024i firmware ≥3.0 | 未验证 | 需要更多独立样本 |
+- 验证：合成样本；真实文件未验证。
 
 ## 布局
 
@@ -55,13 +44,3 @@ data=
 - 参考/目标通道的单位只记录 `units=` 原文，不声明 calibrated radiance。
 - 非有限波长、列数错误、非递增轴会抛 `FormatError`。
 - 仅合成样本验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `Spectra Vista SIG Data` 头、`data=` 标记、四列顺序 | nirs4all-formats `docs/formats/svc-ger-sig.md`（只读事实） | CECILL-2.1 / AGPL-3.0 文档 | reported |
-| `HI:` 序列号/型号行、`factors=[…]` 辐射因子 | 同上 | 同上 | reported |
-| `NaN` 保留与严格递增轴要求 | 同上 | 同上 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/svc_ger_sig.py` 生成；未提交厂商文件。

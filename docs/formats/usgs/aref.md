@@ -7,7 +7,7 @@
 - 扩展名：`.txt`、`.asc`
 - 读：一行标题 + 单列裸反射率数值
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/usgs_aref.py` 的 `build_aref`）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；真实 AREF 文件未交叉验证
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -68,11 +68,3 @@ Record=1 AREF synthetic reflectance
 - `.asc` 与 `.txt` 走完全相同的代码路径，没有格式差异处理。
 - `detect` 只看前 10 行，标记位置更靠后的文件不会被本插件认领。
 - 仅合成样本；真实 AREF dump 的行宽、乘子与标题格式未验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| AREF 是“一行标题 + 单列反射率、无波长轴”的转储 | `docs/formats/catalogue.json` 的 `usgs-speclib` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/usgs-speclib.md`）；`docs/capabilities.md` 的“USGS AREF：单列反射率（索引轴）” | AGPL，仅读事实 | unknown（社区描述，未核实） |
-| 标题判定、`Record=N` 解析、`usgs.*` 键名与硬编码 `reflectance` | 仓库 `reader.py` 的既有实现；`docs/provenance.md` 无本格式登记行 | 本项目自有 | unknown（本项目合成契约） |
-| 索引轴与检测行为 | 包内测试 `test_the_axis_is_a_generated_index`、`test_the_dump_is_recognised_by_content` | 本项目自有 | verified（仅合成样本） |

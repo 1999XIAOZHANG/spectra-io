@@ -7,7 +7,7 @@
 - 扩展名：`.rod`（主）、`.txt`
 - 读：ROD 公开的 CIF 2.0 文本，取其中的拉曼谱与测量元数据
 - 写：不支持
-- 验证：合成样本；公开条目结构对照（未提交真实样本）
+- 验证：合成样本；真实文件未验证。
 
 ## 布局
 
@@ -45,12 +45,3 @@
 - 非数值行直接跳过，不报错；行数与轴长不一致时以实际数值为准。
 - 晶体学内容不解析，也不参与嗅探判断。
 - 真实样本未提交，只用公开条目的结构做对照。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| CIF 2.0 头部、`data_` 块、`loop_` 语法 | IUCr CIF 规范 | 公开规范 | verified |
-| `_raman_spectrum.*` 与 `_raman_measurement.*` 标签 | ROD 官方站点 <https://solsa.crystallography.net/rod/> 的公开条目 | 数据 CC0，仅读字段结构 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/raman_open_database.py` 生成；未提交 ROD 数据文件。

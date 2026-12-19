@@ -7,7 +7,7 @@
 - 扩展名：`.txt`
 - 读：`Spectrum Data` 标题 + 轴优先表的 ASCII 导出
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/shimadzu_uvprobe.py` 的 `build_uvprobe`）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；真实 UVProbe 导出未交叉验证
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -89,11 +89,3 @@ Wavelength_nm,sample_s000,sample_s001
 - 序列名只进 metadata，不写入 `Signal.name`；不允许用户指定主列。
 - 没有 `.kin` 或原生 `.spc` 的分支（分别属于 `agilent-uvprobe` 与 `shimadzu-native`）。
 - 仅合成样本，列名与前言行随 UVProbe 版本变化的实际情况未交叉验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 导出以 `Spectrum Data` 为标题、其后是轴优先表 | `docs/formats/catalogue.json` 的 `shimadzu-uvprobe` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/shimadzu-uvprobe.md`）；`docs/capabilities.md` 的“Spectrum Data 标题 + 轴优先表” | AGPL，仅读事实 | unknown（社区描述，未核实） |
-| 表头/数值区解析规则、单位推断、`shimadzu.*` 键名 | 仓库 `reader.py` 与 core `spectra_io/table.py` 的既有实现；`docs/provenance.md` 无本格式登记行 | 本项目自有 | unknown（本项目合成契约） |
-| `detect` 匹配 `Spectrum Data` 子串并要求 `.txt` 扩展名 | 同上；包内测试 `test_the_export_is_recognised_by_content`；v1.5 P0-2 | 本项目自有 | verified（仅合成样本） |

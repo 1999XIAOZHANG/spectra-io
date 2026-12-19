@@ -65,7 +65,7 @@ def _plugin(name: str):
 
 def _require_agilent():
     if AGILENT not in _plugin_names():
-        pytest.skip("agilent-chemstation 尚未集成（1.2.0 批次 1）")
+        pytest.skip("agilent-chemstation 插件未安装")
     return _plugin(AGILENT)
 
 

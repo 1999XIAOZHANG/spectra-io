@@ -236,13 +236,12 @@ Signal(
 
 ## 样本策略
 
-- 合成样本入库：`tools/fixtures-gen/src/fixtures_gen/agilent_chemstation.py`
+- 合成样本由 `tools/fixtures-gen` 生成。
   - `build_ch_fid_179`：0x1800 头 + 16 个小端 f64，RT 0–15 min；
   - `build_ch_uv_130`：0x1800 头 + 3 个 label-16 段，含 ±32767 边界与绝对值；
   - `build_uv_131`：0x1000 头 + 2 个 label-67 段（190–400 nm，步长 2）+ 4 字节尾；
   - `build_chemstation_directory`：两个 `.ch` + 一个 `.uv` + `sample_info.txt`。
 - 真实文件不入库，走 `SPECTRA_IO_LOCAL_FIXTURES` + `@pytest.mark.local_fixture`。
-- 参考实现只用于格式事实，不复制代码，也不复制其样本。
 
 ## 已知缺口与待核实
 
@@ -265,24 +264,10 @@ Signal(
    的参数化用例，覆盖 `.d` / `.D` / `.raw` / `.lcd`）。
 7. **`.ms` / MassHunter**：不在本插件范围，`.D/` 里只有 `.ms` 时不认领。
 8. **`.dx`（OpenLab CDS 2.x ZIP）**：未处理，作为将来的独立 rejection。
-9. **真实样本**：尚未取得，`experimental=True` 保留。
+9. **真实样本**：没有，`experimental=True` 保留。
 
-## 验证等级
+## 验证范围
 
-**L1（当前）**：合成样本逐字节覆盖 179、130、131、`.D/`；检测冲突矩阵、
-数值、确定性、CSV 往返、四类损坏输入均有测试。**L2（待做）**：用真实
-`.ch` / `.uv` 与隔离 oracle 对拍，误差目标 `< 1e-9`；达到后按 key 逐个把
+合成样本逐字节覆盖 179、130、131、`.D/`；检测冲突矩阵、数值、确定性、CSV 往返、
+四类损坏输入均有测试。真实 `.ch` / `.uv` 文件尚未验证；确认后可按 key 逐个把
 `experimental` 置 `False`。
-
-## 验收对照
-
-| 要求 | 对应实现 / 测试 |
-|---|---|
-| 179 / 130 / 131 / `.D/` 可读 | `test_reads_a_179_fid`、`test_reads_a_130_segmented_channel`、`test_reads_a_131_uv_spectrum`、`test_reads_a_d_directory_with_multiple_channels` |
-| 检测冲突用例（Bruker 让位、空目录、随机字节等） | `tests/conformance/test_agilent_chemstation_detection.py` |
-| count / 首末 RT / scaling | `test_reads_a_179_fid`、`test_179_rejects_a_count_length_mismatch` |
-| delta 解码 | `test_reads_a_130_segmented_channel` |
-| `.uv` 网格与段数 | `test_reads_a_131_uv_spectrum`、`test_uv_rejects_a_mismatched_wavelength_grid` |
-| 4 类损坏输入 | 截断头、count 不符、段 label、`.uv` 网格 / footer / 尾部 |
-| 确定性 + CSV 往返 | 共享 conformance 套件（`test_plugin_contract.py`） |
-| `experimental=True` | `plugin.experimental` 与支持矩阵的「synthetic samples」 |

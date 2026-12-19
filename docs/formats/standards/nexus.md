@@ -8,8 +8,7 @@
 - 读：根下 `NXentry` → 直接子组 `NXdata` → `@signal` / `@axes` / `@units`
 - 写：不支持
 - 可选依赖：`h5py>=3.8`，通过 `spectra-io-nexus[hdf5]` 安装
-- 验证：合成 `NXxas` / `NXmpes` / `NXxps` 样本；真实文件尚未交叉验证；插件标记
-  `experimental=True`
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 NeXus 是 HDF5 之上的应用标准，不是单一字节布局。本插件**不按应用定义分支**：
 `NXxas`、`NXmpes`、`NXxps` 以及未知的 `definition` 都走同一条 `NXdata` 读取路径，
@@ -120,19 +119,3 @@ file.nxs                        # HDF5（\x89HDF\r\n\x1a\n）
 - 非单调轴按原样保留，不排序；调用方需自行判断。
 - 不写 NeXus。
 - `definition` 只进 metadata，不用于分支；未知定义仍按 NXdata 读。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| NeXus 文件是 HDF5；根下至少一个 `NXentry`，其内至少一个 `NXdata` | NeXus 标准 / NXDL 文档（manual.nexusformat.org） | 公开标准 | spec |
-| `NXdata` 用 `@signal` + `@axes` + `@units` 描述可绘制数据 | 同上 | 公开标准 | spec |
-| `@axes` 每维一项，`"."` 表示数组下标 | 同上 | 公开标准 | spec |
-| `entry/definition` 是应用定义名，不改变 NXdata 布局 | 同上 | 公开标准 | spec |
-| 轴允许递减（结合能）；数据模型要求升序 | NeXus 标准 + 合成样本 | 公开标准 | verified（合成样本） |
-| 旧式 `signal=1` 标记 | NeXus 标准 | 公开标准 | reported |
-| HDF5 superblock 签名与 offset 0/512 | HDF5 File Format Specification | 文档事实 | spec |
-| 读取依赖 | h5py | BSD-3-Clause | — |
-| 结构参考（未引入） | pynxtools | Apache-2.0 | 只读事实 |
-
-实现为本项目自研，未复制 h5py 或 pynxtools 代码；h5py 是可选运行时依赖。

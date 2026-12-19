@@ -8,7 +8,7 @@
 - 魔数：偏移 0 的 8 字节 ASCII `JEOL.NMR`
 - 读：JEOL Delta 的 **1D 时域 FID**（`dataFormat=One_D`、x 单位 `Second`）
 - 写：不支持
-- 验证：合成样本 + 包内测试；真实文件只做本地抽查，插件标记 `experimental=True`
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 第一版只接受「1D + 时域 + 单采集维」；频域（`Ppm`）谱、2D、TPPI/Envelope 轴和不认识的
 版本都明确拒绝，不做半读。
@@ -182,33 +182,10 @@
 ## 已知缺口
 
 - 不读已处理的 1D 频域谱（`Ppm`）：其轴需要 `dataOffsetStart/Stop` 裁剪与方向规则，
-  只用一份参考实现的描述、没有我们自己的对拍，因此拒绝而不是猜。
+  只有公开描述、没有可核对的样本，因此拒绝而不是猜。
 - 不读 2D / pseudo-2D；`Two_D` 的 32×32 与 `Small_Two_D` 的 4×4 分块未实现。
 - 不处理 TPPI/Envelope 轴。
 - 不做数字滤波移除、零填充、FFT、相位或基线校正；只返回文件里存的原始 FID，
   `FILTER_FACTOR` 作为元数据保留。
 - `reversed`、`zeroPoint`、`translate`、`compoundUnit` 只保留原始事实，不解释。
-- 真实样本不入库，L2 对拍（点数/谱宽/首点）仍需本地文件。
-
-## 来源与许可
-
-| 事实 | 来源 | 版本/commit | 许可 | 置信度 |
-|---|---|---|---|---|
-| 8 字节标识 `JEOL.NMR`、1360 字节头、段偏移、参数表 64 字节条目、值类型 | `jeolconverter` npm 包 | 1.0.4（2026-12-19 读取） | MIT | 已核实 |
-| 头始终 big-endian、参数/数据段按 endian 字节切换 | `jeolconverter` + `opennmr` | 1.0.4 / 0.14.0 | MIT | 已核实 |
-| 1D 数据段数、`Second` 单位、`t = i / X_SWEEP`、`X_ACQ_TIME = 点数 / X_SWEEP` | `opennmr` 的 JEOL reader | 0.14.0（2026-12-11 上传） | MIT | 已核实 |
-| 核种/溶剂/温度/场强/脉冲序列/扫描数等字段语义 | `nmr-parser` 的 JEOL 映射 | `72c926a`（v3.0.3） | MIT | 已核实 |
-| 频域 `Ppm` 轴与点数裁剪规则 | `nmr-parser` | `72c926a`（v3.0.3） | MIT | 已报告，未实现 |
-| 2D 32×32 / 4×4 分块 | `opennmr` | 0.14.0 | MIT | 已报告，未实现 |
-| 真实文件布局抽查 | `jeol-data-test` 的 4 个 `.jdf` | 1.0.0 | MIT（样本仅本地） | 已核实 |
-
-三份参考实现都是 **MIT**，走 A 轨道：只取偏移、枚举、单位与字段语义，保留
-attribution；本项目的代码、命名、注释与函数结构均为独立编写，没有复制源码。
-`jeolconverter` 的原仓库 `cheminfo/jeolconverter` 在 2026-12-19 已 404，npm 发布包内
-仍带 `LICENSE`（MIT，2020 cheminfo）。仓库内没有 GPL/AGPL 代码或依赖。
-
-事实表同时写在
-[`constants.py`](../../../packages/formats/jeol/jdf/src/spectra_io_jeol_jdf/constants.py)
-的 `SOURCES` / `FACTS`，逐条带来源键、类型与置信度。
-
-合成样本由 `tools/fixtures-gen/src/fixtures_gen/jeol_jdf.py` 生成；未提交厂商文件。
+- 真实样本不入库；点数/谱宽/首点的核对需要本地文件。

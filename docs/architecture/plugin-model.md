@@ -214,7 +214,7 @@ rejections = (
 - 在 `spectra_io.formats` entry point 组里恰好注册一次；
 - 有合成样本生成器（如果它靠 magic / detector / container 自识别）；
 - 使用显式的 `PRIORITY_*`，且不把 OLE2 这类容器魔数塞进 `magic`；
-- 出现在由 `tools/support-matrix/generate.py` 生成的文档矩阵里。
+- 出现在 `docs/formats/README.md` 的支持矩阵里。
 
 漏注册 Agilent 的生成器、漏写 OMNIC 的 `.spg/.srs` 扩展名，都会让这些测试失败。
 
@@ -252,17 +252,14 @@ rejections = (
 6. 默认套件必须在**没有安装任何 extra** 的环境下通过；`uv sync --all-packages`
    只安装默认依赖，装了 extra 才跑可选路径。
 
-### GPL / AGPL：只做隔离 oracle
+### GPL / AGPL 实现不进入依赖
 
 GPL、AGPL、LGPL 实现**不进入** `dependencies`、`optional-dependencies`、workspace
-members 或默认测试路径。它们只能放在 `tools/oracles/` 作为隔离对照：
+members 或默认测试路径。它们只能放在仓库外的独立环境里作为对照：
 
 - 独立环境、独立进程运行，不 import 进 core/插件；
-- 输出只允许可观察的格式事实（偏移、字段、数值），不产出可复制代码；
-- oracle 结论要回到 `docs/formats/` 与 `docs/provenance.md` 登记，并注明“仅结构事实”；
-- 不把 oracle 的样本或生成器搬进仓库。
-
-`tools/oracles/` 由测试工程师维护，插件作者与核心维护者不修改它。
+- 输出只允许可观察的格式事实（偏移、字段、数值）；
+- 结论要回到 `docs/formats/` 与 `docs/provenance.md` 登记。
 
 判断标准很简单：**移除某个包后 `uv sync --all-packages` 仍能安装、默认 `pytest`
 仍能通过，它就是可选能力；否则它是默认依赖，不能引入。**
@@ -272,5 +269,5 @@ members 或默认测试路径。它们只能放在 `tools/oracles/` 作为隔离
 1. **不要 import 别的插件**。共用代码请放进 core，CI 会检查。
 2. **不要改 core**。需要新字段就用 metadata。
 3. **不要提交厂商样本**，用合成样本；公开授权语料要逐文件登记来源、许可与 sha256。
-4. **把偏移量写进文档**，每条都要有出处和置信度。
+4. **把偏移量写进文档**，每条都要有出处。
 5. **出错要响**：文件损坏时抛 `FormatError` 并带上偏移量，不要返回半截数据。

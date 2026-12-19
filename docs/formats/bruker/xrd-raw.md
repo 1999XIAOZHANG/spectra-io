@@ -7,7 +7,7 @@
 - 扩展名：`.raw`
 - 读：Bruker AXS / Siemens DIFFRAC `.raw` 的 **v4（`RAW4.00`）单轴 θ–2θ** 扫描
 - 写：不支持
-- 验证：仅合成样本；真实 `.raw` 尚未对拍，插件标记 `experimental=True`
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 版本矩阵
 
@@ -128,23 +128,4 @@ Cr、Ag 的 Kα1/Kα2/Kβ、Kα 加权均值与 Kα2/Kα1 强度比。查表结�
 - 不读 v4 记录里强度之后的 4 字节字段：公开资料只确认它存在，未确认是 esd，因此
   不当 esd 暴露，只保留 `datum_size`。
 - 不校验 `stepTime` 以外的采集条件；不做峰识别、定量或 Rietveld。
-- 真实文件未对拍，置信度 `reported`；真实样本只走 `SPECTRA_IO_LOCAL_FIXTURES`。
-
-## 来源与许可
-
-| 事实 | 来源 | 版本 | 许可 | 置信度 |
-|---|---|---|---|---|
-| 魔数 `RAW4.00` / `RAW1.01` / `RAW2` / v1 无公开描述 | `rietx` 的 Bruker RAW 事实表 | 1.14.0 | MIT | 已核实 |
-| v4 前导 61 字节、段链 `(uint32 type, uint32 length)`、0/160 为 range 标记 | 同上 | 1.14.0 | MIT | 已核实 |
-| range 头字段（扫描类型、start/step、点数、stepTime ms、datumSize、hdrSize、drive 链） | 同上 | 1.14.0 | MIT | 已核实 |
-| 每条记录前 4 字节为 float32 强度，其余按 datumSize 跳过 | 同上 | 1.14.0 | MIT | 已核实 |
-| 阳极符号、Kα1/Kα2/Kβ 波长查表、单轴 θ–2θ 范围 | `fairmat-readers-xrd` 的 Bruker RAW 读取器与 README | 0.2.0 | Apache-2.0 | 已核实 |
-| 阳极在参考布局的绝对偏移 `0x01A8` | 同上 | 0.2.0 | Apache-2.0 | 已核实 |
-| 波长数值 | International Tables for Crystallography, Volume C（公开物理常量） | — | 仅事实 | 已核实 |
-
-两份参考实现**都没有被复制**：只取字节偏移、枚举与物理常量；变量名、函数结构和注释
-都是本项目自己的。`rietx` 的许可为 MIT（PyPI `license_expression: MIT`，仓库
-`yue-here/rietx`），`fairmat-readers-xrd` 为 Apache-2.0
-（`FAIRmat-NFDI/readers-xrd`），均在 A 轨道（可直接借鉴、保留 attribution）。
-
-合成样本由 `tools/fixtures-gen/src/fixtures_gen/bruker_xrd_raw.py` 生成；未提交厂商文件。
+- 真实文件未交叉核对；真实样本只走 `SPECTRA_IO_LOCAL_FIXTURES`。

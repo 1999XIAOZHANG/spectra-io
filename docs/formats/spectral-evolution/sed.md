@@ -7,7 +7,7 @@
 - 扩展名：`.sed`
 - 读：`key: value` 头 + `Data:` 段 + 列名行 + 逐点数据行
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/spectral_evolution_sed.py` 的 `build_sed`，产出 PSR-3500 风格文本）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；真实 `.sed` 文件未交叉验证
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -80,11 +80,3 @@ Wvl	DN	Reflect. %
 - `signal_kind` 是子串猜测，`Reference` 列会落到 `raw_counts`，且不区分目标/参考的物理含义。
 - 不解析任何二进制 `.sed` 变体，也不处理厂商的 `.sed` 加边车文件组合。
 - 仅合成样本；真实 PSR/RS 系列导出的头字段差异未验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `key: value` 头 → `Data:` → 列名行 → 逐点行，列名首格为波长 | `docs/formats/catalogue.json` 的 `spectral-evolution-sed` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/spectral-evolution-sed.md`）；`docs/capabilities.md` 的同名小节 | AGPL，仅读事实 | unknown（社区描述，未核实） |
-| 列语义推断与 `sed.*` 键名 | 仓库 `reader.py` 的既有实现；`docs/provenance.md` 无本格式登记行 | 本项目自有 | unknown（本项目合成契约） |
-| `detect` 需要 `Version:` 与 `Instrument:` | 同上；包内测试 `test_reads_an_export` 与 `test_a_missing_data_section_is_rejected` | 本项目自有 | verified（仅合成样本） |

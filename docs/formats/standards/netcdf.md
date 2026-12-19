@@ -8,7 +8,7 @@
 - 读：NetCDF classic（CDF-1、CDF-2、CDF-5）纯标准库；NetCDF-4 走 h5py
 - 写：不支持
 - 可选依赖：NetCDF-4 需要 `h5py>=3.8`，通过 `spectra-io-netcdf[nc4]` 安装
-- 验证：CDF-1/2/5 合成样本（stdlib 写入器 + stdlib 解析器）+ NetCDF-4 合成样本
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -72,14 +72,4 @@ var              name nelems [dimid]* vatt_list nc_type vsize begin
 - 一个文件只输出一个测量块；多变量组合（例如仪器参比/样品分离）未建模。
 - 不写 NetCDF。
 - h5py 缺失时读取 NetCDF-4 抛 `MissingExtraError`（`extra="nc4"`）。
-- 真实仪器 NetCDF 导出尚未交叉验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| classic/cdf 头布局、tag、NON_NEG、记录变量交错 | NetCDF Classic Format Specification（公开文档） | 文档事实 | verified（合成样本，CDF-1/2/5） |
-| NetCDF-4 基于 HDF5、维度用 dimension scale 表达 | NetCDF-4 规范 / HDF5 公开文档 | 文档事实 | verified（合成样本） |
-| 读取实现依赖（仅 NC4） | h5py | BSD-3-Clause | — |
-
-classic 解析器为本项目自研，未复制 netCDF-C 或任何 GPL/AGPL 实现。
+- 真实仪器 NetCDF 导出未验证。

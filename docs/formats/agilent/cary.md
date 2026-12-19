@@ -95,12 +95,6 @@ Signal(
 | 找不到 ≥30 点的连续谱块 | `FormatError`，说明期望的数据形态 |
 | 文件被截断 | 同上 |
 
-## 与 parseuv 的关系
-
-`parseuv` 仅作为**隔离 oracle**用于行为对拍，不是运行时依赖，也不复制其代码。
-本插件只依赖 numpy + 标准库；格式事实（魔数、全局头偏移、256 字节元数据、
-float32 对）来自公开的 parseuv 格式说明。
-
 ## 已知缺口
 
 - 无真实 Cary 样本；合成 fixture 覆盖单谱、批谱、递增与递减扫描，
@@ -109,14 +103,3 @@ float32 对）来自公开的 parseuv 格式说明。
 - 不读 Cary CSV 导出、`.JWS`、`.SP`（各有独立插件或不在本 key 范围）。
 - 不解析基线校正数组、动力学时间轴或双光束参考通道。
 - 元数据块中的二进制/非 ASCII 字段只按 latin-1 展示，不做语义解释。
-
-## 验收对照
-
-| §6.4 / §6.7 要求 | 对应实现/测试 |
-|---|---|
-| 单谱 `.DSW` | `test_reads_a_single_spectrum` |
-| 批谱 `.BSW` | `test_reads_a_batch_file` |
-| 递增/递减扫描 | `test_an_increasing_sweep_is_kept` + 默认递减用例 |
-| 内容优先于扩展名 | `test_detection_is_by_content` |
-| 认不出就拒绝 | `test_a_wrong_magic_is_rejected_with_a_suggestion`、`test_a_header_without_data_is_rejected` |
-| parseuv 仅 oracle | 本文「与 parseuv 的关系」；依赖仅 numpy |

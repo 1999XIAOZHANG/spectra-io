@@ -19,20 +19,18 @@ spectra-io/
 │  ├─ new-plugin.py           新插件脚手架（脚本）
 │  ├─ support-matrix/         支持矩阵生成器
 │  ├─ integration/            catalogue 合并工具
-│  ├─ oracles/                隔离 venv 里的对拍 probe（可选）
 │  └─ release/                发布树洁净检查
 ├─ tests/
 │  ├─ conformance/            跨插件一致性
 │  ├─ fixtures/               合成样本
-│  ├─ corpus/                 公开语料与外部清单
-│  └─ oracle/                 对拍用例（默认 skip）
+│  └─ corpus/                 公开语料与外部清单
 ├─ docs/
 └─ .github/workflows/         CI
 ```
 
 ## 为什么源码按厂商分组，包按格式拆
 
-这两件事不矛盾：**目录树是给人看的，包边界是给 pip 看的。**
+这两件事不矛盾：源码按人找代码的方式组织，发行包按安装需要拆分。
 
 - 找代码的人按厂商找（"我要接 Bruker"），所以源码树按厂商分层；
 - 装包的人按需要装（"我只要 .spc"），所以一个格式一个发行包；

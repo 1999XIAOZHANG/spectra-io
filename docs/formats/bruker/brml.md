@@ -93,7 +93,7 @@ Experiment0/InstructionContainer.xml   仪器参数，读取器忽略
 - `endian` 为 `little`（缺省）或 `big`；
 - 解码后必须是 `(x, y)` 浮点对。
 
-这套声明是本项目的合成契约；真实 Bruker 二进制容器的字段名与编码仍待样本
+这套声明是本项目的合成契约；真实 Bruker 二进制容器的字段名与编码仍无样本可核对
 确认，因此插件保持 `experimental=True`。
 
 ## 输出模型
@@ -151,13 +151,3 @@ Signal(
 - 只读粉末扫描曲线，不做峰识别、结构精修或仪器参数还原。
 - 多扫描轴不同时各自成 Signal；没有自动共轴合并。
 - `InstructionContainer.xml` 中的波长、狭缝等参数未提取。
-
-## 验收对照
-
-| §6.7 要求 | 对应实现/测试 |
-|---|---|
-| 嗅探优先于扩展名 | `detect` + `test_detects_zip_and_single_xml_by_content` |
-| 合成样本 + 契约测试 | `fixtures_gen.bruker_brml` + 12 个包内测试 |
-| 认不出就拒绝 | `test_an_archive_without_rawdata_is_rejected`、`test_a_plain_file_is_rejected_with_a_suggestion` 等 |
-| 三种子形态 | ZIP、XML 文本、XML 二进制各一组测试 |
-| 多扫描 | `test_reads_every_scan_in_a_zip`、`test_reads_several_routes_from_one_document` |

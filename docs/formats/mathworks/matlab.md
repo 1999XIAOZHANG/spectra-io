@@ -8,8 +8,7 @@
 - 读：MAT v5/v7（含 `miCOMPRESSED`）、MAT v7.3（HDF5）与 RData 数值数据
 - 写：不支持
 - 可选依赖：MAT v7.3 需要 `h5py>=3.8`，通过 `spectra-io-matlab[hdf5]` 安装
-- 验证：合成样本；MAT v5/v7 已与 scipy.io.loadmat 1.18 对拍；
-  RData 已与 MIT `rdata` 包对拍；MAT v7.3 为合成 HDF5 样本，真实导出尚未验证
+- 验证：合成样本；真实文件未验证。
 
 ## MAT v5/v7 布局
 
@@ -65,17 +64,4 @@
 - RData 只覆盖数值向量/矩阵/data.frame；`saveRDS` 的单个对象与 `load()` 的 workspace
   都走同一解析器，但复杂对象不保证。
 - 变量选择是启发式；多变量 MAT 文件可能选错主矩阵，metadata 保留全部变量名供排查。
-- 真实 MATLAB/R 导出尚未验证；合成 MAT v5/v7 已与 scipy.io.loadmat 对拍，
-  RData 已与 MIT `rdata` 包对拍（R 实机待复核）。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| MAT v5/v7 头、元素标签、`miMATRIX` 布局 | MathWorks 公开的 MAT-File Format 说明 | 文档事实 | verified（合成样本 + scipy 对拍） |
-| `miCOMPRESSED` 使用 zlib；v7 头版本 `0x0100`，长度含 8 字节填充 | MathWorks 公开说明 + scipy.io.loadmat 1.18 | 文档事实 | verified（合成样本 + scipy 对拍） |
-| RData `RDX2/RDX3`、12 字节版本块、XDR、SEXP 类型码 | R 官方序列化格式说明 + `rdata` 1.0 | 文档事实 | verified（合成样本 + rdata 对拍） |
-| MAT v7.3 为 HDF5、`MATLAB_class` 属性、维度顺序相反 | MathWorks 公开的 MAT-File Format 说明 | 文档事实 | verified（合成 HDF5 样本） |
-| MAT v7.3 读取实现依赖 | h5py | BSD-3-Clause | — |
-
-未复制任何外部实现代码；测试样本由 `tools/fixtures-gen/src/fixtures_gen/matlab.py` 生成。
+- 真实 MATLAB / R 导出未验证。

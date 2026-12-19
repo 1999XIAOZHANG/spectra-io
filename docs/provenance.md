@@ -1,6 +1,6 @@
 # 格式知识的来源
 
-这是本项目格式知识的审计记录。`docs/formats/` 里的每条断言都应该在这里有一行出处。
+这是本项目格式知识的来源记录。`docs/formats/` 里的每条断言都在这里有一行出处。
 
 ## 规则
 
@@ -16,12 +16,12 @@
    事实；实现者只看规格。copyleft 代码不得进入依赖、`uv.lock`、vendored 目录或
    仓库文件，也不做逐行翻译；需要运行时对拍只能走 `tools/oracles/.venv` 隔离环境。
 5. **无来源即 unknown**：没有可核验来源的断言一律标 `unknown`，对应插件保持
-   `experimental`；厂商样本不入库，公开语料的代码许可与样本许可分开审计，见
+   `experimental`；厂商样本不入库，公开语料的代码许可与样本许可分开登记，见
    [contributing/fixtures-policy.md](contributing/fixtures-policy.md)。
 
 ## 公开语料与外部清单
 
-从 1.0.0 起，仓库允许两类非合成语料，但都必须可审计：
+从 1.0.0 起，仓库允许两类非合成语料，但都必须可核对：
 
 | 通道 | 位置 | 记录方式 | 许可要求 |
 |---|---|---|---|
@@ -124,7 +124,7 @@
 | Agilent/Varian NMR | `status` 位：0x80 float、0x20 int32、0x400 int16、0x800 Motorola 大端 | reported | 社区实现交叉印证；未用厂商公开文档逐位确认 | 2026-12 |
 | Agilent/Varian NMR | `procpar` 每行 `name value ...`，时域 `t=i/sw` | reported | VnmrJ 公开手册 + 合成样本；未用真实文件 | 2026-12 |
 
-## 许可证事实（为什么我们不抄代码）
+## 许可证事实
 
 | 项目 | 许可 | 影响 |
 |---|---|---|
@@ -202,10 +202,9 @@
 | Agilent ChemStation `.D/` | 目录只按内容认领（后缀 `.d` + 顶层至少一个 `.ch`/`.uv`），`.d` 不写进 `extensions`；`acqus`/`procpar` 让给 NMR | verified | 检测冲突矩阵：Bruker `.d/`、空 `.D/`、只含 `.ms`、随机字节 | 2026-12 |
 | Agilent ChemStation `.ch` | 类型 8/81 布局未公开，在解析数据体前拒绝并给导出建议 | unknown | 社区无字节级描述；包内测试断言 `FormatError` 与建议文本 | 2026-12 |
 
-### 1.3.0 批次 2 文本/容器：SPECS SpecsLab 2 XML
+### 1.3.0 文本/容器：SPECS SpecsLab 2 XML
 
-参考实现 `pynxtools-xps` 为 Apache-2.0（轨道 A）。只提取格式事实与检测规则，未复制代码；
-解析器为本仓库实现。逐条细节与示例文件实测见 `docs/formats/specs/xml.md`。
+参考实现 `pynxtools-xps` 为 Apache-2.0。只提取格式事实与检测规则，解析器为本仓库实现。逐条细节与示例文件实测见 `docs/formats/specs/xml.md`。
 
 | 格式 | 断言 | 置信度 | 来源 | 日期 |
 |---|---|---|---|---|
@@ -258,10 +257,10 @@
 | USGS AREF | 一行标题 + 单列反射率，文件不含波长轴 | reported | catalogue 线索 + 合成样本 | 2026-12 |
 | USGS AREF | detector：前 10 行含 `AREF` 且首 token 非数字；轴为生成索引 | verified | 包内测试 `test_the_axis_is_a_generated_index` | 2026-12 |
 
-### 1.3.0 批次 2 二进制：Bruker AXS RAW v4
+### 1.3.0 二进制：Bruker AXS RAW v4
 
-参考实现 `rietx` 1.14.0（MIT）与 `fairmat-readers-xrd` 0.2.0（Apache-2.0）均为轨道 A，
-只取格式事实与物理常量，未复制代码。逐条细节见 `docs/formats/bruker/xrd-raw.md`。
+参考实现 `rietx` 1.14.0（MIT）与 `fairmat-readers-xrd` 0.2.0（Apache-2.0）只提供格式事实
+与物理常量。逐条细节见 `docs/formats/bruker/xrd-raw.md`。
 
 | 格式 | 断言 | 置信度 | 来源 | 日期 |
 |---|---|---|---|---|
@@ -271,10 +270,10 @@
 | Bruker RAW v4 | 每条记录前 4 字节为 float32 强度，其余按 datumSize 跳过；v4 不声明强度单位 | reported | 同上 | 2026-12 |
 | Bruker RAW v4 | 阳极符号、Kα1/Kα2/Kβ 查表、单轴 θ–2θ；“阳极在参考布局偏移 `0x01A8`” | reported | fairmat-readers-xrd 0.2.0（Apache-2.0）的 Bruker RAW 读取器 + International Tables C | 2026-12 |
 
-### 1.4.0 批次 2 二进制：JEOL Delta JDF
+### 1.4.0 二进制：JEOL Delta JDF
 
 参考实现 `jeolconverter` 1.0.4、`nmr-parser` `72c926a`（v3.0.3）与 `opennmr` 0.14.0
-均为 MIT，走轨道 A：只取偏移、枚举、单位与字段语义，保留 attribution，未复制代码。
+均为 MIT：只取偏移、枚举、单位与字段语义，保留 attribution。
 真实文件来自 MIT `jeol-data-test` 1.0.0，仅本地抽查，不入库。逐条细节见
 `docs/formats/jeol/jdf.md`。
 
@@ -295,10 +294,10 @@
 | JEOL JDF | 2D 数据按 32×32（Two_D）或 4×4（Small_Two_D）分块 | reported | opennmr 0.14.0；本项目未实现，遇到即拒绝 | 2026-12-19 |
 | JEOL JDF | TPPI/Envelope 轴在 1D 下的段数两份参考不一致 | unknown | jeolconverter 与 opennmr 的段数规则不同；本项目拒绝而不猜 | 2026-12-19 |
 
-### 1.4.0 批次 3 XRD：Rigaku `.rasx`
+### 1.4.0 XRD：Rigaku `.rasx`
 
-参考实现 DARA `dara.xrd`（MIT）与 rietx pattern-files 文档（MIT）走轨道 A，只取
-ZIP 布局与列语义；SudachiTech 转换说明、Toney Group 笔记与 FileXT 仅作事实线索，
+参考实现 DARA `dara.xrd`（MIT）与 rietx pattern-files 文档（MIT）只用于核对 ZIP 布局
+与列语义；SudachiTech 转换说明、Toney Group 笔记与 FileXT 仅作事实线索，
 代码许可待核实。真实 SmartLab 文件未入库，全部样本为合成 ZIP。逐条细节见
 `docs/formats/rigaku/rasx.md`。
 
@@ -311,10 +310,10 @@ ZIP 布局与列语义；SudachiTech 转换说明、Toney Group 笔记与 FileXT
 | Rigaku `.rasx` | 图像/二维测量可能只有 `ImageN.bin`；读取器跳过无 `ProfileN.txt` 的目录 | reported | FileXT RASX、Toney Group RASX 笔记（仅事实） + 合成样本 | 2026-12-19 |
 | Rigaku `.rasx` | detector 要求完整后缀 `.rasx` 且文件头以 `PK\x03\x04` 开头；与 ASCII `.ras` 互不认领 | verified | 插件 `reader.py` + 双向边界测试 | 2026-12-19 |
 
-### 1.4.0 批次 3 容器：NeXus
+### 1.4.0 容器：NeXus
 
-参考实现 `h5py` 3.16.0（BSD-3-Clause）只作为可选运行时依赖；`pynxtools`
-（Apache-2.0）只读结构事实，不引入。NeXus 标准与 NXDL 文档为公开规范。全部
+`h5py` 3.16.0（BSD-3-Clause）是可选运行时依赖；`pynxtools`（Apache-2.0）只提供结构
+事实，不作为依赖引入。NeXus 标准与 NXDL 文档为公开规范。全部
 样本为 h5py 合成，真实文件不入库。逐条细节见
 `docs/formats/standards/nexus.md`。
 
@@ -329,9 +328,9 @@ ZIP 布局与列语义；SudachiTech 转换说明、Toney Group 笔记与 FileXT
 | NeXus | detector 只拿到文件头（`HEAD_BYTES`，1.5.0 起 64 KiB），`NX_class`/`NXentry` 标记只是前筛，不是完整树遍历 | verified | 本插件实现与包内检测测试 | 2026-12-19 |
 | NeXus | detector 在 `h5py` 缺失时返回 False；reader 抛 `MissingExtraError(extra="hdf5")` | verified | 包内无 h5py 路径测试 | 2026-12-19 |
 
-### 1.5.0 批次 文本/XML 深度：FOSS、Horiba LabSpec、VAMAS
+### 1.5.0 文本/XML：FOSS、Horiba LabSpec、VAMAS
 
-本批次不引入新依赖或新契约，全部样本为合成样本。Horiba 的结构事实来自
+这些格式不引入新依赖或新契约，全部样本为合成样本。Horiba 的结构事实来自
 SPECTROview（GPL-3.0-or-later）与 RosettaSciIO（GPL-3.0）的公开文档与读取器结构，
 只取字节布局、标志位与 `ID` 语义，未复制代码、未进入依赖或 `uv.lock`。VAMAS 仍只写
 ISO 14976 的公开结构事实，不复制付费标准正文。逐条细节见各格式文档。

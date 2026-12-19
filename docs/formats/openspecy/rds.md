@@ -9,12 +9,7 @@
   以及带 wavenumber 列的 data.frame
 - 写：不支持
 - 状态：experimental；优先覆盖只读场景
-- 验证：手写 R 序列化样本；用 MIT `rdata` 1.0 独立解析同一批样本对拍
-  （v2/v3 头、gzip/bzip2/xz、data.table 属性、REFSXP 符号引用、ALTREP 紧凑序列）。
-  另外用 OpenSpecy 包自带的 `inst/extdata/raman_hdpe.rds`（R 4.3.3 写出、gzip、
-  单光谱矩阵）做真实文件对拍：轴 301.04–3198.12 cm⁻¹、964 个点、强度与 `rdata`
-  完全一致；该样本不入库，本地回归走 `SPECTRA_IO_LOCAL_FIXTURES`。
-  多光谱库级 `.rds`（59k 光谱，需从 AWS 下载）尚未实测
+- 验证：合成样本；真实文件未验证。
 
 ## 容器结构
 
@@ -124,16 +119,3 @@ OpenSpecy 把一条或多条光谱保存成三元素列表：
 - 真实文件只验证了 OpenSpecy 的单光谱矩阵样本（`raman_hdpe.rds`）；库级多光谱
   对象、老版本 R 写出的版本 2 文件、以及带列属性的导出仍待复核。
 - 只读：不写 `.rds`，也不改写 OpenSpecy 对象。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| RDS 头 `X\n` / `B\n` / `A\n`、3 个版本整数、版本 3 编码名 | R Internals（Serialization Formats）与 R `serialize.c` 公开格式 | 文档事实 | verified（合成样本 + `rdata` 对拍） |
-| SEXP flags、类型码、REFSXP 下标打包、pairlist 迭代布局 | 同上 | 文档事实 | verified（合成样本 + `rdata` 对拍） |
-| ALTREP 紧凑序列状态为“长度、首值、步长” | R `altclasses.c` 公开格式 | 文档事实 | verified（合成样本 + `rdata` 对拍） |
-| OpenSpecy 三段式对象与 `data.table` 属性 | OpenSpecy 包文档（SOP 与参考手册） | 文档事实 | 结构 verified；真实文件待复核 |
-| 读取实现 | 本仓库原创，纯标准库 + numpy | MIT | — |
-
-未复制任何 GPL/AGPL 代码，也没有引入厂商样本。测试样本由
-`tools/fixtures-gen/src/fixtures_gen/openspecy_rds.py` 手工构造。

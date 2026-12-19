@@ -7,7 +7,7 @@
 - 扩展名：`.asm.json`（主）、`.json`
 - 写：分光光度（spectrophotometry）ASM 文档
 - 读：不支持（ASM 是纯 JSON 信封，没有可安全认领的内容签名）
-- 验证：合成样本；与公开词表字段名逐项对照
+- 验证：合成样本；真实文件未验证。
 
 ## 用法
 
@@ -40,7 +40,7 @@ write_dataset("sample.data", dataset, format="allotrope-asm")  # 显式指定
 
 ## 文档结构（仅字段名）
 
-顶层与嵌套字段都取自 Allotrope 公开词表，未复制任何 schema 片段：
+顶层与嵌套字段沿用 Allotrope 公开词表：
 
 - `$asm.manifest`：技术清单的公开地址，指向 spectrophotometry manifest。
 - `spectrophotometry aggregate document`
@@ -80,11 +80,3 @@ write_dataset("sample.data", dataset, format="allotrope-asm")  # 显式指定
 - 多系列写成多条 measurement，而不是一个带 series 维的 data cube。
 - 不含审计追踪、签名、附件等可选段。
 - 未与 Allotrope 官方校验器对照。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `$asm.manifest` / `$asm.tfl` 信封与 spectrophotometry 字段名 | Allotrope Foundation 公开词表与 manifest（仅读字段名与链接） | 公开词表 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/allotrope_asm.py` 生成；未提交厂商样本。

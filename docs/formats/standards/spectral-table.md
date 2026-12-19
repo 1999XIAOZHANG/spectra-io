@@ -7,7 +7,7 @@
 - 扩展名：`.csv`、`.tsv`、`.txt`、`.dat`、`.asc`、`.spt`、`.spu`（来自 `constants.py` 的 `EXTENSIONS`）
 - 读：前言（注释或 `key: value`）+ 一行表头（首列是轴）+ 逐点数值区
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/spectral_table.py` 的 `build_table`）；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；未用真实厂商文本导出对拍
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -80,11 +80,3 @@ priority 80 高于所有通用插件，但低于厂商探测器（20）。detect
 - 前言键值与 `table.*` 键共用一个命名空间，同名前言键可能被覆盖，无冲突提示。
 - `.spt`/`.spu` 与 `pp-systems-unispec` 的扩展名重叠，靠 detector 与 priority 区分，扩展名本身没有排他性。
 - 只能读：没有任何写出路径，也没有“不识别轴列时用点序号”的分支（无轴列直接找不到表头）；仅合成样本，误判率未验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 前言 + 表头 + 数值区的轴优先表结构、`_nm`/`_cm-1` 后缀与 `X Units` 类单位键 | `docs/capabilities.md` 的“轴优先光谱表格”小节；`docs/formats/catalogue.json` 的 `row-spectral-table` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/row-spectral-table.md`） | AGPL，仅读事实 | unknown（社区描述，未核实） |
-| 表头判定、分隔符顺序、跳过规则、`spectral_table.*` 键名 | 仓库 `packages/core/src/spectra_io/table.py` 与 `packages/formats/standards/spectral-table/src/spectra_io_spectral_table/reader.py`；`docs/provenance.md` 无本格式登记行 | 本项目自有 | unknown（本项目合成契约） |
-| 降序轴归一与 `x.reversed` | 包内测试 `test_descending_axis_is_normalised` | 本项目自有 | verified（仅合成样本） |

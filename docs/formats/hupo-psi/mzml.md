@@ -7,7 +7,7 @@
 - 扩展名：`.mzml`
 - 读：一级质谱（MS level 1），纯标准库解码二进制数组
 - 写：不支持
-- 验证：合成样本；官方 cvParam 词表对照
+- 验证：合成样本；真实文件未验证。
 
 ## 范围
 
@@ -66,12 +66,3 @@ m/z 降序时按升序重排并同步重排强度，`metadata["x.reordered"] = T
 - 数值精度统一提升为 float64，原始 32-bit 精度不保留。
 - `.mzMLb`（HDF5）未实现。
 - 未与官方 schema 校验器或厂商原始文件对照。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `mzML`/`indexedmzML` 根、`spectrumList`/`spectrum`/`binaryDataArrayList` 结构与 base64+zlib 编码 | HUPO PSI mzML 规范 <https://www.psidev.info/mzML> | 公开规范 | reported |
-| cvParam accession 与单位词表 | PSI-MS controlled vocabulary | 公开词表 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/mzml.py` 生成；未提交厂商样本。

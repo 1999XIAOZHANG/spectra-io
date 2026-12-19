@@ -7,7 +7,7 @@
 - 扩展名：`.spt`（UniSpec SC）、`.spu`（UniSpec DC）
 - 读：可选键值前导 + 轴优先表格中的原始光谱通道
 - 写：不支持
-- 验证：合成样本；真实野外采集文件尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -38,13 +38,4 @@
 - 只读原始光谱；Arctic LTER 那种派生植被指数（NDVI/EVI/PRI 等）不解析，也不做反射率计算。
 - 采集元数据原样保留为字符串，未归一化成类型化字段。
 - 表头命名与真实仪器的导出格式尚未核对；若真实文件表头不同，探测可能回退到通用轴表读取器。
-- 真实文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `.SPT`/`.SPU` 的轴优先表格结构、通道命名与派生指数拒绝策略 | nirs4all-formats `docs/formats/pp-systems-unispec.md`（仅读事实） | AGPL，仅读事实 | reported |
-| UniSpec SC/DC 仪器与两通道语义 | PP Systems 产品资料 | 公开文档 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/pp_systems_unispec.py` 生成；未提交厂商样本。
+- 真实文件未交叉验证。

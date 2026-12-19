@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [1.5.0] - 2026-12-19
 
-1.5.0 汇总核心检测/性能、二进制与文本格式深度、P0 仲裁修复、鲁棒性加固、
+1.5.0 汇总核心检测与性能、二进制与文本格式深度、检测仲裁修复、鲁棒性加固、
 PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包与
 `spectra_io.__version__` 统一到 1.5.0；必需运行时依赖仍只有 numpy。
 
@@ -37,19 +37,19 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
   `tests/perf/test_bench_core.py`。
 
 ### Formats and detection
-- **Corpus 路由收口**：无表头两列 ATR-FTIR CSV 由 `spectral-table` 认领，第一列为轴、
+- **Corpus 路由**：无表头两列 ATR-FTIR CSV 由 `spectral-table` 认领，第一列为轴、
   第二列为单条 series；XPS 文本导出保留唯一的 strict xfail。`xfail_strict = true`，
   发布前不再允许 xpass。
-- **二进制深度批次**：Bruker OPUS 多块解码与 role/name 映射、Thermo OMNIC `.srsx`、
+- **二进制深度**：Bruker OPUS 多块解码与 role/name 映射、Thermo OMNIC `.srsx`、
   Avantes 二进制变体。
-- **文本/XML 深度批次**：FOSS WinISI/NSAS、Horiba LabSpec `.l6s`/XML、VAMAS 多区域
+- **文本/XML 深度**：FOSS WinISI/NSAS、Horiba LabSpec `.l6s`/XML、VAMAS 多区域
   与多变量解析。
-- **P0 修复**：CSV/通用文本回退不再静默丢行；Allotrope ASM `.asm.json` 写读对称，
+- **修复**：CSV/通用文本回退不再静默丢行；Allotrope ASM `.asm.json` 写读对称，
   并按完整文件名匹配多段扩展名，避免 `shimadzu-uvprobe` 误认领。
 - **鲁棒性加固**：截断/畸形输入只抛 `SpectraIOError` 子类；12 个仅合成样本格式补
   `experimental=True`；补登 JASCO `.jws`、PerkinElmer `.sp` 的 unknown 断言。
 - **`bruker-dpt` 补登记**：插件与测试此前已在 workspace，catalogue 现补独立条目；
-  计数 81 项 = 已实现 74 + 已收口 5 + 开放 2。
+  计数 81 项，其中已实现 74 项。
 
 ### Packaging and release
 - **打包拆分**：核心发行名改为 `spectra-io-core`（import 仍是 `spectra_io`）；
@@ -59,9 +59,9 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
   README 安装顺序改为按需单格式优先，`spectra-io` 全量元包标注为可选。
 - 所有内部依赖改为 `spectra-io-core>=1.5.0` / `>=1.5.0`；`importlib.metadata.version`
   查 core，避免元包顶替后拿错版本。
-- `publish-set.json` rehearsal 保持 5 个（`spectra-io-core`、csv、jcamp-dx、bruker-opus、
-  cli）；wave-1 保持 13 个；新增 `meta` 最终批（`spectra-io` 最后发）与 `full` 78 包
-  一次性集合。元包不进 TestPyPI 演练，只发 wave-1 时也不能发元包。
+- `publish-set.json` 的演练集保持 5 个包（`spectra-io-core`、csv、jcamp-dx、bruker-opus、
+  cli）；常用集 13 个；新增 `meta` 元包集（`spectra-io` 最后发）与 `full` 78 包
+  一次性集合。元包不进 TestPyPI 演练。
 - 新增本地 wheelhouse 验证：`pip install --no-index --find-links dist spectra-io`
   在干净 venv 中装全并列出 72 个插件。
 - 所有 78 个 workspace `pyproject.toml`、core/CLI/bundle/fixtures-gen 与插件版本、
@@ -71,14 +71,14 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
   `mirrors.volces.com` 下载地址全部替换为 pypi.org / files.pythonhosted.org。
 - 新增 PyPI/TestPyPI 发布工具、metadata 检查、dist 选择与干净 venv 冒烟脚本；
   新增公开样本语料与路由缺口 xfail。
-- 发布树清理：移除 `docs/research`、`docs/testing`、`tools/acceptance` 与内部验收
-  快照；新增 `tools/release/check_clean.py` 在 CI 中守住发布树。
+- 发布树清理：移除 `docs/research`、`docs/testing`、`tools/acceptance` 与内部快照；
+  新增 `tools/release/check_clean.py` 在 CI 中守住发布树。
 
 ## [1.4.0] - 2026-12-19
 
-1.4.0 集成批次 2 的 JEOL Delta `.jdf` 1D 读取器，以及批次 3 的 Rigaku SmartLab
+1.4.0 新增 JEOL Delta `.jdf` 1D 读取器，以及 Rigaku SmartLab
 `.rasx` 与通用 NeXus 读取器。插件数 69 → 72，catalogue 77 → 80 项
-（已实现 70 → 73 + 已收口 5 + 开放 2）；必需运行时依赖仍只有 numpy，NeXus 的 h5py
+（已实现 70 → 73）；必需运行时依赖仍只有 numpy，NeXus 的 h5py
 走可选 `hdf5` extra。
 
 ### Added
@@ -104,7 +104,7 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
 
 ### Changed
 - `docs/formats/catalogue.json`：新增 `jeol-jdf`、`rigaku-rasx`、`nexus`，计数
-  80 项 = 已实现 73 + 已收口 5 + 开放 2。
+  80 项，其中已实现 73 项。
 - 重新生成 [docs/formats/README.md](docs/formats/README.md) 支持矩阵（72 个已安装插件）。
 - 双语 README 的 XRD、NMR/EPR 与容器标准行补入三个新格式；
   `docs/capabilities.md` 增加汇总行与逐格式明细；`docs/README.md` 规格文档索引新增
@@ -116,18 +116,18 @@ PyPI 发布准备、公开样本语料与发布树清理。所有 workspace 包�
 - 只接受 JDF 主版本 1；其他主版本即使布局相同也拒绝。
 - JEOL 频域 `Ppm` 处理谱与 2D/Small_Two_D 不读；TPPI/Envelope 因两份参考的段数规则
   不一致而拒绝，不做猜测；数字滤波群延迟只暴露在 metadata，未从 FID 中移除。
-- Rigaku `.rasx` 的衰减列只保留不校正；图像/二维测量跳过；无真实 SmartLab 样本对拍。
+- Rigaku `.rasx` 的衰减列只保留不校正；图像/二维测量跳过；无真实 SmartLab 样本。
 - **NeXus 4096 字节 detector 限制**：核心只把前 `HEAD_BYTES = 4096` 字节与后缀交给
   detector，无法做完整 `NX_class` 遍历。插件只用 `NX_class`/`NXentry` 标记预筛，
   权威判定在 reader；`.nxs` 靠后缀稳定选中，`.h5`/`.hdf5` 的 NXentry 对象头若落在
   4 KiB 之后可能落到通用 `spectra-io-hdf5`。本版按约定不改核心契约。
-- 三个格式的置信度均为 L1：合成样本覆盖接受/拒绝路径，真实文件未入库。
+- 三个格式只用合成样本覆盖接受/拒绝路径，真实文件未入库。
 
 ## [1.3.0] - 2026-12-19
 
-1.3.0 集成批次 2 的两个新格式：Bruker AXS XRD `.raw` v4 单轴 θ–2θ 与 SPECS
+1.3.0 新增两个格式：Bruker AXS XRD `.raw` v4 单轴 θ–2θ 与 SPECS
 SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 69，catalogue 75 → 77 项
-（已实现 68 → 70 + 已收口 5 + 开放 2）；运行时依赖仍只有 numpy。
+（已实现 68 → 70）；运行时依赖仍只有 numpy。
 
 ### Added
 - **Bruker AXS RAW v4**（`spectra-io-bruker-xrd-raw`）：`RAW4.00` 单轴 θ–2θ 粉末衍射；
@@ -146,15 +146,15 @@ SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 
   （pynxtools-xps Apache-2.0 + 公开示例本地核对）。
 
 ### Changed
-- `docs/formats/catalogue.json`：新增 `bruker-xrd-raw`、`specs-xml`，计数 77 项 =
-  已实现 70 + 已收口 5 + 开放 2。
+- `docs/formats/catalogue.json`：新增 `bruker-xrd-raw`、`specs-xml`，计数 77 项，
+  其中已实现 70 项。
 - 重新生成 [docs/formats/README.md](docs/formats/README.md) 支持矩阵（69 个已安装插件）。
 - 双语 README 的 XRD/XPS 行补入两个新格式；`docs/capabilities.md` 增加汇总行与逐格式明细。
 - `uv.lock` 加入 `spectra-io-bruker-xrd-raw` 与 `spectra-io-specs-xml` 两个 workspace 包。
-- 重建 clean-room 来源政策：重写
+- 重写来源政策：
   [docs/contributing/independent-implementation.md](docs/contributing/independent-implementation.md)
-  的角色分离、规格四条硬要求、实现红线与「只凭规格能独立推出同一实现」判定标准；
-  [provenance.md](docs/provenance.md) 改为 5 条可审计规则，
+  给出规格四条要求、实现红线与「只凭规格能独立推出同一实现」的判定标准；
+  [provenance.md](docs/provenance.md) 收敛为 5 条规则，
   [adding-a-format.md](docs/contributing/adding-a-format.md) 增加来源问题清单。
 
 ### Known limitations
@@ -162,16 +162,16 @@ SpecsLab 2 XPS XML。两者都只读、仅合成样本验证，插件数 67 → 
   公开示例中首个 `specs.de` 位于约 3963 字节，余量很小。本版按约定不改核心窗口，
   风险记录在格式文档与 capabilities。
 - Bruker RAW 只支持 v4 单轴扫描，多轴（织构、极图）与 v1–v3 不读。
-- 两个格式都没有真实仪器样本对拍，仍标记 `experimental=True`。
+- 两个格式都没有真实仪器样本，仍标记 `experimental=True`。
 
 ## [1.2.0] - 2026-12-19
 
-1.2.0 补的是**色谱模态与文档债务**：新增第一条色谱格式 Agilent ChemStation /
-OpenLab（`.ch`、`.uv`、`.D/`），同时把 1.1.0 遗留的 12 篇缺失规格文档、7 个
-只有表格行的 capabilities 明细、27 个已实现条目的施工优先级标记一次性收口。
+1.2.0 补的是**色谱与文档**：新增第一条色谱格式 Agilent ChemStation / OpenLab
+（`.ch`、`.uv`、`.D/`），并补齐 1.1.0 遗留的 12 篇规格文档、7 个只有表格行的
+capabilities 明细，同时统一 27 个已实现条目的优先级字段。
 另修掉一个 core 缺陷：目录型格式此前可以仅凭目录名（扩展名）认领空目录，导致
 Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 → 75 项
-（已实现 68 + 已收口 5 + 开放 2），运行时依赖仍只有 numpy。
+（已实现 68），运行时依赖仍只有 numpy。
 
 ### Added
 - 第一条色谱格式 **Agilent ChemStation / OpenLab**（`spectra-io-agilent-chemstation`）：
@@ -194,8 +194,8 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
   EMSA/MAS MSA、Avantes ASCII、USGS AREF、Horiba LabSpec 文本、Shimadzu UVProbe 文本、
   ENVI 光谱库；并新增 Agilent ChemStation 明细与汇总行。
 - `docs/formats/catalogue.json`：新增 `agilent-chemstation`（与 `agilent-uvprobe`
-  并存），计数 75 项 = 已实现 68 + 已收口 5 + 开放 2；27 个已实现条目的 `priority`
-  由 `P0`–`P2` 改为 `done`，施工优先级只保留给未实现条目。
+  并存），计数 75 项，其中已实现 68 项；27 个已实现条目的 `priority`
+  改为 `done`，优先级字段只保留给未实现条目。
 - [docs/architecture/plugin-model.md](docs/architecture/plugin-model.md) 补入扩展名冲突
   的证据优先级与三条已处理冲突，以及目录插件 `supports_files=False` 的要求。
 - 双语 README 新增「色谱」一行（Agilent ChemStation / OpenLab）。
@@ -214,7 +214,7 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 1.1.0 补的是**模态与契约**，不是扩展名数量：新增目录型输入（Plugin API v2）、NMR
 时域 `fid` role，以及 XRD、XPS、NMR、EPR、高光谱立方体、UV-Vis 二进制六类模态。
 新增 10 个插件、11 个格式 key（9 个新条目 + `erdas-lan` 转正 + `viavi-micronir-sam`
-统一命名），catalogue 从 65 增至 74 项 = 已实现 67 + 已收口 5 + 开放 2。
+统一命名），catalogue 从 65 增至 74 项，其中已实现 67 项。
 所有新格式都是 numpy + 标准库，没有新增运行时依赖；没有真实样本的一律
 `experimental=True`，支持矩阵的 `Evidence` 列如实标注。
 
@@ -222,19 +222,19 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 - 1.1.0 目录探测契约（Plugin API v2）：`supports_directories` / `supports_files` /
   `directory_entries` / `directory_detector`，目录型数据集可复用 `read_dataset` 与 CLI；
   核心继续接受 v1 文件插件。
-- 1.1.0 格式候选的取舍记录：9 个候选的批次、许可与样本红线，决定 ENVI、XRD、NMR/EPR
+- 1.1.0 格式候选的取舍记录：9 个候选的许可与样本条件，决定 ENVI、XRD、NMR/EPR
   与 UV-Vis 二进制先做，色谱放到 1.2.0。
 - `Dataset.to_table()` / `to_dataframe()` 新增常量 `role` 列，表格离开数据集后仍能
   说明信号来源；`x`、`y0..yn` 列保持不变。
 - 支持矩阵新增 `Evidence` 列：声明 `experimental=True` 的插件显示
   `synthetic samples (experimental)`；1.1.0 新增的 ENVI/ERDAS、BRML、Cary、BES3T、
   TopSpin、Varian、XRD ASCII、XRDML、VAMAS 与 VIAVI `.sam` 全部据此标注。
-- 1.1.0 二进制批次 A，三个新插件（全部 numpy + 标准库，全部 `experimental=True`）：
+- 1.1.0 三个二进制插件（全部 numpy + 标准库，全部 `experimental=True`）：
   `spectra-io-envi-cube`（ENVI `.img`/`.dat` + `.hdr`，BSQ/BIL/BIP，ERDAS LAN）、
   `spectra-io-bruker-brml`（XRD，ZIP + `RawData*.xml` 三种子形态）、
   `spectra-io-agilent-cary`（UV-Vis `.DSW/.BSW`）。catalogue 计入 `envi-cube`、
   `erdas-lan`、`bruker-brml`、`agilent-cary` 四个 key。
-- 1.1.0 XRD/XPS/IR 文本与 XML 批次四个插件：
+- 1.1.0 四个 XRD/XPS/IR 文本与 XML 插件：
   - `xrd-ascii`（`.xy/.xye/.ras/.uxd`）：内容探测先于扩展名，纯列文本按行数、单调性、
     2θ 范围做结构判定，不抢通用 CSV 与 `spectral-table` 表格读取器；
   - `xrdml`（PANalytical XML）：按命名空间解析，多扫描各出一条 Signal；
@@ -250,14 +250,13 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
     不写进 `extensions`，只按内容认领，避免误判热分析。
 
 ### Changed
-- 格式目录状态收口：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、
+- 格式目录状态：`witec-wip`、`andi-ms` 标记为已拒绝；Ocean Optics、
   Sun Photometer、FOSS NSAS workflow 标记为已覆盖；NSAS binary research 归档；
-  支持矩阵区分「路线图」与「已收口 / 拒绝 / 归档」。
+  支持矩阵区分「未实现」与「不读取的格式」。
 - 版本号统一：root、core、CLI、thermo bundle、fixtures-gen 与全部格式插件从
   1.0.0 / 1.1.0 混合状态统一到 **1.1.0**，`spectra_io.__version__` 同步。
-- 目录计数改为 74 项 = 已实现 67 + 已收口 5（rejected 2、covered 3）+ 开放 2
-  （research 1、archived 1）；`merge_catalogue.py` 与支持矩阵生成器同步新状态，
-  路线图清零。
+- 目录计数改为 74 项，其中已实现 67 项（拒绝 2、已覆盖 3、研究与归档各 1）；
+  `merge_catalogue.py` 与支持矩阵生成器同步新状态。
 
 ### Fixed
 - ANDI/MS `.nc` 边界：通用 NetCDF detector 对 ANDI 变量名的排除从 `.cdf` 扩展到
@@ -274,32 +273,32 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 
 ### Added
 - 双语 README：英文默认 `README.md` + `README.zh-CN.md`，新增 `docs/assets/banner.svg`。
-- 数据接口 v2、检测/注册契约与格式目录收口：65 项格式，56 项已实现。
+- 数据接口 v2、检测/注册契约与格式目录：65 项格式，56 项已实现。
 - OpenSpecy `.rds` 读取：R `saveRDS()` 版本 2/3、gzip/bzip2/xz、XDR/native 字节序、
   OpenSpecy 三段式列表与 data.frame 兼容路径。
 - 剩余二进制格式：Allotrope ADF（h5py）、DigitalSurf SUR/PRO、FGI XML + HDF5
   （h5py）、Hamamatsu HPD-TA/HiPic IMG。
-- 批次 C1 容器格式：通用 HDF5、NetCDF classic（CDF-1/2/5，标准库）与 NetCDF-4
+- 容器格式：通用 HDF5、NetCDF classic（CDF-1/2/5，标准库）与 NetCDF-4
   （h5py extra）、Parquet（pyarrow extra），以及 MAT v7.3 HDF5 识别与路由；
   缺 extra 时抛 `MissingExtraError`。
-- 批次 D 格式：Princeton TriVista TVF、Raman Open Database CIF、AnIML XML、
+- 其余格式：Princeton TriVista TVF、Raman Open Database CIF、AnIML XML、
   mzML MS1（MS2+ 明确拒绝），以及 Allotrope ASM 只写插件（`.asm.json`）。
 - 通用「检测 + 拒绝」机制：新增 `KnownButRejectedError` 与 `FormatRejection`，
   通过独立的 `spectra_io.rejections` entry-point 声明 WiTec `.wip`、ANDI/MS NetCDF、
   MS2+ mzML 等已知但不支持的格式；CLI 打印 `reason` 与 `hint`，不显示 traceback。
-- Oracle 对拍工具链：`tools/oracles/` 独立 venv + 子进程 probe，覆盖 MAT v5/v7、
-  RData、ASD、Excel；默认测试不 import 任何 oracle 依赖。
-- 依赖边界（D1）：核心与默认插件 numpy-only，重容器走插件 extras，GPL/AGPL 只做隔离
-  oracle；`tests/conformance` 有对应断言。
+- 对照测试工具：独立 venv + 子进程 probe，覆盖 MAT v5/v7、RData、ASD、Excel；
+  默认测试不 import 这些依赖。
+- 依赖边界（D1）：核心与默认插件 numpy-only，重容器走插件 extras，GPL/AGPL 实现
+  不进入依赖；`tests/conformance` 有对应断言。
 - `tests/corpus/public|external` 语料通道与逐文件 provenance 校验；
   `tools/integration/merge_catalogue.py` 目录合并工具。
-- 许可红线写进文档：只读格式事实、不复制代码，并明确「代码许可 ≠ 样本许可」。
-- 批次 A 文本/表格格式（12 个）：FOSS WinISI 文本、光谱矩阵、VIAVI MicroNIR CSV、
+- 许可红线写进文档：只使用格式事实，并明确「代码许可 ≠ 样本许可」。
+- 文本/表格格式（12 个）：FOSS WinISI 文本、光谱矩阵、VIAVI MicroNIR CSV、
   SVC/GER SIG、Si-Ware NeoSpectra、Metrohm Vision、Felix F-750、Si-Ware API、
   MFR / Microtops 太阳光度计、Unscrambler CSV、Ocean Optics 文本。
-- 批次 B 二进制格式（7 个）：Avantes 二进制、FOSS WinISI 原生、FOSS NSAS DA/CN、
+- 二进制格式（7 个）：Avantes 二进制、FOSS WinISI 原生、FOSS NSAS DA/CN、
   PP Systems UniSpec、Ocean Optics ProcSpec、Shimadzu UVProbe 原生、Horiba LabSpec 6 L6M。
-- 批次 0 格式：MATLAB MAT v5/v7 + RData、BUCHI NIRCal `.nir`、ASD FieldSpec rev 1/6/7/8
+- 基础格式：MATLAB MAT v5/v7 + RData、BUCHI NIRCal `.nir`、ASD FieldSpec rev 1/6/7/8
   （含内嵌校准）、Excel XLSX（`openpyxl` 通过 `spectra-io-excel[xlsx]` 可选安装）。
 
 ### Fixed
@@ -378,4 +377,4 @@ Bruker TopSpin 抢走空的 `sample.D/`。插件数 66 → 67，catalogue 74 →
 
 ### Notes
 - 所有测试样本都是**合成**的，仓库不包含任何厂商原始文件。
-- 格式知识来自公开的格式说明与开源实现的**结构事实**，未复制任何厂商代码。
+- 格式知识来自公开的格式说明与开源实现的**结构事实**。

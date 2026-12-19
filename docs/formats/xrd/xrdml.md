@@ -7,7 +7,7 @@
 - 扩展名：`.xrdml`
 - 读：PANalytical（Malvern PANalytical）XRDML XML 文档
 - 写：不支持
-- 验证：仅合成样本；真实 `.xrdml` 尚未交叉验证，插件标记 `experimental=True`
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 布局
 
@@ -49,13 +49,4 @@
 - 不解析 `countTimePerStep` 的累加语义，只保留原文。
 - 命名空间任意版本都可读，但不做 schema 校验。
 - 不做峰识别、定量相分析或 Rietveld 精修。
-- 真实文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `xrdMeasurements`/`xrdMeasurement`/`scan`/`dataPoints`/`positions`/`intensities` 结构 | PANalytical XRDML 公开 XML（自描述文档 + 社区说明，只取结构事实） | 仅事实 | reported |
-| `usedWavelength` 的 `kAlpha1`/`kAlpha2`/`kBeta` 字段名 | 同上 | 仅事实 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/xrdml.py` 生成；未提交厂商文件。
+- 真实文件未交叉验证。

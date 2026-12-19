@@ -7,7 +7,7 @@
 - 扩展名：`.asd`、`.ASD`
 - 读：revision 1、6、7、8，目标光谱、白参考与内嵌校准序列
 - 写：不支持
-- 验证：合成样本 + pyASDReader 1.2.3 对拍（rev 1/6/7/8）；真实 ASD 文件尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 布局
 
@@ -41,14 +41,3 @@
 - 分类器/依赖变量的内容只跳过，不写入 metadata。
 - rev 8 的审计/签名块未解析。
 - 轴步长为负时翻转轴与信号；其他异常轴未验证。
-- 真实 ASD 文件尚未验证；合成样本已与 pyASDReader 对拍。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `ASD`/`as2`…`as8` 标签、481 字节头、484 偏移、参考/分类器/校准链 | pyASDReader（仅读事实，不复制代码） | MIT | verified（合成样本） |
-| 分类器 20 个字段、校准块偏移、VB6 true=`-1`、`integrationTime` 枚举 | pyASDReader 1.2.3（仅读事实） | MIT | verified（合成样本） |
-| ASD 二进制头字段与 rev 1/6/7/8 差异 | prospectr `readASD`（仅读事实） | MIT | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/asd.py` 生成；未提交厂商样本。

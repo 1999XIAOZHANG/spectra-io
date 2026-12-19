@@ -7,7 +7,7 @@
 - 扩展名：`.animl`
 - 读：AnIML 文档中的数值结果系列（单谱、共享轴多谱、异轴多谱）
 - 写：不支持
-- 验证：合成样本；官方规范的字段名对照
+- 验证：合成样本；真实文件未验证。
 
 ## 布局
 
@@ -55,11 +55,3 @@ AnIML 把测量组织成 series 树，读取器只走下面这条路径：
 - 单位是原样文本，不做单位换算。
 - 多维 data cube（图像、色谱-质谱二维）不重建。
 - 未与官方 schema 校验器对照。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `AnIML`/`SampleSet`/`Experiment`/`SeriesSet`/`Series`/`IndividualResults`/`ResultSet`/`Data` 结构与 `xAxisCategory`/`yAxisCategory` 属性 | AnIML 官方资料 <https://www.animl.org/>（仅读字段名，未复制 schema 片段） | 公开规范 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/animl.py` 生成；未提交厂商样本。

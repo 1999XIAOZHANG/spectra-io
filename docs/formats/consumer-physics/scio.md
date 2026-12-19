@@ -7,7 +7,7 @@
 - 扩展名：`.csv`
 - 读：app 的 band 宽表与 developer 的分组宽表
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/scio.py` 的 `build_scio`，只生成 band 布局）；developer 布局没有生成器，只有读取器分支与一条“普通 CSV 不应被认领”的测试；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -68,13 +68,3 @@ developer 布局（开发者导出）：
 - band 布局假设每行同长且列序固定，行短于表头直接报错，不补齐。
 - 列名里没有可提取数字时 X 退化为序号，不写任何标记。
 - 没有写出支持；未用真实 SCiO app/开发者导出对照。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 两种 CSV 布局与 `band` 宽表 | `docs/formats/catalogue.json` 的 `scio-csv` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/scio-csv.md`）；`docs/capabilities.md` 同述 | 上游 AGPL-3.0，仅取事实 | reported |
-| ≥32 个 `band` 列、`num_wavelengths`/`wavelengths_start` 标记 | 仓库 `reader.py` 的既有实现 + 包内检测测试；`docs/provenance.md` 无对应行 | 本项目自有 | unknown（社区描述，未核实） |
-| `spectrum_*`/`wr_raw_*`/`sample_raw_*` 分组 | 同上，且无合成样本佐证 | 本项目自有 | unknown |
-
-`docs/provenance.md` 没有 SCiO 的登记行；band 布局有合成样本与测试，developer 布局两者都没有。

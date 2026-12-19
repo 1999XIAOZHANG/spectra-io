@@ -8,7 +8,7 @@
 - 读：文件内最大数值数据块 + 一维自变量
 - 写：不支持
 - 可选依赖：`h5py>=3.8`，通过 `spectra-io-hdf5[hdf5]` 安装
-- 验证：合成样本（h5py 生成）；真实仪器 HDF5 导出尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -46,12 +46,3 @@
 - 不读 `DIMENSION_SCALE` 语义：NetCDF-4 的维度信息请走 `spectra-io-netcdf`。
 - 不写 HDF5。
 - `h5py` 缺失时抛 `MissingExtraError`（`extra="hdf5"`，`package="h5py"`）。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| superblock 签名 `\x89HDF\r\n\x1a\n` 及 offset 0 / 512 user block | HDF5 File Format Specification（公开文档） | 文档事实 | verified（合成样本） |
-| 读取实现依赖 | h5py | BSD-3-Clause | — |
-
-未复制 h5py 代码；它是可选运行时依赖。

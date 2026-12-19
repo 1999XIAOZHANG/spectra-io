@@ -69,5 +69,5 @@ XUNI  mT
 
 ## 合成样本
 
-`tools/fixtures-gen/src/fixtures_gen/bruker_bes3t.py` 生成确定性 `.dsc/.dta` 与
+`tools/fixtures-gen` 生成确定性 `.dsc/.dta` 与
 `.par/.spc` 对；覆盖 REAL/CPLX、BIG/LIT、WinEPR float32 与 legacy int32。

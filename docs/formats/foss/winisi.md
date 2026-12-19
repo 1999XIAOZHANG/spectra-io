@@ -7,7 +7,7 @@
 - 扩展名：`.nir`、`.cal`
 - 读：原生容器的样本光谱、波长轴与成分参考值
 - 写：不支持
-- 验证：合成样本；真实 WinISI/ISIscan 文件尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -74,13 +74,4 @@
   真实文件缺少尾部索引时走上面的退化路径。
 - 校准方程载荷、`.eqa` 项目文件、`math treatment` 的具体含义都不解析。
 - 只接受单文件；`ISIscan` 的文本导出由其他插件处理。
-- 真实文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 0x380 头、字段偏移表、样本块与尾部索引布局 | nirs4all-formats `docs/formats/foss-winisi.md`（仅读事实） | AGPL，仅读事实 | reported |
-| 头部字段含义与 0 值成分视为缺失的行为 | wai.spectralio（MIT）与 ISIscan 文本导出的对照说明 | MIT / 公开文档 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/foss_winisi.py` 生成；未提交厂商样本。
+- 真实文件未交叉验证。

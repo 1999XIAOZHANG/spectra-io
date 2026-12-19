@@ -7,7 +7,7 @@
 - 扩展名：`.ttt`、`.trt`、`.tit`、`.tat`、`.irr`、`.txt`
 - 读：wave 表（分号/制表符/空白分隔）与两列 `.IRR` 轨迹
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/avantes_ascii.py` 的 `build_avantes` 与 `build_avantes_irr`）；未用真实 AvaSoft 导出对照；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -74,14 +74,3 @@ wave 表：
 - 数据行列数与表头不一致直接报错，不做补齐、不做跳过。
 - 两列分支不记录列名、不识别单位、不做递减轴归一。
 - 无写出支持；未用真实 AvaSoft 导出交叉验证。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| 扩展名集合与格式归属 | `docs/formats/catalogue.json` 的 `avantes` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/avantes.md`）与 `docs/formats/README.md` | 上游 AGPL-3.0，仅取事实 | reported |
-| wave 表/两列两种布局、`;` 优先分隔 | 仓库 `reader.py` 的既有实现；`docs/provenance.md` 只有“Avantes 二进制”一行，无 ASCII 行 | 本项目自有 | unknown（社区描述，未核实） |
-| 单位行与递减轴反转行为 | 同上，仅由合成样本与包内测试确认 | 本项目自有 | unknown |
-
-合成样本由 `avantes_ascii.py` 生成，只覆盖 `Wave;Intensity;Counts` 表与无前言的两列轨迹；
-真实 AvaSoft 导出（含前言、`*` 注释段、多块布局）未收集。

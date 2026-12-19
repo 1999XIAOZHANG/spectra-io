@@ -7,11 +7,10 @@
 - 扩展名：`.xml`（仅作提示，检测靠内容三元组）
 - 读：SpecsLab 2 通过 CORBA XMLSerializer2 写出的 XPS 区域数据，每个区域一条 Signal
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/specs_xml.py`），插件声明 `experimental=True`；
-  另外用公开示例文件做过本地手工对拍（不入库、不作为验收依据）
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 范围只有 SpecsLab 2 的 XML。`.sle`（SpecsLabProdigy 二进制）与 `.xy`（Prodigy 的 XY 导出）
-本批次不做，也不注册 rejection。
+本插件不处理，也不注册 rejection。
 
 ## 检测
 
@@ -148,25 +147,4 @@
 - **其它结构**：`array`、`union`、`typecode`、`objectref` 未专门实现，按「有子元素当 struct、只有
   文本当字符串」的宽松规则处理，未知字段忽略而不报错。
 - **`.sle` 与 `.xy`** 不做，也不注册 rejection：`.sle` 会落到「未知格式」，`.xy` 归通用表格。
-- **真实样本**：没有可入库的厂商样本，也没有与 `pynxtools-xps` 的自动化对拍；L2 验证仍待做。
-
-## 来源与许可
-
-参考实现 `pynxtools-xps` 是 **Apache-2.0**（轨道 A：可直接借鉴，保留 attribution）。本插件没有复制
-它的代码：只提取了检测三元组、值树编码、区域/区域组的字段名与 counts 布局等格式事实，解析器是
-本仓库自己的实现（通用值树解码 + 区域发现 + 独立的反交织与轴重建）。
-
-| 事实 | 来源 | 许可 | 日期 | 置信度 |
-|---|---|---|---|---|
-| 检测三元组 `<?xml` + `XMLSerializer2` + `specs.de`（读 5120 字节） | `pynxtools-xps` 解析器 `src/pynxtools_xps/parsers/specs/xml/parser.py`，main = `03c2178bb6655303c8bf345ef8f10eb8bfb438bd` | Apache-2.0 | 2026-12-19 | verified（示例文件命中） |
-| SpecsLab 2 XML 支持版本 ≥ 4.63 | `pynxtools-xps` 文档 `docs/reference/specs.md` | Apache-2.0 | 2026-12-19 | reported |
-| 根元素是 `<any version="…">`，`<?xml` 后是含 `XMLSerializer2` 与 `SL` 版本的注释，随后是 DOCTYPE 内联子集 | 公开示例 `examples/specs/xml/In-situ_PBTTT_XPS_SPECS.xml` 实测（仅本地读取，未入库） | 仓库 Apache-2.0，样本权利独立 | 2026-12-19 | verified（单文件） |
-| 值元素标签 `sequence`/`struct`/`ulong`/`double`/`string`/`boolean`/`enum`/`any`，字段名在 `name` 属性，类型在 `type_name`/`type_id` | 同上 + `pynxtools-xps` 解析器的类型分派 | Apache-2.0 | 2026-12-19 | verified |
-| 区域组 `RegionGroup`、区域 `RegionData`：`name`、`regions`；区域含 `region`(RegionDef)、`mcd_head`/`mcd_tail`、`analyzer_info`、`source_info`、`cycles`、`transmission` | 示例文件实测 | 同上 | 2026-12-19 | verified |
-| 扫描参数：`values_per_curve`、`curves_per_scan`、`scan_delta`、`excitation_energy`、`kinetic_energy`、`kinetic_energy_base`、`dwell_time`、`pass_energy`、`scan_mode/name` | 示例文件实测 + 参考实现字段名 | 同上 | 2026-12-19 | verified |
-| counts 按通道步长交错，通道块首尾各有 `mcd_head`/`mcd_tail` 个填充点；`length = 通道数 × (点数 + head + tail)` | 示例文件实测（7090 = 5 × (1403 + 8 + 7)）+ 参考实现的通道切片 | 同上 | 2026-12-19 | verified |
-| 结合能轴 `BE₀ = excitation − kinetic + kinetic_base + 1`，逐点减 `scan_delta` | 参考实现 | Apache-2.0 | 2026-12-19 | reported（合成样本 + 一个示例文件自洽） |
-| 老版本用 `RegionGroup_*` / `RegionData_*` 前缀写在 `name` 字段里 | 参考实现的路径拼装规则 | Apache-2.0 | 2026-12-19 | reported（无样本） |
-
-合成样本由 `tools/fixtures-gen/src/fixtures_gen/specs_xml.py` 生成，确定性、无时间戳，可入库。
-公开示例文件只在本地用于结构核对，未复制进仓库。
+- **真实样本**：没有可入库的厂商样本；真实文件验证仍未完成。

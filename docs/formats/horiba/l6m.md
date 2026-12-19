@@ -7,7 +7,7 @@
 - 扩展名：`.l6m`
 - 读：一种观测到的 LabSpec 6 面扫布局（光谱轴 + 强度矩阵 + 二维空间轴）
 - 写：不支持
-- 验证：合成样本；真实 `.l6m` 文件尚未交叉验证
+- 验证：合成样本；真实文件未验证。
 
 ## 检测
 
@@ -49,13 +49,4 @@
 - 标签扫描依赖 ASCII 标签与固定计数/数据标签；若 LabSpec 改了块编码，会读不到块并报错。
 - 空间轴只在长度乘积恰好等于面扫点数时启用；否则只给 `point` 序号，不做猜测。
 - 完整元数据（激光、光栅、采集时间）未提升为类型化字段。
-- 真实文件未交叉验证，置信度为 `reported`。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `LabSpec6` 签名、`typ`/`uni`/计数/数据标签、`Spectr`/`Intens`/`X`/`Y` 语义、x 最慢 y 最快 | nirs4all-formats `docs/formats/horiba-labspec.md` 与其 l6m 读取器的结构事实（仅读事实，未复制代码） | AGPL，仅读事实 | reported |
-| LabSpec 6 `.l6m` 为压缩/非压缩二进制面扫 | SPECTROview 支持的格式说明 | 公开文档 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/horiba_l6m.py` 生成；未提交厂商样本。
+- 真实文件未交叉验证。

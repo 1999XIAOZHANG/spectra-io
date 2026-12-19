@@ -7,7 +7,7 @@
 - 扩展名：`.npy`（catalogue 还写了 `.npz`，插件未声明也未实现）
 - 读：一维与二维数组，版本 1/2/3
 - 写：支持（`writer=write_npy`），恒定输出 v1.0、float64
-- 验证：仅合成样本（`tools/fixtures-gen/src/fixtures_gen/npy.py` 的 `build_npy`）+ 包内往返测试；插件标记 `experimental=True`（支持矩阵 `Evidence` 列显示 `synthetic samples (experimental)`）；未用 NumPy 官方测试文件对拍
+- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
 
 ## 检测
 
@@ -77,14 +77,4 @@
 - `descr` 只作字符串元数据保留，一律 `astype(np.float64)`；复数、结构化、字符串 dtype 没有专门分支。
 - `shape == ()` 会读成单点谱（元素数 1），没有“零维数组”错误分支。
 - 整文件 `read_bytes()` 读入，没有 memmap 或流式读取；只支持 1/2 维数组，三维及以上直接报错。
-- 仅合成样本与自身往返，未与 NumPy 官方 `numpy.save` 生成的文件逐字节对拍。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `\x93NUMPY` 魔数、版本 1/2/3 的长度字段宽度、Latin-1 头、`descr`/`shape`/`fortran_order` | `packages/formats/standards/npy/src/spectra_io_npy/constants.py` 的说明“a small, fully documented container”；`docs/capabilities.md` 的“NumPy .npy”小节；`docs/formats/catalogue.json` 的 `numpy` 条目（`reference_doc` 指向 nirs4all-formats `docs/formats/numpy.md`） | AGPL，仅读事实；`docs/provenance.md` 无本格式登记行 | unknown（社区描述，未核实） |
-| 写出为 v1.0、`<f8`、64 字节对齐、头长含填充与换行 | 仓库 `writer.py`/`constants.py` 实现；`docs/capabilities.md` 明确写了“头部长度按 numpy 约定（含填充与换行），数据 64 字节对齐” | 本项目自有 | verified（仅往返测试，未核对头部字节） |
-| 一维 → 单谱、二维每行一谱的映射 | 仓库 `reader.py`；包内测试 `test_reads_a_one_dimensional_array`、`test_round_trip` | 本项目自有 | verified（仅合成样本） |
-
-`synthetic.npy` 类样本由 `tools/fixtures-gen/src/fixtures_gen/npy.py` 生成；未提交真实 `.npy` 语料。
+- 仅合成样本与自身往返，未与 NumPy 官方 `numpy.save` 生成的文件逐字节交叉核对。

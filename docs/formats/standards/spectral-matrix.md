@@ -7,21 +7,11 @@
 - 扩展名：`.csv`、`.txt`
 - 读：`Wavelengths:` 块、带前导元数据的数值波长表头矩阵
 - 写：不支持
-- 验证：合成样本；三类变体均有覆盖
+- 验证：合成样本；真实文件未验证。
 
-这是批次 A 的通用宽矩阵能力：每行一条完整光谱，波长轴由数值表头或
+本插件提供通用的宽矩阵能力：每行一条完整光谱，波长轴由数值表头或
 `Wavelengths:` 块声明。厂商专用插件（FOSS、Metrohm、VIAVI、Felix、
 NeoSpectra、Unscrambler）优先级更高，会先于本插件认领各自的导出。
-
-## nirs4all 行与变体
-
-| nirs4all 变体 | 本包状态 | 说明 |
-|---|---|---|
-| `Wavelengths:` block + `p` headers（Foss/WinISI text） | 已实现 | 轴长与光谱列数必须一致 |
-| Numeric-header matrix after metadata preamble | 已实现 | ≥10 个严格递增数值列，首值 ≥100 |
-| Metrohm Vision Air / VIAVI MicroNIR CSV | 已实现（通用路径） | 厂商包提供更精确的元数据 |
-| Si-Ware NeoSpectra OSSL slice | 已实现（通用路径） | 厂商包识别 OSSL 列名 |
-| Target-only report | 拒绝 | 没有光谱轴，抛 `FormatError` |
 
 ## 布局
 
@@ -60,13 +50,3 @@ p0,p1,...
 - 数值表头后的非数值列不支持（光谱列必须位于行尾）。
 - 目标缺失值没有厂商级规则，空单元按 NaN 处理。
 - 不读取 `.xlsx`；Excel 由 `spectra-io-excel` 处理。
-
-## 来源与许可
-
-| 事实 | 来源 | 许可 | 置信度 |
-|---|---|---|---|
-| `Wavelengths:` 块 + `p` 列布局 | nirs4all-formats `docs/formats/spectral-matrix.md`（只读事实） | CECILL-2.1 / AGPL-3.0 文档 | reported |
-| 数值表头 ≥10 列、首值 ≥100、严格递增 | 同上 | 同上 | reported |
-| 前导元数据保留、数值属性列作为 targets | 同上 | 同上 | reported |
-
-测试样本由 `tools/fixtures-gen/src/fixtures_gen/spectral_matrix.py` 生成；未提交厂商文件。

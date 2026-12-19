@@ -24,8 +24,6 @@
    字节不一致时 CI 直接失败。
 7. **外部清单不得夹带载荷。** `tests/corpus/external/` 只允许 `manifest.json` 和
    说明文档；出现样本文件即失败。
-8. **不要复制参考实现的代码。** 样本合规与代码许可是两条独立的红线，见
-   [independent-implementation.md](independent-implementation.md)。
 
 ## 公开语料（`tests/corpus/public/`）
 
@@ -57,7 +55,7 @@
 3. 在 `PROVENANCE.json` 增加记录（sha256 用 `sha256sum` 计算）；
 4. 运行 `uv run pytest tests/conformance/test_corpus_provenance.py -q`。
 
-### 真实样本的额外字段（L2 证据）
+### 真实样本的额外字段
 
 只有“许可合规”还不够证明读取器在真实数据上可用。真实样本要补：
 
@@ -66,7 +64,7 @@
 | `format` | 指定应由哪个插件读取，避免路由歧义掩盖 reader 结论 |
 | `dataset` | 实际读取路径；Bruker TopSpin 这类目录型格式指向目录，默认等于 `path` |
 | `expect` | 结构/轴/数值/元数据断言，由 `tests/conformance/test_corpus_l2.py` 校验 |
-| `expect_error` | 真实文件当前的明确拒绝（如 JCAMP-DX NTUPLES），不计入 L2 |
+| `expect_error` | 真实文件当前的明确拒绝（如 JCAMP-DX NTUPLES），不计入真实样本覆盖 |
 
 规则：
 
@@ -74,8 +72,6 @@
 - 目录型数据集每个文件各一条记录，只有入口文件带 `dataset` 与 `expect`；
 - 读不了的真实文件放 `public/samples/known-gap/` 或 `external/`，**不要**为了过测试
   放松断言，也不要顺手改 reader。
-
-等级定义（L1/L1+/L2/L3）见 [tests/corpus/README.md](../../tests/corpus/README.md)。
 
 ## 外部清单（`tests/corpus/external/`）
 
