@@ -21,6 +21,7 @@ class FormatPlugin:
     supports_files: bool = True  # 目录专用插件设为 False
     directory_entries: tuple[str | tuple[str, ...], ...] = ()
     directory_detector: Callable[[DirectoryFacts], bool] | None = None
+    fallback: bool = False  # 通用回退读取器，只在“仅扩展名”并列时起作用
 ```
 
 `container` 与 `magic` 的区别是这次重构的核心：
@@ -64,14 +65,20 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
 
 ```
 1. Probe：读文件头 `HEAD_BYTES`（默认 64 KiB），收集事实 —— 容器、magic 命中、detector 命中、扩展名。
+   扩展名按“整个文件名”匹配（name.lower().endswith(ext)），因此 .asm.json 这类
+   多段扩展名与写出端（_plugin_for_output）使用同一套语义。
 2. Detection：把事实施加权重并排序：
    - detector 命中                +5000（最强）
    - magic 命中                   +1000 + 签名长度（每条）
    - 扩展名命中                   +100
    - 容器命中且已有格式证据       +10
-3. 取最高分；同分按 priority（数值小的先）。
+3. 取最高分。分数相同时的次序：
+   a. 只有扩展名证据时，fallback=True 的通用读取器排在前面；
+   b. 其余情况按 priority（数值小的先）；
+   c. 仅扩展名证据时，声明更长的扩展名优先（.asm.json 压过 .json）；
+   d. 最后才是插件名字典序。
 4. 若最高分、priority 都相同，且最高分包含内容证据 -> AmbiguousFormatError，
-   不再按字母序随便选；只有扩展名同分时仍按 priority 兜底。
+   不再按字母序随便选；只有扩展名同分时仍按上面的次序兜底。
 5. 没有任何格式证据 -> UnknownFormatError。
 ```
 
@@ -90,6 +97,13 @@ fixtures_gen.<plugin_key_with_underscores>.generate_<...>
   `PRIORITY_WEAK_DETECTOR`、`PRIORITY_GENERIC_DETECTOR`、
   `PRIORITY_EXTENSION_ONLY` 这些常量，不要写字面量。仓库内插件必须显式声明
   priority；默认值 100 会被注册契约测试拒绝。
+- `fallback=True` 只留给**通用**读取器（当前只有 `csv`）。厂商插件的 detector
+  没命中时，扩展名就是唯一证据，此时通用读取器必须能接手，否则普通 CSV/TXT
+  会被某个厂商插件按扩展名认领并报出该厂商的格式错误。这条规则不改动任何
+  内容证据判定：厂商 detector 一旦命中（5000 分）仍然胜出。注册契约测试禁止
+  带 magic / container 或使用厂商级 priority 的插件声明 `fallback`。
+- 多段扩展名（`.asm.json`）在检测端与写出端语义一致：都按整个文件名匹配，
+  并列时声明更长扩展名的一方胜出。
 
 ## 目录型输入（Plugin API v2）
 

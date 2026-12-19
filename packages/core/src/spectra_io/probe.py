@@ -88,8 +88,52 @@ def signature_offset(entry: bytes | tuple[int, bytes]) -> tuple[int, bytes]:
     return 0, bytes(entry)
 
 
-def probe(plugin: FormatPlugin | FormatRejection, head: bytes, suffix: str) -> ProbeResult:
-    """Collect the evidence one plugin has for a file head and extension."""
+def extension_matches(name: str, extensions: tuple[str, ...]) -> bool:
+    """True when the file name ends with one of the declared extensions.
+
+    The whole name is matched, never just the last suffix, so a compound
+    extension such as ``.asm.json`` is reachable: ``Path("x.asm.json").suffix``
+    is ``.json``, which would make that declaration dead. Matching the name is
+    also what the writer side (:func:`spectra_io.api._plugin_for_output`) has
+    always done, so detection and output selection agree.
+
+    Extensions are compared case-insensitively on the name but not rewritten, so
+    an uppercase declaration (``.ASD``) keeps its documented behaviour: it does
+    not match a lowercase file name.
+    """
+    if not name:
+        return False
+    lowered = name.lower()
+    return any(extension and lowered.endswith(extension) for extension in extensions)
+
+
+def matching_extension(name: str, extensions: tuple[str, ...]) -> str:
+    """Return the longest declared extension the file name ends with, or ``""``.
+
+    The longest match describes the most specific claim: on ``x.asm.json`` the
+    ``.asm.json`` declaration must beat a plain ``.json`` declaration, exactly
+    like the writer side picks the longest extension.
+    """
+    if not name:
+        return ""
+    lowered = name.lower()
+    matches = [extension for extension in extensions if extension and lowered.endswith(extension)]
+    return max(matches, key=len, default="")
+
+
+def probe(
+    plugin: FormatPlugin | FormatRejection,
+    head: bytes,
+    suffix: str,
+    name: str = "",
+) -> ProbeResult:
+    """Collect the evidence one plugin has for a file head and extension.
+
+    ``suffix`` is the last suffix (``Path.suffix``) and is what content
+    detectors receive. ``name`` is the whole file name; when it is given, the
+    extension claim is matched against the whole name so compound extensions
+    work. Callers that only have a suffix keep the old single-suffix behaviour.
+    """
     container = identify_container(head)
     container_ok = plugin.container is None or plugin.container == container
 
@@ -114,5 +158,5 @@ def probe(plugin: FormatPlugin | FormatRejection, head: bytes, suffix: str) -> P
         magic_hits=magic_hits,
         magic_bytes=magic_bytes,
         detector_match=detector_match,
-        extension_match=bool(suffix) and suffix.lower() in plugin.extensions,
+        extension_match=extension_matches(name or suffix, plugin.extensions),
     )

@@ -33,7 +33,9 @@
    `labram` 或含 `#laser`），或 `labram` 且同时含 `#spectro` 与 `#laser`。
 
 detector 命中直接得 5000（`DETECTOR_SCORE`），扩展名不再叠加分数；
-`.txt`/`.dat` 与 `spectral-table` 等通用文本插件共用，靠 priority 20 对 80 分胜负。
+`.txt`/`.dat` 与 `spectral-table`、`csv` 等通用文本插件共用。detector 命中时压过
+所有通用插件；detector 未命中时 `.dat` 仍靠 priority 20 对 80 胜 `spectral-table`，
+而 `.txt` 上通用插件 `csv` 声明了 `fallback=True`，由它接手（v1.5 P0-1）。
 
 `read_labspec` 按后缀与内容二次分派：`.l6s`（或 `LabSpec6` 开头）走 `_l6s`，
 XML 走 `_xml`，其余走文本解析；`.l6m` 显式拒绝并提示改用 `horiba-l6m`。

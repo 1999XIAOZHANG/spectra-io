@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .errors import FormatError, UnknownFormatError, WriteNotSupportedError
 from .model import Dataset, Provenance
+from .probe import matching_extension
 from .registry import FormatPlugin, Registry, discover_plugins, discover_rejections
 
 
@@ -110,17 +111,19 @@ def convert(
 def _plugin_for_output(registry: Registry, path: Path) -> FormatPlugin:
     """Find a writer for the target path.
 
-    Match the whole file name so a compound extension such as ``.asm.json``
-    wins over a plain ``.json`` writer. The longest matching extension wins.
+    Extension matching is the same as on the detection side
+    (:func:`spectra_io.probe.matching_extension`): the whole file name is
+    matched, not just the last suffix, so a compound extension such as
+    ``.asm.json`` beats a plain ``.json`` writer. The longest match wins.
     """
-    name = path.name.lower()
+    name = path.name
     matches: list[tuple[int, FormatPlugin]] = []
     for plugin in registry.all():
         if not plugin.can_write:
             continue
-        for extension in plugin.extensions:
-            if name.endswith(extension.lower()):
-                matches.append((len(extension), plugin))
+        extension = matching_extension(name, plugin.extensions)
+        if extension:
+            matches.append((len(extension), plugin))
 
     if matches:
         matches.sort(key=lambda item: (-item[0], item[1].vendor, item[1].name))

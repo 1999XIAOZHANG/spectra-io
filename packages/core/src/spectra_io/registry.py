@@ -63,6 +63,13 @@ class FormatPlugin:
     priority: tie-breaker only. Lower wins, and it is consulted only when two
         plugins have the same evidence score. Use one of the PRIORITY_*
         constants from :mod:`spectra_io.sniff`.
+    fallback: marks a generic reader that deliberately accepts files whose only
+        evidence is the extension, after every vendor content detector stayed
+        silent. Without it a plain CSV/TXT would be claimed by whichever vendor
+        plugin happens to share the extension, and fail with a vendor error.
+        A fallback only decides extension-only ties; any content evidence still
+        wins, so vendor detection is unchanged. Only plugins without a vendor
+        signature may declare it; conformance enforces that.
     """
 
     name: str
@@ -81,6 +88,7 @@ class FormatPlugin:
     supports_files: bool = True
     directory_entries: tuple[str | tuple[str, ...], ...] = ()
     directory_detector: Callable[[DirectoryFacts], bool] | None = None
+    fallback: bool = False
 
     @property
     def can_read(self) -> bool:
@@ -244,12 +252,13 @@ class Registry:
         with open(path, "rb") as fh:
             head = read_head(fh)
         suffix = path.suffix.lower()
+        name = path.name
 
-        plugin = sniff(head, suffix, self._file_plugins())
-        rejection = sniff(head, suffix, self._file_rejections())
+        plugin = sniff(head, suffix, self._file_plugins(), name)
+        rejection = sniff(head, suffix, self._file_rejections(), name)
         if rejection is not None:
-            plugin_score = score(plugin, head, suffix) if plugin is not None else 0
-            rejection_score = score(rejection, head, suffix)
+            plugin_score = score(plugin, head, suffix, name) if plugin is not None else 0
+            rejection_score = score(rejection, head, suffix, name)
             if plugin is None or rejection_score > plugin_score:
                 self._raise_rejection(path, rejection)
 

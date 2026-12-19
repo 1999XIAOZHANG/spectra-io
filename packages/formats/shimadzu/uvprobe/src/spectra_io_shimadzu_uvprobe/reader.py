@@ -17,6 +17,9 @@ TITLE = "Spectrum Data"
 #: The axis unit of a UVProbe export.
 X_UNIT = "nm"
 
+#: File extensions this reader claims.
+EXTENSIONS = (".txt",)
+
 
 def read_uvprobe(path: Path | str) -> Dataset:
     """Read a UVProbe export into a Dataset."""
@@ -66,6 +69,15 @@ def parse_uvprobe(text: str, *, source_path: str | None = None) -> Dataset:
 
 
 def detect(head: bytes, suffix: str = "") -> bool:
-    """True when the head looks like a UVProbe export."""
+    """True when the head looks like a UVProbe export.
+
+    The title is an ordinary English phrase ("Spectrum Data") that also occurs
+    in unrelated documents, for example the ``spectrum data cube`` key of an
+    Allotrope ASM JSON export. The extension this plugin declares is therefore
+    part of the evidence: without it the detector would claim any text file
+    that happens to mention the phrase.
+    """
+    if suffix and suffix.lower() not in EXTENSIONS:
+        return False
     text = head.decode("utf-8", errors="replace")
     return TITLE.lower() in text.lower()
