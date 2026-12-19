@@ -10,8 +10,10 @@ the packages listed in ``tools/release/publish-set.json`` may be uploaded, so
 this script copies exactly those files into a dedicated directory, in the order
 they should appear on the index. ``--wave rehearsal`` selects the five-package
 TestPyPI rehearsal set; ``--wave wave-1`` (the default) selects the first real
-release wave. A set that is missing a wheel or an sdist fails the run instead of
-silently publishing an incomplete set.
+release wave. ``--wave meta`` selects the final metapackage, and ``--wave full``
+selects all 78 distributable packages for a one-shot token upload. A set that is
+missing a wheel or an sdist fails the run instead of silently publishing an
+incomplete set.
 """
 
 from __future__ import annotations
@@ -35,8 +37,9 @@ def load_wave(wave: str | None) -> tuple[str, list[str]]:
     data = json.loads(PUBLISH_SET.read_text(encoding="utf-8"))
     waves = data["waves"]
     sets: dict[str, dict[str, object]] = {item["id"]: item for item in waves}
-    if "rehearsal" in data:
-        sets["rehearsal"] = {"id": "rehearsal", **data["rehearsal"]}
+    for extra in ("rehearsal", "full"):
+        if extra in data:
+            sets[extra] = {"id": extra, **data[extra]}
     chosen = waves[0] if wave is None else sets.get(wave)
     if chosen is None:
         available = ", ".join(sets)
