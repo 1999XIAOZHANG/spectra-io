@@ -1,10 +1,13 @@
 # 发布到 PyPI / TestPyPI
 
-本文是 spectra-io 的发布手册：账号与 2FA、Trusted Publisher 字段、TestPyPI 演练、
-首次发布检查表、回滚与撤销、tag 规则，以及本地可复现的构建与验收命令。
+本文是 spectra-io 的发布手册：账号与 2FA、API token 认证（Trusted Publisher 作为备选）、
+TestPyPI 演练、首次发布检查表、回滚与撤销、tag 规则，以及本地可复现的构建与验收命令。
 
-发布走 **GitHub Actions OIDC 可信发布**：仓库里不保存任何 PyPI token，上传权限来自
-短时有效的 OIDC 令牌；每个历史文件带 PEP 740 证明（attestation）。
+上传走 **PyPI API token**：`TEST_PYPI_API_TOKEN` 与 `PYPI_API_TOKEN` 存放在仓库
+secrets 里，工作流用 `password:` 把它们交给 `pypa/gh-action-pypi-publish`。token 用
+Entire account 作用域，一个 token 覆盖全部 78 个包，不需要逐包配置发布者。工作流仍保留
+`id-token: write`，只用于给每个产物附 PEP 740 证明（attestation），不参与上传认证。
+trusted publisher 作为备选方案写在 §4.3。
 
 | 环节 | 位置 |
 |---|---|
@@ -74,8 +77,8 @@ wave-2 的格式包全部上传成功后再发。只发 wave-1（13 个包）时
 `spectra-io convert a.csv a.jdx`，不需要任何 extra。选 `bruker-opus` 而不是别的插件，
 是因为它只用 numpy、没有可选依赖，演练失败时不会被 `h5py`/`pyarrow` 之类的缺失干扰。
 
-这 5 个都是 wave-1 的子集，所以 Trusted Publisher 只需要先配这 5 条就能演练；
-正式 wave-1 再把剩下 8 条补上即可，不必重复配置。
+这 5 个都是 wave-1 的子集。演练用 TestPyPI 的 API token（`TEST_PYPI_API_TOKEN`），
+不需要逐包配置发布者；正式 wave-1 用同一个 PyPI token 继续发。
 
 **依赖顺序**（`select-dist.py` 按此顺序复制，上传顺序也按它）：
 
@@ -131,18 +134,35 @@ spectra-io-core
 3. 确认邮箱已验证，`Account settings → Publishing` 可见。
 4. 13 个包的 owner 都是同一账号即可，不需要 organization；若以后加组织，
    Trusted Publisher 的 owner 字段改成组织名。
-5. **正式全量有两条路**：用 PyPI API token 一次性上传 `full` 的 78 个包，不需要逐包
-   pending publisher；或继续用 OIDC，但需要 78 条 trusted publisher，维护成本高。
-   本仓库工作流当前仍是 OIDC + 人工审批，不会因为这次拆分自动改成 token。
+5. **正式全量用 API token**：Entire account 作用域的 token 一次覆盖 `full` 的 78 个包，
+   存进仓库 secrets 即可，不需要逐包 pending publisher。trusted publisher 只作为备选
+   （见 §4.3），维护成本是每包一条记录。
 
-## 4. Trusted Publisher 配置字段（待用户执行）
+## 4. 发布认证配置（待用户执行）
 
-GitHub 侧（Settings → Environments）：
+### 4.1 API token（当前工作流使用）
+
+1. <https://pypi.org> → `Account settings` → `API tokens` → `Add API token`，
+   scope 选 **Entire account**（78 个包共用一条），复制 `pypi-` 开头的值。
+2. GitHub → `Settings` → `Secrets and variables` → `Actions` → `New repository secret`，
+   名称 **`PYPI_API_TOKEN`**，值粘贴上一步的 token。
+3. <https://test.pypi.org> 重复同样步骤，GitHub 侧名称 **`TEST_PYPI_API_TOKEN`**。
+   两个站点的 token 不通用。
+4. 工作流通过 `password: ${{ secrets.PYPI_API_TOKEN }}` / `${{ secrets.TEST_PYPI_API_TOKEN }}`
+   读取；token 不写进 workflow、文档或命令历史。
+5. 首次用 token 上传某个项目名后，该名字立即归账号所有，后续版本继续用同一个 token。
+
+### 4.2 environment 闸门
 
 | environment | 需要做的事 |
 |---|---|
-| `testpypi` | 新建即可；**不要**限制 deployment branches 为 `v*`，否则 `workflow_dispatch` 演练会被 environment 规则挡下 |
-| `pypi` | 新建；**Required reviewers 添加至少 1 人**（这是“人工批准”闸门）；限制 deployment branches 为 `v*` |
+| `testpypi` | 不限制 deployment branches（No restriction）；一旦限制成只允许 tag `v*`，从 `main` 手动 `workflow_dispatch` 的演练会被 environment 规则挡下 |
+| `pypi` | 限制 deployment branches 为 `v*`；**Required reviewers 添加至少 1 人**（人工批准闸门） |
+
+### 4.3 Trusted Publisher（备选）
+
+如果以后想回到 OIDC，把工作流里的 `password:` 两行删掉即可（`id-token: write` 已在），
+然后按下面配置。
 
 PyPI 侧，**逐个**添加 pending trusted publisher（包尚未存在时入口是
 `Publishing → Add a pending publisher`）。按发布方式区分：
@@ -273,7 +293,7 @@ pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
    ```
 
 5. 检查这 5 个项目页面的 README、license、classifiers、project URLs 是否渲染正常；
-   pending publisher 只剩其余 8 个 wave-1 包需要补。
+   走 API token 时演练不需要 pending publisher。
 6. 同一版本重复演练会撞上 TestPyPI 的重复文件检查：工作流对 TestPyPI 开了
    `skip-existing: true`（PyPI 那一步仍是严格模式），所以重跑不会失败；如果想让
    演练产物与 tag 完全一致，仍建议到 TestPyPI 项目页 `Manage → Delete release`
@@ -292,7 +312,8 @@ pending publisher 数量都是最小的；元包 `spectra-io` 不在其中。
 - [ ] `smoke-test.py` 全量、wave-1、rehearsal 三种安装都通过
 - [ ] `publish-set.json` 的 wave-1 是本轮要发的包，没有多也没有少
 - [ ] 只发 wave-1 时确认 `meta` 没有进上传目录；全量时确认 `meta` 排在 78 个包最后
-- [ ] TestPyPI 演练已跑过，5 个 pending publisher 全部转正
+- [ ] TestPyPI 演练已跑过，5 个包都能从 TestPyPI 安装
+- [ ] 仓库 secrets 里 `TEST_PYPI_API_TOKEN` / `PYPI_API_TOKEN` 已配置
 
 发布中：
 
@@ -330,7 +351,8 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
 |---|---|
 | `InvalidDistribution: '2.5' is not a valid metadata version` | hatchling ≥1.33 默认输出 Core Metadata 2.5，twine/PyPI 尚不支持。所有包在 `[tool.hatch.build.targets.*]` 固定 `core-metadata-version = "2.4"`，新增包必须带上 |
 | `File already exists` | 该版本已上传过：TestPyPI 步骤开了 `skip-existing`，重复演练不会失败；PyPI 严格失败，需要提升版本号 |
-| OIDC 报 `trusted publisher mismatch` | Owner / 仓库名 / 工作流文件名 / environment 四项任一不符；注意 TestPyPI 与 PyPI 各配一次 |
+| `403 Invalid or non-existent authentication information` | token 错了或不是对应站点的：PyPI 与 TestPyPI 的 token 不通用，检查 secret 名与 scope |
+| `trusted publisher mismatch`（仅在切回 OIDC 备选时） | Owner / 仓库名 / 工作流文件名 / environment 四项任一不符；注意 TestPyPI 与 PyPI 各配一次 |
 | `pypi` job 排队等待 | 这是 environment 的 Required reviewers 闸门，等人工批准即可 |
 | 装完 `spectra-io` 却看不到插件 | 插件包未安装；entry point 组名必须是 `spectra_io.formats`，`smoke-test.py` 会核对声明数与注册数 |
 | `pip check` 报缺依赖 | 某个包的 `dependencies` 漏声明；补在包的 pyproject，而不是在 CI 里放宽 |
@@ -342,11 +364,9 @@ PyPI 不允许重复上传同一版本，也不允许删除后复用包名，所
 
 1. PyPI 与 TestPyPI 注册账号并开启 2FA，保存恢复码。
 2. GitHub 仓库创建 `testpypi`、`pypi` 两个 environment；`pypi` 配置 Required reviewers。
-3. 在两个站点先为 rehearsal 的 5 个包各加 pending trusted publisher（字段见第 4 节：
-   `spectra-io-core`、`spectra-io-csv`、`spectra-io-jcamp-dx`、`spectra-io-bruker-opus`、
-   `spectra-io-cli`）；元包 `spectra-io` 不在演练里，不要为它建 TestPyPI publisher。
+3. 创建两条 Entire account 级 API token：PyPI 存成仓库 secret `PYPI_API_TOKEN`，
+   TestPyPI 存成 `TEST_PYPI_API_TOKEN`（见 §4.1）。
 4. 手动触发一次 `workflow_dispatch`（`rehearsal=true`）跑 TestPyPI 演练。
 5. 推 tag `v1.5.0`（或演练通过后再推），在 `pypi` 环境的审批卡片上批准 wave-1 的 13 个包。
-6. 全量发布二选一：用 API token 一次性上传 `full` 的 78 个包（不需要 78 条 publisher，
-   元包最后）；或继续 OIDC 并补齐 78 条 trusted publisher（含 `spectra-io-core` 与
-   `spectra-io`）。只发 wave-1 时不要发元包。
+6. 全量发布用同一个 PyPI token 一次性上传 `full` 的 78 个包，元包最后；只发 wave-1 时
+   不要发元包。如果改用 OIDC 备选，则需补齐 78 条 trusted publisher。
