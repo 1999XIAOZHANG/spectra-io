@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import zipfile
+
+import pytest
 from fixtures_gen.thermo_grams import build_spc
+from spectra_io import FormatError
 from spectra_io_thermo_grams import plugin
+from spectra_io_thermo_grams.reader import read_spc
 
 
 def test_reads_a_single_spectrum(tmp_path):
@@ -46,4 +51,42 @@ def test_version_byte_is_recognised(tmp_path):
     path = tmp_path / "synthetic.spc"
     path.write_bytes(build_spc(n_points=8))
     assert path.read_bytes()[1] == 0x4B
-    assert plugin.matches_magic(path.read_bytes()[:64])
+    assert plugin.detector(path.read_bytes()[:4096], ".spc")
+
+
+def test_a_zip_archive_is_never_claimed_as_an_spc_file(tmp_path):
+    """The ZIP local header carries ``K`` = 0x4B at the SPC version byte."""
+    archive = tmp_path / "archive.spc"
+    with zipfile.ZipFile(archive, "w") as handle:
+        handle.writestr("readme.txt", "not a spectrum\n" * 200)
+    head = archive.read_bytes()[:4096]
+    assert head[:4] == b"PK\x03\x04"
+
+    assert not plugin.detector(head, ".spc")
+
+    with pytest.raises(FormatError) as info:
+        read_spc(archive)
+    assert info.value.format_name == "thermo-grams"
+    assert "ZIP" in str(info.value)
+
+
+@pytest.mark.parametrize(
+    "head",
+    [
+        b"\x04MNIR\x073.1.0.0\x01\x00\x00\x00}\x00\x00\x00\x80\x00\x00\x00" + b"\x00" * 240,
+        b"\x00K" + b"\x00" * 510,
+        b"\x00L" + b"\x00" * 510,
+        b"\x00M" + b"\x00" * 510,
+    ],
+    ids=["mnir-text-like", "short-k", "zero-l", "zero-m"],
+)
+def test_a_bare_version_byte_is_not_enough(head):
+    """A single byte at offset 1 is too weak without the rest of the header."""
+    assert not plugin.detector(head, ".spc")
+
+
+def test_a_truncated_spc_is_not_detected_from_content(tmp_path):
+    path = tmp_path / "short.bin"
+    path.write_bytes(build_spc(n_points=8)[:256])
+
+    assert not plugin.detector(path.read_bytes(), ".bin")

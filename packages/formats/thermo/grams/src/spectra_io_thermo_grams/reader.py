@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import struct
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from .constants import (
     FEXP_IEEE,
     HEADER_SIZE,
     LOG_HEADER_SIZE,
+    MAX_POINTS,
     OLD_FIRST_SUBHEADER_OFFSET,
     OLD_HEADER_SIZE,
     POSTING,
@@ -28,10 +30,61 @@ from .constants import (
     VERSION_OLD,
     X_UNITS,
     Y_UNITS,
+    ZIP_SIGNATURES,
     bytes_per_value,
     decode_date,
     effective_exponent,
 )
+
+
+def detect(head: bytes, suffix: str = "") -> bool:
+    """True when the head is a plausible SPC header.
+
+    The format identifies itself with a single version byte at offset 1, which
+    is far too weak on its own: the ZIP local header ``PK\\x03\\x04`` carries
+    ``K`` = 0x4B in the very same position, so a bare version byte would let
+    every ZIP archive (BRML, RASX, .ProcSpec, ...) claim this format. The
+    container is therefore excluded explicitly, and the header length plus the
+    point count and axis fields have to agree before the format is claimed.
+    """
+    if len(head) < OLD_HEADER_SIZE:
+        return False
+    if head[:4] in ZIP_SIGNATURES:
+        return False
+    version = head[1]
+    if version == VERSION_OLD:
+        return _old_header_is_plausible(head)
+    if version not in (VERSION_NEW_LITTLE_ENDIAN, VERSION_NEW_BIG_ENDIAN):
+        return False
+    if len(head) < HEADER_SIZE:
+        return False
+    endian = ">" if version == VERSION_NEW_BIG_ENDIAN else "<"
+    return _new_header_is_plausible(head, endian)
+
+
+def _new_header_is_plausible(head: bytes, endian: str) -> bool:
+    """Check the fields of a 512 byte header without decoding the data."""
+    n_points = struct.unpack_from(endian + "I", head, 4)[0]
+    if not 0 < n_points <= MAX_POINTS:
+        return False
+    first = struct.unpack_from(endian + "d", head, 8)[0]
+    last = struct.unpack_from(endian + "d", head, 16)[0]
+    return math.isfinite(first) and math.isfinite(last)
+
+
+def _old_header_is_plausible(head: bytes) -> bool:
+    """Check the fields of a 256 byte old-format header.
+
+    ``0x4D`` is ``M``, a common byte in binary and text files alike, so the
+    version byte is only accepted when the point count is a whole number and
+    the X/Y unit codes exist in the defined tables.
+    """
+    n_points, first, last = struct.unpack_from("<3f", head, 4)
+    if not (math.isfinite(n_points) and math.isfinite(first) and math.isfinite(last)):
+        return False
+    if not 1.0 <= n_points <= MAX_POINTS or n_points != int(n_points):
+        return False
+    return head[16] in X_UNITS and head[17] in Y_UNITS
 
 
 def read_spc(path: Path | str) -> Dataset:
@@ -40,6 +93,12 @@ def read_spc(path: Path | str) -> Dataset:
     buffer = path.read_bytes()
     if len(buffer) < 3:
         raise FormatError("file is too short to be an SPC file", format_name="thermo-grams")
+    if buffer[:4] in ZIP_SIGNATURES:
+        raise FormatError(
+            "the file is a ZIP archive, not a Thermo / Galactic SPC spectrum; "
+            "read it with the plugin of the ZIP based format it holds",
+            format_name="thermo-grams",
+        )
     version = buffer[1]
     if version == VERSION_OLD:
         return _read_old_format(buffer, source_path=str(path))

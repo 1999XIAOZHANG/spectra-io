@@ -31,6 +31,14 @@ VERSION_NEW_LITTLE_ENDIAN = 0x4B
 VERSION_NEW_BIG_ENDIAN = 0x4C
 VERSION_OLD = 0x4D
 
+#: ZIP container signatures. The SPC version byte sits at offset 1, so a ZIP
+#: local header (``PK\x03\x04``, byte 1 = ``K`` = 0x4B) would otherwise match the
+#: little-endian version byte and let every ZIP archive claim this format.
+ZIP_SIGNATURES = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")
+
+#: Upper bound of the ``fnpts`` field used by the content detector.
+MAX_POINTS = 16_777_216
+
 #: File flag bits (byte 0 of the header).
 TSPREC = 0x01  # 16 bit fixed point Y values
 TCGRAM = 0x02  # chromatogram

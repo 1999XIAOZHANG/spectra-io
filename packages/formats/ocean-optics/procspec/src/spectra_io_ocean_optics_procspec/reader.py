@@ -13,6 +13,7 @@ import io
 import re
 import xml.etree.ElementTree as ElementTree
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -48,24 +49,26 @@ from .constants import (
     ZIP_LOCAL_HEADER,
 )
 
+#: What a damaged ZIP container can raise while the archive is being read.
+ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, OSError)
+
 
 def read_procspec(path: Path | str) -> Dataset:
     """Read an OceanView ``.ProcSpec`` archive into a Dataset."""
     path = Path(path)
     raw = path.read_bytes()
     try:
-        archive = zipfile.ZipFile(io.BytesIO(raw))
-    except zipfile.BadZipFile as exc:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            names = archive.namelist()
+            member = _spectrum_member(names)
+            xml_bytes = archive.read(member)
+            signature_status = _signature_status(archive, names, member, xml_bytes)
+            version = _version_text(archive, names)
+    except ZIP_ERRORS as exc:
         raise FormatError(
-            f"the .ProcSpec archive cannot be opened: {exc}", format_name="ocean-optics-procspec"
+            f"the .ProcSpec archive cannot be decompressed: {exc}",
+            format_name="ocean-optics-procspec",
         ) from exc
-
-    with archive:
-        names = archive.namelist()
-        member = _spectrum_member(names)
-        xml_bytes = archive.read(member)
-        signature_status = _signature_status(archive, names, member, xml_bytes)
-        version = _version_text(archive, names)
 
     arrays, metadata = _parse_xml(xml_bytes)
     wavelengths = arrays.get("wavelengths")

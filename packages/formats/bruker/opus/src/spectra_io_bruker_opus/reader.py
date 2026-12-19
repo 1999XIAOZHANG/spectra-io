@@ -66,8 +66,16 @@ class OpusFile:
 
 def read_opus(path: Path | str) -> Dataset:
     """Read an OPUS acquisition block into a Dataset."""
-    opus = parse_opus(Path(path))
-    return opus.to_dataset(source_path=str(path))
+    path = Path(path)
+    try:
+        return parse_opus(path).to_dataset(source_path=str(path))
+    except FormatError:
+        raise
+    except (ValueError, IndexError, KeyError, OverflowError, struct.error) as exc:
+        raise FormatError(
+            f"the OPUS file is malformed: {exc}",
+            format_name="bruker-opus",
+        ) from exc
 
 
 def parse_opus(path: Path | str) -> OpusFile:
@@ -221,6 +229,13 @@ def _build_dataset(opus: OpusFile, source_path: str | None) -> Dataset:
     npt = int(status.get("NPT", 0) or 0)
     dpf = int(status.get("DPF", 1) or 1)
     dtype = "<f4" if dpf == 1 else "<i4"
+    width = np.dtype(dtype).itemsize
+    if len(block.data) % width:
+        raise FormatError(
+            f"the OPUS data block at offset {block.start} holds {len(block.data)} bytes, "
+            f"which is not a whole number of {dtype} samples; the file is truncated",
+            format_name="bruker-opus",
+        )
     raw = np.frombuffer(block.data, dtype=dtype)
     if npt and npt <= raw.size:
         raw = raw[:npt]

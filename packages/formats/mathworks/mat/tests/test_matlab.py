@@ -138,6 +138,23 @@ def test_mat_v73_restores_the_matlab_dimension_order(tmp_path):
     assert np.allclose(dataset.to_2d(), [[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])
 
 
+def test_mat_v73_without_an_axis_variable_raises_format_error(tmp_path):
+    """A v7.3 file with only 1-D arrays has no independent variable."""
+    h5py = pytest.importorskip("h5py")
+    path = tmp_path / "v73.mat"
+    with h5py.File(path, "w") as handle:
+        handle.create_dataset("values", data=np.asarray([1.0, 2.0, 3.0]))
+        handle["values"].attrs["MATLAB_class"] = "double"
+    assert default_registry().detect(path).name == "matlab"
+
+    with pytest.raises(FormatError) as info:
+        read_matlab(path)
+
+    assert info.value.format_name == "matlab"
+    assert "no independent variable" in str(info.value)
+    assert "values" in str(info.value)
+
+
 def test_mat_v73_without_h5py_raises_missing_extra_error(tmp_path, monkeypatch):
     path = tmp_path / "v73.mat"
     path.write_bytes(HDF5_SIGNATURE + b"\x00" * 128)

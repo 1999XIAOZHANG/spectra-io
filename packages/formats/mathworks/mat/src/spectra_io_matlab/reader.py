@@ -253,11 +253,27 @@ def _select_arrays(
         vectors = [(name, value) for name, value in numeric.items()]
         x = np.arange(vectors[0][1].size, dtype=np.float64)
         x_name = None
+    if x is None:
+        raise FormatError(
+            _no_axis_message(metadata, sorted(name for name, _value in vectors)),
+            format_name="matlab",
+        )
     length = min([x.size] + [value.size for _, value in vectors])
     x = x[:length]
     y_values = [value[:length] for _, value in vectors]
     y = y_values[0] if len(y_values) == 1 else np.column_stack(y_values)
     return x, y, x_name, vectors[0][0] if len(vectors) == 1 else None, _axis_unit(x_name)
+
+
+def _no_axis_message(metadata: Metadata, names: list[str]) -> str:
+    """Explain why a file that holds only 1-D arrays has no axis."""
+    container = "MAT v7.3 file" if metadata.get("mat.container") == "hdf5" else "MAT-file"
+    listed = ", ".join(names) if names else "none"
+    return (
+        f"the {container} has no independent variable array: found the 1-D "
+        f"variable(s) {listed} but none is an axis variable "
+        f"({', '.join(AXIS_NAMES)})"
+    )
 
 
 def _find_axis(
