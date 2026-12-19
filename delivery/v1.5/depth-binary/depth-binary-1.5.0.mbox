@@ -1,0 +1,2015 @@
+From 6e3c829eaa680e4861e3c8715b2bc76e827a4c86 Mon Sep 17 00:00:00 2001
+From: spectra-io binary bot <binary@spectra-io.local>
+Date: Sat, 19 Dec 2026 11:55:34 +0800
+Subject: [PATCH] feat(formats): 1.5.0 binary depth batch (OPUS roles, OMNIC
+ .srsx, Avantes variants)
+
+Bruker OPUS: one Signal per data block. Block type bit fields map to
+sample/background/interferogram, the primary signal is chosen by block
+type rather than file order, and the full six bit inventory plus per
+signal metadata stays in metadata["opus.blocks"] / ["opus.signals"].
+
+Thermo OMNIC: read .srsx with the series signature and layout, and audit
+the container. Content wins over suffix; a mismatch is reported in
+omnic.extension_mismatch instead of being repaired. .srsx is not added to
+plugin.extensions because the generated support matrix is frozen.
+
+Avantes binary: legacy processed payloads can be a single channel; the
+length decides the layout and an ambiguous length is rejected. AvaSoft 8
+subfiles decode exactly the payload vectors their declared length holds,
+so AVS82 files with two or three lanes read while processed modes still
+require all four. Integration time, detector temperature, average count
+and SPC date are recorded as explicitly unknown, never guessed.
+
+Fixtures, package tests, conformance suites and the three format specs
+are updated. No new dependency, no contract change, no catalogue /
+support matrix / root README / uv.lock edit.
+---
+ docs/capabilities.md                          |  20 +-
+ docs/formats/avantes/binary.md                |  58 ++++-
+ docs/formats/bruker/opus.md                   |  30 ++-
+ docs/formats/thermo/omnic.md                  |  37 ++-
+ docs/provenance.md                            |   5 +
+ .../spectra_io_avantes_binary/constants.py    |  34 ++-
+ .../src/spectra_io_avantes_binary/reader.py   | 137 +++++++---
+ .../binary/tests/test_avantes_binary.py       | 113 +++++++++
+ .../opus/src/spectra_io_bruker_opus/reader.py | 234 +++++++++++++-----
+ .../formats/bruker/opus/tests/test_opus.py    |  83 ++++++-
+ .../src/spectra_io_thermo_omnic/__init__.py   |   2 +-
+ .../src/spectra_io_thermo_omnic/constants.py  |  22 ++
+ .../src/spectra_io_thermo_omnic/reader.py     |  62 ++++-
+ .../formats/thermo/omnic/tests/test_omnic.py  |  95 ++++++-
+ .../test_avantes_binary_variants.py           | 110 ++++++++
+ tests/conformance/test_bruker_opus_roles.py   | 115 +++++++++
+ .../test_thermo_omnic_containers.py           | 111 +++++++++
+ .../src/fixtures_gen/avantes_binary.py        |  30 ++-
+ .../src/fixtures_gen/bruker_opus.py           | 138 ++++++++++-
+ .../src/fixtures_gen/thermo_omnic.py          |  26 ++
+ 20 files changed, 1323 insertions(+), 139 deletions(-)
+ create mode 100644 tests/conformance/test_avantes_binary_variants.py
+ create mode 100644 tests/conformance/test_bruker_opus_roles.py
+ create mode 100644 tests/conformance/test_thermo_omnic_containers.py
+
+diff --git a/docs/capabilities.md b/docs/capabilities.md
+index b2ba602..53fdf75 100644
+--- a/docs/capabilities.md
++++ b/docs/capabilities.md
+@@ -29,9 +29,9 @@
+ | USGS AREF | .txt .asc | ✅ | — | 单列反射率（索引轴） | 合成样本 |
+ | Shimadzu UVProbe | .txt | ✅ | — | Spectrum Data 标题 + 轴优先表 | 合成样本 |
+ | ENVI 光谱库 | .sli + .hdr | ✅ | — | 文本头 + float32 载荷，9 种数据类型 | 合成样本 |
+-| Bruker OPUS | .0–.9 | ✅ | — | 常规块 + 数据块配对 | 合成样本 |
++| Bruker OPUS | .0–.9 | ✅ | — | 常规块 + 多块 role（sample/background/interferogram） | 合成样本 |
+ | Thermo GRAMS | .spc .spn | ✅ | ✅ | 0x4B / 0x4C / 0x4D | 合成样本 |
+-| Thermo OMNIC | .spa .spg .srs | ✅ | — | 单谱 / 光谱组 / 时间序列 | 合成样本 |
++| Thermo OMNIC | .spa .spg .srs .srsx | ✅ | — | 单谱 / 光谱组 / 时间序列 | 合成样本 |
+ | PerkinElmer | .sp | ✅ | — | 二进制 PEPE + ASCII PEDS | 合成样本 |
+ | JASCO | .jws | ✅ | — | 单通道 / 多通道 / 迷你流容器 | 合成样本 |
+ | Renishaw WDF | .wdf | ✅ | — | 单谱 / 多谱 | 合成样本 |
+@@ -66,7 +66,7 @@
+ | Microtops 太阳光度计 | .txt .csv .lev10 .lev15 .lev20 | ✅ | — | AOT + AERONET MAN | 合成样本 |
+ | Unscrambler CSV | .csv | ✅ | — | CSV 导出 | 合成样本 |
+ | Ocean Optics 文本 | .txt .csv .jaz .jazirrad .transmission | ✅ | — | 5 类文本布局 | 合成样本 |
+-| Avantes 二进制 | .trm .abs .roh .drk .ref .raw8 ... | ✅ | — | AvaSoft 6/7/8 | 合成样本 |
++| Avantes 二进制 | .trm .abs .roh .drk .ref .raw8 ... | ✅ | — | AvaSoft 6/7/8（含少通道变体） | 合成样本 |
+ | FOSS WinISI 原生 | .nir .cal | ✅ | — | .nir/.cal + targets | 合成样本 |
+ | FOSS NSAS DA/CN | .da (.cn) | ✅ | — | 4 种观测几何 | 合成样本 |
+ | PP Systems UniSpec | .spt .spu | ✅ | — | SC / DC | 合成样本 |
+@@ -214,8 +214,10 @@
+     强度块（float32 小端）、用户注释、History。
+   - `.spg`：自包含的光谱组，逐谱各有谱头与数据块，Z 轴为采集时间，谱标题来自 key 107。
+   - `.srs`：时间序列，靠锚点特征串定位（数据头=锚点1−152、背景头=锚点2−152、数据区=锚点3+60），
+-    序列轴为分钟。
+-- **不支持**：写出；`ORGN`/`WMAP` 导航轴数值解码；背景干涉图；`.srsx`。
++    序列轴为分钟。`.srsx` 按同一签名与载荷读取，标注 `series_variant="srsx"`。
++  - 容器按内容判定（`.spa` 单谱 / `.spg` 组 / 序列），扩展名不符只写
++    `omnic.extension_mismatch`。
++- **不支持**：写出；`ORGN`/`WMAP` 导航轴数值解码；`.srsx` 的独立签名未验证。
+ 
+ ### PerkinElmer（`spectra-io-perkinelmer-sp`）
+ 
+@@ -476,10 +478,10 @@
+ 
+ ### Avantes 二进制（`spectra-io-avantes-binary`）
+ 
+-- **读**：AvaSoft 6/7 processed `TRM/ABS`（scope+white+dark 三元组）、raw `ROH/DRK/REF`；
+-  AvaSoft 8 单/多子文件容器（`AVS82/AVS84`）。
+-- **不支持**：legacy integration time、探测器温度、AvaSoft 8 SPC 日期偏移未解码；
+-  仅合成样本。
++- **读**：AvaSoft 6/7 processed `TRM/ABS`（scope+white+dark 三元组，或单通道变体）、
++  raw `ROH/DRK/REF`；AvaSoft 8 单/多子文件容器（`AVS82/AVS84`，载荷向量数按声明长度）。
++- **不支持**：legacy integration time、探测器温度、AvaSoft 8 SPC 日期偏移未验证，
++  这些键显式记为 `None` + `avantes.unresolved_fields`；仅合成样本。
+ 
+ ### FOSS WinISI 原生（`spectra-io-foss-winisi`）
+ 
+diff --git a/docs/formats/avantes/binary.md b/docs/formats/avantes/binary.md
+index 2da6078..4e964b5 100644
+--- a/docs/formats/avantes/binary.md
++++ b/docs/formats/avantes/binary.md
+@@ -22,12 +22,25 @@
+   - `0`：`version_id`，观测值恒为 70；
+   - `296`：波长多项式系数 `a0..a4`（5 个 float32）；
+   - `316`/`320`：`first_pixel`/`last_pixel`，点数 = `last - first + 1`；
+-  - `324`：measure mode 字；
+-  - 其余字段未解析，保留为风险点。
++  - `324`：measure mode 字，原样记入 `avantes.measure_mode_word`，不据此改判传输模式；
++  - 积分时间、探测器温度、平均次数的偏移未验证，见下节。
+ - 轴：`a0 + a1·p + a2·p² + a3·p³ + a4·p⁴`，`p` 为像素序号。
+-- 处理模式（`.trm`、`.abs`）：载荷是每个像素三个交错 `float32`：scope、white、dark。
+-- 原始模式（`.roh`、`.drk`、`.ref`）：载荷是一条通道向量，其后可跟采集值，读取时记入 `avantes.trailing_values`。
+-- 处理信号公式：`(scope - dark) / (white - dark)`，透过率/反射率乘 100，吸光度取 `-log10`；分母为 0 时该点写 NaN。
++
++### Legacy 载荷变体
++
++| 扩展名 | 载荷布局 | 暴露的 Signal |
++|---|---|---|
++| `.trm` / `.abs` | 每像素 3 个交错 `float32`：scope、white、dark | 主信号 + `scope` + `white_reference` + `dark_reference` |
++| `.trm` / `.abs` | 每像素 1 个 `float32`（已处理的数值，单通道变体） | 主信号 |
++| `.roh` / `.drk` / `.ref` | 一条通道向量，其后可跟采集值 | 主信号 |
++
++- 3 通道与 1 通道按载荷长度判定：`>= 3 × 点数` 走三通道，`== 点数` 走单通道；
++  介于两者之间视为布局不明，直接 `FormatError`，不猜。
++- 单通道变体写 `avantes.channel_layout = "single-channel"` 与
++  `avantes.missing_channels = ["white_reference", "dark_reference"]`。
++- 处理信号公式：`(scope - dark) / (white - dark)`，透过率/反射率乘 100，吸光度取 `-log10`；
++  分母为 0 时该点写 NaN。
++
+ 
+ ## AvaSoft 8 布局
+ 
+@@ -36,27 +49,50 @@
+   - `0`：`u32` 子文件长度；
+   - `5`：`u8` 测量模式（0=raw、1=absorbance、2=transmittance、3=reflectance、4=irradiance）；
+   - `83`/`85`：`u16` 起始/结束像素，点数 = `stop - start + 1`；
+-  - `322`：四段 `float32` 载荷，依次为 `xcoord`、scope、dark、reference；
++  - `322`：`float32` 载荷，依次为 `xcoord`、scope、dark、reference；
+   - 下一个子文件位于 `起点 + 长度 + 10`。
+-- 处理模式的第四段是白参考；irradiance 模式下它是逐像素辐照度校准向量，按 `irradiance_calibration` 暴露，且不做校准计算。
++- 载荷向量数由声明的子文件长度界定：`(长度 + 10 - 322) / (点数 × 4)`，
++  上限 4。`AVS82` 子文件可能只有 `xcoord` + `scope`（2 条）或再加 `dark`（3 条）：
++  - 至少需要 2 条（`xcoord`、`scope`），否则 `FormatError`；
++  - 处理模式（absorbance/transmittance/reflectance）必须 4 条，缺一条即 `FormatError`，
++    不伪造白参考或暗参考；
++  - 缺少的通道写进 `avantes.missing_payload_vectors`，实际条数写进
++    `avantes.payload_vectors`；原 `xcoord` 之外的通道按存在情况暴露。
++- 处理模式的第四段是白参考；irradiance 模式下它是逐像素辐照度校准向量，按
++  `irradiance_calibration` 暴露，且不做校准计算。
+ - 多子文件：主信号按 `(点数, 子文件)` 堆叠，`series` 轴为子文件序号；子文件点数不一致时截断到最短并记 `avantes.truncated_to_points`。
+ 
++## 未验证字段（显式 unknown）
++
++Legacy 头与 AvaSoft 8 子文件头都包含积分时间、探测器温度、平均次数等字段，但偏移
++未验证。读取器不会猜值：这些键显式写 `None`，原因写在
++`avantes.unresolved_fields`：
++
++| 容器 | 显式 unknown 的键 |
++|---|---|
++| legacy | `avantes.integration_time`、`avantes.detector_temperature`、`avantes.average_count` |
++| AvaSoft 8 | 同上，另加 `avantes.spc_date`、`avantes.comment` |
++
++因此“缺失”永远不会被误读成“测量到的 0”。
++
++
+ ## 角色映射
+ 
+ | 文件内容 | Dataset Signal |
+ |---|---|
+ | 处理后的透过率/吸光度/反射率/辐照度 | `role="sample"`，主信号 |
+-| 原始 scope 通道 | `role="sample"`，`name="scope"` |
++| 原始 scope 通道 | `role="sample"`；raw 子文件里主信号就是它，不重复暴露 |
+ | 白参考 | `role="reference"`，`name="white_reference"` |
+ | 暗参考 | `role="background"`，`name="dark_reference"` |
+ | irradiance 校准向量 | `role="reference"`，`name="irradiance_calibration"` |
+ 
+ ## 已知缺口
+ 
+-- Legacy 头的积分时间、平均次数、探测器温度等字段偏移未验证，未写入 metadata。
+-- Legacy 的 `.abs` 没有真实样本，只有合成样本。
+-- AvaSoft 8 的子文件注释、积分时间、SPC 打包日期、平均次数未解析。
++- Legacy 积分时间、探测器温度、平均次数与 AvaSoft 8 的子文件注释、SPC 打包日期
++  偏移未验证：显式写 `None` + `avantes.unresolved_fields`，未解码。
++- Legacy 的 `.abs`、`.roh`、`.ref` 没有真实样本，只有合成样本。
+ - `IRR8` 不做辐照度校准计算，只暴露校准向量。
++- `AVS82` 少通道子文件只用合成样本覆盖；真实 `AVS82` 文件尚未交叉验证。
+ - 真实 Avantes 文件未交叉验证，置信度为 `reported`。
+ 
+ ## 来源与许可
+diff --git a/docs/formats/bruker/opus.md b/docs/formats/bruker/opus.md
+index f297f10..43dd57f 100644
+--- a/docs/formats/bruker/opus.md
++++ b/docs/formats/bruker/opus.md
+@@ -44,6 +44,30 @@ blocks          参数块 + 裸 float32 数据块
+ - 数据块与 data-status 块按类型位域配对（`pos0/pos1/pos3/pos4/pos5` 相同、`pos2` 不同）；
+   同类型多份时用 `MNY`/`MXY` 数值校验。
+ 
++## 多条 Signal 与角色
++
++一个 OPUS 文件可以同时存样品谱、背景谱和干涉图。每个数据块输出为一条 `Signal`，
++角色由块类型位域决定（不按文件顺序）：
++
++| 块类型条件 | `role` | `name` |
++|---|---|---|
++| `pos3 == 2`（干涉图），`pos1 == 2`（参考光束） | `interferogram` | `background_interferogram` |
++| `pos3 == 2`（干涉图） | `interferogram` | `sample_interferogram` |
++| `pos1 == 2`（参考光束） | `background` | `background` |
++| 其他数据块 | `sample` | `pos3` 的名称（`absorbance`、`transmittance`、`spectrum`…） |
++
++- 主信号（`Dataset.primary`）按块类型排序选择，与块在文件中的先后无关：
++  先 `pos3 == 4`（吸光度），再 `5`（透过率），再 `1`（原始谱），最后其余；
++  同一档里 `pos1` 小者优先（样品 < 参考 < 比值）。
++- `metadata["opus.blocks"]` 是完整块目录：每个块含 `type`、`kind`、`size`、`offset`、
++  `beam`、`quantity`、六个位域 `pos0..pos5`；数据块另含 `signal`（Signal 下标）与 `role`。
++- `metadata["opus.signals"]` 每个 Signal 一条：`index`、`role`、`name`、`kind`、
++  `block_type`、`n_points`、`unit`、`reversed`。多块文件另写 `opus.signal_roles`。
++- 每条 Signal 的 X 轴独立按自身的 `FXV`/`LXV`/`NPT` 重建，单位取该块的 `DXU`；
++  因此干涉图可以是 `points` 轴，而样品谱是 `cm-1`。
++- `NPT` 为 0 或数据块为空时不产生 Signal；若所有数据块都为空则报 `FormatError`。
++
++
+ ## 坐标轴
+ 
+ **文件不存 X 轴**，用 `linspace(FXV, LXV, NPT)` 重建；单位取 `DXU`：
+@@ -53,4 +77,8 @@ blocks          参数块 + 裸 float32 数据块
+ 
+ - `.dpt` 文本格式未实现（两个参考实现都不支持）。
+ - Compact 数据块（`pos5==4`）与 3D 数据系列块（`pos5==2`）未实现。
+-- 参数名 → 人类可读标签的字典属于客户端知识库，我们只收了常用的一小部分。
+\ No newline at end of file
++- 参数名 → 人类可读标签的字典属于客户端知识库，我们只收了常用的一小部分。
++- 角色映射只保留 `sample`/`background`/`interferogram` 三种；更细的测量类型
++  （phase、power、ATR…）仍可从 `opus.signals[*].kind` 与块位域读回。
++- 多块只按块类型配对 status 与 data；同类块超过一份时仍以 `MNY`/`MXY` 校验，
++  校验失败时取该类型的第一份，不按扫描序号推测。
+diff --git a/docs/formats/thermo/omnic.md b/docs/formats/thermo/omnic.md
+index cb139e4..338d535 100644
+--- a/docs/formats/thermo/omnic.md
++++ b/docs/formats/thermo/omnic.md
+@@ -1,6 +1,6 @@
+ # Thermo Fisher OMNIC
+ 
+-Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa/.spg/.srs)**
++Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa/.spg/.srs/.srsx)**
+ 
+ ## 文件家族
+ 
+@@ -9,6 +9,33 @@ Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **imp
+ | `.spa` | 单条光谱 | **已实现** |
+ | `.spg` | 光谱组 | **已实现** |
+ | `.srs` | 时间序列 | **已实现** |
++| `.srsx` | 时间序列（较新的写法） | **已实现**（与 `.srs` 共用签名与载荷） |
++
++`.srsx` 没有观察到独立签名，因此按 `Spectral Exte File` 签名识别、按 `.srs` 布局读取；
++它新增的导航数组（`ORGN`/`WMAP`）不解码。`.srsx` 暂不写进 `plugin.extensions`
++（本批次冻结生成的支持矩阵），但签名证据足以让注册表选中本插件。
++
++## 容器判定（内容优先）
++
++容器由签名与目录内容决定，扩展名只用于事后对照：
++
++| 内容 | `omnic.container` | 接受的扩展名 |
++|---|---|---|
++| `Spectral Data File` + 1 个谱头 | `spa` | `.spa` |
++| `Spectral Data File` + 多个谱头 | `spg` | `.spg` |
++| `Spectral Exte File` | `series` | `.srs`、`.srsx` |
++
++metadata 固定写入：
++
++- `omnic.container`：`spa` / `spg` / `series`；
++- `omnic.extension`：实际后缀；
++- `omnic.extension_matches_content`：后缀是否属于该容器；
++- 不匹配时另写 `omnic.extension_mismatch`（`suffix` / `container` / `expected_suffixes`），
++  只报告，不重命名、不换读取路径。
++
++序列容器另写 `omnic.series_variant`（`srs` / `srsx`）；`.srsx` 还写
++`omnic.navigation_axis_decoded = False`。
++
+ 
+ ## .spa 结构
+ 
+@@ -63,6 +90,10 @@ OMNIC 通常是**递减**波数（实测 6000.04 → 649.90），我们规范为
+ - `.spa/.spg/.srs` 已接入注册表：插件同时声明三种扩展名与两种文件签名
+   （`Spectral Data File` / `Spectral Exte File`）。
+ - `.spa` 目录中的 key 102/103（样品/背景干涉图）会作为额外 `Signal` 暴露：
+-  样品干涉图 `role="interferogram"`，背景干涉图 `role="background"`。
++  样品干涉图 `role="interferogram"`、`name="sample"`；背景干涉图 `role="background"`、
++  `name="background"`。长度为 0 或不足 4 字节的块直接忽略。
++- `.spg` 的多个谱头堆叠成一条 `(x, series)` 信号；`.srs` 的序列同样堆叠，
++  `series` 轴单位是分钟。两者主信号 `role` 都是 `sample`。
+ - 谱头 +0 的 u32 实测为 3，含义未知。
+-- `.srsx`、`ORGN`/`WMAP` 导航轴数值仍未实现。
+\ No newline at end of file
++- `.srsx` 的独立签名、导航轴数值、子文件注释仍未验证；当前按 `.srs` 布局读取。
++- 扩展名与内容不一致时只写 `omnic.extension_mismatch`，不做纠正。
+diff --git a/docs/provenance.md b/docs/provenance.md
+index 3531e34..ff29925 100644
+--- a/docs/provenance.md
++++ b/docs/provenance.md
+@@ -64,6 +64,8 @@
+ | Thermo OMNIC (.spa) | 目录键：2=光谱头位置、3=强度数据、4=用户文本、27=历史、102/103=样品/背景干涉图 | verified | 同上 | 2026-12 |
+ | Thermo OMNIC (.spa) | 光谱头内 nx@+4、x 单位@+8、数据单位@+12、firstx@+16、lastx@+20 | verified | 同上 | 2026-12 |
+ | Thermo OMNIC (.spg/.srs) | 目录与序列轴布局 | reported | 同上 + spectrochempy 的 .srs 互操作文档 | 2026-12 |
++| Thermo OMNIC (.srsx) | 与 `.srs` 共用 `Spectral Exte File` 签名与序列载荷；导航数组未解码 | unknown | 本项目推断 + 合成样本；无真实 `.srsx` 文件 | 2026-12 |
++| Bruker OPUS | 块类型 `pos3=2` 为干涉图、`pos1=2` 为参考光束，用于 signal 角色映射 | reported | joshduran/brukeropus 的块类型说明 + 合成多块样本 | 2026-12 |
+ | JCAMP-DX | `XYDATA` / `XYPOINTS` / `XUNITS` 语义 | spec | JCAMP-DX 标准 v6 | 2026-01 |
+ | Renishaw WDF | 文件头 512 字节，块头 16 字节（name[4]/uid u32/size u64） | verified | nirs4all-formats 的 renishaw_wdf.rs（AGPL，仅取结构事实）+ cheminfo/wdf-parser 的 FORMAT.md（MIT） | 2026-12 |
+ | Renishaw WDF | 文件头字段偏移（点数 0x3C、容量 0x40、光谱数 0x48、测量类型 0x84 …） | verified | 同上 | 2026-12 |
+@@ -99,6 +101,9 @@
+ | Unscrambler CSV | CSV 导出布局 | reported | nirs4all-formats docs/formats/unscrambler.md + 合成样本 | 2026-12 |
+ | Ocean Optics 文本 | SpectraSuite/OceanView/Jaz/CRAIC 文本布局 | reported | nirs4all-formats docs/formats/ocean-optics.md + 合成样本 | 2026-12 |
+ | Avantes 二进制 | `AVS82/AVS84` 容器 + legacy version 70 | reported | nirs4all-formats docs/formats/avantes-binary.md + 合成样本 | 2026-12 |
++| Avantes 二进制 | legacy 处理模式载荷可为单通道（点数个 float32），载荷长度决定布局 | unknown | 本项目合成契约（`fixtures_gen/avantes_binary.py`）+ 边界测试 | 2026-12 |
++| Avantes 二进制 | AvaSoft 8 子文件载荷向量数由声明长度界定，`AVS82` 可少于 4 条 | unknown | 本项目合成契约 + 边界测试 | 2026-12 |
++| Avantes 二进制 | legacy/AVS8 的积分时间、探测器温度、平均次数偏移未验证 | unknown | 无公开可核验偏移；读取器显式记为 unknown | 2026-12 |
+ | FOSS WinISI 原生 | `0x380` 头、segment table、deleted blocks | reported | nirs4all-formats docs/formats/foss-winisi.md + 合成样本 | 2026-12 |
+ | FOSS NSAS DA | 四种观测几何 + 可选 `.CN` | reported | nirs4all-formats docs/formats/foss-nsas-da.md + 合成样本 | 2026-12 |
+ | PP Systems UniSpec | `.SPT` / `.SPU` 通道布局 | reported | nirs4all-formats docs/formats/pp-systems-unispec.md + 合成样本 | 2026-12 |
+diff --git a/packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py
+index 83c7b2b..70cd77d 100644
+--- a/packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py
++++ b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py
+@@ -47,9 +47,24 @@ LEGACY_LAST_PIXEL_OFFSET = 320
+ #: Measure mode word.
+ LEGACY_MEASURE_MODE_OFFSET = 324
+ 
+-#: Processed legacy modes store three interleaved channels per pixel.
++#: Processed legacy modes store three interleaved channels per pixel. A few
++#: exports write the already processed value only; the payload length tells the
++#: two apart, and nothing is inferred beyond it.
+ LEGACY_PROCESSED_CHANNELS = 3
+ 
++#: Names of the payload layouts the legacy record can carry.
++LEGACY_LAYOUT_PROCESSED = "processed-3-channel"
++LEGACY_LAYOUT_SINGLE = "single-channel"
++LEGACY_LAYOUT_RAW = "raw-1-channel"
++
++#: Fields the legacy header is known to contain but whose offset is not
++#: verified. They are recorded as unknown instead of being guessed.
++LEGACY_UNRESOLVED_FIELDS = {
++    "integration_time": "offset not verified",
++    "detector_temperature": "offset not verified",
++    "average_count": "offset not verified",
++}
++
+ #: Bytes of the AvaSoft 8 fixed header, and the minimal size a subfile needs.
+ AVS8_HEADER_BYTES = 322
+ AVS8_MIN_SUBFILE_BYTES = 328
+@@ -63,13 +78,28 @@ AVS8_MODE_OFFSET = 5
+ AVS8_START_PIXEL_OFFSET = 83
+ AVS8_STOP_PIXEL_OFFSET = 85
+ 
+-#: Four float32 vectors follow the header: x, scope, dark, reference.
++#: Four float32 vectors follow the header: x, scope, dark, reference. Older
++#: ``AVS82`` subfiles can carry fewer; the declared subfile length bounds how
++#: many are present, so the reader decodes exactly those and records the rest
++#: as missing rather than inventing them.
+ AVS8_PAYLOAD_OFFSET = 322
+ AVS8_PAYLOAD_VECTORS = 4
++AVS8_PAYLOAD_LANES = ("x", "scope", "dark", "reference")
++AVS8_MIN_PAYLOAD_VECTORS = 2
+ 
+ #: The next subfile starts at ``subfile_start + length + trailer``.
+ AVS8_TRAILER_BYTES = 10
+ 
++#: Fields the AvaSoft 8 subfile header is known to contain but whose offsets are
++#: not verified. They are recorded as unknown instead of being guessed.
++AVS8_UNRESOLVED_FIELDS = {
++    "integration_time": "subfile header offset not verified",
++    "detector_temperature": "subfile header offset not verified",
++    "average_count": "subfile header offset not verified",
++    "spc_date": "subfile header offset not verified",
++    "comment": "subfile header offset not verified",
++}
++
+ #: Legacy extension -> measurement mode.
+ LEGACY_MODES = {
+     ".trm": "transmittance",
+diff --git a/packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py
+index 1e755a0..e1ac867 100644
+--- a/packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py
++++ b/packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py
+@@ -34,21 +34,28 @@ from .constants import (
+     AVS8_COUNT_OFFSET,
+     AVS8_EXPECTED_MODES,
+     AVS8_LENGTH_OFFSET,
++    AVS8_MIN_PAYLOAD_VECTORS,
+     AVS8_MIN_SUBFILE_BYTES,
+     AVS8_MODE_OFFSET,
+     AVS8_MODES,
++    AVS8_PAYLOAD_LANES,
+     AVS8_PAYLOAD_OFFSET,
+     AVS8_PAYLOAD_VECTORS,
+     AVS8_START_PIXEL_OFFSET,
+     AVS8_STOP_PIXEL_OFFSET,
+     AVS8_TRAILER_BYTES,
++    AVS8_UNRESOLVED_FIELDS,
+     LEGACY_COEFFICIENTS_OFFSET,
+     LEGACY_FIRST_PIXEL_OFFSET,
+     LEGACY_HEADER_BYTES,
+     LEGACY_LAST_PIXEL_OFFSET,
++    LEGACY_LAYOUT_PROCESSED,
++    LEGACY_LAYOUT_RAW,
++    LEGACY_LAYOUT_SINGLE,
+     LEGACY_MEASURE_MODE_OFFSET,
+     LEGACY_MODES,
+     LEGACY_PROCESSED_CHANNELS,
++    LEGACY_UNRESOLVED_FIELDS,
+     LEGACY_VERSION_ID,
+     LEGACY_VERSION_OFFSET,
+     MAGIC,
+@@ -152,22 +159,36 @@ def _read_legacy(path: Path, data: bytes) -> Dataset:
+     ).astype(np.float64)
+ 
+     metadata = _legacy_metadata(version, coefficients, first, last, measure_mode, points, suffix)
++    metadata.update(_unknown_fields(LEGACY_UNRESOLVED_FIELDS))
+     signals: list[Signal] = []
+     if mode in PROCESSED_MODES:
+         needed = points * LEGACY_PROCESSED_CHANNELS
+-        if values.size < needed:
++        if values.size >= needed:
++            channels = values[:needed].reshape(points, LEGACY_PROCESSED_CHANNELS)
++            normalized = _processed(channels[:, 0], channels[:, 1], channels[:, 2], mode)
++            signals.append(_signal(axis, normalized, PRIMARY_NAMES[mode], PRIMARY_ROLES[mode]))
++            signals.append(_signal(axis, channels[:, 0], "scope", ROLE_SAMPLE))
++            signals.append(_signal(axis, channels[:, 1], "white_reference", ROLE_REFERENCE))
++            signals.append(_signal(axis, channels[:, 2], "dark_reference", ROLE_BACKGROUND))
++            metadata["avantes.channel_layout"] = LEGACY_LAYOUT_PROCESSED
++            metadata["avantes.trailing_values"] = int(values.size - needed)
++        elif values.size == points:
++            signals.append(_signal(axis, values, PRIMARY_NAMES[mode], PRIMARY_ROLES[mode]))
++            metadata["avantes.channel_layout"] = LEGACY_LAYOUT_SINGLE
++            metadata["avantes.missing_channels"] = ["white_reference", "dark_reference"]
++        elif values.size < points:
+             raise FormatError(
+-                f"the legacy processed payload holds {values.size} values, {needed} expected",
++                f"the legacy processed payload holds {values.size} values, {points} expected",
++                offset=LEGACY_HEADER_BYTES,
++                format_name="avantes-binary",
++            )
++        else:
++            raise FormatError(
++                f"the legacy processed payload holds {values.size} values, which is neither "
++                f"a single channel ({points}) nor three interleaved channels ({needed})",
+                 offset=LEGACY_HEADER_BYTES,
+                 format_name="avantes-binary",
+             )
+-        channels = values[:needed].reshape(points, LEGACY_PROCESSED_CHANNELS)
+-        normalized = _processed(channels[:, 0], channels[:, 1], channels[:, 2], mode)
+-        signals.append(_signal(axis, normalized, PRIMARY_NAMES[mode], PRIMARY_ROLES[mode]))
+-        signals.append(_signal(axis, channels[:, 0], "scope", ROLE_SAMPLE))
+-        signals.append(_signal(axis, channels[:, 1], "white_reference", ROLE_REFERENCE))
+-        signals.append(_signal(axis, channels[:, 2], "dark_reference", ROLE_BACKGROUND))
+-        metadata["avantes.trailing_values"] = int(values.size - needed)
+     else:
+         if values.size < points:
+             raise FormatError(
+@@ -179,6 +200,7 @@ def _read_legacy(path: Path, data: bytes) -> Dataset:
+         signals.append(_signal(axis, channel, PRIMARY_NAMES[mode], PRIMARY_ROLES[mode]))
+         metadata["avantes.trailing_values"] = int(values.size - points)
+         metadata["avantes.single_channel_mode"] = mode
++        metadata["avantes.channel_layout"] = LEGACY_LAYOUT_RAW
+ 
+     axis, signals, reversed_axis = _ascending(axis, signals)
+     metadata["x.reversed"] = reversed_axis
+@@ -250,20 +272,31 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
+             )
+         points = last - first + 1
+         payload = offset + AVS8_PAYLOAD_OFFSET
+-        needed = payload + points * 4 * AVS8_PAYLOAD_VECTORS
+-        if needed > len(data):
++        vector_bytes = points * 4
++        available = end - payload
++        if available < AVS8_MIN_PAYLOAD_VECTORS * vector_bytes:
+             raise FormatError(
+-                f"AvaSoft 8 subfile {index} payload runs past the end of the file",
++                f"AvaSoft 8 subfile {index} carries {max(available, 0) // vector_bytes} "
++                f"payload vectors, at least {AVS8_MIN_PAYLOAD_VECTORS} (x, scope) are needed",
+                 offset=payload,
+                 format_name="avantes-binary",
+             )
+-        vectors = [
++        lanes = min(available // vector_bytes, AVS8_PAYLOAD_VECTORS)
++        mode = AVS8_MODES.get(int(mode_byte), "raw_scope")
++        if mode in PROCESSED_MODES and lanes < AVS8_PAYLOAD_VECTORS:
++            raise FormatError(
++                f"AvaSoft 8 subfile {index} is {mode} but carries only {lanes} payload "
++                f"vectors, {AVS8_PAYLOAD_VECTORS} (x, scope, dark, reference) are needed",
++                offset=payload,
++                format_name="avantes-binary",
++            )
++        vectors: list[np.ndarray | None] = [
+             np.frombuffer(
+-                data, dtype="<f4", count=points, offset=payload + lane * points * 4
++                data, dtype="<f4", count=points, offset=payload + lane * vector_bytes
+             ).astype(np.float64)
+-            for lane in range(AVS8_PAYLOAD_VECTORS)
++            for lane in range(lanes)
+         ]
+-        mode = AVS8_MODES.get(int(mode_byte), "raw_scope")
++        vectors.extend([None] * (AVS8_PAYLOAD_VECTORS - lanes))
+         subfiles.append(
+             {
+                 "index": index,
+@@ -271,6 +304,10 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
+                 "mode_byte": int(mode_byte),
+                 "first_pixel": first,
+                 "last_pixel": last,
++                "lanes": lanes,
++                "missing": [
++                    AVS8_PAYLOAD_LANES[lane] for lane in range(lanes, AVS8_PAYLOAD_VECTORS)
++                ],
+                 "x": vectors[0],
+                 "scope": vectors[1],
+                 "dark": vectors[2],
+@@ -283,6 +320,12 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
+     metadata["avantes.mode"] = subfiles[0]["mode"]
+     metadata["avantes.first_pixel"] = subfiles[0]["first_pixel"]
+     metadata["avantes.last_pixel"] = subfiles[0]["last_pixel"]
++    metadata["avantes.payload_vectors"] = [subfile["lanes"] for subfile in subfiles]
++    if any(subfile["missing"] for subfile in subfiles):
++        metadata["avantes.missing_payload_vectors"] = [
++            subfile["missing"] for subfile in subfiles
++        ]
++    metadata.update(_unknown_fields(AVS8_UNRESOLVED_FIELDS))
+     if expected and any(subfile["mode"] != expected for subfile in subfiles):
+         metadata["avantes.extension_mode_mismatch"] = {
+             "expected": expected,
+@@ -293,12 +336,16 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
+ 
+     for subfile in subfiles:
+         subfile["primary"] = _avasoft8_primary(subfile)
+-        axis, lanes, _ = _ascending_arrays(
+-            subfile["x"],
+-            [subfile["primary"], subfile["scope"], subfile["dark"], subfile["reference"]],
++        present = ["primary", "scope"]
++        for key in ("dark", "reference"):
++            if subfile[key] is not None:
++                present.append(key)
++        axis, arrays, _ = _ascending_arrays(
++            subfile["x"], [subfile[key] for key in present]
+         )
+         subfile["x"] = axis
+-        subfile["primary"], subfile["scope"], subfile["dark"], subfile["reference"] = lanes
++        for key, array in zip(present, arrays, strict=True):
++            subfile[key] = array
+ 
+     metadata["x.unit"] = "nm"
+     primary_mode = subfiles[0]["mode"]
+@@ -313,23 +360,32 @@ def _read_avasoft8(path: Path, data: bytes) -> Dataset:
+                 subfile["primary"],
+                 PRIMARY_NAMES[subfile["mode"]],
+                 PRIMARY_ROLES[subfile["mode"]],
+-            ),
+-            _signal(subfile["x"], subfile["scope"], "scope", ROLE_SAMPLE),
+-            _signal(subfile["x"], subfile["dark"], "dark_reference", ROLE_BACKGROUND),
+-        ]
+-        if subfile["mode"] == "irradiance":
+-            signals.append(
+-                _signal(
+-                    subfile["x"],
+-                    subfile["reference"],
+-                    "irradiance_calibration",
+-                    ROLE_REFERENCE,
+-                )
+             )
+-        else:
++        ]
++        # In a raw subfile the primary is already the scope channel; adding the
++        # lane again would duplicate the same name and values.
++        if subfile["mode"] != "raw_scope":
++            signals.append(_signal(subfile["x"], subfile["scope"], "scope", ROLE_SAMPLE))
++        if subfile["dark"] is not None:
+             signals.append(
+-                _signal(subfile["x"], subfile["reference"], "white_reference", ROLE_REFERENCE)
++                _signal(subfile["x"], subfile["dark"], "dark_reference", ROLE_BACKGROUND)
+             )
++        if subfile["reference"] is not None:
++            if subfile["mode"] == "irradiance":
++                signals.append(
++                    _signal(
++                        subfile["x"],
++                        subfile["reference"],
++                        "irradiance_calibration",
++                        ROLE_REFERENCE,
++                    )
++                )
++            else:
++                signals.append(
++                    _signal(
++                        subfile["x"], subfile["reference"], "white_reference", ROLE_REFERENCE
++                    )
++                )
+         return Dataset.from_signals(
+             signals,
+             metadata=metadata,
+@@ -381,6 +437,19 @@ def _avasoft8_primary(subfile: dict) -> np.ndarray:
+     return subfile["scope"].copy()
+ 
+ 
++def _unknown_fields(unresolved: dict[str, str]) -> Metadata:
++    """Record known-but-unlocated fields as explicitly unknown.
++
++    A missing value must never look like a measured zero, so each field gets an
++    explicit ``None`` and the reason is stored next to it.
++    """
++    metadata = Metadata()
++    for field in unresolved:
++        metadata[f"avantes.{field}"] = None
++    metadata["avantes.unresolved_fields"] = dict(unresolved)
++    return metadata
++
++
+ def _legacy_metadata(
+     version: float,
+     coefficients: tuple,
+diff --git a/packages/formats/avantes/binary/tests/test_avantes_binary.py b/packages/formats/avantes/binary/tests/test_avantes_binary.py
+index 8983bea..ecfe4ef 100644
+--- a/packages/formats/avantes/binary/tests/test_avantes_binary.py
++++ b/packages/formats/avantes/binary/tests/test_avantes_binary.py
+@@ -96,3 +96,116 @@ def test_truncated_legacy_file_raises(tmp_path):
+ 
+     with pytest.raises(FormatError):
+         read_avantes_binary(path)
++
++
++@pytest.mark.parametrize(
++    ("suffix", "mode", "name", "role"),
++    [
++        (".trm", "transmittance", "transmittance", "sample"),
++        (".abs", "absorbance", "absorbance", "sample"),
++        (".roh", "raw_scope", "scope", "sample"),
++        (".drk", "dark_reference", "dark_reference", "background"),
++        (".ref", "white_reference", "white_reference", "reference"),
++    ],
++)
++def test_every_legacy_extension_maps_to_its_role(tmp_path, suffix, mode, name, role):
++    path = tmp_path / f"sample{suffix}"
++    path.write_bytes(build_legacy(mode=suffix.lstrip("."), points=12))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.metadata["avantes.mode"] == mode
++    assert dataset.metadata["avantes.source_suffix"] == suffix
++    assert dataset.primary.name == name
++    assert dataset.primary.role == role
++    assert dataset.n_points == 12
++
++
++def test_legacy_single_channel_processed_variant(tmp_path):
++    path = tmp_path / "single.abs"
++    path.write_bytes(build_legacy(mode="abs", points=8, channels=1))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.metadata["avantes.channel_layout"] == "single-channel"
++    assert dataset.metadata["avantes.missing_channels"] == [
++        "white_reference",
++        "dark_reference",
++    ]
++    assert dataset.roles == ("sample",)
++    assert np.allclose(dataset.y, 35.0 + np.arange(8))
++
++def test_legacy_ambiguous_channel_count_is_rejected(tmp_path):
++    raw = build_legacy(mode="trm", points=8)
++    # Two values per pixel are neither one channel nor three interleaved ones.
++    path = tmp_path / "ambiguous.trm"
++    path.write_bytes(raw[:400 + 2 * 8 * 4])
++
++    with pytest.raises(FormatError) as info:
++        read_avantes_binary(path)
++    assert "neither" in str(info.value)
++
++
++def test_legacy_unparsed_fields_are_explicitly_unknown(tmp_path):
++    path = tmp_path / "sample.trm"
++    path.write_bytes(build_legacy(mode="trm", points=8))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.metadata["avantes.integration_time"] is None
++    assert dataset.metadata["avantes.detector_temperature"] is None
++    reasons = dataset.metadata["avantes.unresolved_fields"]
++    assert reasons["integration_time"] == "offset not verified"
++    assert reasons["detector_temperature"] == "offset not verified"
++
++
++def test_avasoft82_two_lane_raw_variant(tmp_path):
++    path = tmp_path / "legacy.Raw8"
++    path.write_bytes(build_avasoft8(points=8, mode=0, magic=b"AVS82", lanes=2))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.metadata["avantes.magic"] == "AVS82"
++    assert dataset.metadata["avantes.payload_vectors"] == [2]
++    assert dataset.metadata["avantes.missing_payload_vectors"] == [["dark", "reference"]]
++    assert [signal.name for signal in dataset.signals] == ["scope"]
++    assert dataset.primary.role == "sample"
++    assert dataset.x.is_increasing()
++
++
++def test_avasoft8_three_lane_raw_variant_keeps_the_dark_channel(tmp_path):
++    path = tmp_path / "three-lane.Raw8"
++    path.write_bytes(build_avasoft8(points=8, mode=0, lanes=3))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.metadata["avantes.payload_vectors"] == [3]
++    assert dataset.metadata["avantes.missing_payload_vectors"] == [["reference"]]
++    assert [signal.name for signal in dataset.signals] == ["scope", "dark_reference"]
++    assert dataset.background is not None
++
++
++def test_avasoft8_processed_mode_needs_all_four_lanes(tmp_path):
++    path = tmp_path / "broken.TRM8"
++    path.write_bytes(build_avasoft8(points=8, mode=2, lanes=2))
++
++    with pytest.raises(FormatError) as info:
++        read_avantes_binary(path)
++    assert "4" in str(info.value)
++
++
++def test_avasoft8_unparsed_fields_are_explicitly_unknown(tmp_path):
++    path = tmp_path / "sample.Raw8"
++    path.write_bytes(build_avasoft8(points=8, mode=0))
++
++    dataset = read_avantes_binary(path)
++
++    assert dataset.metadata["avantes.integration_time"] is None
++    assert dataset.metadata["avantes.detector_temperature"] is None
++    reasons = dataset.metadata["avantes.unresolved_fields"]
++    assert reasons["spc_date"] == "subfile header offset not verified"
++
++
++def test_detector_claims_the_avasoft82_variant():
++    assert plugin.detector is not None
++    assert plugin.detector(build_avasoft8(magic=b"AVS82", lanes=2), ".raw8")
+diff --git a/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py b/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py
+index 2c1ae4b..abfa97a 100644
+--- a/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py
++++ b/packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py
+@@ -9,6 +9,17 @@ Layout of an OPUS file:
+ The blocks are **not** stored consecutively: every block is placed at the absolute
+ offset given by its directory entry, and the space between blocks can hold stale
+ copies of earlier blocks. Always go through the directory.
++
++One OPUS file can hold several measured blocks: the sample spectrum, the
++background spectrum it was ratioed against and either interferogram. Each data
++block becomes one Signal. The role comes from the block type bit fields:
++
++* quantity ``2`` (``CODE_3``) is an interferogram;
++* beam ``2`` (``CODE_1``, reference) is a background spectrum;
++* every other data block is a sample spectrum.
++
++The full block type inventory stays in ``metadata["opus.blocks"]`` so callers
++can inspect the raw six bit fields even when the role is a simplification.
+ """
+ 
+ from __future__ import annotations
+@@ -18,7 +29,17 @@ from dataclasses import dataclass, field
+ from pathlib import Path
+ 
+ import numpy as np
+-from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance
++from spectra_io import (
++    ROLE_BACKGROUND,
++    ROLE_INTERFEROGRAM,
++    ROLE_SAMPLE,
++    Axis,
++    Dataset,
++    FormatError,
++    Metadata,
++    Provenance,
++    Signal,
++)
+ 
+ from .constants import (
+     CODE_1,
+@@ -209,27 +230,24 @@ def _match_by_extremes(block: OpusBlock, candidates: list[dict]) -> dict:
+ 
+ 
+ def _build_dataset(opus: OpusFile, source_path: str | None) -> Dataset:
+-    """Turn the parsed file into the canonical Dataset."""
++    """Turn the parsed file into the canonical Dataset.
++
++    Every data block becomes one Signal. A block that holds fewer than one
++    point is skipped: the header is inconsistent, and an empty signal cannot be
++    part of a valid dataset.
++    """
+     entries = [entry for entry in opus.spectra if entry["data"] is not None]
+     if not entries:
+         raise FormatError("no data blocks found", format_name="bruker-opus")
+ 
+-    chosen = _pick_primary(entries)
+-    status = chosen["status"] or {}
+-    block = chosen["data"]
++    decoded = [_decode_entry(entry) for entry in entries]
++    decoded = [item for item in decoded if item["y"].size]
++    if not decoded:
++        raise FormatError("no data block holds any point", format_name="bruker-opus")
+ 
+-    npt = int(status.get("NPT", 0) or 0)
+-    dpf = int(status.get("DPF", 1) or 1)
+-    dtype = "<f4" if dpf == 1 else "<i4"
+-    raw = np.frombuffer(block.data, dtype=dtype)
+-    if npt and npt <= raw.size:
+-        raw = raw[:npt]
+-    scaling = status.get("CSF", 1.0)
+-    y = raw.astype(np.float64) * (float(scaling) if isinstance(scaling, (int, float)) else 1.0)
+-
+-    first = float(status.get("FXV", 0.0) or 0.0)
+-    last = float(status.get("LXV", 0.0) or 0.0)
+-    x = np.linspace(first, last, y.size) if y.size else np.zeros(0)
++    chosen_index = _primary_index(decoded)
++    chosen = decoded[chosen_index]
++    status = chosen["status"]
+ 
+     metadata = Metadata()
+     for key, value in opus.parameters.items():
+@@ -238,29 +256,26 @@ def _build_dataset(opus: OpusFile, source_path: str | None) -> Dataset:
+         if key in {"NPT", "DPF", "CSF", "FXV", "LXV"}:
+             continue
+         metadata[f"opus.status.{key.lower()}"] = value
++    if status.get("DXU"):
++        metadata["opus.dxu"] = status["DXU"]
+ 
+-    unit_code = status.get("DXU")
+-    unit = X_UNITS.get(str(unit_code), str(unit_code)) if unit_code else None
+-    if unit_code:
+-        metadata["opus.dxu"] = unit_code
+-
+-    reversed_axis = bool(x.size > 1 and x[0] > x[-1])
+-    if reversed_axis:
+-        x = x[::-1].copy()
+-        y = y[::-1].copy()
+-        metadata["x.reversed"] = True
+-
+-    metadata["opus.blocks"] = [
++    metadata["opus.blocks"] = _block_inventory(opus, decoded)
++    metadata["opus.signals"] = [
+         {
+-            "type": block.type_int,
+-            "kind": block.kind.kind,
+-            "size": block.size_bytes,
+-            "offset": block.start,
+-            "beam": CODE_1.get(block.kind.pos1),
+-            "quantity": CODE_3.get(block.kind.pos3),
++            "index": index,
++            "role": item["role"],
++            "name": item["name"],
++            "kind": item["kind"].kind,
++            "block_type": item["entry"]["data"].type_int,
++            "n_points": int(item["y"].size),
++            "unit": item["unit"],
++            "reversed": item["reversed"],
+         }
+-        for block in opus.blocks
++        for index, item in enumerate(decoded)
+     ]
++    if len(decoded) > 1:
++        metadata["opus.signal_roles"] = [item["role"] for item in decoded]
++
+     if opus.history:
+         metadata["opus.history"] = "\n".join(opus.history)
+ 
+@@ -268,36 +283,143 @@ def _build_dataset(opus: OpusFile, source_path: str | None) -> Dataset:
+         if key in opus.parameters:
+             metadata.set_path(f"opus.labels.{key.lower()}", label)
+ 
++    if chosen["reversed"]:
++        metadata["x.reversed"] = True
++
++    signals = [
++        Signal(
++            values=item["y"],
++            dims=("x",),
++            coords={"x": Axis(item["x"], unit=item["unit"], label="x")},
++            role=item["role"],
++            name=item["name"],
++        )
++        for item in decoded
++    ]
++
+     provenance = Provenance(
+         format_name="bruker-opus",
+         producer=_producer(opus),
+         source_path=source_path,
+-        notes=("OPUS acquisition block",),
++        notes=(
++            "OPUS acquisition block"
++            if len(signals) == 1
++            else f"OPUS file with {len(signals)} blocks",
++        ),
+     )
+ 
+-    return Dataset(
+-        x=Axis(x, unit=unit, label="x"),
+-        y=y,
+-        metadata=metadata,
+-        provenance=provenance,
+-    )
++    return Dataset(signals=signals, primary=chosen_index, metadata=metadata, provenance=provenance)
+ 
+ 
+-def _pick_primary(entries: list[dict]) -> dict:
+-    """Prefer the ratioed result, then the sample spectrum."""
++def _decode_entry(entry: dict) -> dict:
++    """Decode one data block into an axis, values and a role."""
++    status = entry["status"] or {}
++    block = entry["data"]
+ 
+-    def rank(entry: dict) -> tuple[int, int]:
+-        kind = entry.get("kind") or BlockType()
+-        quantity = kind.pos3
+-        if quantity == 4:
+-            return (0, kind.pos1)
+-        if quantity == 5:
+-            return (1, kind.pos1)
+-        if quantity == 1:
+-            return (2, kind.pos1)
+-        return (9, kind.pos1)
++    npt = int(status.get("NPT", 0) or 0)
++    dpf = int(status.get("DPF", 1) or 1)
++    dtype = "<f4" if dpf == 1 else "<i4"
++    raw = np.frombuffer(block.data, dtype=dtype)
++    if npt and npt <= raw.size:
++        raw = raw[:npt]
++    scaling = status.get("CSF", 1.0)
++    y = raw.astype(np.float64) * (float(scaling) if isinstance(scaling, (int, float)) else 1.0)
++
++    first = float(status.get("FXV", 0.0) or 0.0)
++    last = float(status.get("LXV", 0.0) or 0.0)
++    x = np.linspace(first, last, y.size) if y.size else np.zeros(0)
++
++    unit_code = status.get("DXU")
++    unit = X_UNITS.get(str(unit_code), str(unit_code)) if unit_code else None
++
++    reversed_axis = bool(x.size > 1 and x[0] > x[-1])
++    if reversed_axis:
++        x = x[::-1].copy()
++        y = y[::-1].copy()
++
++    return {
++        "entry": entry,
++        "status": status,
++        "kind": block.kind,
++        "x": x,
++        "y": y,
++        "unit": unit,
++        "reversed": reversed_axis,
++        "role": _role(block.kind),
++        "name": _name(block.kind),
++    }
++
++
++def _role(kind: BlockType) -> str:
++    """Map a block type to a data model role.
++
++    The block type records what was measured, so an interferogram stays an
++    interferogram even when it was acquired against the reference beam. A
++    reference beam spectrum without interferogram quantity is the background
++    the sample was ratioed against.
++    """
++    if kind.pos3 == 2:
++        return ROLE_INTERFEROGRAM
++    if kind.pos1 == 2:
++        return ROLE_BACKGROUND
++    return ROLE_SAMPLE
++
++
++def _name(kind: BlockType) -> str:
++    """A stable signal name that keeps same-role blocks apart."""
++    if kind.pos3 == 2:
++        return "background_interferogram" if kind.pos1 == 2 else "sample_interferogram"
++    if kind.pos1 == 2:
++        return "background"
++    return kind.kind
++
++
++def _block_inventory(opus: OpusFile, decoded: list[dict]) -> list[dict]:
++    """The block directory plus the role and signal index of data blocks."""
++    owners = {
++        id(item["entry"]["data"]): (index, item) for index, item in enumerate(decoded)
++    }
++    inventory: list[dict] = []
++    for block in opus.blocks:
++        record = {
++            "type": block.type_int,
++            "kind": block.kind.kind,
++            "size": block.size_bytes,
++            "offset": block.start,
++            "beam": CODE_1.get(block.kind.pos1),
++            "quantity": CODE_3.get(block.kind.pos3),
++            "pos0": block.kind.pos0,
++            "pos1": block.kind.pos1,
++            "pos2": block.kind.pos2,
++            "pos3": block.kind.pos3,
++            "pos4": block.kind.pos4,
++            "pos5": block.kind.pos5,
++        }
++        owner = owners.get(id(block))
++        if owner is not None:
++            record["signal"] = owner[0]
++            record["role"] = owner[1]["role"]
++        inventory.append(record)
++    return inventory
++
++
++def _primary_index(decoded: list[dict]) -> int:
++    """Index of the signal the compatibility properties expose."""
++    return min(range(len(decoded)), key=lambda index: _rank(decoded[index]))
++
++
++def _rank(item: dict) -> tuple[int, int]:
++    """Prefer the ratioed result, then the sample spectrum, then the rest."""
++    kind = item["kind"]
++    quantity = kind.pos3
++    if quantity == 4:
++        return (0, kind.pos1)
++    if quantity == 5:
++        return (1, kind.pos1)
++    if quantity == 1:
++        return (2, kind.pos1)
++    return (9, kind.pos1)
+ 
+-    return sorted(entries, key=rank)[0]
+ 
+ 
+ def _producer(opus: OpusFile) -> str | None:
+diff --git a/packages/formats/bruker/opus/tests/test_opus.py b/packages/formats/bruker/opus/tests/test_opus.py
+index 3ff3b47..9794d30 100644
+--- a/packages/formats/bruker/opus/tests/test_opus.py
++++ b/packages/formats/bruker/opus/tests/test_opus.py
+@@ -3,7 +3,7 @@
+ from __future__ import annotations
+ 
+ import numpy as np
+-from fixtures_gen.bruker_opus import build_opus
++from fixtures_gen.bruker_opus import build_opus, build_opus_multiblock
+ from spectra_io_bruker_opus import plugin
+ from spectra_io_bruker_opus.reader import parse_opus
+ 
+@@ -60,3 +60,84 @@ def test_values_are_the_generated_gaussian(tmp_path):
+     dataset = plugin.reader(path)
+     peak_index = int(np.argmax(dataset.y))
+     assert abs(dataset.x.values[peak_index] - 1600.0) < 40.0
++
++
++def test_one_block_per_signal_with_roles(tmp_path):
++    path = tmp_path / "multiblock.0"
++    path.write_bytes(build_opus_multiblock(n_points=32, interferogram_points=16))
++
++    dataset = plugin.reader(path)
++
++    assert dataset.roles == ("sample", "background", "interferogram")
++    assert dataset.primary.role == "sample"
++    assert dataset.sample is not None and dataset.background is not None
++    assert dataset.interferogram is not None
++    assert dataset.n_points == 32
++    assert dataset.interferogram.values.size == 16
++    assert np.allclose(dataset.background.values, dataset.sample.values * 0.5)
++
++
++def test_background_interferogram_keeps_its_own_name(tmp_path):
++    path = tmp_path / "background-interferogram.0"
++    path.write_bytes(
++        build_opus_multiblock(
++            n_points=16, interferogram_points=8, include_background_interferogram=True
++        )
++    )
++
++    dataset = plugin.reader(path)
++
++    assert dataset.roles == ("sample", "background", "interferogram", "interferogram")
++    names = [signal.name for signal in dataset.signals]
++    assert names == ["absorbance", "background", "sample_interferogram", "background_interferogram"]
++    assert dataset.get_signal(name="background_interferogram").role == "interferogram"
++
++
++def test_block_type_fields_and_roles_stay_in_metadata(tmp_path):
++    path = tmp_path / "multiblock.0"
++    path.write_bytes(build_opus_multiblock(n_points=16, interferogram_points=8))
++
++    dataset = plugin.reader(path)
++
++    blocks = dataset.metadata["opus.blocks"]
++    data_blocks = [block for block in blocks if "signal" in block]
++    assert [block["role"] for block in data_blocks] == [
++        "sample",
++        "background",
++        "interferogram",
++    ]
++    assert [block["quantity"] for block in data_blocks] == [
++        "absorbance",
++        "spectrum",
++        "interferogram",
++    ]
++    assert [block["beam"] for block in data_blocks] == ["ratioed", "reference", "sample"]
++    for block in data_blocks:
++        assert {"pos0", "pos1", "pos2", "pos3", "pos4", "pos5"} <= set(block)
++    directory = [block for block in blocks if block["kind"] == "directory"]
++    assert directory and "role" not in directory[0]
++
++
++def test_signal_metadata_lists_units_and_point_counts(tmp_path):
++    path = tmp_path / "multiblock.0"
++    path.write_bytes(build_opus_multiblock(n_points=16, interferogram_points=8))
++
++    dataset = plugin.reader(path)
++
++    signals = dataset.metadata["opus.signals"]
++    assert [entry["role"] for entry in signals] == ["sample", "background", "interferogram"]
++    assert [entry["n_points"] for entry in signals] == [16, 16, 8]
++    assert signals[0]["unit"] == "cm-1"
++    assert signals[2]["unit"] == "points"
++    assert dataset.metadata["opus.signal_roles"] == ["sample", "background", "interferogram"]
++
++
++def test_single_block_file_has_one_signal(tmp_path):
++    path = tmp_path / "synthetic.0"
++    path.write_bytes(build_opus(n_points=16))
++
++    dataset = plugin.reader(path)
++
++    assert len(dataset.signals) == 1
++    assert dataset.roles == ("sample",)
++    assert "opus.signal_roles" not in dataset.metadata
+diff --git a/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/__init__.py b/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/__init__.py
+index 18d8158..91275ef 100644
+--- a/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/__init__.py
++++ b/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/__init__.py
+@@ -14,7 +14,7 @@ plugin = FormatPlugin(
+     magic=(SIGNATURE_SPA, SIGNATURE_SRS),
+     reader=read_omnic,
+     writer=None,
+-    description="OMNIC single spectra, groups and series (.spa, .spg, .srs)",
++    description="OMNIC single spectra, groups and series (.spa, .spg, .srs, .srsx)",
+     priority=PRIORITY_FORMAT_MAGIC,
+ )
+ 
+diff --git a/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/constants.py b/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/constants.py
+index 5bbfb2e..093c553 100644
+--- a/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/constants.py
++++ b/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/constants.py
+@@ -10,6 +10,28 @@ from __future__ import annotations
+ SIGNATURE_SPA = b"Spectral Data File\r\n"
+ SIGNATURE_SRS = b"Spectral Exte File\r\n"
+ 
++#: ``.srsx`` is the newer spelling of the series container. No distinct
++#: signature has been observed, so it is accepted with the ``.srs`` signature
++#: and the series layout below. The navigation arrays it adds are not decoded.
++SIGNATURE_SRSX = SIGNATURE_SRS
++
++#: Localised container names written to metadata.
++CONTAINER_SPA = "spa"
++CONTAINER_SPG = "spg"
++CONTAINER_SERIES = "series"
++
++#: Suffixes that declare each container. Content decides the container; the
++#: suffix is only compared against it so a mismatch is reported, never repaired.
++CONTAINER_SUFFIXES = {
++    CONTAINER_SPA: (".spa",),
++    CONTAINER_SPG: (".spg",),
++    CONTAINER_SERIES: (".srs", ".srsx"),
++}
++
++#: Series suffixes. ``.srsx`` keeps the ``.srs`` payload plus navigation arrays
++#: (``ORGN``/``WMAP``) that this reader does not decode.
++SERIES_EXTENSIONS = (".srs", ".srsx")
++
+ #: Offset of the original file name.
+ NAME_OFFSET = 30
+ 
+diff --git a/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/reader.py b/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/reader.py
+index 12dc2e4..38bc76b 100644
+--- a/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/reader.py
++++ b/packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/reader.py
+@@ -1,4 +1,15 @@
+-"""Read Thermo Fisher OMNIC files (``.spa``, ``.spg`` and ``.srs``)."""
++"""Read Thermo Fisher OMNIC files (``.spa``, ``.spg``, ``.srs`` and ``.srsx``).
++
++The container is decided by the file signature and the directory contents, not
++by the suffix: a ``.spa`` that holds several spectrum headers is a group, and a
++group named ``.spa`` is still read as a group. The suffix is compared against
++the detected container afterwards and a mismatch is reported in metadata
++instead of silently renaming the data.
++
++``.srsx`` is the newer series spelling. It shares the ``Spectral Exte File``
++signature and the ``.srs`` payload here; the additional navigation arrays are
++not decoded.
++"""
+ 
+ from __future__ import annotations
+ 
+@@ -21,6 +32,10 @@ from spectra_io import (
+ from .constants import (
+     ANCHOR_TO_DATA,
+     ANCHOR_TO_HEADER,
++    CONTAINER_SERIES,
++    CONTAINER_SPA,
++    CONTAINER_SPG,
++    CONTAINER_SUFFIXES,
+     DATA_UNITS,
+     DIRECTORY_ENTRY_SIZE,
+     DIRECTORY_OFFSET,
+@@ -69,19 +84,43 @@ def read_omnic(path: Path | str) -> Dataset:
+     """Read an OMNIC file into a Dataset."""
+     path = Path(path)
+     buffer = path.read_bytes()
++    suffix = path.suffix.lower()
+ 
+     if buffer[: len(SIGNATURE_SPA)] == SIGNATURE_SPA:
+         entries = _walk_key_table(buffer)
+         headers = [entry for entry in entries if entry["key"] == KEY_HEADER]
+         if len(headers) > 1:
+-            return _read_spg(buffer, entries, source_path=str(path))
+-        return _read_spa(buffer, entries, source_path=str(path))
+-    if buffer[: len(SIGNATURE_SRS)] == SIGNATURE_SRS:
+-        return _read_srs(buffer, source_path=str(path))
+-    raise FormatError(
+-        "not an OMNIC file: expected the Spectral Data File signature",
+-        format_name="thermo-omnic",
+-    )
++            dataset = _read_spg(buffer, entries, source_path=str(path))
++            container = CONTAINER_SPG
++        else:
++            dataset = _read_spa(buffer, entries, source_path=str(path))
++            container = CONTAINER_SPA
++    elif buffer[: len(SIGNATURE_SRS)] == SIGNATURE_SRS:
++        dataset = _read_srs(buffer, source_path=str(path), suffix=suffix)
++        container = CONTAINER_SERIES
++    else:
++        raise FormatError(
++            "not an OMNIC file: expected the Spectral Data File signature",
++            format_name="thermo-omnic",
++        )
++
++    _tag_container(dataset.metadata, container, suffix)
++    return dataset
++
++
++def _tag_container(metadata: Metadata, container: str, suffix: str) -> None:
++    """Record what the bytes say and whether the suffix agrees."""
++    metadata["omnic.container"] = container
++    metadata["omnic.extension"] = suffix or None
++    accepted = CONTAINER_SUFFIXES[container]
++    matches = suffix in accepted
++    metadata["omnic.extension_matches_content"] = matches
++    if suffix and not matches:
++        metadata["omnic.extension_mismatch"] = {
++            "suffix": suffix,
++            "container": container,
++            "expected_suffixes": list(accepted),
++        }
+ 
+ 
+ def _walk_key_table(buffer: bytes) -> list[dict]:
+@@ -243,7 +282,7 @@ def _read_spg(buffer: bytes, entries: list[dict], source_path: str | None) -> Da
+     )
+ 
+ 
+-def _read_srs(buffer: bytes, source_path: str | None) -> Dataset:
++def _read_srs(buffer: bytes, source_path: str | None, suffix: str) -> Dataset:
+     """Read a time series by locating its anchors."""
+     anchors: list[int] = []
+     start = 0
+@@ -299,6 +338,9 @@ def _read_srs(buffer: bytes, source_path: str | None) -> Dataset:
+     metadata = Metadata()
+     metadata.update(_common_metadata(header))
+     metadata["omnic.series_length"] = len(spectra)
++    metadata["omnic.series_variant"] = "srsx" if suffix == ".srsx" else "srs"
++    if suffix == ".srsx":
++        metadata["omnic.navigation_axis_decoded"] = False
+     metadata["omnic.collection_length_minutes"] = _float_at(
+         buffer, header_position, SERIES_COLLECTION_LENGTH
+     )
+diff --git a/packages/formats/thermo/omnic/tests/test_omnic.py b/packages/formats/thermo/omnic/tests/test_omnic.py
+index 397483c..7602ffc 100644
+--- a/packages/formats/thermo/omnic/tests/test_omnic.py
++++ b/packages/formats/thermo/omnic/tests/test_omnic.py
+@@ -3,8 +3,11 @@
+ from __future__ import annotations
+ 
+ import numpy as np
+-from fixtures_gen.thermo_omnic import build_spa, build_spg, build_srs
++import pytest
++from fixtures_gen.thermo_omnic import build_spa, build_spg, build_srs, build_srsx
++from spectra_io import FormatError
+ from spectra_io_thermo_omnic import plugin
++from spectra_io_thermo_omnic.constants import DIRECTORY_OFFSET, SERIES_ANCHOR
+ 
+ 
+ def test_reads_a_synthetic_spectrum(tmp_path):
+@@ -94,8 +97,6 @@ def test_sample_and_background_interferograms_are_extra_signals(tmp_path):
+ 
+ 
+ def test_unknown_files_are_rejected_clearly(tmp_path):
+-    from spectra_io import FormatError
+-
+     path = tmp_path / "mystery.spa"
+     path.write_bytes(b"not an omnic file at all")
+     try:
+@@ -104,3 +105,91 @@ def test_unknown_files_are_rejected_clearly(tmp_path):
+         assert "OMNIC" in str(exc)
+     else:
+         raise AssertionError("expected a FormatError")
++
++
++def test_srsx_is_read_with_the_series_layout(tmp_path):
++    path = tmp_path / "series.srsx"
++    path.write_bytes(build_srsx(n_spectra=4, n_points=32))
++
++    dataset = plugin.reader(path)
++
++    assert dataset.n_points == 32
++    assert dataset.n_series == 4
++    assert dataset.z is not None and dataset.z.unit == "min"
++    assert dataset.metadata["omnic.container"] == "series"
++    assert dataset.metadata["omnic.series_variant"] == "srsx"
++    assert dataset.metadata["omnic.extension_matches_content"] is True
++    assert dataset.metadata["omnic.navigation_axis_decoded"] is False
++
++
++def test_srs_reports_its_own_variant(tmp_path):
++    path = tmp_path / "series.srs"
++    path.write_bytes(build_srs(n_spectra=2, n_points=16))
++
++    dataset = plugin.reader(path)
++
++    assert dataset.metadata["omnic.series_variant"] == "srs"
++    assert "omnic.navigation_axis_decoded" not in dataset.metadata
++
++
++def test_spa_and_spg_are_told_apart_by_content_not_suffix(tmp_path):
++    group_as_spa = tmp_path / "group.spa"
++    group_as_spa.write_bytes(build_spg(n_spectra=3, n_points=16))
++    dataset = plugin.reader(group_as_spa)
++    assert dataset.metadata["omnic.container"] == "spg"
++    assert dataset.metadata["omnic.extension_matches_content"] is False
++    assert dataset.metadata["omnic.extension_mismatch"]["suffix"] == ".spa"
++
++    single_as_srs = tmp_path / "single.srs"
++    single_as_srs.write_bytes(build_spa(n_points=16))
++    dataset = plugin.reader(single_as_srs)
++    assert dataset.metadata["omnic.container"] == "spa"
++    assert dataset.metadata["omnic.extension_matches_content"] is False
++
++
++def test_srsx_without_the_series_signature_is_rejected(tmp_path):
++    path = tmp_path / "broken.srsx"
++    path.write_bytes(b"neither a spectrum nor a series")
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_srs_with_fewer_than_three_anchors_is_rejected(tmp_path):
++    raw = build_srs(n_spectra=2, n_points=8)
++    positions: list[int] = []
++    start = 0
++    while True:
++        index = raw.find(SERIES_ANCHOR, start)
++        if index == -1:
++            break
++        positions.append(index)
++        start = index + 1
++    assert len(positions) == 3
++
++    path = tmp_path / "broken.srs"
++    path.write_bytes(raw[: positions[-1]])
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_spg_with_mismatched_header_and_data_counts_is_rejected(tmp_path):
++    raw = bytearray(build_spg(n_spectra=2, n_points=16))
++    raw[DIRECTORY_OFFSET + 16] = 2  # turn the first title entry into a header
++
++    path = tmp_path / "broken.spg"
++    path.write_bytes(bytes(raw))
++
++    with pytest.raises(FormatError):
++        plugin.reader(path)
++
++
++def test_empty_interferogram_blocks_are_ignored(tmp_path):
++    path = tmp_path / "empty-interferograms.spa"
++    path.write_bytes(build_spa(n_points=16, interferogram_points=0))
++
++    dataset = plugin.reader(path)
++
++    assert len(dataset.signals) == 1
++    assert dataset.roles == ("sample",)
+diff --git a/tests/conformance/test_avantes_binary_variants.py b/tests/conformance/test_avantes_binary_variants.py
+new file mode 100644
+index 0000000..9e190df
+--- /dev/null
++++ b/tests/conformance/test_avantes_binary_variants.py
+@@ -0,0 +1,110 @@
++"""Conformance for the 1.5.0 Avantes binary variants.
++
++Five legacy suffixes (``.trm``, ``.abs``, ``.roh``, ``.drk``, ``.ref``) and the
++AvaSoft 8 containers are read through the public API. Older ``AVS82`` subfiles
++can carry fewer than four payload vectors; the reader decodes exactly the lanes
++the declared subfile length contains and records the rest as missing. Fields
++whose offset is not verified are recorded as explicitly unknown, never guessed.
++"""
++
++from __future__ import annotations
++
++import pytest
++from fixtures_gen.avantes_binary import build_avasoft8, build_legacy
++from spectra_io import FormatError, default_registry, read_dataset
++
++FORMAT = "avantes-binary"
++
++
++@pytest.mark.parametrize(
++    ("suffix", "name", "role"),
++    [
++        (".trm", "transmittance", "sample"),
++        (".abs", "absorbance", "sample"),
++        (".roh", "scope", "sample"),
++        (".drk", "dark_reference", "background"),
++        (".ref", "white_reference", "reference"),
++    ],
++)
++def test_every_legacy_extension_routes_to_its_role(tmp_path, suffix, name, role):
++    path = tmp_path / f"sample{suffix}"
++    path.write_bytes(build_legacy(mode=suffix.lstrip("."), points=12))
++
++    assert default_registry().detect(path).name == FORMAT
++    dataset = read_dataset(path)
++
++    assert dataset.provenance.format_name == FORMAT
++    assert dataset.primary.name == name
++    assert dataset.primary.role == role
++    assert dataset.x.unit == "nm"
++    assert dataset.x.is_increasing()
++
++
++def test_legacy_single_channel_processed_payload(tmp_path):
++    path = tmp_path / "single.trm"
++    path.write_bytes(build_legacy(mode="trm", points=8, channels=1))
++
++    dataset = read_dataset(path)
++
++    assert dataset.metadata["avantes.channel_layout"] == "single-channel"
++    assert dataset.metadata["avantes.missing_channels"] == [
++        "white_reference",
++        "dark_reference",
++    ]
++    assert dataset.roles == ("sample",)
++
++
++def test_legacy_payload_of_an_ambiguous_length_is_rejected(tmp_path):
++    raw = build_legacy(mode="trm", points=8)
++    path = tmp_path / "ambiguous.trm"
++    path.write_bytes(raw[: 400 + 2 * 8 * 4])
++
++    with pytest.raises(FormatError):
++        read_dataset(path)
++
++
++def test_legacy_unverified_fields_are_explicitly_unknown(tmp_path):
++    path = tmp_path / "sample.trm"
++    path.write_bytes(build_legacy(mode="trm", points=8))
++
++    dataset = read_dataset(path)
++
++    for field in ("integration_time", "detector_temperature", "average_count"):
++        assert dataset.metadata[f"avantes.{field}"] is None
++    assert dataset.metadata["avantes.unresolved_fields"]["integration_time"]
++
++
++def test_avasoft82_two_lane_raw_variant(tmp_path):
++    path = tmp_path / "old.Raw8"
++    path.write_bytes(build_avasoft8(points=8, mode=0, magic=b"AVS82", lanes=2))
++
++    assert default_registry().detect(path).name == FORMAT
++    dataset = read_dataset(path)
++
++    assert dataset.metadata["avantes.payload_vectors"] == [2]
++    assert dataset.metadata["avantes.missing_payload_vectors"] == [["dark", "reference"]]
++    assert [signal.name for signal in dataset.signals] == ["scope"]
++    assert dataset.primary.role == "sample"
++    assert dataset.n_points == 8
++
++
++def test_avasoft8_processed_variant_needs_all_four_lanes(tmp_path):
++    path = tmp_path / "broken.TRM8"
++    path.write_bytes(build_avasoft8(points=8, mode=2, lanes=2))
++
++    # The signature is still valid, so detection claims the file and only the
++    # reader can reject the impossible processed payload.
++    assert default_registry().detect(path).name == FORMAT
++    with pytest.raises(FormatError):
++        read_dataset(path)
++
++
++def test_avasoft8_unverified_fields_are_explicitly_unknown(tmp_path):
++    path = tmp_path / "sample.Raw8"
++    path.write_bytes(build_avasoft8(points=8, mode=0))
++
++    dataset = read_dataset(path)
++
++    for field in ("integration_time", "detector_temperature", "average_count", "spc_date"):
++        assert dataset.metadata[f"avantes.{field}"] is None
++    assert dataset.metadata["avantes.unresolved_fields"]["spc_date"]
+diff --git a/tests/conformance/test_bruker_opus_roles.py b/tests/conformance/test_bruker_opus_roles.py
+new file mode 100644
+index 0000000..8ab29cd
+--- /dev/null
++++ b/tests/conformance/test_bruker_opus_roles.py
+@@ -0,0 +1,115 @@
++"""Conformance for the 1.5.0 Bruker OPUS multi-block roles.
++
++An OPUS acquisition block can hold the sample spectrum, the background it was
++ratioed against and the interferogram in one file. The reader must expose one
++Signal per data block, map the block type bit fields to
++``sample``/``background``/``interferogram``, and keep the raw block type in
++metadata. The primary signal is chosen by block type, never by file order.
++"""
++
++from __future__ import annotations
++
++import struct
++
++import pytest
++from fixtures_gen.bruker_opus import build_opus, build_opus_multiblock
++from spectra_io import FormatError, default_registry, read_dataset
++
++FORMAT = "bruker-opus"
++
++
++def test_multiblock_file_routes_and_exposes_every_role(tmp_path):
++    path = tmp_path / "sample.0"
++    path.write_bytes(build_opus_multiblock(n_points=32, interferogram_points=16))
++
++    assert default_registry().detect(path).name == FORMAT
++    dataset = read_dataset(path)
++
++    assert dataset.provenance.format_name == FORMAT
++    assert dataset.roles == ("sample", "background", "interferogram")
++    assert dataset.primary.role == "sample"
++    assert dataset.x.is_increasing()
++    assert dataset.sample is not None
++    assert dataset.background is not None
++    assert dataset.interferogram is not None
++    assert dataset.background.values.size == dataset.sample.values.size
++
++
++def test_primary_is_chosen_by_block_type_not_file_order(tmp_path):
++    path = tmp_path / "reordered.0"
++    path.write_bytes(
++        build_opus_multiblock(
++            n_points=16,
++            interferogram_points=8,
++            order=("interferogram", "background", "sample"),
++        )
++    )
++
++    dataset = read_dataset(path)
++
++    assert [signal.name for signal in dataset.signals] == [
++        "sample_interferogram",
++        "background",
++        "absorbance",
++    ]
++    assert dataset.primary.role == "sample"
++    assert dataset.primary.name == "absorbance"
++    assert dataset.provenance.notes  # the multi-block note is present
++
++
++def test_block_type_metadata_is_preserved_per_signal(tmp_path):
++    path = tmp_path / "sample.0"
++    path.write_bytes(build_opus_multiblock(n_points=16, interferogram_points=8))
++
++    dataset = read_dataset(path)
++
++    data_blocks = [block for block in dataset.metadata["opus.blocks"] if "signal" in block]
++    assert [block["role"] for block in data_blocks] == [
++        "sample",
++        "background",
++        "interferogram",
++    ]
++    for block in data_blocks:
++        assert block["type"] > 0
++        for field in ("pos0", "pos1", "pos2", "pos3", "pos4", "pos5"):
++            assert isinstance(block[field], int)
++    assert [entry["role"] for entry in dataset.metadata["opus.signals"]] == [
++        "sample",
++        "background",
++        "interferogram",
++    ]
++
++
++def test_each_signal_is_reachable_by_role_and_by_name(tmp_path):
++    path = tmp_path / "sample.0"
++    path.write_bytes(build_opus_multiblock(n_points=16, interferogram_points=8))
++
++    dataset = read_dataset(path)
++
++    table = dataset.to_table("interferogram")
++    assert table["role"][0] == "interferogram"
++    assert dataset.get_signal(role="background").name == "background"
++    assert dataset.get_signal(name="absorbance").role == "sample"
++
++
++def test_a_file_without_data_blocks_is_rejected(tmp_path):
++    raw = bytearray(build_opus(n_points=16))
++    # Third directory entry: turn the data block into another data-status block.
++    struct.pack_into("<i", raw, 24 + 2 * 12, 0x00000417)
++
++    path = tmp_path / "no-data.0"
++    path.write_bytes(bytes(raw))
++
++    with pytest.raises(FormatError):
++        read_dataset(path)
++
++
++def test_single_block_file_keeps_the_old_shape(tmp_path):
++    path = tmp_path / "synthetic.0"
++    path.write_bytes(build_opus(n_points=16))
++
++    dataset = read_dataset(path)
++
++    assert len(dataset.signals) == 1
++    assert dataset.roles == ("sample",)
++    assert "opus.signal_roles" not in dataset.metadata
+diff --git a/tests/conformance/test_thermo_omnic_containers.py b/tests/conformance/test_thermo_omnic_containers.py
+new file mode 100644
+index 0000000..ce0eb59
+--- /dev/null
++++ b/tests/conformance/test_thermo_omnic_containers.py
+@@ -0,0 +1,111 @@
++"""Conformance for the 1.5.0 Thermo OMNIC container audit.
++
++The OMNIC family shares two signatures across four suffixes. Detection and
++reading are driven by the bytes: a multi header ``Spectral Data File`` is a
++group no matter what the file is called, and the series container is read for
++both ``.srs`` and the newer ``.srsx``. A suffix that disagrees with the content
++is reported in metadata, never renamed or repaired.
++
++``.srsx`` is recognised by the series signature. It is deliberately not added
++to ``plugin.extensions`` because the generated support matrix is frozen for
++this batch; the signature is sufficient evidence for the registry.
++"""
++
++from __future__ import annotations
++
++import pytest
++from fixtures_gen.thermo_omnic import build_spa, build_spg, build_srs, build_srsx
++from spectra_io import FormatError, UnknownFormatError, default_registry, read_dataset
++
++FORMAT = "thermo-omnic"
++
++
++def test_srsx_routes_by_signature_without_a_declared_extension(tmp_path):
++    plugin = default_registry().get(FORMAT)
++    assert ".srsx" not in plugin.extensions
++
++    path = tmp_path / "series.srsx"
++    path.write_bytes(build_srsx(n_spectra=3, n_points=16))
++
++    assert default_registry().detect(path).name == FORMAT
++    dataset = read_dataset(path)
++    assert dataset.metadata["omnic.container"] == "series"
++    assert dataset.metadata["omnic.series_variant"] == "srsx"
++    assert dataset.metadata["omnic.extension_matches_content"] is True
++
++
++def test_srs_and_srsx_share_the_payload_but_are_labelled(tmp_path):
++    srs = tmp_path / "old.srs"
++    srs.write_bytes(build_srs(n_spectra=3, n_points=16))
++    srsx = tmp_path / "new.srsx"
++    srsx.write_bytes(build_srsx(n_spectra=3, n_points=16))
++
++    old = read_dataset(srs)
++    new = read_dataset(srsx)
++
++    assert old.metadata["omnic.series_variant"] == "srs"
++    assert new.metadata["omnic.series_variant"] == "srsx"
++    assert new.metadata["omnic.navigation_axis_decoded"] is False
++    assert old.roles == new.roles == ("sample",)
++
++
++def test_content_wins_and_the_suffix_mismatch_is_reported(tmp_path):
++    group_named_single = tmp_path / "group.spa"
++    group_named_single.write_bytes(build_spg(n_spectra=2, n_points=16))
++
++    dataset = read_dataset(group_named_single)
++
++    assert dataset.n_series == 2
++    assert dataset.metadata["omnic.container"] == "spg"
++    assert dataset.metadata["omnic.extension_matches_content"] is False
++    assert dataset.metadata["omnic.extension_mismatch"]["expected_suffixes"] == [".spg"]
++
++
++def test_series_content_under_a_single_spectrum_suffix_is_flagged(tmp_path):
++    series_named_srs = tmp_path / "series.srs"
++    series_named_srs.write_bytes(build_srs(n_spectra=2, n_points=16))
++
++    dataset = read_dataset(series_named_srs)
++    assert dataset.metadata["omnic.container"] == "series"
++    assert dataset.metadata["omnic.extension_matches_content"] is True
++
++    single_named_srs = tmp_path / "single.srs"
++    single_named_srs.write_bytes(build_spa(n_points=16))
++    dataset = read_dataset(single_named_srs)
++    assert dataset.metadata["omnic.container"] == "spa"
++    assert dataset.metadata["omnic.extension_matches_content"] is False
++
++
++def test_spa_roles_are_sample_interferogram_and_background(tmp_path):
++    path = tmp_path / "spectrum.spa"
++    path.write_bytes(build_spa(n_points=16, interferogram_points=8))
++
++    dataset = read_dataset(path)
++
++    assert dataset.roles == ("sample", "interferogram", "background")
++    assert dataset.primary.role == "sample"
++    assert dataset.interferogram is not None
++    assert dataset.interferogram.name == "sample"
++    assert dataset.background is not None
++    assert dataset.background.name == "background"
++
++
++def test_srsx_without_a_known_signature_is_unknown(tmp_path):
++    path = tmp_path / "broken.srsx"
++    path.write_bytes(b"plain text, no OMNIC signature")
++
++    with pytest.raises(UnknownFormatError):
++        default_registry().detect(path)
++    with pytest.raises(FormatError):
++        read_dataset(path, format=FORMAT)
++
++
++def test_spectrum_content_under_a_series_suffix_is_not_forced_into_a_series(tmp_path):
++    path = tmp_path / "spectrum.srsx"
++    path.write_bytes(build_spa(n_points=16))
++
++    dataset = read_dataset(path)
++
++    assert dataset.metadata["omnic.container"] == "spa"
++    assert dataset.metadata["omnic.extension_matches_content"] is False
++    assert dataset.metadata["omnic.extension_mismatch"]["container"] == "spa"
+diff --git a/tools/fixtures-gen/src/fixtures_gen/avantes_binary.py b/tools/fixtures-gen/src/fixtures_gen/avantes_binary.py
+index dbd0159..c09e4e7 100644
+--- a/tools/fixtures-gen/src/fixtures_gen/avantes_binary.py
++++ b/tools/fixtures-gen/src/fixtures_gen/avantes_binary.py
+@@ -24,12 +24,13 @@ def _spectrum(points: int, index: int) -> list[float]:
+     return values
+ 
+ 
+-def build_legacy(*, mode: str = "trm", points: int = 16) -> bytes:
++def build_legacy(*, mode: str = "trm", points: int = 16, channels: int = 3) -> bytes:
+     """Build an AvaSoft 6/7 legacy record.
+ 
+     ``mode`` selects the payload layout: ``trm``/``abs`` store interleaved
+     scope, white and dark channels, the raw modes store one channel plus
+-    trailing acquisition values.
++    trailing acquisition values. ``channels=1`` writes the already processed
++    value only, the variant some exports use instead of the triplet.
+     """
+     first_pixel = 3
+     last_pixel = first_pixel + points - 1
+@@ -48,7 +49,9 @@ def build_legacy(*, mode: str = "trm", points: int = 16) -> bytes:
+     white = [800.0 + 10.0 * point for point in range(points)]
+     dark = [20.0 for _ in range(points)]
+     payload: list[float] = []
+-    if mode in ("trm", "abs"):
++    if mode in ("trm", "abs") and channels == 1:
++        payload.extend(35.0 + float(point) for point in range(points))
++    elif mode in ("trm", "abs"):
+         for point in range(points):
+             ratio = 0.35 + 0.01 * point
+             scope = dark[point] + ratio * (white[point] - dark[point])
+@@ -65,9 +68,21 @@ def build_legacy(*, mode: str = "trm", points: int = 16) -> bytes:
+     return struct.pack(f"<{len(header)}f", *header) + struct.pack(f"<{len(payload)}f", *payload)
+ 
+ 
+-def build_avasoft8(*, points: int = 16, mode: int = 2, subfiles: int = 1) -> bytes:
+-    """Build an AvaSoft 8 container with one or more subfiles."""
+-    out = bytearray(b"AVS84")
++def build_avasoft8(
++    *,
++    points: int = 16,
++    mode: int = 2,
++    subfiles: int = 1,
++    magic: bytes = b"AVS84",
++    lanes: int = 4,
++) -> bytes:
++    """Build an AvaSoft 8 container with one or more subfiles.
++
++    ``lanes`` limits the payload to the first N float32 vectors (x, scope,
++    dark, reference), which reproduces the older ``AVS82`` subfiles that carry
++    fewer lanes.
++    """
++    out = bytearray(magic)
+     out.append(subfiles)
+     for subfile in range(subfiles):
+         first_pixel = 2
+@@ -87,7 +102,8 @@ def build_avasoft8(*, points: int = 16, mode: int = 2, subfiles: int = 1) -> byt
+         header[5] = mode
+ 
+         payload = b"".join(
+-            struct.pack(f"<{points}f", *lane) for lane in (x, scope, dark, reference)
++            struct.pack(f"<{points}f", *lane)
++            for lane in (x, scope, dark, reference)[:lanes]
+         )
+         struct.pack_into("<I", header, 0, len(header) + len(payload) - AVS8_TRAILER_BYTES)
+         out += header + payload
+diff --git a/tools/fixtures-gen/src/fixtures_gen/bruker_opus.py b/tools/fixtures-gen/src/fixtures_gen/bruker_opus.py
+index 57028ce..4c341da 100644
+--- a/tools/fixtures-gen/src/fixtures_gen/bruker_opus.py
++++ b/tools/fixtures-gen/src/fixtures_gen/bruker_opus.py
+@@ -3,7 +3,9 @@
+ The OPUS container is a 24 byte header, a directory of 12 byte entries and blocks
+ placed at absolute offsets. This generator builds the smallest file that exercises
+ the whole reader: one directory block, one data-status parameter block and one
+-float32 data block.
++float32 data block. ``build_opus_multiblock`` extends the same layout to the
++blocks a real acquisition writes: a sample spectrum, the background spectrum it
++was ratioed against and the sample interferogram.
+ """
+ 
+ from __future__ import annotations
+@@ -95,3 +97,137 @@ def build_opus(
+ def generate_bruker_opus(path: Path | str) -> None:
+     """Write a deterministic OPUS fixture."""
+     Path(path).write_bytes(build_opus())
++
++
++def _encode_type(
++    pos0: int = 0, pos1: int = 0, pos2: int = 0, pos3: int = 0, pos4: int = 0, pos5: int = 0
++) -> int:
++    """Pack the six block type bit fields (mirror of the reader constants)."""
++    return (
++        (pos0 & 0x3)
++        | ((pos1 & 0x3) << 2)
++        | ((pos2 & 0x3F) << 4)
++        | ((pos3 & 0x7F) << 10)
++        | ((pos4 & 0x3) << 17)
++        | ((pos5 & 0x7) << 19)
++    )
++
++
++def _gaussian(n_points: int, first: float, last: float, centre: float, width: float) -> list[float]:
++    values = []
++    for index in range(n_points):
++        position = first + (last - first) * index / (n_points - 1)
++        values.append(round(math.exp(-(((position - centre) / width) ** 2)), 8))
++    return values
++
++
++def build_opus_multiblock(
++    *,
++    n_points: int = 64,
++    interferogram_points: int = 32,
++    include_background_interferogram: bool = False,
++    order: tuple[str, ...] = ("sample", "background", "interferogram"),
++) -> bytes:
++    """Build a file with a sample spectrum, a background spectrum and interferograms.
++
++    The block types are the ones the reader maps to roles:
++
++    * absorbance spectrum, ratioed beam (``pos1=3``, ``pos3=4``) -> ``sample``;
++    * reference beam spectrum (``pos1=2``, ``pos3=1``) -> ``background``;
++    * interferogram quantity (``pos3=2``) -> ``interferogram``.
++
++    ``order`` reorders the blocks in the file; the primary signal is chosen by
++    block type, not by position.
++    """
++    blocks: list[tuple[int, bytes]] = []
++    pending: dict[str, tuple[tuple[int, int, int], bytes, bytes]] = {}
++
++    def add(name: str, kind: tuple[int, int, int], status: bytes, data: bytes) -> None:
++        pending[name] = (kind, status, data)
++
++    sample_status = _parameters(
++        [
++            ("NPT", 0, n_points),
++            ("FXV", 1, 4000.0),
++            ("LXV", 1, 500.0),
++            ("CSF", 1, 1.0),
++            ("DPF", 0, 1),
++            ("DXU", 4, "WN"),
++            ("SNM", 2, "synthetic sample"),
++        ]
++    )
++    sample = _gaussian(n_points, 4000.0, 500.0, 1600.0, 120.0)
++    add("sample", (3, 3, 4), sample_status, struct.pack(f"<{n_points}f", *sample))
++
++    background_status = _parameters(
++        [
++            ("NPT", 0, n_points),
++            ("FXV", 1, 4000.0),
++            ("LXV", 1, 500.0),
++            ("CSF", 1, 1.0),
++            ("DPF", 0, 1),
++            ("DXU", 4, "WN"),
++            ("SNM", 2, "synthetic background"),
++        ]
++    )
++    background = [round(0.5 * value, 8) for value in sample]
++    add("background", (3, 2, 1), background_status, struct.pack(f"<{n_points}f", *background))
++
++    def interferogram(scale: float) -> bytes:
++        step = 6.0 * math.pi / max(1, interferogram_points - 1)
++        values = [round(math.sin(index * step) * scale, 8) for index in range(interferogram_points)]
++        return struct.pack(f"<{interferogram_points}f", *values)
++
++    interferogram_status = _parameters(
++        [
++            ("NPT", 0, interferogram_points),
++            ("FXV", 1, 0.0),
++            ("LXV", 1, float(interferogram_points - 1)),
++            ("CSF", 1, 1.0),
++            ("DPF", 0, 1),
++            ("DXU", 4, "PNT"),
++        ]
++    )
++    add("interferogram", (3, 1, 2), interferogram_status, interferogram(100.0))
++
++    if include_background_interferogram:
++        background_status_ig = _parameters(
++            [
++                ("NPT", 0, interferogram_points),
++                ("FXV", 1, 0.0),
++                ("LXV", 1, float(interferogram_points - 1)),
++                ("CSF", 1, 1.0),
++                ("DPF", 0, 1),
++                ("DXU", 4, "PNT"),
++            ]
++        )
++        add(
++            "background_interferogram",
++            (3, 2, 2),
++            background_status_ig,
++            interferogram(50.0),
++        )
++
++    names = [name for name in order if name in pending]
++    names.extend(name for name in pending if name not in names)
++    for name in names:
++        pos0, pos1, quantity = pending[name][0]
++        status = pending[name][1]
++        data = pending[name][2]
++        blocks.append((_encode_type(pos0, pos1, 1, quantity, 0, 0), status))
++        blocks.append((_encode_type(pos0, pos1, 0, quantity, 0, 0), data))
++
++    max_blocks = len(blocks) + 1
++    directory_size = ENTRY_SIZE * max_blocks
++    start = HEADER_SIZE + directory_size
++
++    header = MAGIC + struct.pack("<diii", 920622.0, HEADER_SIZE, max_blocks, len(blocks))
++
++    directory = struct.pack("<3i", TYPE_DIRECTORY, directory_size // 4, HEADER_SIZE)
++    payload = b""
++    for type_int, block in blocks:
++        directory += struct.pack("<3i", type_int, len(block) // 4, start + len(payload))
++        payload += block
++    directory += b"\x00" * (directory_size - len(directory))
++
++    return header + directory + payload
+diff --git a/tools/fixtures-gen/src/fixtures_gen/thermo_omnic.py b/tools/fixtures-gen/src/fixtures_gen/thermo_omnic.py
+index 91d6dbe..3106b8f 100644
+--- a/tools/fixtures-gen/src/fixtures_gen/thermo_omnic.py
++++ b/tools/fixtures-gen/src/fixtures_gen/thermo_omnic.py
+@@ -267,6 +267,32 @@ def build_srs(
+     return result
+ 
+ 
++def build_srsx(
++    *,
++    n_spectra: int = 3,
++    n_points: int = 128,
++    first: float = 4000.0,
++    last: float = 400.0,
++    x_unit_code: int = 1,
++    data_unit_code: int = 17,
++    minutes: float = 2.5,
++) -> bytes:
++    """Build a ``.srsx`` sample.
++
++    No distinct ``.srsx`` signature is documented, so the fixture carries the
++    ``Spectral Exte File`` signature and the ``.srs`` payload the reader accepts.
++    """
++    return build_srs(
++        n_spectra=n_spectra,
++        n_points=n_points,
++        first=first,
++        last=last,
++        x_unit_code=x_unit_code,
++        data_unit_code=data_unit_code,
++        minutes=minutes,
++    )
++
++
+ def generate_thermo_omnic(path: Path | str) -> None:
+     """Write a deterministic OMNIC fixture."""
+     Path(path).write_bytes(build_spa())
+-- 
+2.47.3
+

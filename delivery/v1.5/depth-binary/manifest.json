@@ -1,0 +1,163 @@
+{
+  "manifest_version": 1,
+  "task": "v1.5.0 binary depth batch: Bruker OPUS multi-signal, Thermo OMNIC .srsx, Avantes binary variants",
+  "repository": "spectra-io",
+  "target_version": "1.5.0",
+  "base": {
+    "commit": "323112d",
+    "full_commit": "323112dfca8d2e069b34687077e6bf6f57590876",
+    "version": "1.4.0",
+    "branch": "main"
+  },
+  "work_branch": "trae/agent-bcbfdcc818b3b1b6",
+  "commit": "6e3c829eaa680e4861e3c8715b2bc76e827a4c86",
+  "patch": {
+    "path": "/trae/shared/agv2_2b8d6d394dc7bb83fa708897b87d688aa75a635f/v1.5/depth-binary/depth-binary-1.5.0.mbox",
+    "format": "git format-patch mbox (single commit)",
+    "sha256": "098f71c79b95fee5a50a0c00056b6e2003ebed7e4ccef815adf110463d49648e",
+    "bytes": 87420,
+    "apply": "git am depth-binary-1.5.0.mbox  (or git apply for a plain tree patch)",
+    "verified_against": "clean clone of 323112d: git apply --check PASS, git am PASS (18f2ad5), full pytest PASS"
+  },
+  "version_bump": {
+    "done": false,
+    "reason": "22 个 pyproject 与 __version__ 的 1.5.0 bump 需要重算 uv.lock；任务明确禁止改 uv.lock，交给发布负责人统一处理"
+  },
+  "scope": {
+    "bruker-opus": {
+      "change": "one Signal per data block",
+      "role_mapping": {
+        "quantity(CODE_3) == 2": "interferogram (name sample_interferogram / background_interferogram)",
+        "beam(CODE_1) == 2 and quantity != 2": "background",
+        "everything else": "sample (name from code 3: absorbance / transmittance / spectrum / ...)"
+      },
+      "primary": "ranked by block type: pos3 4 -> 5 -> 1 -> rest, then pos1; never by file order",
+      "metadata": [
+        "opus.blocks: full six bit inventory + signal index + role for data blocks",
+        "opus.signals: index / role / name / kind / block_type / n_points / unit / reversed",
+        "opus.signal_roles: present only for multi-block files",
+        "opus.dxu and opus.status.* kept for the primary block"
+      ],
+      "notes": [
+        "each Signal rebuilds its own X axis from its own FXV/LXV/NPT/DXU",
+        "NPT == 0 or empty payload blocks are skipped; all-empty files raise FormatError"
+      ]
+    },
+    "thermo-omnic": {
+      "change": ".srsx recognition and reading + container audit",
+      "container_detection": {
+        "Spectral Data File + 1 header": "spa",
+        "Spectral Data File + >1 header": "spg",
+        "Spectral Exte File": "series (.srs and .srsx share signature/layout)"
+      },
+      "metadata": [
+        "omnic.container: spa / spg / series",
+        "omnic.extension and omnic.extension_matches_content",
+        "omnic.extension_mismatch when suffix disagrees (reported, never repaired)",
+        "omnic.series_variant: srs / srsx",
+        "omnic.navigation_axis_decoded = false for .srsx"
+      ],
+      "role_mapping": {
+        "key 3 intensities": "sample (primary)",
+        "key 102 sample interferogram": "interferogram, name=sample",
+        "key 103 background interferogram": "background, name=background"
+      },
+      "registration_note": ".srsx 未加入 plugin.extensions：生成的支持矩阵本批次冻结；签名 Spectral Exte File 已足以让注册表选中插件"
+    },
+    "avantes-binary": {
+      "change": "legacy TRM/ABS/ROH/DRK/REF variants and AvaSoft 8 lane variants",
+      "legacy_layouts": {
+        "payload >= 3 x points": "processed-3-channel (scope, white, dark)",
+        "payload == points": "single-channel (already processed value)",
+        "ambiguous length": "FormatError, no guessing",
+        "raw modes": "raw-1-channel, trailing values counted"
+      },
+      "avasoft8_lanes": {
+        "rule": "lanes = min((subfile_end - payload) / (points * 4), 4); trailer included in the declared span",
+        "minimum": "2 (x, scope) or FormatError",
+        "processed modes": "require 4 lanes or FormatError; nothing fabricated",
+        "metadata": "avantes.payload_vectors, avantes.missing_payload_vectors"
+      },
+      "unknown_fields": {
+        "legacy": ["integration_time", "detector_temperature", "average_count"],
+        "avasoft8": ["integration_time", "detector_temperature", "average_count", "spc_date", "comment"],
+        "encoding": "each key is None; reason is in avantes.unresolved_fields"
+      }
+    }
+  },
+  "files": [
+    {"path": "packages/formats/bruker/opus/src/spectra_io_bruker_opus/reader.py", "status": "modified", "note": "multi-block decode, role/name mapping, block inventory"},
+    {"path": "packages/formats/bruker/opus/tests/test_opus.py", "status": "modified", "note": "+6 tests: roles, ordering, inventory, signal metadata, single block"},
+    {"path": "packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/constants.py", "status": "modified", "note": "SIGNATURE_SRSX, container names, CONTAINER_SUFFIXES, SERIES_EXTENSIONS"},
+    {"path": "packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/reader.py", "status": "modified", "note": "content-first container decision, srsx suffix, mismatch tagging"},
+    {"path": "packages/formats/thermo/omnic/src/spectra_io_thermo_omnic/__init__.py", "status": "modified", "note": "description mentions .srsx; extensions deliberately unchanged"},
+    {"path": "packages/formats/thermo/omnic/tests/test_omnic.py", "status": "modified", "note": "+8 tests: srsx, variants, mismatch, anchor/count boundaries, empty interferograms"},
+    {"path": "packages/formats/avantes/binary/src/spectra_io_avantes_binary/constants.py", "status": "modified", "note": "legacy layouts, AVS8 lane constants, explicit unresolved field tables"},
+    {"path": "packages/formats/avantes/binary/src/spectra_io_avantes_binary/reader.py", "status": "modified", "note": "single-channel legacy layout, byte-bounded AVS8 lanes, unknown fields"},
+    {"path": "packages/formats/avantes/binary/tests/test_avantes_binary.py", "status": "modified", "note": "+10 tests: five extensions, single channel, ambiguous length, AVS82/3-lane, unknown fields"},
+    {"path": "tools/fixtures-gen/src/fixtures_gen/bruker_opus.py", "status": "modified", "note": "build_opus_multiblock with reorderable blocks and optional background interferogram"},
+    {"path": "tools/fixtures-gen/src/fixtures_gen/thermo_omnic.py", "status": "modified", "note": "build_srsx"},
+    {"path": "tools/fixtures-gen/src/fixtures_gen/avantes_binary.py", "status": "modified", "note": "build_legacy(channels=) and build_avasoft8(magic=, lanes=)"},
+    {"path": "tests/conformance/test_bruker_opus_roles.py", "status": "added", "note": "public API routing, roles, reordered primary, block metadata, no-data rejection"},
+    {"path": "tests/conformance/test_thermo_omnic_containers.py", "status": "added", "note": "srsx by signature, content vs suffix audit, role mapping, unknown signature"},
+    {"path": "tests/conformance/test_avantes_binary_variants.py", "status": "added", "note": "five legacy suffixes, single channel, AVS82 lanes, processed-4-lane rule, unknown fields"},
+    {"path": "docs/formats/bruker/opus.md", "status": "modified", "note": "multi-signal role table, primary ranking, metadata keys, gaps"},
+    {"path": "docs/formats/thermo/omnic.md", "status": "modified", "note": "srsx family, container audit, role mapping, gaps"},
+    {"path": "docs/formats/avantes/binary.md", "status": "modified", "note": "legacy payload variants, AVS8 lane rule, explicit unknown fields, gaps"},
+    {"path": "docs/provenance.md", "status": "modified", "note": "+5 assertion rows (OPUS role mapping, OMNIC srsx, Avantes layouts/unknown fields)"},
+    {"path": "docs/capabilities.md", "status": "modified", "note": "summary and per-format rows synced for the three formats"}
+  ],
+  "verification": {
+    "environment": "uv workspace, Python 3.13, numpy only runtime dependency",
+    "full_suite": {
+      "command": "uv run pytest -q",
+      "result": "1000 passed, 56 skipped",
+      "baseline_before_change": "951 passed, 56 skipped"
+    },
+    "package_suites": {
+      "command": "uv run pytest packages/formats/bruker/opus packages/formats/thermo/omnic packages/formats/avantes/binary -q",
+      "result": "47 passed"
+    },
+    "conformance_suites": {
+      "command": "uv run pytest tests/conformance/test_bruker_opus_roles.py tests/conformance/test_thermo_omnic_containers.py tests/conformance/test_avantes_binary_variants.py -q",
+      "result": "24 passed"
+    },
+    "registration_and_provenance": {
+      "command": "uv run pytest tests/conformance/test_registration.py tests/conformance/test_corpus_provenance.py -q",
+      "result": "17 passed"
+    },
+    "lint": {
+      "command": "uv run ruff check .",
+      "result": "All checks passed!"
+    },
+    "patch_apply": "PASS on a clean clone of 323112d (git apply --check and git am)"
+  },
+  "constraints_observed": {
+    "new_runtime_dependencies": "none",
+    "contract_changes": "none (Dataset/FormatPlugin/entry point and shared ole.py/binary.py/table.py untouched)",
+    "untouched_by_design": [
+      "docs/formats/catalogue.json",
+      "docs/formats/README.md (generated support matrix)",
+      "README.md / README.zh-CN.md",
+      "uv.lock"
+    ],
+    "real_samples": "none available; no vendor sample committed and tests/corpus/external/manifest.json left unchanged"
+  },
+  "risks": [
+    "OPUS role mapping is derived from the block type bit fields; a vendor file that uses a non-standard beam/quantity combination will be labelled sample rather than refused. The raw six bit fields stay in opus.blocks for callers that need the exact type.",
+    "OPUS status-to-data pairing still falls back to the first candidate when MNY/MXY cannot disambiguate two same-type blocks; no scan order is invented.",
+    "OMNIC .srsx has no observed independent signature. The reader accepts it through the Spectral Exte File signature with the .srs layout, so a real .srsx with a different signature will not be detected or read. Confidence is unknown/L1.",
+    "OMNIC .srsx navigation arrays (ORGN/WMAP) are not decoded; omnic.navigation_axis_decoded=false states this explicitly.",
+    ".srsx is not in plugin.extensions because the generated support matrix is frozen for this batch; after the matrix is regenerated it can be added without behaviour changes.",
+    "Avantes legacy single-channel detection is length based. A processed file with extra trailing samples that happens to be exactly 2 x points wide is rejected as ambiguous rather than interpreted.",
+    "AvaSoft 8 lane count is derived from the declared subfile span. A file that declares a span shorter than its real payload will expose fewer channels (recorded in avantes.missing_payload_vectors) instead of reading past it.",
+    "Integration time, detector temperature, average count, SPC date and subfile comments remain unknown for Avantes; they are explicit None values, so downstream code cannot mistake them for measured zeros.",
+    "All three formats are still synthetic-sample only (L1). No real instrument file was cross-checked and none is committed."
+  ],
+  "follow_ups": [
+    "发布时把 22 个包版本与 __version__ 提到 1.5.0 并重算 uv.lock",
+    "支持矩阵下次 regenerate 时把 .srsx 加进 thermo-omnic 的 extensions（行为已就绪）",
+    "有真实 .srsx / AVS82 / OPUS 多块文件时补外部 manifest 条目并升级置信度",
+    "docs/formats/catalogue.json 中 thermo-omnic 的 '(.srsx pending)' 说明需在下次 regenerate 时更新"
+  ]
+}
