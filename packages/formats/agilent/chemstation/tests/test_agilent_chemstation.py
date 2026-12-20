@@ -9,12 +9,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 from fixtures_gen.agilent_chemstation import (
+    SAMPLE_UV_TIMES_MS,
     build_ch_fid_179,
     build_ch_uv_130,
     build_chemstation_directory,
     build_uv_131,
     fid_values,
     segmented_values,
+    uv_times_minutes,
     uv_values,
     uv_wavelengths,
 )
@@ -213,24 +215,82 @@ def test_reads_a_131_uv_spectrum(tmp_path):
 
     signal = dataset.primary
     assert signal.dims == ("x", "series")
-    assert signal.shape == (106, 2)
+    assert signal.shape == (106, 3)
     assert signal.coords["x"].unit == "nm"
     assert signal.coords["x"].label == "wavelength"
-    assert signal.coords["series"].unit is None
+    assert signal.coords["series"].unit == "min"
     assert signal.coords["series"].label == "retention time"
     assert np.allclose(signal.coords["x"].values, uv_wavelengths())
-    assert signal.coords["series"].values.tolist() == [0.0, 60000.0]
-    expected = np.column_stack([uv_values(0), uv_values(1)])
+    assert np.allclose(signal.coords["series"].values, uv_times_minutes())
+    expected = np.column_stack([uv_values(0), uv_values(1), uv_values(2)])
     assert np.allclose(signal.values, expected)
 
     vendor = dataset.metadata["vendor"]
     assert vendor["type"] == 131
-    assert vendor["segment_count"] == 2
-    assert vendor["x_label_count"] == 2
+    assert vendor["segment_count"] == 3
+    assert vendor["x_label_count"] == 3
     assert vendor["units"] == "mAU"
-    assert vendor["time_unit_unverified"] is True
+    assert vendor["time_raw"] == list(SAMPLE_UV_TIMES_MS)
+    assert vendor["time_unit"] == "min"
+    assert vendor["time_scale"] == pytest.approx(60_000.0)
+    assert vendor["time_scale_source"] == "csv_cross_check"
+    assert "time_unit_unverified" not in vendor
     assert dataset.provenance.spec_revision == "uv-type-131"
+    assert "time_unit_ms" in dataset.provenance.notes
+    assert "time_unit_unverified" not in dataset.provenance.notes
+
+
+def test_uv_series_axis_matches_the_captured_csv(tmp_path):
+    path = _write(tmp_path, "DAD1.uv", build_uv_131(times=(120, 777_320)))
+
+    series = plugin.reader(path).primary.coords["series"]
+
+    assert series.unit == "min"
+    assert series.values[0] == pytest.approx(0.002, abs=1e-12)
+    assert series.values[-1] == pytest.approx(12.9553333333334, abs=1e-12)
+
+
+def test_uv_wavelength_axis_is_the_segment_grid(tmp_path):
+    path = _write(tmp_path, "DAD1.uv", build_uv_131())
+
+    axis = plugin.reader(path).primary.coords["x"]
+
+    expected = (3800 + 40 * np.arange(106)) / 20.0
+    assert axis.unit == "nm"
+    assert axis.values.tolist() == expected.tolist()
+    assert axis.is_increasing()
+
+
+@pytest.mark.parametrize(
+    "times",
+    [(60_000, 0), (0, 0), (-120, 60_000), (0, 90_000_000)],
+    ids=["decreasing", "flat", "negative", "over-24h"],
+)
+def test_uv_unconfirmed_time_scale_keeps_the_raw_axis(tmp_path, times):
+    path = _write(tmp_path, "DAD1.uv", build_uv_131(times=times))
+
+    dataset = plugin.reader(path)
+    series = dataset.primary.coords["series"]
+
+    assert series.unit is None
+    assert series.values.tolist() == [float(value) for value in times]
+    vendor = dataset.metadata["vendor"]
+    assert vendor["time_raw"] == list(times)
+    assert vendor["time_unit_unverified"] is True
+    assert "time_scale" not in vendor
+    assert "time_unit_ms" not in dataset.provenance.notes
     assert "time_unit_unverified" in dataset.provenance.notes
+
+
+def test_uv_single_segment_cannot_confirm_the_time_scale(tmp_path):
+    path = _write(tmp_path, "DAD1.uv", build_uv_131(times=(120,)))
+
+    dataset = plugin.reader(path)
+    series = dataset.primary.coords["series"]
+
+    assert series.unit is None
+    assert series.values.tolist() == [120.0]
+    assert dataset.metadata["vendor"]["time_unit_unverified"] is True
 
 
 def test_uv_rejects_a_mismatched_wavelength_grid(tmp_path):
@@ -244,6 +304,21 @@ def test_uv_rejects_a_mismatched_wavelength_grid(tmp_path):
         plugin.reader(path)
 
     assert "segment 1" in str(info.value)
+    assert "does not match" in str(info.value)
+
+
+def test_uv_rejects_a_third_segment_grid_mismatch(tmp_path):
+    raw = bytearray(build_uv_131())
+    first_length = struct.unpack_from("<H", raw, UV_HEADER + 2)[0]
+    second = UV_HEADER + first_length
+    third = second + struct.unpack_from("<H", raw, second + 2)[0]
+    struct.pack_into("<H", raw, third + 10, 7960)
+    path = _write(tmp_path, "DAD1.uv", bytes(raw))
+
+    with pytest.raises(FormatError) as info:
+        plugin.reader(path)
+
+    assert "segment 2" in str(info.value)
     assert "does not match" in str(info.value)
 
 
@@ -327,6 +402,7 @@ def test_reads_a_d_directory_with_multiple_channels(tmp_path):
     assert dataset.primary.dims == ("x",)
     assert dataset.primary.n_points == 15
     assert dataset.signals[0].dims == ("x", "series")
+    assert dataset.signals[0].coords["series"].unit == "min"
 
     vendor = dataset.metadata["vendor"]
     assert vendor["directory"] == "sample.D"

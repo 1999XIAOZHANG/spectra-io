@@ -48,6 +48,11 @@ ABSOLUTE_MARKER_LE = b"\x00\x80"
 DEFAULT_UV_LOW = 3800
 DEFAULT_UV_HIGH = 8000
 DEFAULT_UV_STEP = 40
+#: Segment stamps of the captured ChemStation DAD sample, in milliseconds:
+#: first scan 0.002 min, middle 6.478667 min, last 12.955333 min. The layout
+#: shape (three segments) is synthetic; only the timing was cross-checked
+#: against a same-instrument CSV export.
+SAMPLE_UV_TIMES_MS = (120, 388_720, 777_320)
 
 
 def _write_header_field(buf: bytearray, offset: int, text: str) -> None:
@@ -82,6 +87,11 @@ def uv_wavelengths(
     """The wavelength axis in nanometres for a ``.uv`` segment."""
     count = (high - low) // step + 1
     return (low + step * np.arange(count, dtype=np.float64)) / 20.0
+
+
+def uv_times_minutes(times: tuple[int, ...] = SAMPLE_UV_TIMES_MS) -> np.ndarray:
+    """The ``series`` axis in minutes for ``.uv`` segment stamps in milliseconds."""
+    return np.asarray(times, dtype=np.float64) / 60_000.0
 
 
 def uv_values(index: int, wavelengths: np.ndarray | None = None) -> list[int]:
@@ -200,14 +210,18 @@ def build_ch_uv_130(
 
 def build_uv_131(
     *,
-    times: tuple[int, ...] = (0, 60_000),
+    times: tuple[int, ...] = SAMPLE_UV_TIMES_MS,
     low: int = DEFAULT_UV_LOW,
     high: int = DEFAULT_UV_HIGH,
     step: int = DEFAULT_UV_STEP,
     spectra: list[list[int]] | None = None,
     footer_offset: int = 0,
 ) -> bytes:
-    """Build a type 131 ``.uv`` file with one segment per retention time."""
+    """Build a type 131 ``.uv`` file with one segment per retention time.
+
+    ``times`` are the raw millisecond stamps stored in each segment header. The
+    default is the three-segment captured-sample timing.
+    """
     if step <= 0 or high < low or (high - low) % step:
         raise ValueError("the wavelength grid must have a positive step that divides the range")
     wavelengths = (low + step * np.arange((high - low) // step + 1)) / 20.0
