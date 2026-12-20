@@ -20,6 +20,12 @@ name: Publish
 on:
   push:
     tags: ["v*"]
+  schedule:
+    # Temporary rate-limit probe. PyPI answers HTTP 429 for new projects while
+    # the account quota recovers; this daily run rebuilds and stops at the
+    # `pypi` approval gate with a single wave-1 batch. Remove once the full
+    # 78-package release is complete.
+    - cron: "6 13 * * *"
   workflow_dispatch:
     inputs:
       set:
@@ -42,12 +48,13 @@ concurrency:
 
 env:
   # A manual run publishes whatever `set` names; a tag push is the real
-  # release and uploads the full 78-package set.
-  RELEASE_SET: ${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }}
+  # release and uploads the full 78-package set. The scheduled probe uses
+  # wave-1: 13 packages, the smallest batch that still exercises the quota.
+  RELEASE_SET: ${{ github.event_name == 'workflow_dispatch' && inputs.set || (github.event_name == 'schedule' && 'wave-1' || 'full') }}
 
 jobs:
   build:
-    name: Build and verify (${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }})
+    name: Build and verify (${{ github.event_name == 'workflow_dispatch' && inputs.set || (github.event_name == 'schedule' && 'wave-1' || 'full') }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +95,7 @@ jobs:
           retention-days: 7
 
   publish-testpypi:
-    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }} to TestPyPI
+    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.set || (github.event_name == 'schedule' && 'wave-1' || 'full') }} to TestPyPI
     needs: build
     # TestPyPI is rehearsal-only. A tag push uploads the full set to PyPI and
     # must not touch TestPyPI again, so this job is dispatch-only and only runs
@@ -131,13 +138,14 @@ jobs:
           retention-days: 7
 
   publish-pypi:
-    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.set || 'full' }} to PyPI
+    name: Publish ${{ github.event_name == 'workflow_dispatch' && inputs.set || (github.event_name == 'schedule' && 'wave-1' || 'full') }} to PyPI
     # A tag push releases the full set; a manual dispatch can target PyPI too,
-    # which is how a partially published release is resumed. The `pypi`
-    # environment is the human approval gate: v* deployment-branch rule plus at
-    # least one required reviewer.
+    # which is how a partially published release is resumed. The daily schedule
+    # is the rate-limit probe and uploads wave-1. The `pypi` environment is the
+    # human approval gate: v* deployment-branch rule plus at least one required
+    # reviewer.
     needs: build
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
+    if: github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
     runs-on: ubuntu-latest
     timeout-minutes: 360
     environment:
