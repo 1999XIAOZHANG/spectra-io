@@ -25,8 +25,10 @@ COMMA_THOUSANDS_RE = re.compile(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?")
 DOT_THOUSANDS_RE = re.compile(r"[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?")
 #: ``1,5``: a decimal comma without a thousands separator.
 DECIMAL_COMMA_RE = re.compile(r"[+-]?\d+,\d+")
-#: A comma that separates two groups of digits without a quote around it.
-UNQUOTED_THOUSANDS_RE = re.compile(r"(?<=\d),(?=\d{3}(?:[.,]\d+)?(?:\D|$))")
+#: A valid unquoted thousands group: 1-3 leading digits, a comma, three digits.
+#: The lookbehind rejects groups that continue a longer number or follow a
+#: decimal point, so ``20.95,114.7`` stays a pair of numbers.
+UNQUOTED_THOUSANDS_RE = re.compile(r"(?<![\d.])\d{1,3},\d{3}(?!\d)")
 #: ``Wavenumber (cm-1)``: a label with an optional unit in brackets.
 LABEL_UNIT_RE = re.compile(r"^(?P<name>.*?)\s*[\(\[](?P<unit>[^\)\]]+)[\)\]]\s*$")
 
@@ -84,7 +86,7 @@ def parse_table(text: str, *, source_path: str | None = None) -> Dataset:
             comments += 1
             continue
         row = _split_line(line, delimiter, lineno)
-        if len(row) != len(header) and delimiter == "," and _has_unquoted_thousands(line):
+        if delimiter == "," and _has_unquoted_thousands(line):
             raise FormatError(
                 f"line {lineno}: ambiguous thousands separator in {line.strip()!r}; "
                 "quote the field or use another delimiter",

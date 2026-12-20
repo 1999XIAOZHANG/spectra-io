@@ -95,12 +95,12 @@ A missing extra raises a dedicated dependency error with the install command, ra
 ```python
 from spectra_io import read_dataset, write_dataset
 
-ds = read_dataset("sample.spc")             # identified from content; extension is a hint
-print(ds.provenance.format_name)            # thermo-grams
+ds = read_dataset("sample.spc")  # identified from content; extension is a hint
+print(ds.provenance.format_name)  # thermo-grams
 print(ds.x.unit, ds.n_points, ds.n_series)  # cm-1 256 1
-print(ds.y.shape)                           # (256,)
+print(ds.y.shape)  # (256,)
 
-write_dataset("sample.jdx", ds)             # JCAMP-DX
+write_dataset("sample.jdx", ds)  # JCAMP-DX
 ```
 
 Every reader returns a `Dataset`: one or more `Signal` objects, a dot-path `Metadata` mapping, and `Provenance` filled in by the core. `ds.x`, `ds.y`, `ds.n_points` and `ds.n_series` address the primary signal; multi-signal files keep sample, background, reference and interferogram traces in separate signals with their roles recorded.
