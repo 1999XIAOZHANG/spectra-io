@@ -10,9 +10,9 @@ It deliberately knows no vendor format. A plugin that owns a raw payload layout
 (ENVI BSQ/BIL/BIP, an ERDAS LAN image, a flat HDF5 dataset) can build a
 :class:`MemmapSpec` from its own constants and hand the view to a ``Signal``.
 
-Nothing here is used by :func:`spectra_io.read_dataset` yet: the reader path is
-unchanged, so a caller who does not ask for a view never gets one. That keeps
-the "read returns a complete Dataset" contract intact.
+:func:`spectra_io.read_dataset` uses this module only when the caller passes
+``lazy=True``; the default path is unchanged, so a caller who does not ask for a
+view never gets one. That keeps the "read returns a complete Dataset" contract.
 
 Constraints:
 
@@ -31,6 +31,84 @@ from pathlib import Path
 import numpy as np
 
 from .errors import FormatError
+
+#: Metadata keys recording the outcome of an explicit ``read_dataset(lazy=True)``
+#: request. They are only written when the result is *not* lazy; a successful
+#: lazy read keeps metadata identical to the eager read.
+LAZY_REQUESTED = "lazy.requested"
+LAZY_ACTIVE = "lazy.active"
+LAZY_REASON = "lazy.reason"
+
+
+class LazyArray:
+    """A memory-mapped view presented as a logical float64 array.
+
+    ``np.memmap`` can only keep a view lazy when the on-disk dtype is already
+    native float64. A great deal of payload data is not (an ENVI cube is usually
+    float32), yet converting the whole block to float64 would defeat the point.
+    This wrapper keeps the native memmap and converts *only the requested
+    region* on element access, so slicing one band copies one band.
+
+    It reports ``dtype == float64`` because that is the data model's numeric
+    contract; :func:`is_lazy` recognises it, so :class:`~spectra_io.Signal`
+    keeps it instead of calling ``np.asarray``. Use
+    :meth:`~spectra_io.Signal.load` to turn it into ordinary float64 storage.
+    """
+
+    __slots__ = ("_view",)
+
+    def __init__(self, view: np.ndarray) -> None:
+        if not isinstance(view, np.memmap):
+            raise FormatError(
+                f"a LazyArray needs a numpy.memmap view, got {type(view).__name__}"
+            )
+        self._view = view
+
+    @property
+    def view(self) -> np.ndarray:
+        """The underlying native-dtype memory map (read-only)."""
+        return self._view
+
+    @property
+    def dtype(self) -> np.dtype:
+        """The logical dtype, always float64."""
+        return np.dtype(np.float64)
+
+    @property
+    def shape(self) -> tuple[int, ...]:
+        return tuple(int(size) for size in self._view.shape)
+
+    @property
+    def ndim(self) -> int:
+        return len(self.shape)
+
+    @property
+    def size(self) -> int:
+        return int(self._view.size)
+
+    @property
+    def nbytes(self) -> int:
+        """Bytes the logical float64 array would occupy in memory."""
+        return self.size * np.dtype(np.float64).itemsize
+
+    def __len__(self) -> int:
+        return self.shape[0]
+
+    def __getitem__(self, key: object) -> np.ndarray:
+        """Index the logical array, converting only the selected region."""
+        return np.asarray(self._view[key], dtype=np.float64)
+
+    def __array__(self, dtype: object = None, copy: bool | None = None) -> np.ndarray:
+        result = np.asarray(self._view, dtype=dtype if dtype is not None else np.float64)
+        if copy:
+            result = result.copy()
+        return result
+
+    def astype(self, dtype: object, order: str = "K", **kwargs: object) -> np.ndarray:
+        return np.asarray(self).astype(dtype, order=order, **kwargs)
+
+    def __repr__(self) -> str:
+        return f"LazyArray(shape={self.shape!r}, source_dtype={self._view.dtype})"
 
 
 @dataclass(frozen=True)
@@ -108,7 +186,7 @@ def open_memmap(
 
 def is_lazy(values: object) -> bool:
     """True when the array is backed by a memory map instead of loaded data."""
-    return isinstance(values, np.memmap)
+    return isinstance(values, (np.memmap, LazyArray))
 
 
 def materialize(values: np.ndarray) -> np.ndarray:
@@ -116,4 +194,13 @@ def materialize(values: np.ndarray) -> np.ndarray:
     return np.array(values, dtype=np.float64, copy=True)
 
 
-__all__ = ["MemmapSpec", "is_lazy", "materialize", "open_memmap"]
+__all__ = [
+    "LAZY_ACTIVE",
+    "LAZY_REASON",
+    "LAZY_REQUESTED",
+    "LazyArray",
+    "MemmapSpec",
+    "is_lazy",
+    "materialize",
+    "open_memmap",
+]

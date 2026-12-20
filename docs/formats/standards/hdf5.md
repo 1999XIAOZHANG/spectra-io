@@ -37,6 +37,25 @@
 7. 没有可用一维数据集时使用 `arange(n_points)` 作为轴。
 8. metadata 记录根属性、全部 dataset 名、数值 dataset 名、被选中的 x/y 及其属性。
 
+## 懒加载（1.6.0）
+
+`read_dataset(path, lazy=True)` 与 `read_hdf5(path, lazy=True)` 使用
+`FormatPlugin.lazy_reader`：
+
+- 只有**连续、未压缩、原生 float64、1-D/2-D** 的测量块才映射为 `np.memmap`；
+  偏移来自 `dataset.id.get_offset()`，布局由
+  `get_create_plist().get_layout() == CONTIGUOUS` 确认。
+- 轴数据集（1-D）仍读入内存，因为 `Axis.values` 必须是内存值。
+- chunked / gzip 等压缩、float32/int、非原生字节序、>2-D 且轴在末尾的块一律
+  整读，并写 `metadata["lazy.reason"]`；不静默宣称懒加载。
+- 映射前 `MemmapSpec.open()` 会校验 `offset + nbytes <= file size`，截断文件在
+  `read_dataset` 阶段就抛 `FormatError`。
+- 成功时 `metadata` / `provenance` 与整读一致；`dataset.load()` 逐值等于
+  `read_dataset(path)`。
+
+基准见 [`tools/bench/baseline.json`](../../../tools/bench/baseline.json)：
+`hdf5-2d`（527 KiB）lazy 读峰值为 69 KiB。
+
 ## 已知缺口
 
 - 选择是启发式的：多块同尺寸数据时按 `(size, name)` 决定，可能选错主块，

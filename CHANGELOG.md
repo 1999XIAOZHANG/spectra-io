@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **1.6.0 P1 懒加载（lazy）**：`read_dataset(..., lazy=False)` 新增显式
+  `lazy=True`；`FormatPlugin.lazy_reader` 为纯增量可选字段，`api_version` 仍为 2。
+  1.6.0 承诺的范围：
+  - 连续、未压缩、原生 float64 的 HDF5 / NeXus 1-D/2-D 测量块整块 `np.memmap`；
+  - ENVI float32（及原生整数）立方体按 `LazyArray` 暴露，`Signal.band(i)` 只
+    转换一个波段，不做整块 `astype(float64)`；
+  - chunked/压缩、非 float64、非原生字节序、ERDAS LAN 明确返回非 lazy，并写
+    `metadata["lazy.reason"]`，不静默降级；
+  - 截断文件在 `read_dataset` 阶段抛 `FormatError`（映射前校验文件长度）；
+  - 成功时 `read_dataset(lazy=True).load()` 与 `lazy=False` 的 values、metadata、
+    provenance 完全一致；默认路径 `is_lazy=False` 不变。
+- 新增 `LazyArray`、`Signal.band()`、`LAZY_REQUESTED`/`LAZY_ACTIVE`/`LAZY_REASON`。
+- `tools/bench/bench_core.py` 增加 `read_lazy` 与立方体 `band` 峰值；基线更新：
+  HDF5 527 KiB lazy 读峰值 69 KiB；ENVI 32 MiB lazy 读峰值 69 KiB、单 band
+  513 KiB。
+- 测试：`packages/core/tests/test_read_lazy.py`、
+  `packages/formats/standards/hdf5/tests/test_hdf5_lazy.py`、
+  `packages/formats/standards/nexus/tests/test_nexus_lazy.py`、
+  `packages/formats/envi/cube/tests/test_cube_lazy.py`。
+- 文档：[docs/architecture/lazy-loading.md](docs/architecture/lazy-loading.md)、
+  ENVI/HDF5/NeXus 格式页与 `plugin-model.md` 同步 1.6.0 行为。
+
 ## [1.5.0] - 2026-12-19
 
 1.5.0 汇总核心检测与性能、二进制与文本格式深度、检测仲裁修复、鲁棒性加固、

@@ -31,14 +31,20 @@ def _detect(head: bytes, suffix: str) -> bool:
     return has_hdf5_signature(head)
 
 
+def read_hdf5_lazy(path):
+    """Read with the memory-mapped path, falling back with a stated reason."""
+    return read_hdf5(path, lazy=True)
+
+
 plugin = FormatPlugin(
     name="hdf5",
     vendor="HDF Group",
     extensions=EXTENSIONS,
     detector=_detect,
     reader=read_hdf5,
+    lazy_reader=read_hdf5_lazy,
     description="Generic HDF5 numeric datasets (h5py extra)",
     priority=PRIORITY_CONTAINER,
 )
 
-__all__ = ["has_hdf5_signature", "plugin", "read_hdf5"]
+__all__ = ["has_hdf5_signature", "plugin", "read_hdf5", "read_hdf5_lazy"]

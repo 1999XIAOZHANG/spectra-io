@@ -38,6 +38,12 @@ class FormatPlugin:
     reader: called with a path, returns a Dataset. The path is normally a file;
         it is a directory only when ``supports_directories`` is true.
     writer: optional; called with (path, dataset).
+    lazy_reader: optional; called with a path when the caller asks for
+        ``read_dataset(..., lazy=True)``. It must return a Dataset whose signals
+        may be memory-mapped, and it must not silently return eager data when
+        the payload cannot be mapped: it records the reason in the
+        ``lazy.reason`` metadata key instead. Purely additive, so existing
+        plugins keep their ``reader`` and API version.
     container: the physical envelope the format lives in, for example
         ``"ole2"``. It is a precondition, not format evidence: an OLE2 file is
         shared by many vendors, so a plugin must still match a magic signature,
@@ -78,6 +84,7 @@ class FormatPlugin:
     magic: tuple[Magic, ...] = ()
     reader: Callable[[Path], Dataset] | None = None
     writer: Callable[[Path, Dataset], None] | None = None
+    lazy_reader: Callable[[Path], Dataset] | None = None
     description: str = ""
     priority: int = DEFAULT_PRIORITY
     experimental: bool = False
@@ -93,6 +100,11 @@ class FormatPlugin:
     @property
     def can_read(self) -> bool:
         return self.reader is not None
+
+    @property
+    def can_read_lazily(self) -> bool:
+        """True when the plugin offers a memory-mapped read path."""
+        return self.lazy_reader is not None
 
     @property
     def can_write(self) -> bool:

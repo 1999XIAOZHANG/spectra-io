@@ -52,15 +52,21 @@ def _detect(head: bytes, suffix: str) -> bool:
     return all(marker in head for marker in DETECTOR_MARKERS)
 
 
+def read_nexus_lazy(path):
+    """Read through the memory-mapped signal path, with stated fallbacks."""
+    return read_nexus(path, lazy=True)
+
+
 plugin = FormatPlugin(
     name="nexus",
     vendor="NeXus",
     extensions=EXTENSIONS,
     detector=_detect,
     reader=read_nexus,
+    lazy_reader=read_nexus_lazy,
     description="NeXus NXentry/NXdata datasets (h5py extra)",
     priority=PRIORITY_VENDOR_DETECTOR,
     experimental=True,
 )
 
-__all__ = ["has_hdf5_signature", "plugin", "read_nexus"]
+__all__ = ["has_hdf5_signature", "plugin", "read_nexus", "read_nexus_lazy"]

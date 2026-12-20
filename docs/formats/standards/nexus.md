@@ -107,6 +107,19 @@ file.nxs                        # HDF5（\x89HDF\r\n\x1a\n）
 | 单 dataset 超过 512 MiB | `FormatError("... is too large ...")` |
 | `h5py` 缺失 | `MissingExtraError(extra="hdf5", package="h5py")` |
 
+## 懒加载（1.6.0）
+
+`read_dataset(path, lazy=True)` 与 `read_nexus(path, lazy=True)` 通过
+`FormatPlugin.lazy_reader` 映射 `@signal` 数据块：
+
+- 连续、未压缩、原生 float64 的 1-D/2-D signal 使用 `np.memmap`；`@signal` 为
+  1-D 时直接映射，2-D 时按 `(points, series)` 的现有方向映射。
+- 轴数据集照常读入内存；轴递减时反转映射视图，不整块复制。
+- 3-D 及以上、chunked/压缩、非 float64 的 signal 仍整读，并写
+  `metadata["lazy.reason"]`。映射成功时不再受 `MAX_DATASET_BYTES` 限制。
+- 截断文件在 `read_dataset` 阶段抛 `FormatError`。
+- 成功时 `metadata` / `provenance` 与整读一致，`dataset.load()` 逐值相等。
+
 ## 已知缺口
 
 - detector 只看到 4 KiB（见上文「检测限制」），`.h5`/`.hdf5` 的 NeXus 文件在

@@ -49,6 +49,9 @@ def test_the_report_covers_the_requested_operations(bench, tmp_path):
     assert row["read"]["median_ms"] > 0
     assert row["detect"]["peak_kib"] > 0
     assert row["read"]["peak_kib"] > 0
+    # The lazy path is measured too; a plugin without a lazy reader reports it.
+    assert row["read_lazy"]["is_lazy"] is False
+    assert row["read_lazy"]["peak_kib"] > 0
     # Window numbers need the large cube, which this selection excludes.
     assert report["window"] == []
 

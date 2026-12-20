@@ -87,6 +87,30 @@ LAN 若拆开就是 21025 条，`Dataset` 会不可用。
 若波长递减，读取器反转波段轴并置 `metadata["x.reversed"] = True`，保证
 `dataset.x.is_increasing()`。
 
+## 懒加载（1.6.0）
+
+`read_dataset(path, lazy=True)` 不再读入整个立方体，而是按 interleave 建立只读
+memmap，并用 `LazyArray` 暴露逻辑 `(line, sample, band)` 形状：
+
+```python
+dataset = read_dataset("cube.dat", lazy=True)
+assert dataset.is_lazy
+band = dataset.primary.band(7)          # 只转换一个波段
+cube = dataset.load()                  # 显式固化，逐值等于 lazy=False
+```
+
+- BSQ/BIL 的 `transpose` 是零拷贝视图；`band(i)` 只对 `view[:, :, i]` 做
+  float64 转换，峰值约一个 band（256×256 float32 → 512 KiB float64）。
+- 波长递减时反转映射视图，不触发整块拷贝。
+- 大端载荷（`byte order = 1`）不做映射，回退到整读并在
+  `metadata["lazy.reason"]` 说明，避免静默误读。
+- ERDAS LAN 在 1.6.0 仍是整读，`lazy=True` 时同样写 `lazy.reason`。
+- 载荷短于头部声明时，`read_dataset` 阶段即抛 `FormatError`（映射前 `stat`
+  校验），不会拖到元素访问才失败。
+
+32 MiB 级别的基准见 [`tools/bench/baseline.json`](../../../tools/bench/baseline.json)：
+`envi-cube-large` 的 lazy 读峰值 69 KiB、单 band 峰值 513 KiB。
+
 ## 拒绝路径
 
 | 情况 | 行为 |
@@ -118,4 +142,3 @@ LAN 若拆开就是 21025 条，`Dataset` 会不可用。
 - 未处理 ENVI 的 `class names`、`map info`、`fwhm` 等纯元数据字段，只保留原始
   `envi.*` 键。
 - 不读 `.spc` / `.GIS`；不把 LAN 的 `.spc` 波段中心自动接到 `x` 轴。
-- 大立方体一次性读入内存；没有 memmap 或分块 API。

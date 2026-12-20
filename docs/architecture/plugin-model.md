@@ -11,6 +11,7 @@ class FormatPlugin:
     magic: tuple[bytes | tuple[int, bytes], ...]  # 格式魔数（不是容器魔数）
     reader: Callable[[Path], Dataset] | None = None
     writer: Callable[[Path, Dataset], None] | None = None
+    lazy_reader: Callable[[Path], Dataset] | None = None  # 1.6.0，可选
     description: str = ""
     priority: int = 100  # 同分时的决胜；数值小的优先
     experimental: bool = False
@@ -32,6 +33,16 @@ class FormatPlugin:
 - **魔数**（`magic`）只能是格式特有的签名，例如 `b"WDF1"`、`b"\x0a\x0a\xfe\xfe"`。
 - **探测器**（`detector`）是内容级判定，接收文件头和扩展名，用于区分共享扩展名
   的格式（`.txt`、`.csv`）。
+
+`lazy_reader` 是 1.6.0 的纯增量字段（`api_version` 不变）：
+
+- `read_dataset(..., lazy=True)` 优先调用它，默认 `lazy=False` 仍走 `reader`；
+- 它返回的 `Dataset` 可以带 `np.memmap` 或 `LazyArray`，由
+  `Dataset.is_lazy` 如实报告；
+- 无法映射时不得静默降级：返回完整加载的 Dataset，并写
+  `metadata["lazy.reason"]`；
+- 目前只有 `hdf5`、`nexus`、`envi-cube` 声明该字段，详见
+  [lazy-loading.md](lazy-loading.md)。
 
 ## 发现：插件包是唯一真源
 

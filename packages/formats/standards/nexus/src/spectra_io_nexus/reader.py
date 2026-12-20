@@ -25,10 +25,14 @@ from typing import Any
 
 import numpy as np
 from spectra_io import (
+    LAZY_ACTIVE,
+    LAZY_REASON,
+    LAZY_REQUESTED,
     ROLE_SAMPLE,
     Axis,
     Dataset,
     FormatError,
+    MemmapSpec,
     Metadata,
     MissingExtraError,
     Provenance,
@@ -64,8 +68,13 @@ from .constants import (
 HDF5_ERRORS = (OSError, RuntimeError, ValueError)
 
 
-def read_nexus(path: Path | str) -> Dataset:
-    """Read a NeXus file into a Dataset with one signal per NXdata group."""
+def read_nexus(path: Path | str, *, lazy: bool = False) -> Dataset:
+    """Read a NeXus file into a Dataset with one signal per NXdata group.
+
+    ``lazy=True`` maps a contiguous, uncompressed, native float64 signal block.
+    A block that cannot be mapped is read normally and the reason is written to
+    ``metadata["lazy.reason"]``; laziness is never claimed falsely.
+    """
     h5py = _import_h5py()
     path = Path(path)
     try:
@@ -74,7 +83,7 @@ def read_nexus(path: Path | str) -> Dataset:
         raise FormatError(f"could not open NeXus file: {exc}", format_name="nexus") from exc
     try:
         try:
-            return _dataset_from_handle(h5py, handle, source_path=str(path))
+            return _dataset_from_handle(h5py, handle, source_path=str(path), lazy=lazy)
         finally:
             handle.close()
     except FormatError:
@@ -99,7 +108,7 @@ def _import_h5py():
     return h5py
 
 
-def _dataset_from_handle(h5py, handle, *, source_path: str) -> Dataset:
+def _dataset_from_handle(h5py, handle, *, source_path: str, lazy: bool = False) -> Dataset:
     entries = _entry_groups(h5py, handle)
     if not entries:
         raise FormatError(
@@ -110,6 +119,7 @@ def _dataset_from_handle(h5py, handle, *, source_path: str) -> Dataset:
     signals: list[Signal] = []
     records: list[dict[str, Any]] = []
     entry_metadata: dict[str, dict[str, Any]] = {}
+    lazy_reasons: list[str] = []
 
     for entry_name, entry in entries:
         definition = _definition(h5py, entry)
@@ -124,7 +134,10 @@ def _dataset_from_handle(h5py, handle, *, source_path: str) -> Dataset:
                 definition=definition,
                 data_name=data_name,
                 data_group=data_group,
+                lazy=lazy,
             )
+            if "lazy_reason" in record:
+                lazy_reasons.append(str(record.pop("lazy_reason")))
             signals.append(signal)
             records.append(record)
 
@@ -156,6 +169,10 @@ def _dataset_from_handle(h5py, handle, *, source_path: str) -> Dataset:
     metadata[META + "axis_units_missing"] = primary["axis_units_missing"]
     metadata[META + "axes_missing"] = primary["axes_missing"]
     metadata[META + "axis_reversed"] = primary["axis_reversed"]
+    if lazy and lazy_reasons:
+        metadata[LAZY_REQUESTED] = True
+        metadata[LAZY_ACTIVE] = False
+        metadata[LAZY_REASON] = "; ".join(lazy_reasons)
 
     provenance = Provenance(
         format_name="nexus",
@@ -192,9 +209,10 @@ def _signal_from_nxdata(
     definition: str | None,
     data_name: str,
     data_group,
+    lazy: bool = False,
 ) -> tuple[Signal, dict[str, Any]]:
     signal_dataset = _select_signal(h5py, data_group)
-    values = _numeric_array(signal_dataset, role="signal")
+    values, lazy_reason = _signal_values(signal_dataset, lazy=lazy)
     if values.ndim == 0:
         raise FormatError(
             f"NXdata {data_group.name!r} has a scalar signal dataset",
@@ -224,13 +242,13 @@ def _signal_from_nxdata(
 
     if values.ndim == 1:
         if reversed_axis:
-            values = values[::-1].copy()
+            values = _reverse(values)
         dims = (AXIS_DIM,)
         coords = {AXIS_DIM: x_axis}
     else:
-        if reversed_axis:
-            values = values[::-1].copy()
         flat = values.reshape(values.shape[0], -1)
+        if reversed_axis:
+            flat = _reverse(flat)
         if values.ndim == 2 and axes[1]["dataset"] is not None:
             series_axis = Axis(
                 axes[1]["values"],
@@ -271,7 +289,88 @@ def _signal_from_nxdata(
         "source_shape": [int(size) for size in signal_dataset.shape],
         "shape": [int(size) for size in values.shape],
     }
+    if lazy_reason is not None:
+        record["lazy_reason"] = lazy_reason
     return signal, record
+
+
+def _reverse(values: np.ndarray) -> np.ndarray:
+    """Reverse the axis dimension, keeping a memory map mapped."""
+    if isinstance(values, np.memmap):
+        return values[::-1]
+    return values[::-1].copy()
+
+
+def _signal_values(
+    dataset: Any,
+    *,
+    lazy: bool,
+) -> tuple[np.ndarray, str | None]:
+    """Return the signal block, mapped when possible, plus a fallback reason."""
+    if lazy:
+        mapped, reason = _lazy_block(dataset)
+        if mapped is not None:
+            return mapped, None
+        return _numeric_array(dataset, role="signal"), reason
+    return _numeric_array(dataset, role="signal"), None
+
+
+def _lazy_block(dataset: Any) -> tuple[np.memmap | None, str | None]:
+    """Map a contiguous, uncompressed, native float64 signal dataset."""
+    dtype = np.dtype(dataset.dtype)
+    if dtype != np.dtype(np.float64):
+        return None, f"signal dataset {dataset.name!r} is {dtype}; memmap needs native float64"
+    if dataset.ndim not in (1, 2):
+        return None, (
+            f"signal dataset {dataset.name!r} is {dataset.ndim}-D; "
+            "only 1-D and 2-D blocks are mapped"
+        )
+    offset = _contiguous_offset(dataset)
+    if offset is None:
+        return None, (
+            f"signal dataset {dataset.name!r} is chunked, compressed or not stored "
+            "contiguously; memmap needs a contiguous, uncompressed block"
+        )
+    filename = dataset.file.filename
+    if isinstance(filename, bytes):
+        filename = filename.decode("utf-8", errors="replace")
+    try:
+        spec = MemmapSpec(
+            path=filename,
+            dtype="f8",
+            shape=tuple(int(size) for size in dataset.shape),
+            offset=offset,
+        )
+        return spec.open(), None
+    except FormatError as exc:
+        # A truncated dataset is a malformed file: fail now, not on access.
+        raise FormatError(
+            f"the NeXus signal dataset {dataset.name!r} does not fit the file: {exc}",
+            format_name="nexus",
+        ) from exc
+
+
+def _contiguous_offset(dataset: Any) -> int | None:
+    """The byte offset of a contiguous, uncompressed, in-file dataset."""
+    try:
+        import h5py
+    except ImportError:  # pragma: no cover - the caller already imported it
+        return None
+    try:
+        if dataset.chunks is not None or dataset.compression is not None:
+            return None
+        if bool(getattr(dataset, "is_virtual", False)):
+            return None
+        if getattr(dataset, "external", None):
+            return None
+        if dataset.id.get_create_plist().get_layout() != h5py.h5d.CONTIGUOUS:
+            return None
+        offset = dataset.id.get_offset()
+    except (AttributeError, OSError, RuntimeError, ValueError):
+        return None
+    if offset is None or int(offset) < 0:
+        return None
+    return int(offset)
 
 
 def _select_signal(h5py, data_group):
