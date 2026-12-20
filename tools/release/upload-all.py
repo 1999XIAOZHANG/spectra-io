@@ -76,6 +76,15 @@ def artifacts_for(dist: Path, package: str) -> list[Path]:
     return found
 
 
+def last_message(log: str, limit: int = 300) -> str:
+    """Last non-empty line of twine output, squeezed onto one line."""
+    for line in reversed(log.strip().splitlines()):
+        text = " ".join(line.split())
+        if text:
+            return text[:limit]
+    return "(no output)"
+
+
 def upload(files: list[Path], repository_url: str | None, timeout: int) -> tuple[int, str]:
     command = [
         sys.executable,
@@ -180,9 +189,10 @@ def main() -> int:
                 emit(f"  {package}: {log.strip()}")
                 break
             if "429" in log:
+                emit(f"  {package}: HTTP 429: {last_message(log)}")
                 if args.stop_on_429:
                     rate_limited = True
-                    emit(f"  {package}: HTTP 429, stopping the batch (PyPI new-project quota)")
+                    emit(f"  {package}: stopping the batch (PyPI new-project quota)")
                     break
                 continue
             outcome = "FAIL"
