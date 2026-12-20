@@ -146,6 +146,27 @@ def test_an_unquoted_thousands_group_is_ambiguous_even_when_the_width_matches(tm
         read_table(path)
 
 
+def test_two_integer_columns_with_a_thousands_like_pair_are_not_ambiguous(tmp_path):
+    path = tmp_path / "integer-pair.csv"
+    path.write_text("index,count\n1,234\n2,345\n", encoding="utf-8")
+
+    dataset = read_table(path)
+
+    assert dataset.n_points == 2
+    assert dataset.n_series == 2
+    assert dataset.to_2d().tolist() == [[1.0, 234.0], [2.0, 345.0]]
+
+
+def test_a_headerless_integer_pair_is_not_ambiguous(tmp_path):
+    path = tmp_path / "integer-pair-noheader.csv"
+    path.write_text("1,234\n5,678\n", encoding="utf-8")
+
+    dataset = read_table(path)
+
+    assert dataset.n_points == 2
+    assert dataset.to_2d().tolist() == [[1.0, 234.0], [5.0, 678.0]]
+
+
 def test_a_decimal_after_the_comma_is_not_a_thousands_group(tmp_path):
     path = tmp_path / "decimal-pair.csv"
     path.write_text("x,y\n20.95,114.7\n", encoding="utf-8")

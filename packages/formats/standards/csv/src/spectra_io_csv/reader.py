@@ -86,7 +86,7 @@ def parse_table(text: str, *, source_path: str | None = None) -> Dataset:
             comments += 1
             continue
         row = _split_line(line, delimiter, lineno)
-        if delimiter == "," and _has_unquoted_thousands(line):
+        if delimiter == "," and _has_ambiguous_thousands(line):
             raise FormatError(
                 f"line {lineno}: ambiguous thousands separator in {line.strip()!r}; "
                 "quote the field or use another delimiter",
@@ -262,10 +262,20 @@ def _number_or_none(text: str, delimiter: str) -> float | None:
         return None
 
 
-def _has_unquoted_thousands(line: str) -> bool:
-    """True when an unquoted ``1,234.5`` style group is present in the line."""
+def _has_ambiguous_thousands(line: str) -> bool:
+    """True when a comma group is more likely a thousands separator.
+
+    A two-column integer row such as ``1,234`` stays two columns: the comma is
+    the last delimiter and the group has no decimal part. The group is
+    ambiguous when it is followed by another unquoted comma (so it is not the
+    last column) or by a decimal part (``1,234.5``).
+    """
     masked = _mask_quoted(line)
-    return UNQUOTED_THOUSANDS_RE.search(masked) is not None
+    for match in UNQUOTED_THOUSANDS_RE.finditer(masked):
+        tail = masked[match.end() :]
+        if tail.startswith(".") or "," in tail:
+            return True
+    return False
 
 
 def _mask_quoted(line: str) -> str:
