@@ -95,12 +95,12 @@ pip install "spectra-io-matlab[hdf5]"
 ```python
 from spectra_io import read_dataset, write_dataset
 
-ds = read_dataset("sample.spc")             # 按内容识别，扩展名只是提示
-print(ds.provenance.format_name)            # thermo-grams
+ds = read_dataset("sample.spc")  # 按内容识别，扩展名只是提示
+print(ds.provenance.format_name)  # thermo-grams
 print(ds.x.unit, ds.n_points, ds.n_series)  # cm-1 256 1
-print(ds.y.shape)                           # (256,)
+print(ds.y.shape)  # (256,)
 
-write_dataset("sample.jdx", ds)             # 写出 JCAMP-DX
+write_dataset("sample.jdx", ds)  # 写出 JCAMP-DX
 ```
 
 所有 reader 都返回 `Dataset`：一个或多个 `Signal`、支持点号路径的 `Metadata`，以及由核心填写的 `Provenance`。`ds.x`、`ds.y`、`ds.n_points`、`ds.n_series` 指向主信号；多信号文件会把样品谱、背景谱、参考谱与干涉图分别保留为独立信号，并记录各自的角色。

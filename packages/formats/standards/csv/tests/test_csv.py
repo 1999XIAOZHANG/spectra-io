@@ -138,6 +138,24 @@ def test_an_unquoted_thousands_separator_is_ambiguous(tmp_path):
         read_table(path)
 
 
+def test_an_unquoted_thousands_group_is_ambiguous_even_when_the_width_matches(tmp_path):
+    path = tmp_path / "ambiguous-width.csv"
+    path.write_text("x,a,b\n1,234.5,7\n", encoding="utf-8")
+
+    with pytest.raises(FormatError, match="line 2"):
+        read_table(path)
+
+
+def test_a_decimal_after_the_comma_is_not_a_thousands_group(tmp_path):
+    path = tmp_path / "decimal-pair.csv"
+    path.write_text("x,y\n20.95,114.7\n", encoding="utf-8")
+
+    dataset = read_table(path)
+
+    assert dataset.x.values.tolist() == [20.95]
+    assert dataset.y.tolist() == [114.7]
+
+
 def test_a_row_with_the_wrong_width_reports_its_physical_line(tmp_path):
     path = tmp_path / "ragged.csv"
     path.write_text("# preamble\nx,y\n1,2\n3\n", encoding="utf-8")
