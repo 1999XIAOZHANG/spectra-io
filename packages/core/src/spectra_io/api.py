@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .errors import FormatError, UnknownFormatError, WriteNotSupportedError
+from .lazy import LAZY_ACTIVE, LAZY_REASON, LAZY_REQUESTED
 from .model import Dataset, Provenance
 from .probe import matching_extension
 from .registry import FormatPlugin, Registry, discover_plugins, discover_rejections
@@ -42,8 +43,16 @@ def read_dataset(
     *,
     format: str | None = None,
     registry: Registry | None = None,
+    lazy: bool = False,
 ) -> Dataset:
-    """Read a file or directory into a Dataset, detecting the format when not given."""
+    """Read a file or directory into a Dataset, detecting the format when not given.
+
+    The default (``lazy=False``) keeps the 1.x contract: the returned Dataset is
+    fully loaded. ``lazy=True`` asks the plugin for its memory-mapped path when
+    it has one. Laziness is never silent: when the payload cannot be mapped the
+    Dataset is returned loaded and ``metadata["lazy.reason"]`` explains why, so
+    the caller can inspect :attr:`Dataset.is_lazy` and decide.
+    """
     path = Path(path)
     reg = _registry(registry)
 
@@ -52,10 +61,13 @@ def read_dataset(
     else:
         plugin = reg.detect(path)
 
-    if plugin.reader is None:
-        raise UnknownFormatError(f"plugin {plugin.name!r} cannot read files")
+    reader = plugin.lazy_reader if lazy else plugin.reader
+    if reader is None:
+        if plugin.reader is None:
+            raise UnknownFormatError(f"plugin {plugin.name!r} cannot read files")
+        reader = plugin.reader
 
-    dataset = plugin.reader(path)
+    dataset = reader(path)
     if not isinstance(dataset, Dataset):
         raise FormatError(f"plugin {plugin.name!r} did not return a Dataset")
 
@@ -69,7 +81,20 @@ def read_dataset(
         spec_revision=revision,
         notes=notes,
     )
-    return dataset.with_provenance(provenance)
+    dataset = dataset.with_provenance(provenance)
+
+    if lazy and not dataset.is_lazy:
+        reason = dataset.metadata.get(LAZY_REASON)
+        if not reason:
+            if plugin.lazy_reader is None:
+                reason = f"plugin {plugin.name!r} has no lazy reader"
+            else:
+                reason = f"plugin {plugin.name!r} could not map this payload"
+        dataset.metadata[LAZY_REQUESTED] = True
+        dataset.metadata[LAZY_ACTIVE] = False
+        dataset.metadata[LAZY_REASON] = str(reason)
+
+    return dataset
 
 
 def write_dataset(

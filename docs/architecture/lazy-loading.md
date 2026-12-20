@@ -1,142 +1,151 @@
 # 懒加载与 memmap 设计
 
-状态：核心工具与数据模型已落地；插件侧的 `lazy_reader` 钩子尚未提供。
+状态：1.6.0 已实现（core + HDF5、NeXus、ENVI cube）。
 关联：[plugin-model.md](plugin-model.md)、[data-model.md](data-model.md)、
 [`tools/bench/bench_core.py`](../../tools/bench/bench_core.py)。
 
 ## 1. 问题
 
-`read_dataset` 现在的语义是“读完整 → 返回完整 Dataset”。这对谱图合适，对
+`read_dataset` 的历史语义是“读完整 → 返回完整 Dataset”。这对谱图合适，对
 立方体和 HDF5 不合格：
 
-| 场景 | 磁盘 | 读峰值 | 读耗时 |
+| 场景 | 磁盘 | 1.5.0 读峰值 | 1.5.0 读耗时 |
 | --- | ---: | ---: | ---: |
 | ENVI 立方体 256×256×128 float32 | 32 MiB | 96 MiB | 64–75 ms |
 | ENVI 立方体 64×64×32 float32 | 512 KiB | 1.5 MiB | 1.5 ms |
 | 通用 HDF5 1024×64 float64 | 527 KiB | 535 KiB | 2.2 ms |
 
-（1.5.0 基线，见 `tools/bench/baseline.json`。）
+放大来自三处拷贝：`payload.read_bytes()` 的整块 bytes、`np.frombuffer` 的
+只读视图、`_to_cube()` 的 `astype(np.float64)` + `transpose` 重排。NeXus/HDF5
+还会用 `MAX_DATASET_BYTES`（512 MiB）拒绝超大 dataset，并一次性 `dataset[()]`。
 
-放大系数来自三处拷贝：`payload.read_bytes()` 的整块 bytes、`np.frombuffer` 的
-只读视图、`_to_cube()` 的 `astype(np.float64)` + `transpose` 重排。一个 2 GiB 的
-立方体在 8 字节 float64 下需要 16 GiB，直接越过程序员的预期。
-
-NeXus/HDF5 更直接：reader 用 `MAX_DATASET_BYTES`（512 MiB）拒绝超大 dataset，
-并一次性 `dataset[()]` 载入。也就是说，超过阈值不是变慢，而是不可用。
-
-## 2. 目标与非目标
-
-目标：
-
-1. 大 payload 可以**只映射不读**，切片访问不触发整文件读；
-2. `read_dataset` 的返回契约（完整 `Dataset`、`Signal.values` 为 float64、
-   `Dataset.x/y/n_points` 等兼容属性）不变；
-3. 不新增运行时依赖（numpy `memmap` 即可）；
-4. 显式的“我要内存版”出口（`Dataset.load()`），不靠隐式行为。
-
-非目标（本设计明确不做）：
-
-- 不引入 dask / zarr / xarray / h5py 作为核心必需依赖；
-- 不改变 `read_dataset` 的签名与语义，不新增 `lazy=True` 参数；；
-- 不做跨进程共享内存、写回、缓存目录；
-- 不改任何格式 reader（1.5.0 约束），`Signal.values` 若由插件提供，也可由调用方
-  自行构造。
-
-## 3. 约束
-
-- `Signal.__post_init__` 强制 `np.asarray(values, dtype=np.float64)`：dtype 不符
-  会拷贝，lazy 属性会丢。要想保留视图，必须在 core 里显式辨识 `np.memmap`。
-- `Signal.dims` 的名字顺序就是数组轴顺序，`axis_dim` 默认 `"x"`。ENVI 立方体是
-  `(row, col, x)`，而 BSQ 磁盘布局是 `(band, row, col)`：整块映射后无法在不拷贝的
-  情况下同时满足“轴最后”和“C 连续”。
-- `Dataset.y` / `Signal.to_2d()` 对 >2 维信号做 `moveaxis` + `reshape`，非连续
-  视图会**拷贝**。因此大立方体真正省内存要靠按序列切片，而不是暴露整块。
-- 插件独立发行：格式布局知识必须留在插件，core 不能认识 ENVI 或 HDF5。
-
-## 4. 方案比较
-
-| 方案 | 做法 | 优点 | 代价 |
-| --- | --- | --- | --- |
-| A 全局 memmap | reader 一律 `open_memmap` | 改一处 | 违反“完整 Dataset”契约；小文件变慢；文件被外部改动时数据漂移 |
-| B 契约新增 `lazy_reader` | `FormatPlugin` 加可选字段，`read_dataset(..., lazy=...)` 走另一条路 | 布局知识在插件，契约可控 | 需要动 plugin 契约 + 所有相关 reader；1.5.0 里风险偏高 |
-| C 通用 LazyArray 包装 | 包一层 `__array__` 代理 | 对上层透明 | 手写 ndarray 语义（reshape/ufunc/广播）极易出错；numpy 2 兼容成本高 |
-| **D 工具 + 模型承载（本次）** | core 提供 `MemmapSpec`/`open_memmap`/`materialize`，`Signal` 保留 float64 memmap，`Dataset.load()` 显式落盘 | 零契约破坏、零新依赖、可单测；插件与调用方可立即使用 | 还没接入 `read_dataset`，省内存要靠每个格式自己的布局描述 |
-
-选择 D 作为 1.5.0 最小实现，B 作为 1.6 的目标形态。C 不采用（自研 ndarray 代理的
-维护成本与 numpy 版本兼容风险不成比例）。
-
-## 5. 已实现的部分
+## 2. 1.6.0 API
 
 ```python
-from spectra_io import MemmapSpec, open_memmap
+from spectra_io import read_dataset
 
-spec = MemmapSpec(path="scene.dat", dtype="f4", shape=(128, 256, 256), offset=0)
-view = spec.open()  # np.memmap, mode="r"，先校验文件长度
-cube = view[64]  # 只触碰需要的页
+dataset = read_dataset(path)                 # 默认，完整加载（旧契约）
+dataset = read_dataset(path, lazy=True)      # 显式请求懒加载
+if not dataset.is_lazy:
+    print(dataset.metadata["lazy.reason"])   # 为什么不懒
+
+loaded = dataset.load()                      # 显式固化，与 lazy=False 逐值一致
+band = dataset.primary.band(7)               # 立方体单波段，只拷贝这一片
 ```
 
-- `MemmapSpec`：`path/dtype/shape/offset/order`；构造时校验 shape 为正、offset
-  非负、order ∈ {C,F}、dtype 可解析；`nbytes` 给出视图字节数。
-- `MemmapSpec.open()` / `open_memmap()`：先 `stat` 校验 `offset + nbytes <= size`，
-  不足直接 `FormatError`，避免访问时才 `SIGBUS`。
-- `materialize()`：显式拷贝为普通 float64 数组。
-- `Signal.is_lazy` / `Dataset.is_lazy`：判断是否 memmap 承载。
-- `Signal.load()` / `Dataset.load()`：返回内存版；已加载对象原样返回（不重复拷贝）。
-- `Signal` 只对**原生 float64** memmap 保留视图；其它 dtype（如 `<f4`、`>f8`）
-  仍按原逻辑转成 float64 普通数组，`is_lazy` 为 False——不谎报。
+- `read_dataset(..., lazy=False)` 是默认值，签名只增加这一个关键字参数，现有调用
+  完全不变。
+- `FormatPlugin.lazy_reader` 是新增的可选字段，默认 `None`；`api_version` 仍为 2，
+  旧插件不需要改动。`read_dataset(lazy=True)` 优先使用它，否则回退到 `reader`。
+- `Dataset.is_lazy` / `Signal.is_lazy` 如实反映承载方式；`Dataset.load()` /
+  `Signal.load()` 是唯一的显式固化出口。
+- `Signal.band(index)` 沿 `axis_dim` 取一片。懒视图下只转换这一片；普通数组下是
+  零拷贝切片。
+- `LazyArray`：以原生 dtype 的 `np.memmap` 承载、对外报告 `dtype == float64` 的
+  只读视图。它让 float32 立方体可以按片访问而不做整块 `astype(float64)`。
 
-`read_dataset` 与所有 reader 均未改动：ordinary read 仍是 `is_lazy == False`，
-有测试锁定（`packages/core/tests/test_lazy.py`）。
+## 3. 1.6.0 的承诺范围
 
-## 6. 插件侧 `lazy_reader`（未实现）
+| 输入 | 结果 |
+| --- | --- |
+| HDF5 中连续、未压缩、原生 float64 的测量块（1-D 或 2-D） | `is_lazy=True`，`values` 是 `np.memmap` |
+| NeXus `NXdata/@signal` 中同样条件的 1-D / 2-D 数据块 | `is_lazy=True` |
+| ENVI cube 的原生字节序载荷（BSQ/BIL/BIP） | `is_lazy=True`，`values` 是 `LazyArray`，`band(i)` 只读一个波段 |
+| HDF5/NeXus 的 chunked、压缩、非 float64、非原生字节序、>2-D 且轴在末尾 | `is_lazy=False`，`metadata["lazy.reason"]` 说明原因 |
+| ENVI 大端载荷、ERDAS LAN | `is_lazy=False`，`metadata["lazy.reason"]` 说明原因 |
+| 没有 `lazy_reader` 的所有其它插件 | 回退到 `reader`，`metadata["lazy.reason"] = "plugin ... has no lazy reader"` |
+
+失败路径的关键约束：**绝不静默降级**。要么给出映射视图，要么返回完整加载的
+Dataset 并写清楚原因。成功时 metadata 与 provenance 与 `lazy=False` 完全一致，
+只有失败才会多出三个键：
 
 ```python
-@dataclass(frozen=True)
-class FormatPlugin:
-    ...
-    lazy_reader: Callable[[Path], Dataset] | None = None  # 新增可选字段
+metadata["lazy.requested"] = True
+metadata["lazy.active"] = False
+metadata["lazy.reason"] = "..."
 ```
 
-- 纯增量：`api_version` 仍是 2，旧插件不受影响；`read_dataset` 默认仍走 `reader`。
-- 每个格式在自己的 `constants.py` 里描述布局，例如 ENVI：
-  BSQ → `shape=(bands, lines, samples)`，BIL/BIP → 对应 `order`；`offset` 来自
-  `header offset`；BIP 的 `(lines, samples, bands)` 天然轴最后，可整块映射；BSQ/BIL
-  需要 per-band 视图（`view[band]` 连续，`view[band].T` 是零拷贝，`.reshape` 会拷贝）。
-- HDF5/NeXus：h5py 不支持对压缩/chunked dataset 做 memmap，设计规则是
-  “连续且未压缩 → 用 `MemmapSpec`；否则用 h5py 分块切片”，并在 metadata 里标注
-  `lazy=False` 的原因，不静默降级。
-- `Dataset` 增加 `source_specs: tuple[MemmapSpec, ...]`（或 metadata 键）以便复现，
-  但不参与相等/哈希。
+`lazy=False` 的成功结果不写这些键。
 
-目标：立方体读峰值 ≤ 磁盘大小 + 常数开销；随机取一个 band 的耗时与
-文件大小无关；`Dataset.load()` 结果与 `read_dataset` 逐值一致。
+## 4. 实现要点
 
-## 7. 风险与缓解
+### 4.1 ENVI cube
+
+头部解析与 eager 路径共用。载荷按 interleave 建立磁盘形状：
+
+| interleave | 磁盘形状 | 逻辑视图 |
+| --- | --- | --- |
+| `bsq` | `(bands, lines, samples)` | `transpose(1, 2, 0)` |
+| `bil` | `(lines, bands, samples)` | `transpose(0, 2, 1)` |
+| `bip` | `(lines, samples, bands)` | 原样 |
+
+`LazyArray` 包裹逻辑视图。`band(i)` 只对 `view[:, :, i]` 做 float64 转换，因此
+峰值是“一个 band”而不是整块。波长递减时反转的是映射视图（`view[..., ::-1]`），
+不触发整块拷贝。
+
+### 4.2 HDF5
+
+1. `visititems` 只收集 dataset 的 name/shape/dtype，选块过程不读 payload。
+2. 连续块通过 `dataset.id.get_create_plist().get_layout() == CONTIGUOUS`、
+   `chunks is None`、`compression is None`、非 external/virtual 判断；
+   偏移来自 `dataset.id.get_offset()`。
+3. `MemmapSpec.open()` 先 `stat` 校验 `offset + nbytes <= size`，截断文件在读取
+   阶段就抛 `FormatError`，不会等到第一次访问才 `SIGBUS`。
+4. 轴数据集本来就小，照常读入 float64；`Axis` 必须是内存值。
+5. 选块逻辑用 shape/dtype 描述复刻 eager 的选择顺序，因此懒读与整读选中同一个
+   `x_dataset` / `y_dataset`。
+
+### 4.3 NeXus
+
+`NXdata/@signal` 指向的数据块按与 HDF5 相同的连续性规则映射；`@axes` 仍照常
+读入。轴递减时反转 memmap 视图而不是 `.copy()`。1-D/2-D 以外、chunked、压缩或
+非 float64 的 signal 回退到整读并记录原因。映射成功时不再受
+`MAX_DATASET_BYTES` 限制，因为内存占用不再等于数据大小。
+
+## 5. 验收与基准
+
+`tools/bench/baseline.json` 现在同时记录 eager 与 lazy 两条路径：
+
+| 场景 | 文件 | lazy? | lazy 读峰值 | band 峰值 |
+| --- | ---: | --- | ---: | ---: |
+| hdf5-2d 1024×64 float64 | 527 KiB | 是 | 69 KiB | - |
+| nexus-1d 512 点 | 24 KiB | 是 | 69 KiB | - |
+| envi-cube-small 64×64×32 | 512 KiB | 是 | 69 KiB | 33 KiB |
+| envi-cube-large 256×256×128 | 32 MiB | 是 | 69 KiB | 513 KiB |
+
+对应的验收断言在测试里锁定：
+
+- HDF5：`is_lazy=True`，读峰值 ≤ 文件大小 + 1 MiB；
+- ENVI 32 MiB：`band(i)` 峰值 ≤ 单 band + 2 MiB，读取阶段峰值 ≤ 2 MiB（证明没有
+  整块 `astype(float64)`）；
+- `read_dataset(lazy=True).load()` 与 `lazy=False` 的 values、metadata、provenance
+  逐值一致；
+- 截断文件在 `read_dataset` 阶段抛 `FormatError`；
+- 默认路径 `is_lazy=False` 的旧测试保留。
+
+## 6. 风险与限制
 
 | 风险 | 影响 | 缓解 |
 | --- | --- | --- |
-| 文件被外部修改/截断 | 读到旧页或 `SIGBUS` | `open()` 时校验长度；文档声明视图只在文件不变期间有效；`load()` 可随时固化 |
-| Windows 文件锁 | 映射期间无法删除/覆盖 | 只读模式；测试只在 Linux CI 跑 memmap 相关断言 |
-| 非连续布局（BSQ/BIL） | `reshape` 隐式拷贝，内存回到 O(n) | 本设计规定“整块只映射连续布局”，立方体按 band 切片；文档给出反例 |
-| `Dataset.y` 对大立方体拷贝 | 用户以为省了内存 | 文档明确 `y`/`to_2d()` 会展平；省内存用 `Signal.series()` / band 视图 |
-| dtype 不符导致静默拷贝 | `is_lazy` 与预期不一致 | 只对原生 float64 保留视图；其余如实返回 `is_lazy=False` |
-| 内存统计口径 | 把页缓存算进 RSS 造成误判 | benchmark 用 `tracemalloc` 统计分配量，另注明 RSS 不含页缓存 |
-| 插件忘记关闭映射 | 句柄泄漏 | `MemmapSpec.open()` 每次新建；`Dataset.load()` 后可 `del`；不持有全局缓存 |
+| 文件在映射期间被修改/截断 | 读到旧页或 `SIGBUS` | `open()` 时校验长度；视图只在文件不变期间有效；`load()` 可随时固化 |
+| `Dataset.y` / `to_2d()` 对立方体做 `moveaxis` + `reshape` | 会整块物化 | 文档明确；省内存用 `Signal.band()` / `Signal.series()` |
+| 非原生字节序 | 映射会误读 | ENVI/HDF5/NeXus 一律回退并写原因 |
+| BSQ/BIL 逻辑视图非 C 连续 | `reshape` 会拷贝 | band 视图只做切片，不做整块 reshape |
+| Windows 文件锁 | 映射期间无法删除/覆盖 | 只读映射；memmap 断言以 Linux CI 为主 |
+| 插件忘记关闭映射 | 句柄泄漏 | `MemmapSpec.open()` 每次新建；不持有全局缓存 |
 
-## 8. 测试与基准
+`lazy_reader` 仍只覆盖 1.6.0 承诺的三种格式。其它插件继续走 `reader`，并通过
+`lazy.reason` 明确告知，不会伪装成懒加载。
 
-- `packages/core/tests/test_lazy.py`：视图保留、`load()` 拷贝、非 float64 转换、
-  截断拒绝、越界 spec 拒绝、8 MiB 视图切片分配 < 512 KiB、`read_dataset` 仍非 lazy。
-- `tools/bench/bench_core.py`：大立方体 / HDF5 / 目录输入的 detect+read 耗时与峰值
-  内存基线；`--json` 写 `tools/bench/baseline.json`。
-- `tests/perf/test_bench_core.py`：脚本可运行、报告结构稳定、8 MiB 未知文件 detect
-  分配 < 512 KiB（证明探测是前缀读）。
+## 7. 测试
 
-## 9. 决策点（需要架构评审）
-
-1. `lazy_reader` 是加在 `FormatPlugin` 上，还是单独 entry-point 组？
-   倾向：加字段（发现机制不变，插件仍是一个 entry point）。
-2. `read_dataset(lazy="auto")` 是否进入 1.6？倾向：先只暴露 `lazy_reader`，
-   由调用方显式调用；`read_dataset` 语义保持“完整 Dataset”。
-3. 立方体的默认表示是否改为 per-band 视图集合（`signals` 多 Signal）？
-   倾向：不改数据模型，只提供视图 + 文档。
+- `packages/core/tests/test_lazy.py`：memmap 原语、`Dataset.load()`、截断拒绝、
+  默认读取仍非 lazy。
+- `packages/core/tests/test_read_lazy.py`：`read_dataset(lazy=True)`、无
+  `lazy_reader` 的回退、插件自带原因、`load()` 等价、`Signal.band()`、`LazyArray`。
+- `packages/formats/standards/hdf5/tests/test_hdf5_lazy.py`：连续块、峰值上界、
+  chunked/压缩、float32、递减轴、单向量、多向量、截断。
+- `packages/formats/standards/nexus/tests/test_nexus_lazy.py`：连续块、峰值上界、
+  递减轴、多 entry、chunked、截断。
+- `packages/formats/envi/cube/tests/test_cube_lazy.py`：三种 interleave、32 MiB
+  band 峰值、递减波长、uint16、大端回退、截断、LAN 回退。

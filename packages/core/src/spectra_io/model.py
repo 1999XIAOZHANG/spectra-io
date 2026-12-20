@@ -284,6 +284,17 @@ class Signal:
             axis_dim=self.axis_dim,
         )
 
+    def band(self, index: int) -> np.ndarray:
+        """One band of a cube along the axis dimension, as a float64 array.
+
+        For a hyperspectral cube with ``dims=("row", "col", "x")`` this returns
+        the ``(row, col)`` image of band ``index``. When the values are a lazy
+        view, only that slice is converted, not the whole cube.
+        """
+        slicer: list[slice | int] = [slice(None)] * self.ndim
+        slicer[self.axis_index] = int(index)
+        return np.asarray(self.values[tuple(slicer)], dtype=np.float64)
+
     def mean(self) -> Signal:
         """The mean of all series as a new one-dimensional signal."""
         return Signal(

@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import math
 import os
 import platform
 import statistics
@@ -196,6 +197,27 @@ def _measure(path: Path, registry: Registry, repeat: int) -> dict[str, Any]:
     entry["detect"]["peak_kib"] = _peak_kib(lambda: registry.detect(path))
     entry["read"] = _time_call(lambda: read_dataset(path, registry=registry), repeat)
     entry["read"]["peak_kib"] = _peak_kib(lambda: read_dataset(path, registry=registry))
+    entry["read_lazy"] = _time_call(
+        lambda: read_dataset(path, registry=registry, lazy=True), repeat
+    )
+    entry["read_lazy"]["peak_kib"] = _peak_kib(
+        lambda: read_dataset(path, registry=registry, lazy=True)
+    )
+
+    lazy_dataset = read_dataset(path, registry=registry, lazy=True)
+    signal = lazy_dataset.primary
+    entry["read_lazy"]["is_lazy"] = bool(lazy_dataset.is_lazy)
+    if signal.is_lazy and signal.ndim == 3:
+        index = signal.shape[signal.axis_index] // 2
+        band_bytes = math.prod(
+            size for axis, size in enumerate(signal.shape) if axis != signal.axis_index
+        ) * 8
+        entry["band"] = {
+            "index": index,
+            "bytes": band_bytes,
+            "median_ms": _time_call(lambda: signal.band(index), repeat)["median_ms"],
+            "peak_kib": _peak_kib(lambda: signal.band(index)),
+        }
     return entry
 
 
@@ -261,15 +283,19 @@ def _environment() -> dict[str, Any]:
 
 def _markdown(report: dict[str, Any]) -> str:
     lines = [
-        "| scenario | input | format | detect ms | detect peak KiB | read ms | read peak KiB |",
-        "| --- | ---: | --- | ---: | ---: | ---: | ---: |",
+        "| scenario | input | format | detect ms | detect peak KiB | read ms | read peak KiB "
+        "| lazy | lazy ms | lazy peak KiB | band peak KiB |",
+        "| --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |",
     ]
     for row in report["scenarios"]:
         if "error" in row:
-            lines.append(f"| {row['name']} | - | {row['error']} | - | - | - | - |")
+            lines.append(f"| {row['name']} | - | {row['error']} | - | - | - | - | - | - | - | - |")
             continue
+        lazy = row.get("read_lazy", {})
+        band = row.get("band", {})
         lines.append(
-            "| {name} | {size} B | {fmt} | {d} | {dm} | {r} | {rm} |".format(
+            "| {name} | {size} B | {fmt} | {d} | {dm} | {r} | {rm} | {lazy} | {lm} | {lp} "
+            "| {bp} |".format(
                 name=row["name"],
                 size=row["input_bytes"],
                 fmt=row["detected_format"],
@@ -277,6 +303,10 @@ def _markdown(report: dict[str, Any]) -> str:
                 dm=row["detect"]["peak_kib"],
                 r=row["read"]["median_ms"],
                 rm=row["read"]["peak_kib"],
+                lazy="yes" if lazy.get("is_lazy") else "no",
+                lm=lazy.get("median_ms", "-"),
+                lp=lazy.get("peak_kib", "-"),
+                bp=band.get("peak_kib", "-"),
             )
         )
     lines.append("")

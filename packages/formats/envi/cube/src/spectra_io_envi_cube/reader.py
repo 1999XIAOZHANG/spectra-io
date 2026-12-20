@@ -21,7 +21,19 @@ import struct
 from pathlib import Path
 
 import numpy as np
-from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance, Signal
+from spectra_io import (
+    LAZY_ACTIVE,
+    LAZY_REASON,
+    LAZY_REQUESTED,
+    Axis,
+    Dataset,
+    FormatError,
+    LazyArray,
+    MemmapSpec,
+    Metadata,
+    Provenance,
+    Signal,
+)
 
 from .constants import (
     BYTE_ORDER_BIG,
@@ -64,22 +76,46 @@ LINE_RE = re.compile(r"^\s*([^=;]+?)\s*=\s*(.*)$")
 INTEGER_RE = re.compile(r"[-+]?\d+")
 
 
-def read_cube(path: Path | str) -> Dataset:
-    """Read an ENVI cube or an ERDAS LAN image into a Dataset."""
+def read_cube(path: Path | str, *, lazy: bool = False) -> Dataset:
+    """Read an ENVI cube or an ERDAS LAN image into a Dataset.
+
+    ``lazy=True`` maps an ENVI payload instead of reading it, so one band can be
+    accessed without loading the cube. ERDAS LAN stays eager in 1.6 and says so
+    through ``metadata["lazy.reason"]``.
+    """
     path = Path(path)
-    head = path.read_bytes()[: len(LAN_MAGIC)]
+    head = _read_head(path)
     if head == LAN_MAGIC:
-        return read_lan(path)
+        dataset = read_lan(path)
+        if lazy:
+            dataset.metadata[LAZY_REQUESTED] = True
+            dataset.metadata[LAZY_ACTIVE] = False
+            dataset.metadata[LAZY_REASON] = (
+                "ERDAS LAN is not memory-mapped in 1.6; read it eagerly"
+            )
+        return dataset
     if path.suffix.lower() == ".lan":
         raise FormatError(
             "not an ERDAS LAN file: the HEAD74 signature is missing; "
             "export the image as ENVI or GeoTIFF instead",
             format_name="envi-cube",
         )
-    return read_envi(path)
+    return read_envi(path, lazy=lazy)
 
 
-def read_envi(path: Path | str) -> Dataset:
+def _read_head(path: Path) -> bytes:
+    """Read only the LAN signature bytes instead of the whole payload."""
+    try:
+        with open(path, "rb") as handle:
+            return handle.read(len(LAN_MAGIC))
+    except OSError as exc:
+        raise FormatError(
+            f"cannot read {path.name}: {exc}",
+            format_name="envi-cube",
+        ) from exc
+
+
+def read_envi(path: Path | str, *, lazy: bool = False) -> Dataset:
     """Read an ENVI ``.dat``/``.img`` payload described by a sibling header."""
     path = Path(path)
     header_path = _header_path(path)
@@ -137,31 +173,38 @@ def read_envi(path: Path | str) -> Dataset:
         raise FormatError("the ENVI header offset must not be negative", format_name="envi-cube")
 
     payload_path = _payload_path(path, header)
-    try:
-        raw = payload_path.read_bytes()
-    except OSError as exc:
-        raise FormatError(
-            f"cannot read the ENVI payload {payload_path.name}: {exc}",
-            format_name="envi-cube",
-        ) from exc
-
-    count = samples * lines * bands
-    itemsize = np.dtype(dtype).itemsize
-    needed = count * itemsize
-    if len(raw) < offset + needed:
-        raise FormatError(
-            f"the ENVI payload {payload_path.name} holds {max(0, len(raw) - offset)} "
-            f"bytes but the header declares {needed}",
-            format_name="envi-cube",
+    reason: str | None = None
+    if lazy:
+        values, reason = _read_cube_lazy(
+            payload_path,
+            samples=samples,
+            lines=lines,
+            bands=bands,
+            interleave=interleave,
+            dtype=dtype,
+            offset=offset,
         )
-
-    flat = np.frombuffer(raw, dtype=dtype, count=count, offset=offset)
-    values = _to_cube(flat, samples=samples, lines=lines, bands=bands, interleave=interleave)
+    else:
+        values = None
+    if values is None:
+        values = _read_cube_eager(
+            payload_path,
+            samples=samples,
+            lines=lines,
+            bands=bands,
+            interleave=interleave,
+            dtype=dtype,
+            offset=offset,
+        )
 
     wavelengths, source = _wavelengths(header, bands)
     if wavelengths is not None and wavelengths[0] > wavelengths[-1]:
         wavelengths = wavelengths[::-1].copy()
-        values = values[..., ::-1].copy()
+        if isinstance(values, LazyArray):
+            # Reverse the mapped view instead of converting the whole cube.
+            values = LazyArray(values.view[..., ::-1])
+        else:
+            values = values[..., ::-1].copy()
         reversed_axis = True
     else:
         reversed_axis = False
@@ -181,6 +224,10 @@ def read_envi(path: Path | str) -> Dataset:
         metadata["envi.interleave_defaulted"] = True
     if reversed_axis:
         metadata["x.reversed"] = True
+    if reason is not None:
+        metadata[LAZY_REQUESTED] = True
+        metadata[LAZY_ACTIVE] = False
+        metadata[LAZY_REASON] = reason
 
     signal = Signal(
         values=values,
@@ -356,6 +403,94 @@ def _payload_path(path: Path, header: dict) -> Path:
         if candidate.exists():
             return candidate
     return path
+
+
+def _read_cube_eager(
+    payload_path: Path,
+    *,
+    samples: int,
+    lines: int,
+    bands: int,
+    interleave: str,
+    dtype: str,
+    offset: int,
+) -> np.ndarray:
+    try:
+        raw = payload_path.read_bytes()
+    except OSError as exc:
+        raise FormatError(
+            f"cannot read the ENVI payload {payload_path.name}: {exc}",
+            format_name="envi-cube",
+        ) from exc
+
+    count = samples * lines * bands
+    itemsize = np.dtype(dtype).itemsize
+    needed = count * itemsize
+    if len(raw) < offset + needed:
+        raise FormatError(
+            f"the ENVI payload {payload_path.name} holds {max(0, len(raw) - offset)} "
+            f"bytes but the header declares {needed}",
+            format_name="envi-cube",
+        )
+
+    flat = np.frombuffer(raw, dtype=dtype, count=count, offset=offset)
+    return _to_cube(flat, samples=samples, lines=lines, bands=bands, interleave=interleave)
+
+
+def _read_cube_lazy(
+    payload_path: Path,
+    *,
+    samples: int,
+    lines: int,
+    bands: int,
+    interleave: str,
+    dtype: str,
+    offset: int,
+) -> tuple[LazyArray | None, str | None]:
+    """Map the payload as a logical float64 cube, or state why it is loaded."""
+    target = np.dtype(dtype)
+    if target.itemsize > 1 and target.byteorder not in ("=", "|"):
+        return None, (
+            f"payload dtype {target.str} is not native; a byte-swapping view would "
+            "silently reinterpret the data"
+        )
+    shape = _payload_shape(samples=samples, lines=lines, bands=bands, interleave=interleave)
+    # MemmapSpec validates the file length, so a truncated payload fails here
+    # instead of raising SIGBUS on first element access.
+    try:
+        view = MemmapSpec(path=payload_path, dtype=dtype, shape=shape, offset=offset).open()
+    except FormatError as exc:
+        raise FormatError(
+            f"the ENVI payload {payload_path.name} does not fit the header: {exc}",
+            format_name="envi-cube",
+        ) from exc
+    return LazyArray(_logical_view(view, interleave)), None
+
+
+def _payload_shape(
+    *,
+    samples: int,
+    lines: int,
+    bands: int,
+    interleave: str,
+) -> tuple[int, int, int]:
+    """The on-disk shape of one interleave."""
+    if interleave == INTERLEAVE_BSQ:
+        return (bands, lines, samples)
+    if interleave == INTERLEAVE_BIL:
+        return (lines, bands, samples)
+    if interleave == INTERLEAVE_BIP:
+        return (lines, samples, bands)
+    raise FormatError(f"unsupported ENVI interleave {interleave!r}", format_name="envi-cube")
+
+
+def _logical_view(view: np.memmap, interleave: str) -> np.memmap:
+    """A zero-copy view in (line, sample, band) order."""
+    if interleave == INTERLEAVE_BSQ:
+        return view.transpose(1, 2, 0)
+    if interleave == INTERLEAVE_BIL:
+        return view.transpose(0, 2, 1)
+    return view
 
 
 def _to_cube(

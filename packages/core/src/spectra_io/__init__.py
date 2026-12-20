@@ -18,7 +18,15 @@ from .errors import (
     UnknownFormatError,
     WriteNotSupportedError,
 )
-from .lazy import MemmapSpec, materialize, open_memmap
+from .lazy import (
+    LAZY_ACTIVE,
+    LAZY_REASON,
+    LAZY_REQUESTED,
+    LazyArray,
+    MemmapSpec,
+    materialize,
+    open_memmap,
+)
 from .model import (
     ROLE_BACKGROUND,
     ROLE_FID,
@@ -65,6 +73,10 @@ __all__ = [
     "FormatPlugin",
     "FormatRejection",
     "KnownButRejectedError",
+    "LAZY_ACTIVE",
+    "LAZY_REASON",
+    "LAZY_REQUESTED",
+    "LazyArray",
     "Metadata",
     "MemmapSpec",
     "MissingDependencyError",

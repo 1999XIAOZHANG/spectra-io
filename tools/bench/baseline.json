@@ -12,9 +12,9 @@
   "scenarios": [
     {
       "detect": {
-        "max_ms": 0.192,
-        "median_ms": 0.186,
-        "min_ms": 0.176,
+        "max_ms": 0.186,
+        "median_ms": 0.184,
+        "min_ms": 0.174,
         "peak_kib": 69.1
       },
       "detected_format": "spectral-table",
@@ -23,17 +23,24 @@
       "name": "table-small",
       "note": "axis-first CSV, ~4 KiB",
       "read": {
-        "max_ms": 0.577,
-        "median_ms": 0.523,
-        "min_ms": 0.498,
+        "max_ms": 0.559,
+        "median_ms": 0.505,
+        "min_ms": 0.491,
+        "peak_kib": 69.1
+      },
+      "read_lazy": {
+        "is_lazy": false,
+        "max_ms": 0.496,
+        "median_ms": 0.481,
+        "min_ms": 0.468,
         "peak_kib": 69.1
       }
     },
     {
       "detect": {
         "max_ms": 0.183,
-        "median_ms": 0.178,
-        "min_ms": 0.174,
+        "median_ms": 0.177,
+        "min_ms": 0.169,
         "peak_kib": 69.0
       },
       "detected_format": "jcamp-dx",
@@ -42,17 +49,30 @@
       "name": "jcamp-1d",
       "note": "JCAMP-DX 1D, ~12 KiB",
       "read": {
-        "max_ms": 0.541,
-        "median_ms": 0.539,
-        "min_ms": 0.484,
+        "max_ms": 0.56,
+        "median_ms": 0.494,
+        "min_ms": 0.477,
+        "peak_kib": 69.1
+      },
+      "read_lazy": {
+        "is_lazy": false,
+        "max_ms": 0.561,
+        "median_ms": 0.51,
+        "min_ms": 0.492,
         "peak_kib": 69.1
       }
     },
     {
+      "band": {
+        "bytes": 32768,
+        "index": 16,
+        "median_ms": 0.005,
+        "peak_kib": 32.6
+      },
       "detect": {
-        "max_ms": 0.267,
-        "median_ms": 0.225,
-        "min_ms": 0.214,
+        "max_ms": 0.251,
+        "median_ms": 0.248,
+        "min_ms": 0.234,
         "peak_kib": 69.0
       },
       "detected_format": "envi-cube",
@@ -61,17 +81,30 @@
       "name": "envi-cube-small",
       "note": "ENVI cube 64x64x32 float32 (512 KiB payload)",
       "read": {
-        "max_ms": 1.478,
-        "median_ms": 1.388,
-        "min_ms": 1.356,
-        "peak_kib": 1544.0
+        "max_ms": 1.345,
+        "median_ms": 1.228,
+        "min_ms": 1.212,
+        "peak_kib": 1540.4
+      },
+      "read_lazy": {
+        "is_lazy": true,
+        "max_ms": 0.988,
+        "median_ms": 0.9,
+        "min_ms": 0.892,
+        "peak_kib": 69.1
       }
     },
     {
+      "band": {
+        "bytes": 524288,
+        "index": 64,
+        "median_ms": 0.021,
+        "peak_kib": 512.6
+      },
       "detect": {
-        "max_ms": 0.242,
-        "median_ms": 0.235,
-        "min_ms": 0.228,
+        "max_ms": 0.273,
+        "median_ms": 0.252,
+        "min_ms": 0.234,
         "peak_kib": 69.0
       },
       "detected_format": "envi-cube",
@@ -80,17 +113,24 @@
       "name": "envi-cube-large",
       "note": "ENVI cube 256x256x128 float32 (32 MiB payload)",
       "read": {
-        "max_ms": 83.534,
-        "median_ms": 75.036,
-        "min_ms": 69.076,
-        "peak_kib": 98321.8
+        "max_ms": 50.524,
+        "median_ms": 49.64,
+        "min_ms": 44.702,
+        "peak_kib": 98313.8
+      },
+      "read_lazy": {
+        "is_lazy": true,
+        "max_ms": 0.981,
+        "median_ms": 0.92,
+        "min_ms": 0.883,
+        "peak_kib": 69.1
       }
     },
     {
       "detect": {
-        "max_ms": 0.213,
-        "median_ms": 0.209,
-        "min_ms": 0.201,
+        "max_ms": 0.29,
+        "median_ms": 0.212,
+        "min_ms": 0.197,
         "peak_kib": 69.0
       },
       "detected_format": "nexus",
@@ -99,17 +139,24 @@
       "name": "nexus-1d",
       "note": "NeXus NXxas, 512 points (needs h5py)",
       "read": {
-        "max_ms": 3.992,
-        "median_ms": 2.764,
-        "min_ms": 2.636,
+        "max_ms": 2.846,
+        "median_ms": 2.679,
+        "min_ms": 2.637,
+        "peak_kib": 69.1
+      },
+      "read_lazy": {
+        "is_lazy": true,
+        "max_ms": 3.176,
+        "median_ms": 3.133,
+        "min_ms": 3.095,
         "peak_kib": 69.1
       }
     },
     {
       "detect": {
-        "max_ms": 0.258,
-        "median_ms": 0.236,
-        "min_ms": 0.23,
+        "max_ms": 0.259,
+        "median_ms": 0.231,
+        "min_ms": 0.226,
         "peak_kib": 69.0
       },
       "detected_format": "hdf5",
@@ -118,17 +165,24 @@
       "name": "hdf5-2d",
       "note": "generic HDF5 1024x64 float64 (needs h5py)",
       "read": {
-        "max_ms": 2.123,
-        "median_ms": 2.039,
-        "min_ms": 1.967,
-        "peak_kib": 535.4
+        "max_ms": 2.145,
+        "median_ms": 2.074,
+        "min_ms": 2.054,
+        "peak_kib": 544.8
+      },
+      "read_lazy": {
+        "is_lazy": true,
+        "max_ms": 2.098,
+        "median_ms": 2.059,
+        "min_ms": 2.021,
+        "peak_kib": 69.1
       }
     },
     {
       "detect": {
-        "max_ms": 0.337,
-        "median_ms": 0.316,
-        "min_ms": 0.288,
+        "max_ms": 0.377,
+        "median_ms": 0.361,
+        "min_ms": 0.333,
         "peak_kib": 6.7
       },
       "detected_format": "bruker-topspin",
@@ -137,32 +191,39 @@
       "name": "topspin-dir",
       "note": "Bruker TopSpin directory (acqus/fid/pdata)",
       "read": {
-        "max_ms": 1.281,
-        "median_ms": 1.206,
-        "min_ms": 1.186,
+        "max_ms": 1.801,
+        "median_ms": 1.521,
+        "min_ms": 1.387,
+        "peak_kib": 425.5
+      },
+      "read_lazy": {
+        "is_lazy": false,
+        "max_ms": 1.472,
+        "median_ms": 1.409,
+        "min_ms": 1.348,
         "peak_kib": 425.6
       }
     }
   ],
   "window": [
     {
-      "max_ms": 0.248,
-      "median_ms": 0.217,
-      "min_ms": 0.196,
+      "max_ms": 0.295,
+      "median_ms": 0.22,
+      "min_ms": 0.205,
       "peak_kib": 9.0,
       "window_bytes": 4096
     },
     {
-      "max_ms": 0.272,
-      "median_ms": 0.251,
-      "min_ms": 0.238,
+      "max_ms": 0.287,
+      "median_ms": 0.27,
+      "min_ms": 0.255,
       "peak_kib": 69.0,
       "window_bytes": 65536
     },
     {
-      "max_ms": 0.724,
-      "median_ms": 0.69,
-      "min_ms": 0.672,
+      "max_ms": 0.792,
+      "median_ms": 0.756,
+      "min_ms": 0.707,
       "peak_kib": 1029.0,
       "window_bytes": 1048576
     }
