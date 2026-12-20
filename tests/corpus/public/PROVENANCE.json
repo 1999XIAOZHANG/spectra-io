@@ -146,6 +146,35 @@
       }
     },
     {
+      "path": "samples/zenodo-4955093-oceanoptics/424nm_75pct_A1.txt",
+      "format": "ocean-optics-text",
+      "source": "https://zenodo.org/records/4955093 (file 424nm_75pct_A1.txt; original Dryad doi:10.5061/dryad.g2r32)",
+      "license": "CC0-1.0",
+      "sha256": "27b5bf6e25e252da5ba6fa82ee346c4cc3cc044da04d0f5d30028359d950e1cd",
+      "attribution": "Reser, D. H.; Witharanage Wijesekara, R.; Rosa, M. G. P.; Dyer, A. G. (2013), 'Data from: Honeybees (Apis mellifera) learn color discriminations via differential conditioning independent of long wavelength (green) photoreceptor modulation', Dryad, doi:10.5061/dryad.g2r32 (Zenodo record 4955093)",
+      "added": "2026-12-20",
+      "notes": "真实 SpectraSuite 导出：USB2+F00139 光谱仪，Integration Time (usec) 1716，Spectra Averaged 1，Dark Spectrum Present: Yes，Reference Spectrum Present: No，2048 像素，177.91–879.50 nm，制表符分隔。Zenodo 记录元数据许可为 cc-zero，Dryad 原始记录同为 CC0；入库前逐字节核对 sha256。",
+      "expect": {
+        "n_signals": 1,
+        "dims": ["x"],
+        "points": 2048,
+        "n_series": 1,
+        "axis_unit": "nm",
+        "axis_first": 177.91,
+        "axis_last": 879.5,
+        "y_sum": 94.81939226000006,
+        "metadata": {
+          "ocean.data_label": "Processed Spectral",
+          "ocean.dark_spectrum_present": "Yes",
+          "ocean.integration_time_usec": "1716 (USB2+F00139)",
+          "ocean.reference_spectrum_present": "No",
+          "ocean.spectra_averaged": "1 (USB2+F00139)",
+          "ocean.spectrometers": "USB2+F00139",
+          "ocean.variant": "two-column"
+        }
+      }
+    },
+    {
       "path": "samples/known-gap/jcamp-dx-bruker-ntuples/Sample-blood-20.dx",
       "format": "jcamp-dx",
       "source": "https://zenodo.org/records/4043154 (file Sample-blood-20.dx)",

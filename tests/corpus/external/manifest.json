@@ -38,6 +38,102 @@
       "retrieved": "2026-12-19",
       "blocker": "read-gap",
       "notes": "真实 R 数据文件（530 KB），读取器报 FormatError: unsupported RData SEXP type 5（PROMSXP）。等 RData 路径支持该类型后再入库。"
+    },
+    {
+      "path": "lightr/OceanView.txt",
+      "format": "ocean-optics-text",
+      "source": "https://github.com/ropensci/lightr/blob/main/inst/testdata/OceanView.txt",
+      "license": "GPL-2.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "b85332bd50db454717b2f252561db6e1c23121274e6c4f4cc64622000de351e7",
+      "attribution": "ropensci/lightr test data, H. Gruson, R. Maia, T. White et al., GPL-2.0-or-later",
+      "url": "https://raw.githubusercontent.com/ropensci/lightr/main/inst/testdata/OceanView.txt",
+      "retrieved": "2026-12-20",
+      "blocker": "license + detection-gap",
+      "notes": "真实 OceanView 导出（USB2+H09794）：Integration Time (sec) 2.0E-2、Scans to average 10、2048 像素、2389 点、187.92–2116.50 nm。直接调用读取器可读，元数据落为 ocean.integration_time_sec / ocean.scans_to_average；但文件没有 Ocean 厂商 banner，detector 返回 False，read_dataset 误路由到 spectral-table 并报 'no numeric rows'。GPL 包的测试载荷不满足本仓再分发白名单，只登记清单。"
+    },
+    {
+      "path": "lightr/OOusb4000.txt",
+      "format": "ocean-optics-text",
+      "source": "https://github.com/ropensci/lightr/blob/main/inst/testdata/OOusb4000.txt",
+      "license": "GPL-2.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "14ee6c97c38fb45af0013097856afa31abfe2bae9696e3f02d202ef321583bc0",
+      "attribution": "ropensci/lightr test data, H. Gruson, R. Maia, T. White et al., GPL-2.0-or-later",
+      "url": "https://raw.githubusercontent.com/ropensci/lightr/main/inst/testdata/OOusb4000.txt",
+      "retrieved": "2026-12-20",
+      "blocker": "license",
+      "notes": "真实 SpectraSuite 导出（USB4A00428）：Dark Spectrum Present: Yes、Reference Spectrum Present: Yes、Integration Time 20000 usec、Spectra Averaged 50、3648 点、178.65–888.37 nm。detector 命中且读取器可读（单信号 3648 点），是 dark+reference 同时存在这一分支的唯一真实证据；受 GPL 载荷限制不入库。"
+    },
+    {
+      "path": "lightr/jazspec.jaz",
+      "format": "ocean-optics-text",
+      "source": "https://github.com/ropensci/lightr/blob/main/inst/testdata/jazspec.jaz",
+      "license": "GPL-2.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "d04252230f8d641840073deee773114f43e32445ff96b1364f9d2a2e8777edfb",
+      "attribution": "ropensci/lightr test data, H. Gruson, R. Maia, T. White et al., GPL-2.0-or-later",
+      "url": "https://raw.githubusercontent.com/ropensci/lightr/main/inst/testdata/jazspec.jaz",
+      "retrieved": "2026-12-20",
+      "blocker": "license + read-gap",
+      "notes": "真实 Jaz 五列导出（JAZA1479，2048 像素）。数据块首行是列名 'W D R S P'，读取器把它当数值行，报 FormatError: line 18 has a non numeric data cell。合成样本没有这行列名，所以真实文件暴露了 Jaz 变体的读取缺口。"
+    },
+    {
+      "path": "lightr/OceanOptics.spc",
+      "format": "thermo-grams",
+      "source": "https://github.com/ropensci/lightr/blob/main/inst/testdata/OceanOptics.spc",
+      "license": "GPL-2.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "708fea3e17f3f0fb4b64d41d647ae1cbf99b7eb6320e6f38fe50cf8f93c36262",
+      "attribution": "ropensci/lightr test data, H. Gruson, R. Maia, T. White et al., GPL-2.0-or-later",
+      "url": "https://raw.githubusercontent.com/ropensci/lightr/main/inst/testdata/OceanOptics.spc",
+      "retrieved": "2026-12-20",
+      "blocker": "license + read-gap",
+      "notes": "Ocean 原生 .spc 不是 Shimadzu 容器：文件是 Galactic/GRAMS SPC（offset 1 的 fversn=0x4B，ftflgs=0x80，fnpts=3648，ffirst=176.3604183，flast=893.6943397），内嵌日志写明 'Processed spectrum from Ocean Optics SpectraSuite ... USB4C00008, Int Time 200000, Averages 5'。shimadzu-native detector 明确返回 False（0x4B 版本字节）；thermo-grams detector 命中，但读取结果轴值错位（x 前 5 个是 1e-41 级非规格化数，y 前 5 个 178.13/178.35/... 其实是波长列），实测数据块从 512 起是 3648 个 float32 波长，15136 起是强度，说明当前 SPC 分支对这种 Ocean 变体解码错误。"
+    },
+    {
+      "path": "lightr/OceanOptics_Linux.ProcSpec",
+      "format": "ocean-optics-procspec",
+      "source": "https://github.com/ropensci/lightr/blob/main/inst/testdata/procspec_files/OceanOptics_Linux.ProcSpec",
+      "license": "GPL-2.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "058ccab5ba99c8de9367af92ccdbec06657a6101a9aa812f51854345f68de139",
+      "attribution": "ropensci/lightr test data, H. Gruson, R. Maia, T. White et al., GPL-2.0-or-later",
+      "url": "https://raw.githubusercontent.com/ropensci/lightr/main/inst/testdata/procspec_files/OceanOptics_Linux.ProcSpec",
+      "retrieved": "2026-12-20",
+      "blocker": "license + read-gap",
+      "notes": "真实 OceanView ZIP（ps_0.xml + OOISignatures.xml + OOIVersion.txt，USB4000 序列号 USB4C00008，integrationTime 200000，scansToAverage 5，3648 像素）。真实 XML 把数组写成 <channelWavelengths> 下的 3648 个 <double> 子元素，<processedPixels reference=\"...\"/> 只是引用；读取器只取 element.text，因此报 FormatError: the .ProcSpec XML holds no channelWavelengths array。合成样本用纯文本数组，掩盖了这个结构差异。"
+    },
+    {
+      "path": "lightr/OceanOptics_Windows.ProcSpec",
+      "format": "ocean-optics-procspec",
+      "source": "https://github.com/ropensci/lightr/blob/main/inst/testdata/procspec_files/OceanOptics_Windows.ProcSpec",
+      "license": "GPL-2.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "0234f4134a463c340869b1f20b78ac6856206e7edff464bd04478f32bdd20e26",
+      "attribution": "ropensci/lightr test data, H. Gruson, R. Maia, T. White et al., GPL-2.0-or-later",
+      "url": "https://raw.githubusercontent.com/ropensci/lightr/main/inst/testdata/procspec_files/OceanOptics_Windows.ProcSpec",
+      "retrieved": "2026-12-20",
+      "blocker": "license + read-gap",
+      "notes": "真实 OceanView ZIP（JazUSB，序列号 JAZA2982，integrationTime 60000，scansToAverage 15，2048 像素）。XML 声明 UTF-8，但 <groupingSeparator> 里是 Latin-1 的 0xA0（不换行空格），ElementTree 报 ParseError: not well-formed (invalid token) line 4259, column 39。说明 Windows 端 OceanView 会写出编码不一致的 XML，读取器需要容错解码。"
+    },
+    {
+      "path": "chromConverter/dad1.uv",
+      "format": "agilent-chemstation",
+      "source": "https://github.com/ethanbass/chromConverter/blob/master/tests/testthat/testdata/dad1.uv",
+      "license": "GPL-3.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "815a8f002111e15d0d2a2c1ee393a2cadea9b99262e5eb6764dfa0b38b6a32e7",
+      "attribution": "ethanbass/chromConverter test data, GPL-3.0-or-later",
+      "url": "https://raw.githubusercontent.com/ethanbass/chromConverter/master/tests/testthat/testdata/dad1.uv",
+      "retrieved": "2026-12-20",
+      "blocker": "license + detection-gap",
+      "notes": "真实 ChemStation DAD 光谱（type 131，G1315A，method ETHAN_PA_SHORT8_2_PREP_30UL.M，单位 mAU）：1944 个保留时间 × 101 个波长（200–400 nm，步长 2 nm）。段头 time 从 120 递增到 777320，步长 400；777320 ms = 777.32 s = 12.955333 min，与同目录 ChemStation 导出的 dad1.csv 末行 12.9553333333334 min、首行 0.002 min 完全吻合，因此 .uv 段头 time 的单位是毫秒（minutes = time_raw / 60000），不是 0.01 min。detector 返回 False：该文件 0xC40 channel 与 0xFD7 vial 为空，只有 module/method 非空，.uv 分支的判定条件因此不成立；read_dataset 无法路由。"
+    },
+    {
+      "path": "chromConverter/dad1.csv",
+      "format": "spectral-table",
+      "source": "https://github.com/ethanbass/chromConverter/blob/master/tests/testthat/testdata/dad1.csv",
+      "license": "GPL-3.0-or-later (R package license; the payload has no separate data license)",
+      "sha256": "9821056bb1806847fedd46de3b1a1e8cfba0c508dc1ac4257083b2cd5313d40f",
+      "attribution": "ethanbass/chromConverter test data, GPL-3.0-or-later",
+      "url": "https://raw.githubusercontent.com/ethanbass/chromConverter/master/tests/testthat/testdata/dad1.csv",
+      "retrieved": "2026-12-20",
+      "blocker": "license",
+      "notes": "dad1.uv 的同机台 ChemStation 文本导出（UTF-16LE，两列：保留时间 min、220 nm 信号 mAU），1944 行数据，首行 0.002 min、末行 12.9553333333334 min。只作为确认 .uv 时间单位的对照证据登记，不用于 L2。"
     }
   ]
 }
