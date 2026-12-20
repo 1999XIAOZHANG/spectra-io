@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
 
 from .constants import (
@@ -52,7 +54,7 @@ def _detect(head: bytes, suffix: str) -> bool:
     return all(marker in head for marker in DETECTOR_MARKERS)
 
 
-def read_nexus_lazy(path):
+def read_nexus_lazy(path: Path | str):
     """Read through the memory-mapped signal path, with stated fallbacks."""
     return read_nexus(path, lazy=True)
 

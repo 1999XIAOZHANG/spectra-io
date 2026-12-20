@@ -209,9 +209,10 @@ def _measure(path: Path, registry: Registry, repeat: int) -> dict[str, Any]:
     entry["read_lazy"]["is_lazy"] = bool(lazy_dataset.is_lazy)
     if signal.is_lazy and signal.ndim == 3:
         index = signal.shape[signal.axis_index] // 2
-        band_bytes = math.prod(
-            size for axis, size in enumerate(signal.shape) if axis != signal.axis_index
-        ) * 8
+        band_bytes = (
+            math.prod(size for axis, size in enumerate(signal.shape) if axis != signal.axis_index)
+            * 8
+        )
         entry["band"] = {
             "index": index,
             "bytes": band_bytes,

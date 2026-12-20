@@ -95,8 +95,8 @@ memmap，并用 `LazyArray` 暴露逻辑 `(line, sample, band)` 形状：
 ```python
 dataset = read_dataset("cube.dat", lazy=True)
 assert dataset.is_lazy
-band = dataset.primary.band(7)          # 只转换一个波段
-cube = dataset.load()                  # 显式固化，逐值等于 lazy=False
+band = dataset.primary.band(7)  # 只转换一个波段
+cube = dataset.load()  # 显式固化，逐值等于 lazy=False
 ```
 
 - BSQ/BIL 的 `transpose` 是零拷贝视图；`band(i)` 只对 `view[:, :, i]` 做

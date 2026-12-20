@@ -308,9 +308,7 @@ def _axis_for(
     """Find the independent-variable dataset."""
     lengths = set(matrix.shape) if matrix is not None else set()
     candidates = [
-        node
-        for node in nodes.values()
-        if node.ndim == 1 and (not lengths or node.size in lengths)
+        node for node in nodes.values() if node.ndim == 1 and (not lengths or node.size in lengths)
     ]
     if not candidates:
         return None
@@ -373,9 +371,7 @@ def _lazy_block(
 ) -> tuple[np.memmap | None, str | None]:
     """Map one contiguous float64 block, or explain why it cannot be mapped."""
     if node.dtype != np.dtype(np.float64):
-        return None, (
-            f"dataset {node.name!r} is {node.dtype}; memmap needs native float64"
-        )
+        return None, (f"dataset {node.name!r} is {node.dtype}; memmap needs native float64")
     if node.ndim == 1 and operation != "identity":
         return None, f"dataset {node.name!r} needs a reshape before it can be mapped"
     if operation == "moveaxis":

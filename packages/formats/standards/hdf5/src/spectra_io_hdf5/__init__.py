@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from spectra_io import PRIORITY_CONTAINER, FormatPlugin
 
 from .constants import EXTENSIONS, HDF5_SIGNATURE, SIGNATURE_OFFSETS
@@ -31,7 +33,7 @@ def _detect(head: bytes, suffix: str) -> bool:
     return has_hdf5_signature(head)
 
 
-def read_hdf5_lazy(path):
+def read_hdf5_lazy(path: Path | str):
     """Read with the memory-mapped path, falling back with a stated reason."""
     return read_hdf5(path, lazy=True)
 
