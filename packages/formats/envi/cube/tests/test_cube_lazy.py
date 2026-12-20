@@ -52,9 +52,7 @@ def test_one_band_is_one_slice_of_the_mapped_cube(tmp_path):
 def test_a_32_mib_cube_is_read_without_materializing_it(tmp_path):
     samples = lines = 256
     bands = 128
-    path = _write_cube(
-        tmp_path, samples=samples, lines=lines, bands=bands, data_type=4
-    )
+    path = _write_cube(tmp_path, samples=samples, lines=lines, bands=bands, data_type=4)
     assert path.stat().st_size == bands * lines * samples * 4
 
     tracemalloc.start()

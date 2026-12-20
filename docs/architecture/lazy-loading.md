@@ -24,13 +24,13 @@
 ```python
 from spectra_io import read_dataset
 
-dataset = read_dataset(path)                 # 默认，完整加载（旧契约）
-dataset = read_dataset(path, lazy=True)      # 显式请求懒加载
+dataset = read_dataset(path)  # 默认，完整加载（旧契约）
+dataset = read_dataset(path, lazy=True)  # 显式请求懒加载
 if not dataset.is_lazy:
-    print(dataset.metadata["lazy.reason"])   # 为什么不懒
+    print(dataset.metadata["lazy.reason"])  # 为什么不懒
 
-loaded = dataset.load()                      # 显式固化，与 lazy=False 逐值一致
-band = dataset.primary.band(7)               # 立方体单波段，只拷贝这一片
+loaded = dataset.load()  # 显式固化，与 lazy=False 逐值一致
+band = dataset.primary.band(7)  # 立方体单波段，只拷贝这一片
 ```
 
 - `read_dataset(..., lazy=False)` 是默认值，签名只增加这一个关键字参数，现有调用

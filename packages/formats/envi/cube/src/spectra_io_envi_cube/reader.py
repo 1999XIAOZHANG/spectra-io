@@ -90,9 +90,7 @@ def read_cube(path: Path | str, *, lazy: bool = False) -> Dataset:
         if lazy:
             dataset.metadata[LAZY_REQUESTED] = True
             dataset.metadata[LAZY_ACTIVE] = False
-            dataset.metadata[LAZY_REASON] = (
-                "ERDAS LAN is not memory-mapped in 1.6; read it eagerly"
-            )
+            dataset.metadata[LAZY_REASON] = "ERDAS LAN is not memory-mapped in 1.6; read it eagerly"
         return dataset
     if path.suffix.lower() == ".lan":
         raise FormatError(

@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from spectra_io import PRIORITY_VENDOR_DETECTOR, FormatPlugin
 
 from .constants import LAN_MAGIC
 from .reader import detect, parse_header, read_cube, read_envi, read_lan
 
 
-def read_cube_lazy(path):
+def read_cube_lazy(path: Path | str):
     """Read an ENVI cube through its memory-mapped band view."""
     return read_cube(path, lazy=True)
 

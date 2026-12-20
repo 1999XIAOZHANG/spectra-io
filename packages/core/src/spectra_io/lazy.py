@@ -59,9 +59,7 @@ class LazyArray:
 
     def __init__(self, view: np.ndarray) -> None:
         if not isinstance(view, np.memmap):
-            raise FormatError(
-                f"a LazyArray needs a numpy.memmap view, got {type(view).__name__}"
-            )
+            raise FormatError(f"a LazyArray needs a numpy.memmap view, got {type(view).__name__}")
         self._view = view
 
     @property
