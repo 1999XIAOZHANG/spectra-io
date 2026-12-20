@@ -110,6 +110,17 @@ UV_MIN_BODY_BYTES = UV_SEGMENT_HEADER_SIZE + len(UV_TERMINATOR)
 WAVELENGTH_SCALE = 20.0
 RT_MS_PER_MINUTE = 60000.0
 
+#: ``.uv`` segment times are milliseconds. A same-instrument ChemStation CSV
+#: export of the captured sample read ``12.9553333333334`` min for the raw
+#: stamp ``777320`` and ``0.002`` min for the first scan, so
+#: ``raw / 60000`` is the conversion. The header has no field for it, therefore
+#: the reader only applies the factor when the stamps themselves are consistent
+#: with milliseconds (see ``UV_MAX_TIME_MINUTES``).
+UV_TIME_RAW_PER_MINUTE = RT_MS_PER_MINUTE
+#: Plausibility ceiling for a converted ``.uv`` retention time (24 h). A span
+#: past it is not trusted as milliseconds and the raw axis is kept.
+UV_MAX_TIME_MINUTES = 24.0 * 60.0
+
 MAX_STRING_CHARS = 127
 #: Guard against pathological delta chains; real signals stay far below this.
 MAX_REASONABLE_VALUE = 2**63

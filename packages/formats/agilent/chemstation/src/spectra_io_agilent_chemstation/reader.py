@@ -46,7 +46,10 @@ def _read_file(path: Path) -> Dataset:
     if data.vendor.get("axis_degraded"):
         notes.append("time_axis_degraded")
     if data.spec_revision.startswith("uv-"):
-        notes.append("time_unit_unverified")
+        if data.vendor.get("time_unit_unverified"):
+            notes.append("time_unit_unverified")
+        else:
+            notes.append("time_unit_ms")
     provenance = Provenance(
         format_name=FORMAT_NAME,
         producer=PRODUCER,

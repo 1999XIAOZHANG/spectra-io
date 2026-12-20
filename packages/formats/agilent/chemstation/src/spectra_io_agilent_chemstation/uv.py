@@ -1,9 +1,9 @@
 """Reader for Agilent ChemStation ``.uv`` DAD spectra (type 131).
 
 A ``.uv`` file is a 0x1000-byte header followed by one segment per retention
-time. Each segment carries its own wavelength grid and a delta-encoded value
-sequence. The result is a two-dimensional signal: wavelength on ``x`` and
-retention time on ``series``.
+time (a millisecond stamp). Each segment carries its own wavelength grid and a
+delta-encoded value sequence. The result is a two-dimensional signal:
+wavelength on ``x`` and retention time on ``series``.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 from spectra_io import ROLE_SAMPLE, Axis, FormatError, Signal
 
-from .ch import channel_name
+from .ch import RETENTION_TIME_UNIT, channel_name
 from .constants import (
     ABSOLUTE_BASE_MARKER_LE,
     FORMAT_NAME,
@@ -32,9 +32,11 @@ from .constants import (
     OFFSET_UV_X_LABELS,
     SEGMENT_LABEL_UV,
     UV_HEADER_SIZE,
+    UV_MAX_TIME_MINUTES,
     UV_MIN_BODY_BYTES,
     UV_SEGMENT_HEADER_SIZE,
     UV_TERMINATOR,
+    UV_TIME_RAW_PER_MINUTE,
     UV_TYPES,
     WAVELENGTH_SCALE,
 )
@@ -195,7 +197,7 @@ def read_uv(raw: bytes, *, source: str, file_size: int | None = None) -> UvData:
     low, high, step, point_count = grid
     wavelength = (low + step * np.arange(point_count, dtype=np.float64)) / WAVELENGTH_SCALE
     matrix = np.column_stack(columns)
-    series = np.asarray(times, dtype=np.float64)
+    series, time_confirmed = _time_axis(times)
 
     vendor: dict[str, Any] = {
         "type": int(type_no),
@@ -206,10 +208,15 @@ def read_uv(raw: bytes, *, source: str, file_size: int | None = None) -> UvData:
         "wavelength_high_nm": high / WAVELENGTH_SCALE,
         "wavelength_step_nm": step / WAVELENGTH_SCALE,
         "time_raw": times,
-        "time_unit_unverified": True,
         "scaling": 1.0,
         "scaling_source": "not_in_header",
     }
+    if time_confirmed:
+        vendor["time_unit"] = RETENTION_TIME_UNIT
+        vendor["time_scale"] = UV_TIME_RAW_PER_MINUTE
+        vendor["time_scale_source"] = "csv_cross_check"
+    else:
+        vendor["time_unit_unverified"] = True
     for key, offset in (
         ("type_name", OFFSET_TYPE_NAME),
         ("module", OFFSET_MODULE),
@@ -229,12 +236,38 @@ def read_uv(raw: bytes, *, source: str, file_size: int | None = None) -> UvData:
         dims=("x", "series"),
         coords={
             "x": Axis(wavelength, unit=WAVELENGTH_UNIT, label=WAVELENGTH_LABEL),
-            "series": Axis(series, unit=None, label=SERIES_LABEL),
+            "series": Axis(
+                series,
+                unit=RETENTION_TIME_UNIT if time_confirmed else None,
+                label=SERIES_LABEL,
+            ),
         },
         role=ROLE_SAMPLE,
         name=channel_name(vendor, source),
     )
     return UvData(signal=signal, vendor=vendor, spec_revision="uv-type-131")
+
+
+def _time_axis(times: list[int]) -> tuple[np.ndarray, bool]:
+    """Return the ``series`` axis and whether its minute unit was confirmed.
+
+    The segment stamp is a 32-bit millisecond counter; the captured sample
+    cross-checked against a same-instrument ChemStation CSV export
+    (``777320 / 60000 = 12.955333 min``, first scan ``0.002 min``). No header
+    field states the unit, so the factor is applied only when the file itself
+    agrees with it: at least two stamps, non-negative, strictly increasing and
+    inside ``UV_MAX_TIME_MINUTES``. Anything else keeps the raw integers with
+    ``unit=None`` and ``time_unit_unverified``.
+    """
+    raw = np.asarray(times, dtype=np.int64)
+    if (
+        raw.size >= 2
+        and bool(np.all(raw >= 0))
+        and bool(np.all(np.diff(raw) > 0))
+        and float(raw[-1]) <= UV_MAX_TIME_MINUTES * UV_TIME_RAW_PER_MINUTE
+    ):
+        return raw.astype(np.float64) / UV_TIME_RAW_PER_MINUTE, True
+    return raw.astype(np.float64), False
 
 
 def _decode_segment(

@@ -110,19 +110,39 @@ y = raw * scaling
 ```
 short label       # 恒为 67
 short seg_len     # 本段总字节数（含 22 字节段头与数值）
-int   time        # X 轴时间原始整数
+int   time_ms     # X 轴保留时间原始整数，单位毫秒
 short low, high, step   # 波长 × 20
 bytes[8] unknown
 之后是该段的 delta 编码数值（与 130/30 相同的 0x8000 / int16 规则）
 ```
 
-数据体是**小端**：段头的 `label` / `seg_len` / `time` / `low` / `high` / `step`
-以及 delta 数值都按 little-endian 解释（`0x8000` 标记的字节序列是 `00 80`）。
-头部数值字段 `0x104` / `0x116` / `0x127C` 仍是大端。
+数据体是**小端**：段头的 `label` / `seg_len` / `time_ms` / `low` / `high` /
+`step` 以及 delta 数值都按 little-endian 解释（`0x8000` 标记的字节序列是
+`00 80`）。头部数值字段 `0x104` / `0x116` / `0x127C` 仍是大端。
 
 - 波长 = `low/20.0 … high/20.0`，步长 `step/20.0`；
 - 每个段自带网格，各段网格必须一致；不一致直接 `FormatError`，不重采样；
 - 没有 footer 时文件以 4 个 `0x00` 结尾；`footer_offset` 非零时必须落在文件内。
+
+### `.uv` 时间单位
+
+段头 `time_ms` 是毫秒计数，转换成分钟用 `raw / 60000`。该比例在样本采集阶段用
+同机台 ChemStation CSV 导出核对过：原始 `777320` → `12.955333 min`（CSV 末行
+`12.9553333333334`），首段 `120` → `0.002 min`。头部没有声明单位的字段，因此
+reader 不是无条件乘比例，而是先做文件内一致性确认：
+
+```
+段数 >= 2
+且 所有 time_ms >= 0
+且 time_ms 严格递增
+且 末段 / 60000 <= 1440 min（24 h）
+```
+
+四条同时成立才把 `series` 轴换成 `min`，并在 metadata 写
+`time_unit="min"` / `time_scale=60000.0` / `time_scale_source="csv_cross_check"`；
+否则保留原始整数、`series.unit=None`、`metadata["vendor"]["time_unit_unverified"]=True`。
+原始值始终保留在 `metadata["vendor"]["time_raw"]`。
+
 
 ## 版本矩阵
 
@@ -199,15 +219,20 @@ Signal(
     dims=("x", "series"),
     coords={
         "x": Axis(wavelength_nm, unit="nm", label="wavelength"),
-        "series": Axis(time_values, unit=None, label="retention time"),
+        "series": Axis(time_min, unit="min", label="retention time"),
     },
     role="sample",
 )
 ```
 
 - 只有一个时间点时仍是 `(n_wavelength, 1)`；
-- 时间单位未核实，保留原始整数，`metadata["vendor"]["time_unit_unverified"]`
-  为 `True`，provenance 带 `time_unit_unverified`。
+- 时间轴按上节的四条一致性条件换算：成立时 `series.unit="min"`，
+  `metadata["vendor"]` 带 `time_raw`（原始毫秒整数）、`time_unit="min"`、
+  `time_scale=60000.0`、`time_scale_source="csv_cross_check"`，
+  provenance 记 `time_unit_ms`；
+- 条件不成立（单段、递减/相等、负值、跨度超过 24 h）时保留原始整数轴，
+  `series.unit=None`，`metadata["vendor"]["time_unit_unverified"]=True`，
+  provenance 记 `time_unit_unverified`；`time_raw` 仍然保留。
 
 ### `.D/`
 
@@ -232,6 +257,7 @@ Signal(
 | `.uv` footer 偏移越界 | `FormatError`，偏移 `0x104` |
 | `.uv` 波长网格不一致 | `FormatError`，带段号，不重采样 |
 | 时间轴不可用 | 不报错；退化并用 metadata 标注 |
+| `.uv` 时间比例无法确认 | 不报错；保留原始整数轴，标 `time_unit_unverified` |
 | 目录没有 `.ch` / `.uv` | `FormatError` |
 
 ## 样本策略
@@ -239,7 +265,9 @@ Signal(
 - 合成样本由 `tools/fixtures-gen` 生成。
   - `build_ch_fid_179`：0x1800 头 + 16 个小端 f64，RT 0–15 min；
   - `build_ch_uv_130`：0x1800 头 + 3 个 label-16 段，含 ±32767 边界与绝对值；
-  - `build_uv_131`：0x1000 头 + 2 个 label-67 段（190–400 nm，步长 2）+ 4 字节尾；
+  - `build_uv_131`：0x1000 头 + 3 个 label-67 段（190–400 nm，步长 2，段网格
+    相同）+ 4 字节尾；段头时间为 `(120, 388720, 777320)` ms，对应
+    `(0.002, 6.478667, 12.955333)` min，即采集样本的首/中/末值；
   - `build_chemstation_directory`：两个 `.ch` + 一个 `.uv` + `sample_info.txt`。
 - 真实文件不入库，走 `SPECTRA_IO_LOCAL_FIXTURES` + `@pytest.mark.local_fixture`。
 
@@ -249,7 +277,11 @@ Signal(
    但 `.uv` 头只有 `0x1000`，该偏移落在数据体内。本实现不把数据体字节当
    scaling，`metadata["vendor"]["scaling_source"] = "not_in_header"`，数值原样
    使用；拿到真实文件后需确认是否存在独立的缩放字段。
-2. **`.uv` 时间单位未知**：只保留原始整数，轴 unit 为 `None`。
+2. **`.uv` 时间单位只在文件内自洽时换算**：比例来自采集样本同机台 CSV 核对
+   （`777320 / 60000 = 12.955333 min`，首段 `0.002 min`），但头部没有单位字段，
+   且样本未入库。因此 reader 只在「≥2 段、非负、严格递增、跨度 ≤ 24 h」时把
+   轴换算成 `min`；否则保持原始整数并标 `time_unit_unverified`。拿到更多真实
+   样本后应收紧或替换这条判据。
 3. **长度检查在 reader**：探测器只要求 `len(head) >= 0x180`，并用窗口内的
    `0x35A` / `0xA0E` / `0xC11`（`.ch`）或 `0xC40` / `0xFD7`（`.uv`）做厂商
    证据；`0x1800+8`、`0x1000+26` 等门槛由 reader 用 `Path.stat().st_size`
@@ -264,10 +296,12 @@ Signal(
    的参数化用例，覆盖 `.d` / `.D` / `.raw` / `.lcd`）。
 7. **`.ms` / MassHunter**：不在本插件范围，`.D/` 里只有 `.ms` 时不认领。
 8. **`.dx`（OpenLab CDS 2.x ZIP）**：未处理，作为将来的独立 rejection。
-9. **真实样本**：没有，`experimental=True` 保留。
+9. **真实样本**：未入库，`experimental=True` 保留；一次采集样本只用于核对
+   `.uv` 时间比例，字节不入库。
 
 ## 验证范围
 
 合成样本逐字节覆盖 179、130、131、`.D/`；检测冲突矩阵、数值、确定性、CSV 往返、
-四类损坏输入均有测试。真实 `.ch` / `.uv` 文件尚未验证；确认后可按 key 逐个把
-`experimental` 置 `False`。
+四类损坏输入均有测试。`.uv` 另覆盖 3 段样本、波长轴精确值、第三段网格不一致、
+时间比例确认（`0.002` / `6.478667` / `12.955333` min）与四种回退场景。真实
+`.ch` / `.uv` 文件尚未入库验证；确认后可按 key 逐个把 `experimental` 置 `False`。

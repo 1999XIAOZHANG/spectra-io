@@ -72,9 +72,9 @@ def _require_agilent():
 def _uv_builder():
     """The plugin generator for ``.uv`` samples, tolerant to its exact name.
 
-    The ``.uv`` value encoding still has a ``待核实`` corner (segment time
-    unit), so the test asks the plugin's own generator for a sample instead of
-    hand-writing one from a half-verified layout.
+    The ``.uv`` layout is only exercised through the plugin's own generator, so
+    this boundary test does not pin a byte layout that the format doc still
+    marks as experimental.
     """
     module = pytest.importorskip("fixtures_gen.agilent_chemstation")
     for name in ("generate_uv_131", "build_uv_131", "generate_uv", "build_uv"):
