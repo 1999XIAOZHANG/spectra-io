@@ -66,7 +66,7 @@ def artifacts_for(dist: Path, package: str) -> list[Path]:
     return found
 
 
-def upload(files: list[Path], repository_url: str | None) -> tuple[int, str]:
+def upload(files: list[Path], repository_url: str | None, timeout: int) -> tuple[int, str]:
     command = [
         sys.executable,
         "-m",
@@ -79,7 +79,12 @@ def upload(files: list[Path], repository_url: str | None) -> tuple[int, str]:
     ]
     if repository_url:
         command.extend(["--repository-url", repository_url])
-    completed = subprocess.run(command, capture_output=True, text=True)
+    try:
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        # twine sets no request timeout, so a stalled connection hangs forever.
+        # Treat it as a failed package and move on instead of blocking the run.
+        return 124, f"twine did not finish within {timeout}s"
     return completed.returncode, completed.stdout + completed.stderr
 
 
@@ -89,6 +94,7 @@ def main() -> int:
     parser.add_argument("--set", required=True, dest="name", help="set name from publish-set.json")
     parser.add_argument("--repository-url", default=None, help="TestPyPI URL; omit for PyPI")
     parser.add_argument("--interval", type=int, default=30, help="seconds to wait between projects")
+    parser.add_argument("--timeout", type=int, default=900, help="hard timeout per twine call")
     parser.add_argument("--report", type=Path, default=None, help="write a per-package report here")
     parser.add_argument("--dry-run", action="store_true", help="print the plan, upload nothing")
     args = parser.parse_args()
@@ -127,10 +133,14 @@ def main() -> int:
                 print(f"  {package}: HTTP 429, retrying in {wait}s", flush=True)
                 report.append(f"  {package}: HTTP 429, retry in {wait}s")
                 time.sleep(wait)
-            code, log = upload(files, args.repository_url)
+            code, log = upload(files, args.repository_url, args.timeout)
             if code == 0:
                 existed = "Skipping" in log or "already exists" in log
                 outcome = "SKIP" if existed else "OK"
+                break
+            if code == 124:
+                outcome = "FAIL"
+                report.append(f"  {package}: {log.strip()}")
                 break
             if "429" not in log:
                 outcome = "FAIL"

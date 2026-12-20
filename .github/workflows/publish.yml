@@ -95,6 +95,7 @@ jobs:
     # when `target` is testpypi.
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     # GitHub environment note: do NOT add a v* deployment-branch rule to
     # `testpypi`; a workflow_dispatch rehearsal runs from main and must pass.
     environment:
@@ -117,7 +118,7 @@ jobs:
           TWINE_PASSWORD: ${{ secrets.TEST_PYPI_API_TOKEN }}
         run: |
           python3 tools/release/upload-all.py \
-            --dist dist --set "$RELEASE_SET" --interval 30 \
+            --dist dist --set "$RELEASE_SET" --interval 30 --timeout 900 \
             --repository-url https://test.pypi.org/legacy/ \
             --report "$RUNNER_TEMP/upload-report.txt"
       - name: Upload the upload report
@@ -138,6 +139,7 @@ jobs:
     needs: build
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     environment:
       name: pypi
       url: https://pypi.org/p/spectra-io
@@ -158,7 +160,7 @@ jobs:
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
           python3 tools/release/upload-all.py \
-            --dist dist --set "$RELEASE_SET" --interval 30 \
+            --dist dist --set "$RELEASE_SET" --interval 30 --timeout 900 \
             --report "$RUNNER_TEMP/upload-report.txt"
       - name: Upload the upload report
         if: always()
