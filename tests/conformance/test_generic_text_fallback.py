@@ -35,8 +35,8 @@ class Variant:
     #: readers fall back to a point index.
     expected_x: tuple[float, ...] | None
     #: Generic readers that must read this shape when named explicitly. The
-    #: delimited reader does not skip ``#`` preambles, the axis-first table
-    #: reader does not accept every delimiter, so the shapes differ a little.
+    #: lists stay explicit per shape so a regression in one reader is
+    #: attributable instead of masked by the other.
     explicit_formats: tuple[str, ...]
 
 
@@ -59,7 +59,7 @@ VARIANTS: dict[str, Variant] = {
     "preamble.csv": Variant(
         "# exported by the instrument\n# 2026-01-01\nWavenumber,Absorbance\n4000,0.1\n4001,0.2\n",
         (4000.0, 4001.0),
-        ("spectral-table",),
+        ("csv", "spectral-table"),
     ),
     "onecol.csv": Variant(
         "0.1\n0.2\n0.3\n0.4\n",
@@ -173,13 +173,14 @@ def test_a_vendor_text_export_is_still_claimed_by_its_vendor(tmp_path, format_ke
 
 
 def test_a_unit_labelled_header_is_still_attributed_to_a_generic_reader(tmp_path):
-    """The header carries a space ("Wavelength (nm)"), which the delimited
-    reader's delimiter sniffing still mis-splits. Detection is the part this
-    suite pins: the file must reach a generic reader, not a vendor format.
-    Parsing that shape is a reader-side follow-up, not an arbitration problem.
+    """The header carries a space ("Wavelength (nm)"); the comma must still win
+    over whitespace, and the explicit delimited reader must parse the unit.
     """
     path = _write(tmp_path, "unit-header.csv", "Wavelength (nm),Intensity (a.u.)\n400,10\n401,20\n")
 
     plugin = default_registry().detect(path)
 
     assert plugin.name in GENERIC_READERS
+    dataset = read_dataset(path, format="csv")
+    assert dataset.x.unit == "nm"
+    assert np.allclose(dataset.x.values, [400.0, 401.0])
