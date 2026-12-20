@@ -9,12 +9,38 @@ Format key: `csv` · Plugin: `spectra-io-csv` · Status: **implemented (read + w
 
 ## 结构
 
-- 第一行是列名。
+- 表头可选：首行只要有一个非数值单元格就当作列名；整行都是数值时视为无表头，
+  首行保留为数据，列名生成为 `column_1`、`column_2` …。
+- 开头的空行和 `#` / `;` 注释行会被跳过；跳过行数写入 `metadata["csv.skipped_lines"]`，
+  其中注释行数另见 `metadata["csv.comment_lines"]`。表头所在物理行写入 `csv.header_line`。
 - 列名 `x` / `wavenumber` / `wavelength` / `nm` … 识别为 X 轴；
-  其余数值列各成一条序列。
+  其余数值列各成一条序列。列名可带括号单位，如 `Wavenumber (cm-1)`，
+  单位写入 `Axis.unit`（`x.unit == "cm-1"`）。
 - 没有可识别的 X 列时，用点序号作轴。
-- 分隔符自动嗅探：逗号、制表符、分号、空格（取切分最多的）。
+- 分隔符自动嗅探：逗号、制表符、分号、空格。判据是前 50 个内容行的列数一致性，
+  不只看表头，因此 `Wavenumber (cm-1), Absorbance (AU)` 不会被空格拆开。
+- UTF-8 BOM 在读入时剥离。
 - 空单元格读作 NaN。
+
+## 数值写法
+
+- `"1,234.5"`（带引号的千分位）读作 `1234.5`；逗号分隔文件中未加引号的
+  `1,234.5` 会与分隔符歧义，抛 `FormatError` 并给出行号。
+- 分号分隔文件中的 `1.234,5` 读作 `1234.5`；`0,25` 读作 `0.25`。
+- 列数不齐或数值无法解析时抛 `FormatError`，消息里的行号是文件中的真实
+  1-based 物理行号（含表头和注释）。
+
+## 元数据
+
+| 键 | 含义 |
+|---|---|
+| `csv.delimiter` | 嗅探出的分隔符 |
+| `csv.columns` | 实际使用的列名（无表头时是生成的 `column_N`） |
+| `csv.header` | 是否存在表头 |
+| `csv.skipped_lines` | 跳过的空行 + 注释行总数 |
+| `csv.comment_lines` | 跳过的注释行数 |
+| `csv.header_line` | 表头的 1-based 行号（无表头时不写） |
+| `csv.units` | 每列括号单位或 `None` |
 
 ## 检测
 
@@ -30,9 +56,6 @@ Format key: `csv` · Plugin: `spectra-io-csv` · Status: **implemented (read + w
 任何厂商 detector 命中（扩展名是唯一证据），本插件胜出，而不是让某个共享同一
 扩展名的厂商插件按 priority 认领后报错。任何内容证据（厂商 detector 5000 分、
 魔数）都仍然优先，因此厂商导出的识别行为不变。
-
-已知解析边界（不属于检测层）：`#` 注释前导会被当作数据行；没有表头时首行被当作
-列名；表头单元格里含空格（如 `Wavelength (nm)`）会让分隔符嗅探选错。
 
 ## 写出
 

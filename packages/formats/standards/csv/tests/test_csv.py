@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from spectra_io import Dataset
+import pytest
+from spectra_io import Dataset, FormatError, read_dataset
 from spectra_io_csv import plugin, read_table, render_table, write_table
 
 
@@ -62,13 +63,108 @@ def test_render_uses_a_header_row():
 
 
 def test_empty_table_is_rejected(tmp_path):
-    from spectra_io import FormatError
-
     path = tmp_path / "empty.csv"
     path.write_text("\n", encoding="utf-8")
-    try:
+    with pytest.raises(FormatError):
         plugin.reader(path)
-    except FormatError:
-        pass
-    else:
-        raise AssertionError("expected a FormatError")
+
+
+def test_a_headerless_table_keeps_its_first_data_row(tmp_path):
+    path = tmp_path / "noheader.csv"
+    path.write_text("400,0.1\n401,0.2\n402,0.3\n", encoding="utf-8")
+
+    dataset = read_table(path)
+
+    assert dataset.n_points == 3
+    assert dataset.to_2d()[0].tolist() == [400.0, 0.1]
+
+
+def test_leading_comments_are_skipped_and_counted(tmp_path):
+    path = tmp_path / "preamble.csv"
+    path.write_text(
+        "# exported by the instrument\n; 2026-01-01\nWavenumber,Absorbance\n4000,0.1\n4001,0.2\n",
+        encoding="utf-8",
+    )
+
+    dataset = read_table(path)
+
+    assert dataset.x.values.tolist() == [4000.0, 4001.0]
+    assert dataset.metadata["csv.skipped_lines"] == 2
+    assert dataset.metadata["csv.comment_lines"] == 2
+    assert dataset.metadata["csv.header_line"] == 3
+
+
+def test_a_header_with_units_is_not_split_on_whitespace(tmp_path):
+    path = tmp_path / "unit-header.csv"
+    path.write_text(
+        "Wavenumber (cm-1), Absorbance (AU)\n4000,0.1\n4001,0.2\n",
+        encoding="utf-8",
+    )
+
+    dataset = read_table(path)
+
+    assert dataset.metadata["csv.delimiter"] == ","
+    assert dataset.x.unit == "cm-1"
+    assert dataset.x.values.tolist() == [4000.0, 4001.0]
+
+
+def test_quoted_thousands_are_read_as_one_number(tmp_path):
+    path = tmp_path / "quoted-thousands.csv"
+    path.write_text('x,y\n1,"1,234.5"\n2,"2,000"\n', encoding="utf-8")
+
+    dataset = read_table(path)
+
+    assert dataset.y.tolist() == [1234.5, 2000.0]
+
+
+def test_a_decimal_comma_file_is_read_with_the_semicolon_delimiter(tmp_path):
+    path = tmp_path / "decimal-comma.csv"
+    path.write_text(
+        "Wavenumber;Absorbance\n4000;1.234,5\n4001;0,25\n",
+        encoding="utf-8",
+    )
+
+    dataset = read_table(path)
+
+    assert dataset.metadata["csv.delimiter"] == ";"
+    assert dataset.y.tolist() == [1234.5, 0.25]
+
+
+def test_an_unquoted_thousands_separator_is_ambiguous(tmp_path):
+    path = tmp_path / "ambiguous.csv"
+    path.write_text("Wavenumber,Absorbance\n4000,1,234.5\n", encoding="utf-8")
+
+    with pytest.raises(FormatError, match="line 2"):
+        read_table(path)
+
+
+def test_a_row_with_the_wrong_width_reports_its_physical_line(tmp_path):
+    path = tmp_path / "ragged.csv"
+    path.write_text("# preamble\nx,y\n1,2\n3\n", encoding="utf-8")
+
+    with pytest.raises(FormatError, match="line 4"):
+        read_table(path)
+
+
+def test_a_utf8_bom_is_stripped(tmp_path):
+    path = tmp_path / "bom.csv"
+    path.write_bytes(b"\xef\xbb\xbfx,y\n1,2\n3,4\n")
+
+    dataset = read_table(path)
+
+    assert dataset.metadata["csv.columns"] == ["x", "y"]
+    assert dataset.x.values.tolist() == [1.0, 3.0]
+    assert dataset.y.tolist() == [2.0, 4.0]
+
+
+def test_the_default_route_matches_an_explicit_csv_read(tmp_path):
+    path = tmp_path / "plain.txt"
+    path.write_text("400 0.1\n401 0.2\n", encoding="utf-8")
+
+    default = read_dataset(path)
+    explicit = read_dataset(path, format="csv")
+
+    assert default.provenance is not None
+    assert default.provenance.format_name == "csv"
+    assert np.allclose(default.x.values, explicit.x.values)
+    assert np.allclose(default.y, explicit.y)
