@@ -30,7 +30,7 @@ Bruker、Thermo Fisher、PerkinElmer、JASCO、Renishaw、Horiba、Agilent、FOS
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
-uv sync --all-packages      # 核心、CLI 与全部 73 个格式插件
+uv sync --all-packages      # 核心、CLI 与全部 72 个格式插件
 uv run spectra-io formats
 ```
 
@@ -38,12 +38,19 @@ uv run spectra-io formats
 `uv run`（例如 `uv run spectra-io info sample.spc`）；要在自己的项目里引用这个库，
 把该 checkout 作为 path 依赖，或执行 `uv pip install -e packages/core`。
 
+核心发行包本身不带任何 reader：只装 `spectra-io-core` 时插件数为 0，
+`spectra-io formats` 只会打印表头，`read_dataset` 会抛 `UnknownFormatError`。
+请按需要装对应插件（`uv pip install -e packages/formats/bruker/opus`），
+或继续用 `uv sync --all-packages` 装齐全套。
+
 `spectra-io` 支持 Python 3.10 到 3.13。
 
 ### 可选依赖
 
-extras 仍然是可选的。`uv sync --all-packages --all-extras` 会装上全部 extras；
-下表列出每个 extra 带来什么。
+extras 仍然是可选的。`uv sync --all-packages` 默认不装任何可选依赖：
+`h5py`、`pyarrow`、`openpyxl` 都不会进虚拟环境，HDF5、NetCDF-4、Parquet、
+Excel 这些 reader 会抛出下文所述的依赖错误，直到装上对应 extra。
+`uv sync --all-packages --all-extras` 会装上全部 extras；下表列出每个 extra 带来什么。
 
 | Extra | 新增依赖 | 启用能力 |
 |---|---|---|
@@ -59,6 +66,12 @@ extras 仍然是可选的。`uv sync --all-packages --all-extras` 会装上全�
 缺少 extra 时，插件会抛出专门的依赖错误并给出安装命令，而不是在解析器深处失败。
 
 ## 快速开始
+
+先用仓库自带的 fixture 生成器写一个确定性样本，再读它：
+
+```bash
+uv run fixtures-gen thermo-grams --out sample.spc
+```
 
 ```python
 from spectra_io import read_dataset, write_dataset
