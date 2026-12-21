@@ -2,8 +2,8 @@
   "collected": "2026-12-18",
   "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
   "counts": {
-    "total": 81,
-    "implemented": 74,
+    "total": 79,
+    "implemented": 72,
     "planned": 0,
     "closed": 5,
     "open": 2,
@@ -72,15 +72,6 @@
       "priority": "done"
     },
     {
-      "key": "text-readers-001",
-      "name": "Delimited Spectral Tables (one spectrum per row)",
-      "vendor": "Generic / instrument & software exports",
-      "extensions": "`.csv`, `.tsv`, `.txt`",
-      "our_status": "implemented",
-      "our_package": "spectra-io-csv",
-      "priority": "done"
-    },
-    {
       "key": "svc-ger-sig",
       "name": "SVC / GER SIG",
       "vendor": "Spectra Vista (SVC) / GER",
@@ -123,7 +114,7 @@
       "key": "siware-neospectra",
       "name": "Si-Ware NeoSpectra",
       "vendor": "Si-Ware",
-      "extensions": "`.csv`, `.xlsx`",
+      "extensions": "`.csv`",
       "our_status": "implemented",
       "our_package": "spectra-io-siware-neospectra",
       "priority": "done",
@@ -233,9 +224,9 @@
     },
     {
       "key": "numpy",
-      "name": "NumPy NPY / NPZ",
+      "name": "NumPy NPY",
       "vendor": "Python / NumPy",
-      "extensions": "`.npy`, `.npz`",
+      "extensions": "`.npy`",
       "our_status": "implemented",
       "our_package": "spectra-io-npy",
       "priority": "done"
@@ -301,7 +292,7 @@
       "key": "jcamp-dx",
       "name": "JCAMP-DX",
       "vendor": "Vendor-neutral / IUPAC",
-      "extensions": "`.jdx`, `.dx`, `.jcm`, `.jcamp`",
+      "extensions": "`.jdx`, `.dx`",
       "our_status": "implemented",
       "our_package": "spectra-io-jcamp-dx",
       "priority": "done"
@@ -430,16 +421,6 @@
       "priority": "done"
     },
     {
-      "key": "erdas-lan",
-      "name": "ERDAS LAN / AVIRIS (Indian Pines)",
-      "vendor": "ERDAS Imagine / AVIRIS (NASA JPL)",
-      "extensions": "`.lan` (+ `.spc`, `.GIS` sidecars)",
-      "our_status": "implemented",
-      "our_package": "spectra-io-envi-cube",
-      "priority": "done",
-      "notes": "1.1.0 与 ENVI 立方体同包实现：HEAD74 + 128 字节头，uint16 BIL 读成单条 3 维 Signal；band 轴为索引，不读 .spc/.GIS 旁车。"
-    },
-    {
       "key": "envi-sli",
       "name": "ENVI Spectral Library & Standard Cubes",
       "vendor": "L3Harris / ENVI (formerly Exelis / RSI)",
@@ -499,7 +480,7 @@
       "key": "asd",
       "name": "ASD FieldSpec",
       "vendor": "ASD / Malvern Panalytical",
-      "extensions": "`.asd` (also extension-less numeric files such as `.000`)",
+      "extensions": "`.asd`, `.ASD`",
       "our_status": "implemented",
       "our_package": "spectra-io-asd",
       "priority": "done"
@@ -667,7 +648,7 @@
       "our_status": "implemented",
       "our_package": "spectra-io-envi-cube",
       "priority": "done",
-      "notes": "1.1.0 新增。读成单条 3 维 Signal（row, col, x）；data type 1/2/3/4/5/12 与 byte order 0/1；缺 .hdr 明确报错。.dat 与文本插件共用，只按二进制内容认领。仅合成样本，experimental。"
+      "notes": "1.1.0 新增。读成单条 3 维 Signal（row, col, x）；data type 1/2/3/4/5/12 与 byte order 0/1；缺 .hdr 明确报错。.dat 与文本插件共用，只按二进制内容认领。ERDAS LAN（`.lan`，HEAD74 + 128 字节头，uint16 BIL）由同一插件读取，规格见 docs/formats/envi/erdas-lan.md；不读 .spc/.GIS 旁车。仅合成样本，experimental。"
     },
     {
       "key": "bruker-brml",

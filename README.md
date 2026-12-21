@@ -30,7 +30,7 @@
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
-uv sync --all-packages      # core, CLI and all 73 format plugins
+uv sync --all-packages      # core, CLI and all 72 format plugins
 uv run spectra-io formats
 ```
 
@@ -39,12 +39,22 @@ files, run commands through `uv run` (`uv run spectra-io info sample.spc`); to u
 the library from your own project, add this checkout as a path dependency or
 `uv pip install -e packages/core`.
 
+The core distribution carries no reader of its own: installing only
+`spectra-io-core` gives you the `Dataset` contract and the registry but zero
+format plugins, so `spectra-io formats` prints only the header and
+`read_dataset` raises `UnknownFormatError`. Install the plugins for the formats
+you open (`uv pip install -e packages/formats/bruker/opus`) or keep
+`uv sync --all-packages` for the full set.
+
 `spectra-io` requires Python 3.10 to 3.13.
 
 ### Optional dependencies
 
-Extras stay opt-in. `uv sync --all-packages --all-extras` installs every one of
-them; the table lists what each extra adds.
+Extras stay opt-in. A plain `uv sync --all-packages` installs none of them:
+`h5py`, `pyarrow` and `openpyxl` stay out of the virtualenv, so the HDF5,
+NetCDF-4, Parquet and Excel readers raise the dependency error below until
+their extra is installed. `uv sync --all-packages --all-extras` installs every
+extra; the table lists what each one adds.
 
 | Extra | Adds | Enables |
 |---|---|---|
@@ -60,6 +70,13 @@ them; the table lists what each extra adds.
 A missing extra raises a dedicated dependency error with the install command, rather than failing somewhere inside a parser.
 
 ## Quick start
+
+Write a deterministic sample file with the bundled fixture generator, then read
+it:
+
+```bash
+uv run fixtures-gen thermo-grams --out sample.spc
+```
 
 ```python
 from spectra_io import read_dataset, write_dataset
