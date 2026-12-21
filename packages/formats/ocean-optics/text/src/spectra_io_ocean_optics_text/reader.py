@@ -140,15 +140,11 @@ def parse_ocean_optics_text(
         dataset = Dataset(
             signals=(
                 Signal(
-                    values=np.column_stack(
-                        [values[:, index] for index in range(1, width)]
-                    ),
+                    values=np.column_stack([values[:, index] for index in range(1, width)]),
                     dims=("x", "series"),
                     coords={
                         "x": axis,
-                        "series": Axis(
-                            np.arange(width - 1, dtype=np.float64), label="series"
-                        ),
+                        "series": Axis(np.arange(width - 1, dtype=np.float64), label="series"),
                     },
                     role=ROLE_SAMPLE,
                     name=kind,

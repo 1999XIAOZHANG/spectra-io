@@ -28,10 +28,7 @@ def test_reads_a_spectrasuite_export(tmp_path):
 
 def test_reads_a_multi_column_export(tmp_path):
     text = (
-        "SpectraSuite Data File\n"
-        ">>>>>Begin Absorbance Data<<<<<\n"
-        "400.0,0.1,0.2\n"
-        "410.0,0.15,0.25\n"
+        "SpectraSuite Data File\n>>>>>Begin Absorbance Data<<<<<\n400.0,0.1,0.2\n410.0,0.15,0.25\n"
     )
     path = tmp_path / "oo.csv"
     path.write_text(text, encoding="utf-8")
@@ -69,12 +66,7 @@ def test_reads_a_headerless_transmission_trace(tmp_path):
 
 
 def test_a_descending_wavelength_column_is_an_error(tmp_path):
-    text = (
-        "SpectraSuite Data File\n"
-        ">>>>>Begin Processed Spectral Data<<<<<\n"
-        "410.0,0.1\n"
-        "400.0,0.2\n"
-    )
+    text = "SpectraSuite Data File\n>>>>>Begin Processed Spectral Data<<<<<\n410.0,0.1\n400.0,0.2\n"
     path = tmp_path / "descending.txt"
     path.write_text(text, encoding="utf-8")
 

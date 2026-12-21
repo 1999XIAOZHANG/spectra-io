@@ -67,9 +67,7 @@ def test_datatype_comes_from_metadata_when_present(tmp_path):
 
 
 def test_datatype_falls_back_to_infrared_for_unknown_axes(tmp_path):
-    dataset = Dataset.from_arrays(
-        np.arange(4, dtype=np.float64), np.arange(4, dtype=np.float64)
-    )
+    dataset = Dataset.from_arrays(np.arange(4, dtype=np.float64), np.arange(4, dtype=np.float64))
 
     path = tmp_path / "unknown.jdx"
     plugin.writer(path, dataset)
