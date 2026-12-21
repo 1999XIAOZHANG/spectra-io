@@ -100,7 +100,7 @@ jobs:
       - name: The package metadata must be complete
         # stdlib only; needs Python 3.11+ for tomllib (the runner ships 3.12)
         run: python3 tools/release/check-metadata.py
-      - name: The support matrix must be up to date
+      - name: The support matrix and README summary must be up to date
         run: |
           uv run python tools/support-matrix/generate.py
-          git diff --exit-code docs/formats/README.md
+          git diff --exit-code docs/formats/README.md README.md README.zh-CN.md

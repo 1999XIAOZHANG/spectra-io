@@ -1,17 +1,22 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="spectra-io — 面向光谱与仪器数据的统一 API" width="100%">
-</p>
-
 # spectra-io
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776ab.svg)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
-[![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
-[![Formats](https://img.shields.io/badge/formats-70%2B-4c1.svg)](docs/formats/README.md)
-
 **一个 Python API，读取 70+ 种厂商光谱与仪器格式，统一成同一个 `Dataset`。**
+
+<!-- support-summary:start -->
+
+| 项目 | 值 |
+|---|---|
+| 版本 | `1.6.0` |
+| Python | 3.10 – 3.13 |
+| 许可证 | MIT |
+| CI | passing |
+| 已实现格式 | 72 |
+| 格式发行包 | 73 |
+| 真实样本 L2 | 4 个格式 |
+
+<!-- support-summary:end -->
 
 Bruker、Thermo Fisher、PerkinElmer、JASCO、Renishaw、Horiba、Agilent、FOSS、BUCHI、Rigaku、PANalytical 等仪器产出的文件，`spectra-io` 都能打开，并且每次返回同一个对象：一条轴、一到多条谱线、元数据，以及数据来源。分析流水线已经在用的开放格式也能写：CSV、JCAMP-DX、NumPy `.npy`、Allotrope ASM 与 Thermo GRAMS `.spc`。
 
