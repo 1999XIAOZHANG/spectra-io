@@ -6,7 +6,6 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![PyPI version](https://img.shields.io/pypi/v/spectra-io.svg)](https://pypi.org/project/spectra-io/)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776ab.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 [![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
@@ -21,57 +20,30 @@ Bruker、Thermo Fisher、PerkinElmer、JASCO、Renishaw、Horiba、Agilent、FOS
 - **一个对象，覆盖各类技术。** FT-IR、Raman、UV-Vis、NIR、XRD、XPS、NMR/EPR、质谱、高光谱成像、色谱，读出来都是同一个 `Dataset`。不需要厂商 SDK，分析代码里也不用按格式分支。
 - **按内容识别，不靠扩展名猜。** 文件由字节特征判定——魔数、容器类型、厂商专有 detector——扩展名写错也不会送进错误的 reader。确实同时符合多个 reader 的文件会直接报错，而不是随便挑一个。
 - **默认只依赖 numpy。** 核心与全部厂商插件只依赖 `numpy` 和 Python 标准库；HDF5、NetCDF-4、Parquet、Excel 放在 extras 里。
-- **一格式一包。** `pip install spectra-io-bruker-opus` 只新增这个 reader 和只依赖 numpy 的核心，不会带上其他厂商。每个格式都是独立发行包，用不到的格式不会进入依赖树。
+- **一格式一包。** 每个格式都是独立发行包（`spectra-io-bruker-opus`、`spectra-io-thermo-omnic`……），架在只依赖 numpy 的核心之上，用不到的 reader 不会进入依赖树。
 - **MIT，不绑定厂商。** 没有专有运行时，没有按席位收费的依赖，也没有锁定。插件通过 entry points 注册，第三方不必改核心就能发布新格式。
 
 ## 安装
 
-### 全量安装
-
-```bash
-pip install spectra-io
-```
-
-装上核心、CLI 和全部格式插件，以及容器类格式需要的可选依赖。
-
-### 只装核心
-
-```bash
-pip install spectra-io-core
-```
-
-运行时只依赖 `numpy`。想直接使用 `Dataset` 契约，或自己写插件时选这个。
-
-### 单格式安装
-
-```bash
-pip install spectra-io-bruker-opus     # Bruker OPUS
-pip install spectra-io-thermo-omnic    # Thermo OMNIC
-pip install spectra-io-renishaw-wdf    # Renishaw WDF
-```
-
-每个插件都会自动带上 `spectra-io-core`。厂商合集包可以一次装齐同一厂商的 reader，例如 `pip install spectra-io-thermo` 会装上两个 Thermo 格式。
-
-### CLI
-
-```bash
-pip install spectra-io-cli spectra-io-bruker-opus
-```
-
-CLI 自带 CSV 与 JCAMP-DX 两个 reader；要打开哪些格式，再补对应的插件。
-
-### 从仓库安装
+`spectra-io` 未发布到 PyPI，请从仓库安装：
 
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
-uv sync --all-packages
+uv sync --all-packages      # 核心、CLI 与全部 73 个格式插件
 uv run spectra-io formats
 ```
+
+`uv sync --all-packages` 按 `uv.lock` 建好 workspace 虚拟环境。读文件或跑命令用
+`uv run`（例如 `uv run spectra-io info sample.spc`）；要在自己的项目里引用这个库，
+把该 checkout 作为 path 依赖，或执行 `uv pip install -e packages/core`。
 
 `spectra-io` 支持 Python 3.10 到 3.13。
 
 ### 可选依赖
+
+extras 仍然是可选的。`uv sync --all-packages --all-extras` 会装上全部 extras；
+下表列出每个 extra 带来什么。
 
 | Extra | 新增依赖 | 启用能力 |
 |---|---|---|
@@ -83,10 +55,6 @@ uv run spectra-io formats
 | `spectra-io-fgi-hdf5-xml[hdf5]` | `h5py>=3.8` | FGI XML + HDF5 |
 | `spectra-io-netcdf[nc4]` | `h5py>=3.8` | NetCDF-4 |
 | `spectra-io-parquet[parquet]` | `pyarrow>=14` | Parquet 表格 |
-
-```bash
-pip install "spectra-io-matlab[hdf5]"
-```
 
 缺少 extra 时，插件会抛出专门的依赖错误并给出安装命令，而不是在解析器深处失败。
 

@@ -6,7 +6,6 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![PyPI version](https://img.shields.io/pypi/v/spectra-io.svg)](https://pypi.org/project/spectra-io/)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776ab.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 [![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
@@ -21,57 +20,31 @@
 - **One object, every technique.** FT-IR, Raman, UV-Vis, NIR, XRD, XPS, NMR/EPR, mass spectrometry, hyperspectral imaging and chromatography all come back as the same `Dataset`. No vendor SDK and no per-format branching in your analysis code.
 - **Detection by content, not by extension.** Files are identified from their bytes — magic numbers, container type and vendor-specific detectors — so a mislabelled `.txt` does not end up in the wrong reader. Files that genuinely fit more than one reader raise an error instead of being guessed.
 - **numpy only, by default.** The core and every vendor plugin depend on `numpy` and the Python standard library. HDF5, NetCDF-4, Parquet and Excel sit behind extras.
-- **One format, one package.** `pip install spectra-io-bruker-opus` adds that reader on top of the numpy-only core and leaves every other vendor out. Each format has its own distribution, so the ones you never open stay out of your dependency tree.
+- **One format, one package.** Every format is its own distribution (`spectra-io-bruker-opus`, `spectra-io-thermo-omnic`, …) on top of the numpy-only core, so the readers you never open stay out of your dependency tree.
 - **MIT and vendor-neutral.** No proprietary runtime, no seat-based dependency, no lock-in. Plugins register through entry points, so a third party can ship a format without forking the core.
 
 ## Install
 
-### Everything
-
-```bash
-pip install spectra-io
-```
-
-Installs the core, the CLI and every format plugin, together with the optional dependencies needed by the container formats.
-
-### Core only
-
-```bash
-pip install spectra-io-core
-```
-
-`numpy` is the only runtime dependency. Use this when you want the `Dataset` contract itself, or when you are writing your own plugin.
-
-### One format at a time
-
-```bash
-pip install spectra-io-bruker-opus     # Bruker OPUS
-pip install spectra-io-thermo-omnic    # Thermo OMNIC
-pip install spectra-io-renishaw-wdf    # Renishaw WDF
-```
-
-Every plugin pulls `spectra-io-core` automatically. Vendor bundles collect related readers, for example `pip install spectra-io-thermo` for both Thermo formats.
-
-### CLI
-
-```bash
-pip install spectra-io-cli spectra-io-bruker-opus
-```
-
-The CLI ships with the CSV and JCAMP-DX readers. Add the plugins for the files you actually open.
-
-### From a checkout
+`spectra-io` is not published to PyPI. Install it from a checkout:
 
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
-uv sync --all-packages
+uv sync --all-packages      # core, CLI and all 73 format plugins
 uv run spectra-io formats
 ```
+
+`uv sync --all-packages` builds the workspace virtualenv from `uv.lock`. To read
+files, run commands through `uv run` (`uv run spectra-io info sample.spc`); to use
+the library from your own project, add this checkout as a path dependency or
+`uv pip install -e packages/core`.
 
 `spectra-io` requires Python 3.10 to 3.13.
 
 ### Optional dependencies
+
+Extras stay opt-in. `uv sync --all-packages --all-extras` installs every one of
+them; the table lists what each extra adds.
 
 | Extra | Adds | Enables |
 |---|---|---|
@@ -83,10 +56,6 @@ uv run spectra-io formats
 | `spectra-io-fgi-hdf5-xml[hdf5]` | `h5py>=3.8` | FGI XML + HDF5 |
 | `spectra-io-netcdf[nc4]` | `h5py>=3.8` | NetCDF-4 |
 | `spectra-io-parquet[parquet]` | `pyarrow>=14` | Parquet tables |
-
-```bash
-pip install "spectra-io-matlab[hdf5]"
-```
 
 A missing extra raises a dedicated dependency error with the install command, rather than failing somewhere inside a parser.
 
