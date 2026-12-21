@@ -80,6 +80,17 @@ def test_a_detector_only_runs_for_the_declared_container():
     assert calls == []
 
 
+def test_a_numeric_suffix_alone_never_claims_a_format():
+    """``.0`` is an acquisition index; any numbered dump is called ``data.0``."""
+    a = plugin("a", extensions=(".0", ".1"), magic=(b"AAA",))
+    assert sniff(b"plain text", ".0", [a], "data.0") is None
+
+
+def test_a_numeric_suffix_still_yields_to_the_magic():
+    a = plugin("a", extensions=(".0",), magic=(b"AAA",))
+    assert sniff(b"AAAtext", ".0", [a], "data.0").name == "a"
+
+
 def test_equal_content_evidence_and_priority_is_ambiguous():
     a = plugin("a", magic=(b"MARK",), priority=10)
     b = plugin("b", magic=(b"MARK",), priority=10)

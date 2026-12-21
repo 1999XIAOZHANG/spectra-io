@@ -3,8 +3,24 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from fixtures_gen.perkinelmer_sp import build_ascii_sp, build_binary_sp
+from spectra_io import FormatError
 from spectra_io_perkinelmer_sp import plugin
+from spectra_io_perkinelmer_sp.reader import detect
+
+
+def test_pe_prefix_alone_is_not_enough(tmp_path):
+    """``PE `` is a common text prefix; the PEDS marker must be present."""
+    raw = b"PE notes, just plain prose without the marker\n"
+    path = tmp_path / "notes.sp"
+    path.write_bytes(raw)
+
+    assert detect(raw, ".sp") is False
+    assert not plugin.matches_magic(raw)
+
+    with pytest.raises(FormatError, match="not a PerkinElmer"):
+        plugin.reader(path)
 
 
 def test_reads_the_binary_variant(tmp_path):

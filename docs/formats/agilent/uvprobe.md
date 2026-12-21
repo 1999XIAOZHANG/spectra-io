@@ -14,7 +14,7 @@
 | 项 | 取值 |
 |---|---|
 | `magic` | `()`，没有格式魔数 |
-| `detector` | 无，插件未声明 detector |
+| `detector` | 无。`.kin` 的存储路径、流名与模式码和 `shimadzu-native` 的 OLE2 布局逐项相同，没有可区分两者的内容特征，因此只按扩展名 + 容器判定 |
 | `container` | `OLE2`，即字符串 `"ole2"`，签名 `D0 CF 11 E0 A1 B1 1A E1` 位于偏移 0 |
 | `priority` | `PRIORITY_CONTAINER` = 30 |
 | 扩展名 | `.kin` |
@@ -22,6 +22,20 @@
 容器是硬门槛：`sniff.score()` 在 `container_match` 为假时直接返回 0，非 OLE2 字节永远不会被本插件认领。
 `magic` 为空且没有 detector，实际得分只有扩展名 100（`EXTENSION_SCORE`）加容器 10（`CONTAINER_SCORE`）。
 OLE2 被多个插件共用，彼此靠扩展名区分；`.kin` 目前只有本插件声明。
+
+## 归属（未定）
+
+`.kin` 的厂商归属无法从文件内容确认：
+
+- 存储路径 `DataStorage<K>/DataSetGroup/DataSet<J>/`、流名 `X Data.1` / `Y Data.1` /
+  `Data Header.1` / `DataSetHeaderInfo` / `DataSetHistory`、模式码 1/2/4，
+  与 `docs/formats/shimadzu/native.md` 记录的 Shimadzu UVProbe OLE2 布局逐项相同；
+- "UVProbe" 是 Shimadzu 的软件名；Agilent 的 UV-Vis 软件是 Cary WinUV。本插件名
+  `agilent-uvprobe` 沿用历史命名，插件键与入口点是公开契约，暂不重命名；
+- 文件里既没有 Agilent 专有标记，也没有 Shimadzu 专有标记。
+
+结论：**归属未定**。在拿到可合法再分发、能确认仪器来源的真实样本之前，不改插件键与 `vendor`；
+读取行为不受影响（两种归属下布局相同）。
 
 ## 布局
 
@@ -72,6 +86,7 @@ DataStorage<K>/DataSetGroup/DataSet<J>/DataSetHistory
 
 ## 已知缺口
 
+- 归属未定：`.kin` 与 Shimadzu UVProbe 的 OLE2 布局相同，无法用内容区分（见上文）。
 - `Data Header.1` 偏移 8 之后的内容（采集时间、积分时间、仪器名）解析分支不存在。
 - `Data Header.1` 缺失或短于 8 字节时点数与模式都退化：模式写成 `intensity`，`number_points` 记 0。
 - 波长单位固定写 `nm`，没有读取单位字段的分支。

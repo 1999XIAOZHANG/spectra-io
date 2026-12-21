@@ -143,8 +143,18 @@ class BlockType:
         return self.pos3 == 13
 
     @property
+    def is_compact(self) -> bool:
+        """A compact data block, whose payload layout is not implemented."""
+        return self.pos2 == 0 and self.pos5 == 4 and not self.is_directory
+
+    @property
     def is_data(self) -> bool:
-        return self.pos2 == 0 and not self.is_directory and self.pos5 not in (2, 5)
+        return (
+            self.pos2 == 0
+            and not self.is_directory
+            and not self.is_compact
+            and self.pos5 not in (2, 5)
+        )
 
     @property
     def is_data_status(self) -> bool:

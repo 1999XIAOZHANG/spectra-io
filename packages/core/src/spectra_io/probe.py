@@ -15,6 +15,7 @@ Two kinds of evidence live here:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -47,6 +48,7 @@ class ProbeResult:
     magic_bytes: int
     detector_match: bool
     extension_match: bool
+    extension: str = ""
 
     @property
     def has_format_evidence(self) -> bool:
@@ -121,6 +123,21 @@ def matching_extension(name: str, extensions: tuple[str, ...]) -> str:
     return max(matches, key=len, default="")
 
 
+#: A suffix made only of digits, for example ``.0`` or ``.12``.
+SEQUENCE_EXTENSION_PATTERN = re.compile(r"^\.[0-9]+$")
+
+
+def is_sequence_extension(extension: str) -> bool:
+    """True for a pure numeric suffix such as ``.0``.
+
+    Bruker OPUS numbers its acquisition blocks ``.0`` ... ``.9``. That number
+    says where a block sits in a series, not which format the file is: any
+    numbered dump is called ``data.0``. Such a suffix is therefore not format
+    evidence and must not let a plugin claim a file on its own.
+    """
+    return bool(extension) and SEQUENCE_EXTENSION_PATTERN.match(extension) is not None
+
+
 def probe(
     plugin: FormatPlugin | FormatRejection,
     head: bytes,
@@ -152,11 +169,13 @@ def probe(
             except Exception:
                 detector_match = False
 
+    extension = matching_extension(name or suffix, plugin.extensions)
     return ProbeResult(
         container=container,
         container_match=container_ok,
         magic_hits=magic_hits,
         magic_bytes=magic_bytes,
         detector_match=detector_match,
-        extension_match=extension_matches(name or suffix, plugin.extensions),
+        extension_match=bool(extension),
+        extension=extension,
     )

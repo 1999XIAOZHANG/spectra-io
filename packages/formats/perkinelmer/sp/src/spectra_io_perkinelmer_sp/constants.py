@@ -9,8 +9,15 @@ from __future__ import annotations
 #: The magic of the binary variant.
 MAGIC_BINARY = b"PEPE"
 
-#: The magic of the ASCII variant.
+#: The prefix of the ASCII variant.
 MAGIC_ASCII = b"PE "
+
+#: Marker that identifies the ASCII variant. ``PE `` alone is a common English
+#: prefix, so the detector also requires this marker in the head.
+ASCII_MARKER = b"PEDS"
+
+#: How many leading bytes are searched for :data:`ASCII_MARKER`.
+ASCII_MARKER_WINDOW = 200
 
 #: Offset of the fixed description that follows the magic.
 DESCRIPTION_OFFSET = 4

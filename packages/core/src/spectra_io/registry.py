@@ -48,6 +48,10 @@ class FormatPlugin:
         ``"ole2"``. It is a precondition, not format evidence: an OLE2 file is
         shared by many vendors, so a plugin must still match a magic signature,
         a detector or an extension.
+    extensions: file name suffixes the format is usually saved with. They are
+        format evidence for named formats, but a pure sequence number such as
+        ``.0`` names a position in an acquisition series, not a format, and
+        never lets a plugin claim a file on its own.
     magic: format-specific signatures matched against the first bytes of the
         file. Use (offset, bytes) when the signature does not start at byte 0.
         Never put a generic container signature here; declare ``container``
