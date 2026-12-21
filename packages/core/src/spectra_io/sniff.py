@@ -8,7 +8,9 @@ The detection pipeline is deliberately split in two:
 
 The container alone is never enough to claim a format. OLE2, for example, is
 shared by JASCO, Agilent and many other vendors, so a plugin that expects OLE2
-must still match an extension or a format detector.
+must still match an extension or a format detector. The file name is weaker
+still: a numeric suffix such as ``.0`` names a position in an acquisition
+series, so it never counts as format evidence on its own.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .errors import AmbiguousFormatError
-from .probe import ProbeResult, matching_extension, probe
+from .probe import ProbeResult, is_sequence_extension, matching_extension, probe
 
 if TYPE_CHECKING:
     from .registry import FormatPlugin, FormatRejection
@@ -112,7 +114,10 @@ def score_facts(plugin: FormatPlugin | FormatRejection, facts: ProbeResult) -> i
         return DETECTOR_SCORE + (CONTAINER_SCORE if plugin.container else 0)
 
     total = facts.magic_hits * MAGIC_SCORE + facts.magic_bytes
-    if facts.extension_match:
+    # A numeric suffix such as ``.0`` names a position in an acquisition
+    # series, not a format. Any numbered dump is called ``data.0``, so that
+    # suffix never proves anything on its own; only the content can.
+    if facts.extension_match and not is_sequence_extension(facts.extension):
         total += EXTENSION_SCORE
     if total and plugin.container:
         total += CONTAINER_SCORE

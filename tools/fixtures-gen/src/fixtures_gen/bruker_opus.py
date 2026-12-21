@@ -51,8 +51,14 @@ def build_opus(
     last: float = 500.0,
     scaling: float = 1.0,
     x_unit: str = "WN",
+    compact: bool = False,
 ) -> bytes:
-    """Build a minimal but valid OPUS acquisition block."""
+    """Build a minimal but valid OPUS acquisition block.
+
+    ``compact=True`` labels the data block with ``pos5=4`` (compact layout).
+    The payload stays a plain float32 array: the point is to hand the reader a
+    block whose type says "compact" so it can reject it explicitly.
+    """
     status = _parameters(
         [
             ("NPT", 0, n_points),
@@ -88,7 +94,8 @@ def build_opus(
         HEADER_SIZE,
     )
     directory += _struct.pack("<3i", TYPE_DATA_STATUS, len(status) // 4, status_start)
-    directory += _struct.pack("<3i", TYPE_DATA, len(data) // 4, data_start)
+    data_type = _encode_type(3, 0, 0, 1, 0, 4) if compact else TYPE_DATA
+    directory += _struct.pack("<3i", data_type, len(data) // 4, data_start)
     directory += b"\x00" * (ENTRY_SIZE * max_blocks - len(directory))
 
     return header + directory + status + data

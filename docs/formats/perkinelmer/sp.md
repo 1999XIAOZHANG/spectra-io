@@ -12,7 +12,21 @@ Format key: `perkinelmer-sp` · Plugin: `spectra-io-perkinelmer-sp` · Status: *
 | 变体 | 判别 | 结构 |
 |---|---|---|
 | 二进制 | 前 4 字节 `PEPE` | 递归块树 |
-| ASCII（PEDS） | 前 3 字节 `PE ` 且首部含 `PEDS` | 定宽文本 + `#GR`/`#DATA` 段 |
+| ASCII（PEDS） | 前 3 字节 `PE ` 且前 200 字节含 `PEDS` | 定宽文本 + `#GR`/`#DATA` 段 |
+
+## 检测
+
+| 项 | 取值 |
+|---|---|
+| `magic` | `PEPE`，偏移 0 |
+| `detector` | 内容判别：`PEPE` 或（`PE ` 前缀且含 `PEDS`） |
+| 扩展名 | `.sp`，只作提示 |
+| `priority` | `PRIORITY_FORMAT_MAGIC` = 10 |
+
+三字节 `PE ` 单独出现太常见（普通英文文本就会命中），所以它不再作为 magic。
+ASCII 变体必须同时满足 `PE ` 前缀与 `PEDS` 标记：只有 `PE ` 开头的文本不会被内容探测认领。
+如果这类文本同时用了 `.sp` 扩展名，仍会按扩展名路由到本插件并报
+`FormatError: not a PerkinElmer .sp file`——这与其它厂商格式一致：扩展名负责路由，内容负责判别。
 
 ## 二进制容器
 

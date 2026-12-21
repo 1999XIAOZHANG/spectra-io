@@ -1,4 +1,11 @@
-"""Agilent UV-Probe plugin for spectra-io."""
+"""Agilent UV-Probe kinetic plugin for spectra-io.
+
+``.kin`` carries no vendor marker: its storage path, stream names and mode codes
+are identical to the Shimadzu UVProbe OLE2 layout read by ``shimadzu-native``.
+The vendor lineage is therefore undecided (see docs/formats/agilent/uvprobe.md);
+the plugin key keeps its historical name, and detection stays extension +
+container because no content probe can tell the two apart.
+"""
 
 from __future__ import annotations
 

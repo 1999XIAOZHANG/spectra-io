@@ -48,8 +48,10 @@
 
 ## 已知缺口
 
-- 只解析光谱与测量模式；方法页（`MethodStorage/PageTexts*`）、历史、峰拾取、动力学 `.kin`
-  都不解析。
+- 只解析光谱与测量模式；方法页（`MethodStorage/PageTexts*`）、历史、峰拾取都不解析。
+- 动力学 `.kin` 不归本插件：它的 OLE2 布局与本插件的 `DataStorage…/Data/` 数据流相同，
+  但厂商归属未定（"UVProbe" 是 Shimadzu 软件名，而 `.kin` 由 `agilent-uvprobe`
+  插件按扩展名读取）。本插件不声明 `.kin`，归属结论见 `docs/formats/agilent/uvprobe.md`。
 - 数据集内部的其他数组（`X Data.2` 等）不存在于观测样本中，未处理。
 - Flat 记录的模式码 2/3、间隔码 3 的含义未确认。
 - 真实文件未交叉验证。

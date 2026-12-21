@@ -9,6 +9,22 @@ Format key: `bruker-opus` · Plugin: `spectra-io-bruker-opus` · Status: **imple
 | `.0` `.1` `.2` ... | 采集块，按采集顺序编号 |
 | `.dpt` | OPUS 导出的数据点表（文本）——由 `spectra-io-bruker-dpt` 读取 |
 
+## 检测
+
+| 项 | 取值 |
+|---|---|
+| `magic` | `0A 0A FE FE`，偏移 0 |
+| `detector` | 无 |
+| 扩展名 | `.0`–`.9`，只作提示，不构成证据 |
+| `priority` | `PRIORITY_FORMAT_MAGIC` = 10 |
+
+数字后缀是采集序号，不是文件类型：任何编号导出都可能叫 `data.0`。核心的扩展名计分规则
+（`spectra_io.probe.is_sequence_extension`）把纯数字后缀视为“序列位置”，不计入
+`EXTENSION_SCORE`。因此本插件只靠 `magic` 认领文件：
+
+- 非 OPUS 的 `data.0` 不会被认领，得到 `UnknownFormatError`，而不是“损坏的 OPUS 文件”；
+- 真实 OPUS 文件即使名字没有数字后缀（如 `mystery.bin`），仍由 `magic` 识别。
+
 ## 容器结构
 
 OPUS 文件**不是**顺序块流：块放在绝对偏移处，块之间可能有旧数据残留的空洞。
@@ -75,7 +91,9 @@ blocks          参数块 + 裸 float32 数据块
 ## 已知缺口
 
 - `.dpt` 文本格式未实现（缺少权威规格）。
-- Compact 数据块（`pos5==4`）与 3D 数据系列块（`pos5==2`）未实现。
+- Compact 数据块（`pos5 == 4`）未实现：读取时明确报 `FormatError`，不再按裸 float32
+  静默解析成错误数值。`BlockType.is_data` 不再把这类块当普通数据块。
+- 3D 数据系列块（`pos5 == 2`）未实现。
 - 参数名 → 人类可读标签的字典属于客户端知识库，我们只收了常用的一小部分。
 - 角色映射只保留 `sample`/`background`/`interferogram` 三种；更细的测量类型
   （phase、power、ATR…）仍可从 `opus.signals[*].kind` 与块位域读回。

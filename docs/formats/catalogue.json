@@ -548,7 +548,8 @@
       "extensions": ".kin",
       "our_status": "implemented",
       "our_package": "spectra-io-agilent-uvprobe",
-      "priority": "done"
+      "priority": "done",
+      "notes": "归属未定：`.kin` 的存储路径、流名与模式码与 Shimadzu UVProbe 的 OLE2 布局逐项相同，文件内没有厂商标记；插件键沿用历史命名 `agilent-uvprobe`。"
     },
     {
       "key": "agilent-chemstation",

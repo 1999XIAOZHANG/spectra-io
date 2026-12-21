@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import struct
 from pathlib import Path
 
@@ -11,6 +10,8 @@ from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance
 
 from .constants import (
     ABSCISSA_RANGE,
+    ASCII_MARKER,
+    ASCII_MARKER_WINDOW,
     BLOCK_DATASET,
     BLOCK_HEADER_SIZE,
     BLOCK_NAMES,
@@ -40,6 +41,22 @@ from .constants import (
 )
 
 
+def detect(head: bytes, suffix: str = "") -> bool:
+    """True when the head is one of the two .sp variants.
+
+    The binary variant has a four byte magic. The ASCII variant only starts
+    with ``PE ``, which is much too common to claim a file on its own, so the
+    ``PEDS`` marker in the head must be present too.
+    """
+    if head[: len(MAGIC_BINARY)] == MAGIC_BINARY:
+        return True
+    return _is_ascii_variant(head)
+
+
+def _is_ascii_variant(head: bytes) -> bool:
+    return head[: len(MAGIC_ASCII)] == MAGIC_ASCII and ASCII_MARKER in head[:ASCII_MARKER_WINDOW]
+
+
 def read_perkinelmer_sp(path: Path | str) -> Dataset:
     """Read a .sp file into a Dataset."""
     path = Path(path)
@@ -47,7 +64,7 @@ def read_perkinelmer_sp(path: Path | str) -> Dataset:
 
     if raw[:4] == MAGIC_BINARY:
         return _read_binary(raw, source_path=str(path))
-    if raw[:3] == MAGIC_ASCII and re.search(rb"\bPEDS\b", raw[:200]):
+    if _is_ascii_variant(raw):
         return _read_ascii(raw, source_path=str(path))
     raise FormatError("not a PerkinElmer .sp file", format_name="perkinelmer-sp")
 

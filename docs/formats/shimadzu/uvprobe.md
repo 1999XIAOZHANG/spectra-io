@@ -87,5 +87,6 @@ Wavelength_nm,sample_s000,sample_s001
 - 单位回退写死 `nm`；没有读取仪器单位字段或 `Spectrum Data` 之外的标题信息的分支。
 - 只认 `Spectrum Data` 一个字面标题，其他 UVProbe 导出（时间扫描、定量、动力学文本）不会被本插件认领。
 - 序列名只进 metadata，不写入 `Signal.name`；不允许用户指定主列。
-- 没有 `.kin` 或原生 `.spc` 的分支（分别属于 `agilent-uvprobe` 与 `shimadzu-native`）。
+- 没有 `.kin` 或原生 `.spc` 的分支：`.kin` 由历史命名的 `agilent-uvprobe` 插件按扩展名读取，
+  厂商归属未定（见 `docs/formats/agilent/uvprobe.md`）；原生 `.spc` 由 `shimadzu-native` 读取。
 - 仅合成样本，列名与前言行随 UVProbe 版本变化的实际情况未交叉验证。

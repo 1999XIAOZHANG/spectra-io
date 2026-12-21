@@ -136,6 +136,13 @@ def parse_opus(path: Path | str) -> OpusFile:
             opus.history.extend(_parse_history(data))
         elif kind.is_data_status:
             opus.spectra.append({"status": parse_parameters(data), "data": None, "kind": kind})
+        elif kind.is_compact:
+            raise FormatError(
+                "the OPUS file holds a compact data block (pos5=4), which this "
+                "reader does not decode; re-save the file from OPUS as a regular "
+                "data block",
+                format_name="bruker-opus",
+            )
         elif kind.is_data:
             opus.spectra.append({"status": None, "data": block})
         elif not kind.is_directory:

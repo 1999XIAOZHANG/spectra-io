@@ -3,9 +3,27 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from fixtures_gen.bruker_opus import build_opus, build_opus_multiblock
+from spectra_io import FormatError, UnknownFormatError, default_registry
 from spectra_io_bruker_opus import plugin
 from spectra_io_bruker_opus.reader import parse_opus
+
+
+def test_a_plain_dot_zero_file_is_not_claimed_as_opus(tmp_path):
+    path = tmp_path / "data.0"
+    path.write_bytes(b"a numbered data file that is not an OPUS document\n")
+
+    with pytest.raises(UnknownFormatError):
+        default_registry().detect(path)
+
+
+def test_compact_data_block_is_rejected(tmp_path):
+    path = tmp_path / "compact.0"
+    path.write_bytes(build_opus(n_points=16, compact=True))
+
+    with pytest.raises(FormatError, match="compact"):
+        parse_opus(path)
 
 
 def test_reads_a_synthetic_acquisition_block(tmp_path):
