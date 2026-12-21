@@ -21,9 +21,14 @@ What the project does take from the outside world:
 Vendor file formats (Bruker OPUS, Thermo Fisher GRAMS and OMNIC, PerkinElmer
 SP, JASCO JWS, Renishaw WDF, Horiba LabSpec, Avantes, Shimadzu, ENVI, Agilent
 UV-Probe, Consumer Physics SCiO and others) remain the property of their
-respective owners. This project implements interoperability only: it
-redistributes no vendor sample data, bundles no vendor SDK code, and does not
-emulate vendor software.
+respective owners. This project implements interoperability only: it bundles no
+vendor SDK code, redistributes no vendor sample data, and does not emulate
+vendor software.
+
+Real sample files that do ship with the test suite are openly licensed files
+(CC0-1.0 or CC-BY-4.0), not vendor samples, and each one is recorded
+individually — source URL, license, sha256 and attribution — in
+tests/corpus/public/PROVENANCE.json.
 
 The provenance of every format fact used here, with its source and a confidence
 level, is recorded in docs/provenance.md.

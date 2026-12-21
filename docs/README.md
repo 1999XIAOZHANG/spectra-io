@@ -14,6 +14,7 @@
 | [contributing/adding-a-format.md](contributing/adding-a-format.md) | 怎么写一个新格式插件 |
 | [contributing/independent-implementation.md](contributing/independent-implementation.md) | 独立实现原则：什么可参考、什么必须自己写 |
 | [contributing/fixtures-policy.md](contributing/fixtures-policy.md) | 测试样本的合规政策 |
+| [release/clean-release-checklist.md](release/clean-release-checklist.md) | 发版前的洁净门禁、打 tag 与建 GitHub Release 的步骤 |
 
 ## 格式规格文档索引
 

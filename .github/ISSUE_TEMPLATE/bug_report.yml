@@ -6,16 +6,83 @@ body:
     id: format
     attributes:
       label: Format
+      description: >
+        Pick the plugin that handles the file. If you are not sure, choose
+        "other / not sure" and fill in the extensions below.
       options:
+        - agilent-cary
+        - agilent-chemstation
+        - agilent-uvprobe
+        - agilent-varian-nmr
+        - allotrope-adf
+        - allotrope-asm
+        - animl
+        - asd
+        - avantes-ascii
+        - avantes-binary
+        - bruker-bes3t
+        - bruker-brml
+        - bruker-dpt
         - bruker-opus
+        - bruker-topspin
+        - bruker-xrd-raw
+        - buchi-nircal
+        - csv
+        - digitalsurf
+        - emsa-msa
+        - envi-cube
+        - envi-sli
+        - excel
+        - felix-f750
+        - fgi-hdf5-xml
+        - foss-nsas-da
+        - foss-winisi
+        - foss-winisi-text
+        - hamamatsu-img
+        - hdf5
+        - horiba-l6m
+        - horiba-labspec
+        - jasco-jws
+        - jcamp-dx
+        - jeol-jdf
+        - matlab
+        - metrohm-vision
+        - mfr-sun-photometer
+        - microtops-sun-photometer
+        - mzml
+        - netcdf
+        - nexus
+        - npy
+        - ocean-optics-procspec
+        - ocean-optics-text
+        - openspecy-rds
+        - parquet
+        - perkinelmer-sp
+        - pp-systems-unispec
+        - raman-open-database
+        - renishaw-wdf
+        - rigaku-rasx
+        - scio
+        - shimadzu-native
+        - shimadzu-uvprobe
+        - siware-api
+        - siware-neospectra
+        - specs-xml
+        - spectral-evolution-sed
+        - spectral-matrix
+        - spectral-table
+        - svc-ger-sig
         - thermo-grams
         - thermo-omnic
-        - perkinelmer-sp
-        - jasco-jws
-        - renishaw-wdf
-        - agilent-uvprobe
-        - horiba-labspec
-        - other
+        - trivista-tvf
+        - unscrambler
+        - usgs-aref
+        - vamas-xps
+        - viavi-micronir-csv
+        - viavi-micronir-sam
+        - xrd-ascii
+        - xrdml
+        - other / not sure
     validations:
       required: true
   - type: textarea
