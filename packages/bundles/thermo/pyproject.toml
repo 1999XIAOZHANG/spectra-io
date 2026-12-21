@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-thermo"
-version = "1.5.0"
+version = "1.6.0"
 description = "All Thermo Fisher formats (GRAMS .spc/.spn and OMNIC .spa/.spg/.srs)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -24,9 +24,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
-    "spectra-io-core>=1.5.0",
-    "spectra-io-thermo-grams>=1.5.0",
-    "spectra-io-thermo-omnic>=1.5.0",
+    "spectra-io-core>=1.6.0",
+    "spectra-io-thermo-grams>=1.6.0",
+    "spectra-io-thermo-omnic>=1.6.0",
 ]
 
 [project.urls]

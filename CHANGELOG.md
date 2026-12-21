@@ -4,7 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-21
+
+1.6.0 增加显式懒加载、加固 CSV/分隔文本解析、修正 Agilent ChemStation `.uv`
+时间单位，并停止向 PyPI 发布：项目转为只维护 GitHub 仓库。所有 workspace 包与
+`spectra_io.__version__` 统一到 1.6.0；必需运行时依赖仍只有 numpy。
 
 ### Added
 - **1.6.0 P1 懒加载（lazy）**：`read_dataset(..., lazy=False)` 新增显式
@@ -28,6 +32,18 @@ All notable changes to this project are documented here. The format follows
   `packages/formats/envi/cube/tests/test_cube_lazy.py`。
 - 文档：[docs/architecture/lazy-loading.md](docs/architecture/lazy-loading.md)、
   ENVI/HDF5/NeXus 格式页与 `plugin-model.md` 同步 1.6.0 行为。
+
+### Fixed
+- **CSV/分隔文本加固**：表格解析拒收任何未加引号的千位分组（如 `1,234`），不再把它
+  当成两列；同时窄化“未加引号千位分隔”的歧义判定，避免正常数值被误拒。通用分隔
+  文本解析对引号、分隔符与行长度的处理一并加固。
+- **Agilent ChemStation `.uv`**：段起始时间由毫秒换算为分钟，与 `.ch` 的时间轴一致。
+
+### Removed
+- **不再发布到 PyPI**：删除 `.github/workflows/publish.yml`、`tools/release/publish-set.json`、
+  `tools/release/select-dist.py`、`tools/release/upload-all.py` 与 `docs/release/pypi.md`。
+  README 安装说明改为从源码 `uv sync --all-packages`，移除 PyPI badge 与
+  `pip install spectra-io*` 段落；包元数据不再指向 PyPI。
 
 ## [1.5.0] - 2026-12-19
 

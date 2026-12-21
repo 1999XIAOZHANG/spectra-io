@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spectra-io-rejections"
-version = "1.5.0"
+version = "1.6.0"
 description = "Known-but-unsupported format declarations for spectra-io"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,7 +23,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Chemistry",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-dependencies = ["spectra-io-core>=1.5.0"]
+dependencies = ["spectra-io-core>=1.6.0"]
 
 [project.urls]
 Homepage = "https://github.com/1999XIAOZHANG/spectra-io"
