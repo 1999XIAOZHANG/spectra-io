@@ -96,3 +96,35 @@ uv run ruff check .                        # lint
 uv run ruff format --check .               # 格式
 uv run python tools/support-matrix/generate.py && git diff --exit-code docs/formats/README.md
 ```
+
+## 7. 打 tag 与建 GitHub Release
+
+本项目从 1.6.0 起不再发布到 PyPI，发布动作只有两步：打 tag、建 Release。CI 在
+`main` 上绿了之后按顺序做。
+
+1. **确认版本一致**：`pyproject.toml`、各包版本、`CHANGELOG.md` 最新小节标题与
+   日期、README 里的版本徽章写的是同一个版本号，日期就是发版日。
+2. **打标注 tag**（历史 tag 都是标注型，不要用轻量 tag）：
+
+   ```bash
+   git switch main && git pull --ff-only
+   git tag -a v1.6.1 -m "spectra-io 1.6.1"
+   git push origin v1.6.1
+   ```
+
+   自检 tag 的树里版本号是对的：
+
+   ```bash
+   git show v1.6.1:pyproject.toml | sed -n '1,4p'
+   ```
+
+3. **建 Release**：正文取 `CHANGELOG.md` 对应小节（保留 Added / Fixed / Removed
+   分类），首行加一句概括。不附加构建产物：本仓库不分发 wheel，源码 zip/tar.gz
+   由 GitHub 自动生成。
+4. **设为 Latest**：Release 建立后确认它带 “Latest” 标记。`/releases/latest` 应
+   302 到该 tag；如果跳到 `/releases` 列表，说明没有 Latest，或该 Release 是
+   draft / pre-release。
+5. **回看发布面**：`/releases/tag/<tag>` 返回 200，仓库首页 Resources 出现
+   Releases，About 的描述与 topics 仍然准确。
+6. **不要 re-run 旧 tag 的 workflow**：历史 tag 的树里可能还带着已删除的发布配置，
+   重跑没有意义，也不能发布任何东西。

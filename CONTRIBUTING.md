@@ -7,7 +7,7 @@
 ```bash
 git clone https://github.com/1999XIAOZHANG/spectra-io.git
 cd spectra-io
-uv sync
+uv sync --all-packages
 uv run pytest
 ```
 
