@@ -7,9 +7,18 @@ This package contains no readers. It registers `FormatRejection` entries in the
 but deliberately does not read fail with a `KnownButRejectedError` that carries
 a reason and an export path, instead of a generic `UnknownFormatError`.
 
+## Install
+
+`spectra-io` is not published to PyPI. Install it from a checkout of the
+repository — either the whole workspace, or just this plugin:
+
 ```bash
-pip install spectra-io-rejections
+uv sync --all-packages   # every plugin in the workspace
+
+uv pip install -e packages/formats/standards/rejections   # this plugin only
 ```
+
+## Usage
 
 ```python
 from spectra_io import KnownButRejectedError, read_dataset

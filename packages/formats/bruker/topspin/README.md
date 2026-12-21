@@ -16,8 +16,13 @@ for spectroscopy and instrument data.
 
 ## Install
 
+`spectra-io` is not published to PyPI. Install it from a checkout of the
+repository — either the whole workspace, or just this plugin:
+
 ```bash
-pip install spectra-io-bruker-topspin
+uv sync --all-packages   # every plugin in the workspace
+
+uv pip install -e packages/formats/bruker/topspin   # this plugin only
 ```
 
 ## Usage
