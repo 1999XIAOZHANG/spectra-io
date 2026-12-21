@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
-import csv
-import re
 from pathlib import Path
 
 import numpy as np
 from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance
+from spectra_io.table import (
+    column_label,
+    has_ambiguous_thousands,
+    number_or_none,
+    sniff_delimiter,
+    split_row,
+)
 
-from .constants import DELIMITERS, X_COLUMN_NAMES
+from .constants import X_COLUMN_NAMES
 
 #: Lines that start with one of these markers are comments while the preamble
 #: has not ended yet. ``;`` is also a delimiter, so it is only a comment marker
@@ -18,20 +23,6 @@ COMMENT_PREFIXES = ("#", ";")
 
 #: Prefix used to name the columns of a table without a header row.
 HEADERLESS_PREFIX = "column_"
-
-#: ``1,234`` / ``1,234.5``: thousands separated by commas.
-COMMA_THOUSANDS_RE = re.compile(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?")
-#: ``1.234`` / ``1.234,5``: thousands separated by dots, optional decimal comma.
-DOT_THOUSANDS_RE = re.compile(r"[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?")
-#: ``1,5``: a decimal comma without a thousands separator.
-DECIMAL_COMMA_RE = re.compile(r"[+-]?\d+,\d+")
-#: A valid unquoted thousands group: 1-3 leading digits, a comma, three digits.
-#: The lookbehind rejects groups that continue a longer number or follow a
-#: decimal point, so ``20.95,114.7`` stays a pair of numbers.
-UNQUOTED_THOUSANDS_RE = re.compile(r"(?<![\d.])\d{1,3},\d{3}(?!\d)")
-#: ``Wavenumber (cm-1)``: a label with an optional unit in brackets.
-LABEL_UNIT_RE = re.compile(r"^(?P<name>.*?)\s*[\(\[](?P<unit>[^\)\]]+)[\)\]]\s*$")
-
 
 def read_table(path: Path | str) -> Dataset:
     """Read a delimited text table into a Dataset."""
@@ -59,10 +50,10 @@ def parse_table(text: str, *, source_path: str | None = None) -> Dataset:
     if not entries:
         raise FormatError("the table is empty", format_name="csv")
 
-    delimiter = _sniff_delimiter([line for _, line in entries])
+    delimiter = sniff_delimiter([line for _, line in entries])
 
     first_lineno, first_line = entries[0]
-    first_row = _split_line(first_line, delimiter, first_lineno)
+    first_row = split_row(first_line, delimiter, lineno=first_lineno, format_name="csv")
     has_header = _looks_like_header(first_row, delimiter)
 
     if has_header:
@@ -85,8 +76,8 @@ def parse_table(text: str, *, source_path: str | None = None) -> Dataset:
             skipped += 1
             comments += 1
             continue
-        row = _split_line(line, delimiter, lineno)
-        if delimiter == "," and _has_ambiguous_thousands(line):
+        row = split_row(line, delimiter, lineno=lineno, format_name="csv")
+        if delimiter == "," and has_ambiguous_thousands(line):
             raise FormatError(
                 f"line {lineno}: ambiguous thousands separator in {line.strip()!r}; "
                 "quote the field or use another delimiter",
@@ -172,56 +163,13 @@ def _skip_preamble(lines: list[str]) -> tuple[list[tuple[int, str]], int, int]:
     return [(index + 1, lines[index]) for index in range(start, len(lines))], skipped, comments
 
 
-def _sniff_delimiter(lines: list[str]) -> str:
-    """Pick the delimiter that gives the most consistent multi-column layout.
-
-    Consistency is measured over the first rows rather than the header alone,
-    so a header with spaces (``Wavenumber (cm-1), Absorbance``) cannot make
-    whitespace win over the comma that splits every data row.
-    """
-    sample = [line for line in lines if line.strip() and not line.strip().startswith("#")][:50]
-    if not sample:
-        return DELIMITERS[0]
-
-    best = DELIMITERS[0]
-    best_key = (-1, -1, -1, -1)
-    for order, candidate in enumerate(DELIMITERS):
-        widths: list[int] = []
-        for line in sample:
-            try:
-                record = next(csv.reader([line], delimiter=candidate, skipinitialspace=True))
-            except csv.Error:
-                continue
-            widths.append(len(record))
-        if not widths:
-            continue
-        mode_width = max(set(widths), key=lambda width: (widths.count(width), width))
-        consistent = widths.count(mode_width)
-        # A single-column layout is only a fallback: prefer a delimiter that
-        # splits at least two rows into the same number (>= 2) of columns.
-        multi_column = int(mode_width >= 2 and consistent >= 2)
-        key = (multi_column, consistent, mode_width, -order)
-        if key > best_key:
-            best = candidate
-            best_key = key
-    return best
-
-
-def _split_line(line: str, delimiter: str, lineno: int) -> list[str]:
-    """Split one physical line, converting csv errors to FormatError."""
-    try:
-        return next(csv.reader([line], delimiter=delimiter, skipinitialspace=delimiter == " "))
-    except csv.Error as exc:
-        raise FormatError(f"line {lineno}: {exc}", format_name="csv") from exc
-
-
 def _looks_like_header(row: list[str], delimiter: str) -> bool:
     """True when at least one non-empty cell is not a number."""
     for cell in row:
         stripped = cell.strip()
         if not stripped:
             continue
-        if _number_or_none(stripped, delimiter) is None:
+        if number_or_none(stripped, delimiter) is None:
             return True
     return False
 
@@ -231,7 +179,7 @@ def _parse_number(cell: str, delimiter: str, lineno: int) -> float:
     text = cell.strip()
     if text == "":
         return float("nan")
-    value = _number_or_none(text, delimiter)
+    value = number_or_none(text, delimiter)
     if value is not None:
         return value
     raise FormatError(
@@ -240,87 +188,14 @@ def _parse_number(cell: str, delimiter: str, lineno: int) -> float:
     )
 
 
-def _number_or_none(text: str, delimiter: str) -> float | None:
-    """Return the float value of a cell, or None when it is not a number."""
-    try:
-        return float(text)
-    except ValueError:
-        pass
-
-    localised: str | None = None
-    if DOT_THOUSANDS_RE.fullmatch(text):
-        localised = text.replace(".", "").replace(",", ".")
-    elif delimiter != "," and DECIMAL_COMMA_RE.fullmatch(text):
-        localised = text.replace(",", ".")
-    elif COMMA_THOUSANDS_RE.fullmatch(text):
-        localised = text.replace(",", "")
-    if localised is None:
-        return None
-    try:
-        return float(localised)
-    except ValueError:
-        return None
-
-
-def _has_ambiguous_thousands(line: str) -> bool:
-    """True when a comma group is more likely a thousands separator.
-
-    A two-column integer row such as ``1,234`` stays two columns: the comma is
-    the last delimiter and the group has no decimal part. The group is
-    ambiguous when it is followed by another unquoted comma (so it is not the
-    last column) or by a decimal part (``1,234.5``).
-    """
-    masked = _mask_quoted(line)
-    for match in UNQUOTED_THOUSANDS_RE.finditer(masked):
-        tail = masked[match.end() :]
-        if tail.startswith(".") or "," in tail:
-            return True
-    return False
-
-
-def _mask_quoted(line: str) -> str:
-    """Replace quoted spans with spaces so their commas are not inspected."""
-    out: list[str] = []
-    in_quotes = False
-    index = 0
-    while index < len(line):
-        char = line[index]
-        if char == '"':
-            if in_quotes and index + 1 < len(line) and line[index + 1] == '"':
-                out.extend((" ", " "))
-                index += 2
-                continue
-            in_quotes = not in_quotes
-            out.append(" ")
-        else:
-            out.append(" " if in_quotes else char)
-        index += 1
-    return "".join(out)
-
-
-def _column_label(name: str) -> tuple[str, str | None]:
-    """Split ``Wavenumber (cm-1)`` into ``("Wavenumber", "cm-1")``."""
-    text = name.strip()
-    match = LABEL_UNIT_RE.match(text)
-    if match:
-        base = match.group("name").strip()
-        unit = match.group("unit").strip()
-        return base, unit or None
-    lowered = text.lower()
-    for suffix, unit in (("_cm-1", "cm-1"), ("_nm", "nm"), ("_um", "um")):
-        if lowered.endswith(suffix):
-            return text[: -len(suffix)].strip(), unit
-    return text, None
-
-
 def _column_name(name: str) -> str:
     """The bare column name without its unit suffix."""
-    return _column_label(name)[0]
+    return column_label(name)[0]
 
 
 def _column_unit(name: str) -> str | None:
     """The unit declared in a column label, if any."""
-    return _column_label(name)[1]
+    return column_label(name)[1]
 
 
 def _find_column(header: list[str], names: tuple[str, ...]) -> int | None:
