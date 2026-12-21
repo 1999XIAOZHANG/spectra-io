@@ -12,7 +12,7 @@ for spectroscopy and instrument data.
 | Capabilities | read + write |
 | Entry point group | `spectra_io.formats` |
 | Optional extras | none |
-| Status | stable |
+| Status | experimental (real file rejected) |
 
 ## Install
 

@@ -7,7 +7,7 @@
 - 扩展名：`.csv`、`.tsv`、`.txt`、`.dat`、`.asc`、`.spt`、`.spu`（来自 `constants.py` 的 `EXTENSIONS`）
 - 读：前言（注释或 `key: value`）+ 一行表头（首列是轴）+ 逐点数值区
 - 写：不支持（`writer=None`）
-- 验证：仅合成样本，无真实文件验证；插件标记 `experimental=True`。
+- 验证：真实样本（L2）：ATR-FTIR 两列 CSV 与 XPS 三列 TXT 两个真实文件，关键字段在 `tests/conformance/test_corpus_l2.py` 断言。
 
 ## 检测
 

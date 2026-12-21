@@ -1,6 +1,6 @@
 # Hamamatsu HPD-TA / HiPic ITEX `.img`
 
-Format key: `hamamatsu-img` · Plugin: `spectra-io-hamamatsu-img` · Status: **implemented (read)**
+Format key: `hamamatsu-img` · Plugin: `spectra-io-hamamatsu-img` · Status: **implemented (read)** · 验证：仅合成样本（L1）
 
 Hamamatsu 条纹相机软件 HPD-TA / HiPic 保存的 `.img` 是 ITEX 图像：二维时间分辨
 数据，不是点采样 NIR 光谱。本插件把它表示为 `x`（波长或像素）与 `y`（时间或

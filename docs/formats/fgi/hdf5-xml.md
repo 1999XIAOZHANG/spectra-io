@@ -1,6 +1,6 @@
 # FGI XML + HDF5
 
-Format key: `fgi-hdf5-xml` · Plugin: `spectra-io-fgi-hdf5-xml` · Status: **implemented (read)**
+Format key: `fgi-hdf5-xml` · Plugin: `spectra-io-fgi-hdf5-xml` · Status: **implemented (read)** · 验证：仅合成样本（L1）
 
 FGI 导出把测量元数据放在 XML sidecar，把光谱数据放在同目录的 HDF5 文件。XML 是
 入口：它通过 `<DataReference path="...">` 指向 HDF5 载荷。

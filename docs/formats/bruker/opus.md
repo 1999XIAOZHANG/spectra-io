@@ -1,6 +1,6 @@
 # Bruker OPUS
 
-Format key: `bruker-opus` · Plugin: `spectra-io-bruker-opus` · Status: **implemented (read)**
+Format key: `bruker-opus` · Plugin: `spectra-io-bruker-opus` · Status: **implemented (read)** · 验证：仅合成样本（L1）
 
 ## 文件家族
 

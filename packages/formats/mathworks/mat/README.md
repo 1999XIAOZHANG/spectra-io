@@ -12,7 +12,7 @@ for spectroscopy and instrument data.
 | Capabilities | read only |
 | Entry point group | `spectra_io.formats` |
 | Optional extras | `hdf5` |
-| Status | stable |
+| Status | experimental (external corpus) |
 
 ## Install
 

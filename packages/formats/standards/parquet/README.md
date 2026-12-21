@@ -12,7 +12,7 @@ for spectroscopy and instrument data.
 | Capabilities | read only |
 | Entry point group | `spectra_io.formats` |
 | Optional extras | `parquet` |
-| Status | stable |
+| Status | experimental (synthetic samples only) |
 
 ## Install
 

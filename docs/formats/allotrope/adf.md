@@ -1,6 +1,6 @@
 # Allotrope Data Format (ADF)
 
-Format key: `allotrope-adf` · Plugin: `spectra-io-allotrope-adf` · Status: **implemented (read, data-cube subset)**
+Format key: `allotrope-adf` · Plugin: `spectra-io-allotrope-adf` · Status: **implemented (read, data-cube subset)** · 验证：仅合成样本（L1）
 
 ADF 是 Allotrope Foundation 的 HDF5 容器：数值数据以 data cube 存放，语义元数据
 以 RDF 描述。本插件读取 ADF 的 data-cube 子集。

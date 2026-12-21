@@ -1,6 +1,6 @@
 # Thermo Fisher OMNIC
 
-Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa/.spg/.srs/.srsx)**
+Format key: `thermo-omnic` · Plugin: `spectra-io-thermo-omnic` · Status: **implemented (.spa/.spg/.srs/.srsx)** · 验证：仅合成样本（L1）
 
 ## 文件家族
 

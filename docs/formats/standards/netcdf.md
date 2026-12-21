@@ -8,7 +8,7 @@
 - 读：NetCDF classic（CDF-1、CDF-2、CDF-5）纯标准库；NetCDF-4 走 h5py
 - 写：不支持
 - 可选依赖：NetCDF-4 需要 `h5py>=3.8`，通过 `spectra-io-netcdf[nc4]` 安装
-- 验证：合成样本；真实文件未验证。
+- 验证：真实样本（L2）：真实 NetCDF-4 文件，关键字段在 `tests/conformance/test_corpus_l2.py` 断言（需要 `h5py`，缺依赖时 skip）。
 
 ## 检测
 

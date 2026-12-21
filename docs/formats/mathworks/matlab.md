@@ -8,7 +8,7 @@
 - 读：MAT v5/v7（含 `miCOMPRESSED`）、MAT v7.3（HDF5）与 RData 数值数据
 - 写：不支持
 - 可选依赖：MAT v7.3 需要 `h5py>=3.8`，通过 `spectra-io-matlab[hdf5]` 安装
-- 验证：合成样本；真实文件未验证。
+- 验证：外部语料；真实文件只在 `tests/corpus/external/manifest.json` 登记来源与 sha256，载荷不入库。
 
 ## MAT v5/v7 布局
 

@@ -1,6 +1,6 @@
 # CSV / TSV 表格
 
-Format key: `csv` · Plugin: `spectra-io-csv` · Status: **implemented (read + write)**
+Format key: `csv` · Plugin: `spectra-io-csv` · Status: **implemented (read + write)** · 验证：仅合成样本（L1）
 
 ## 定位
 

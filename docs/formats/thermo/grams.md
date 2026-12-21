@@ -1,6 +1,6 @@
 # Thermo Fisher GRAMS / Galactic SPC
 
-Format key: `thermo-grams` · Plugin: `spectra-io-thermo-grams` · Status: **implemented (read)**
+Format key: `thermo-grams` · Plugin: `spectra-io-thermo-grams` · Status: **implemented (read)** · 验证：仅合成样本（L1）
 
 ## 文件家族
 

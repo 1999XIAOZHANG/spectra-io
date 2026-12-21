@@ -1,6 +1,6 @@
 # Renishaw WiRE .wdf
 
-Format key: `renishaw-wdf` · Plugin: `spectra-io-renishaw-wdf` · Status: **implemented (read)**
+Format key: `renishaw-wdf` · Plugin: `spectra-io-renishaw-wdf` · Status: **implemented (read)** · 验证：仅合成样本（L1）
 
 ## 容器结构
 

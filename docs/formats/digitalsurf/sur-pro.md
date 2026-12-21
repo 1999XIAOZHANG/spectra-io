@@ -1,6 +1,6 @@
 # Digital Surf MountainsMap SUR / PRO
 
-Format key: `digitalsurf` · Plugin: `spectra-io-digitalsurf` · Status: **implemented (read)**
+Format key: `digitalsurf` · Plugin: `spectra-io-digitalsurf` · Status: **implemented (read)** · 验证：仅合成样本（L1）
 
 `.sur` 与 `.pro` 是 Digital Surf MountainsMap 的对象容器。一个文件可以顺序存放
 多个数据对象；本插件读取其中的光谱、高光谱图、轮廓和表面对象。

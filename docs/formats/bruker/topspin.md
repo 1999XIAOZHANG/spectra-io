@@ -1,6 +1,6 @@
 # Bruker TopSpin NMR（`.d/` 目录）
 
-Format key: `bruker-topspin` · Plugin: `spectra-io-bruker-topspin` · Status: **experimental（合成样本，未用真实仪器文件验证）**
+Format key: `bruker-topspin` · Plugin: `spectra-io-bruker-topspin` · Status: **implemented (read)** · 验证：真实样本（L2，Bruker TopSpin 目录型数据集）
 
 ## 目录结构
 

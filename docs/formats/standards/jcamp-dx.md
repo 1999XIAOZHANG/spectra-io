@@ -1,6 +1,6 @@
 # JCAMP-DX
 
-Format key: `jcamp-dx` · Plugin: `spectra-io-jcamp-dx` · Status: **implemented**
+Format key: `jcamp-dx` · Plugin: `spectra-io-jcamp-dx` · Status: **implemented** · 验证：合成样本（L1）；真实 Bruker NTUPLES 导出被拒绝，记录为已知缺口
 
 ## 定位
 
