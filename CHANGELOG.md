@@ -7,7 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [1.6.0] - 2026-12-21
 
 1.6.0 增加显式懒加载、加固 CSV/分隔文本解析、修正 Agilent ChemStation `.uv`
-时间单位，并停止向 PyPI 发布：项目转为只维护 GitHub 仓库。所有 workspace 包与
+时间单位，并把格式证据分级收敛到单一真源；同时停止向 PyPI 发布、删除两个只会
+聚合依赖的元包：项目转为只维护 GitHub 仓库。所有 workspace 包与
 `spectra_io.__version__` 统一到 1.6.0；必需运行时依赖仍只有 numpy。
 
 ### Added
@@ -32,18 +33,42 @@ All notable changes to this project are documented here. The format follows
   `packages/formats/envi/cube/tests/test_cube_lazy.py`。
 - 文档：[docs/architecture/lazy-loading.md](docs/architecture/lazy-loading.md)、
   ENVI/HDF5/NeXus 格式页与 `plugin-model.md` 同步 1.6.0 行为。
+- **证据分级单一真源**：新增 `docs/formats/evidence.json`（每格式一档：real-l2 /
+  known-gap / external / synthetic / none），支持矩阵的 Evidence 列、格式页与包
+  README 的 Status 都由它派生；`tests/conformance/test_corpus_evidence.py` 保证该
+  文件、`tests/corpus/` 与矩阵三者一致。`stable` 只允许 real-l2，其余一律
+  `experimental` 并写明样本来源。
+- **CLI `--version`**：`spectra-io --version` 输出 `spectra-io 1.6.0`。
+- **发布包可构建性门禁**：CI 新增 `package` job，对全部发行包跑
+  `uv build --all-packages` 与 `twine check --strict`；`check-metadata.py` 增加
+  “每处 `__version__` 字面量必须等于 workspace 版本”的断言。
 
 ### Fixed
-- **CSV/分隔文本加固**：表格解析拒收任何未加引号的千位分组（如 `1,234`），不再把它
-  当成两列；同时窄化“未加引号千位分隔”的歧义判定，避免正常数值被误拒。通用分隔
-  文本解析对引号、分隔符与行长度的处理一并加固。
+- **CSV/分隔文本加固**：`csv` 与 `spectral-table` 共用 core 的 `spectra_io.table`
+  词法，引号、分隔符嗅探、千分位与列宽判定只有一份实现。带引号的千分位
+  （`"1,234.5"`）读作 `1234.5`；未加引号的千分位组只在会改变列数时按歧义拒绝
+  （`index,count,flag` + `123,456,7` 抛 `FormatError`），末列整数千分位
+  （`index,count` + `1,234`）照常读成两列。默认路由随之固定：轴优先的 `.csv`
+  进 `spectral-table`，其余进 `csv`。
 - **Agilent ChemStation `.uv`**：段起始时间由毫秒换算为分钟，与 `.ch` 的时间轴一致。
+- **文件系统错误不再漏出 traceback**：`Registry.detect` / `read_dataset` /
+  `write_dataset` 把缺失、权限等 `OSError` 包成 `SpectraIOError`；CLI 对普通目录
+  与不可读路径只打印 `error: …` 并以 1 退出。
+- **Broken entry point 只降级为警告**：插件发现遇到加载失败的 entry point 记一条
+  registry warning 并跳过，CLI 启动时打印到 stderr，不再整体抛 `PluginError`。
 
 ### Removed
 - **不再发布到 PyPI**：删除 `.github/workflows/publish.yml`、`tools/release/publish-set.json`、
   `tools/release/select-dist.py`、`tools/release/upload-all.py` 与 `docs/release/pypi.md`。
   README 安装说明改为从源码 `uv sync --all-packages`，移除 PyPI badge 与
   `pip install spectra-io*` 段落；包元数据不再指向 PyPI。
+- **删除 `packages/meta/spectra-io`（发行名 `spectra-io`）与
+  `packages/bundles/thermo`（发行名 `spectra-io-thermo`）**：两者都不含代码，只是
+  聚合依赖的元包。前者唯一用途是 PyPI 一键 `pip install spectra-io[…]`，PyPI 停发后
+  没有安装路径，且它把所有可选 extra 写死进依赖，使得 `uv sync --all-packages`
+  顺带装上 h5py / pyarrow / openpyxl；后者只是两个 Thermo 插件的聚合，单独装插件
+  即可。工作区包数 77 → 75（core、cli、rejections + 72 个格式插件），现在是纯
+  numpy 依赖的 `uv sync --all-packages`。
 
 ## [1.5.0] - 2026-12-19
 

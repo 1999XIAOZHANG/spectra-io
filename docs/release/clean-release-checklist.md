@@ -108,14 +108,14 @@ uv run python tools/support-matrix/generate.py && git diff --exit-code docs/form
 
    ```bash
    git switch main && git pull --ff-only
-   git tag -a v1.6.1 -m "spectra-io 1.6.1"
-   git push origin v1.6.1
+   git tag -a v1.6.0 -m "spectra-io 1.6.0"
+   git push origin v1.6.0
    ```
 
    自检 tag 的树里版本号是对的：
 
    ```bash
-   git show v1.6.1:pyproject.toml | sed -n '1,4p'
+   git show v1.6.0:pyproject.toml | sed -n '1,4p'
    ```
 
 3. **建 Release**：正文取 `CHANGELOG.md` 对应小节（保留 Added / Fixed / Removed
