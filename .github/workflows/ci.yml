@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -46,10 +49,9 @@ jobs:
           enable-cache: true
       - name: Install (numpy only)
         if: matrix.extras == 'false'
-        # Exclude the meta package *and* the optional-dependency packages it
-        # would otherwise pull in; `--no-install-package spectra-io` alone still
-        # leaves h5py/pyarrow/openpyxl in the environment.
-        run: uv sync --all-packages --no-install-package spectra-io --no-install-package h5py --no-install-package pyarrow --no-install-package openpyxl
+        # No workspace member asks for an extra, so a plain sync stays
+        # numpy-only; the next step proves it instead of trusting the resolver.
+        run: uv sync --all-packages
       - name: Verify the numpy-only lane has no optional dependencies
         if: matrix.extras == 'false'
         run: |
@@ -94,13 +96,33 @@ jobs:
       - name: Install
         run: uv sync --all-packages
       - name: The plugin scaffolder must work
+        # Generate inside the workspace so the next steps exercise the same
+        # resolution and metadata rules a real plugin goes through.
         run: |
-          uv run python tools/new-plugin.py --vendor example --format exm --root "$RUNNER_TEMP"
-          test -f "$RUNNER_TEMP/packages/formats/example/exm/pyproject.toml"
+          uv run python tools/new-plugin.py --vendor example --format exm --root .
+          test -f packages/formats/example/exm/pyproject.toml
+      - name: The generated plugin resolves in the workspace
+        run: uv sync --all-packages
       - name: The package metadata must be complete
         # stdlib only; needs Python 3.11+ for tomllib (the runner ships 3.12)
         run: python3 tools/release/check-metadata.py
+      - name: Drop the generated plugin
+        run: rm -rf packages/formats/example
       - name: The support matrix must be up to date
         run: |
           uv run python tools/support-matrix/generate.py
           git diff --exit-code docs/formats/README.md
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --all-packages
+      - name: Build every distribution
+        run: uv build --all-packages --out-dir dist
+      - name: Check the built metadata
+        run: uvx twine check --strict dist/*

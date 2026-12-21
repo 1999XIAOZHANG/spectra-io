@@ -115,7 +115,7 @@ def check_package(package_dir: Path, version: str) -> list[str]:
         for literal in VERSION_LITERAL.findall(source.read_text(encoding="utf-8")):
             require(
                 literal == version,
-                f'{source.relative_to(package_dir).as_posix()}: __version__ is {literal!r}, '
+                f"{source.relative_to(package_dir).as_posix()}: __version__ is {literal!r}, "
                 f"not {version!r}",
             )
 

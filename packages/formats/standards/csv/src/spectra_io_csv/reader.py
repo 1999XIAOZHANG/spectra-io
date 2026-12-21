@@ -24,6 +24,7 @@ COMMENT_PREFIXES = ("#", ";")
 #: Prefix used to name the columns of a table without a header row.
 HEADERLESS_PREFIX = "column_"
 
+
 def read_table(path: Path | str) -> Dataset:
     """Read a delimited text table into a Dataset."""
     path = Path(path)

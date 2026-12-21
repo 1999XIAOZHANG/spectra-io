@@ -5,7 +5,7 @@
 ```
 spectra-io/
 ├─ packages/
-│  ├─ core/                   spectra-io          模型/注册表/嗅探/API
+│  ├─ core/                   spectra-io-core     模型/注册表/嗅探/API
 │  ├─ cli/                    spectra-io-cli      命令行
 │  └─ formats/                厂商 → 格式
 │     ├─ standards/jcamp-dx/  spectra-io-jcamp-dx
@@ -13,7 +13,6 @@ spectra-io/
 │     ├─ thermo/grams/        spectra-io-thermo-grams
 │     ├─ thermo/omnic/        spectra-io-thermo-omnic
 │     └─ renishaw/wdf/        spectra-io-renishaw-wdf
-├─ packages/bundles/thermo/    spectra-io-thermo   厂商合集（无代码）
 ├─ tools/
 │  ├─ fixtures-gen/           合成样本生成器
 │  ├─ new-plugin.py           新插件脚手架（脚本）
