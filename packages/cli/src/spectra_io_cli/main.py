@@ -12,7 +12,9 @@ from spectra_io import (
     AmbiguousFormatError,
     KnownButRejectedError,
     SpectraIOError,
+    __version__,
     convert,
+    default_registry,
     list_formats,
     read_dataset,
 )
@@ -23,6 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="spectra-io",
         description="Read, inspect and convert spectroscopy data files.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     formats = sub.add_parser("formats", help="list the formats that are installed")
@@ -60,6 +63,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    # A plugin that failed to import is a degradation, not a crash: report it
+    # once on stderr and keep working with the plugins that did load.
+    for warning in default_registry().warnings:
+        print(f"warning: {warning}", file=sys.stderr)
     try:
         if args.command == "formats":
             return cmd_formats(args)
@@ -87,6 +94,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     except SpectraIOError as exc:
         print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print(f"error: {exc.strerror or exc}", file=sys.stderr)
         return 1
     return 2
 

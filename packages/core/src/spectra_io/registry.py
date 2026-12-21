@@ -8,7 +8,7 @@ from importlib.metadata import entry_points
 from pathlib import Path
 
 from .directory import DirectoryFacts, directory_facts, score_directory, sniff_directory
-from .errors import KnownButRejectedError, PluginError, UnknownFormatError
+from .errors import KnownButRejectedError, PluginError, SpectraIOError, UnknownFormatError
 from .model import Dataset
 from .sniff import DEFAULT_PRIORITY, read_head, score, sniff
 
@@ -261,8 +261,11 @@ class Registry:
         if path.is_dir():
             return self._detect_directory(path)
 
-        with open(path, "rb") as fh:
-            head = read_head(fh)
+        try:
+            with open(path, "rb") as fh:
+                head = read_head(fh)
+        except OSError as exc:
+            raise SpectraIOError(f"cannot read {path}: {exc.strerror or exc}") from exc
         suffix = path.suffix.lower()
         name = path.name
 
@@ -318,44 +321,66 @@ class Registry:
         )
 
 
-def discover_plugins(group: str = ENTRY_POINT_GROUP) -> list[FormatPlugin]:
-    """Load every plugin published under the entry-point group."""
+def discover_plugins(
+    group: str = ENTRY_POINT_GROUP,
+    *,
+    warnings: list[str] | None = None,
+) -> list[FormatPlugin]:
+    """Load every plugin published under the entry-point group.
+
+    A plugin that fails to import must not take the whole registry down: when
+    ``warnings`` is given the failure is recorded there and the remaining
+    plugins still load, so one broken third-party package cannot stop every
+    other format. Without ``warnings`` the failure is raised, which keeps the
+    strict behaviour available for tests and tooling.
+    """
     plugins: list[FormatPlugin] = []
     for entry in entry_points(group=group):
         try:
             plugin = entry.load()
+            if not isinstance(plugin, FormatPlugin):
+                raise PluginError(f"entry point {entry.name!r} did not provide a FormatPlugin")
         except Exception as exc:
-            raise PluginError(f"cannot load plugin {entry.name!r}: {exc}") from exc
-        if not isinstance(plugin, FormatPlugin):
-            raise PluginError(f"entry point {entry.name!r} did not provide a FormatPlugin")
+            if warnings is None:
+                raise PluginError(f"cannot load plugin {entry.name!r}: {exc}") from exc
+            warnings.append(f"plugin {entry.name!r} skipped: {exc}")
+            continue
         plugins.append(plugin)
     return plugins
 
 
-def discover_rejections(group: str = REJECTION_ENTRY_POINT_GROUP) -> list[FormatRejection]:
+def discover_rejections(
+    group: str = REJECTION_ENTRY_POINT_GROUP,
+    *,
+    warnings: list[str] | None = None,
+) -> list[FormatRejection]:
     """Load reject-only declarations from their entry-point group.
 
     An entry point may expose one :class:`FormatRejection` or a tuple/list of
     them, which keeps one package from having to register a dozen entry points.
+    A declaration that fails to load is skipped when ``warnings`` is given,
+    mirroring :func:`discover_plugins`.
     """
     rejections: list[FormatRejection] = []
     for entry in entry_points(group=group):
         try:
             value = entry.load()
-        except Exception as exc:
-            raise PluginError(f"cannot load format rejections {entry.name!r}: {exc}") from exc
-        if isinstance(value, FormatRejection):
-            items: Iterable[object] = (value,)
-        elif isinstance(value, (tuple, list)):
-            items = value
-        else:
-            raise PluginError(
-                f"entry point {entry.name!r} did not provide FormatRejection declarations"
-            )
-        for item in items:
-            if not isinstance(item, FormatRejection):
+            if isinstance(value, FormatRejection):
+                items: Iterable[object] = (value,)
+            elif isinstance(value, (tuple, list)):
+                items = value
+            else:
                 raise PluginError(
-                    f"entry point {entry.name!r} contains a non-FormatRejection value"
+                    f"entry point {entry.name!r} did not provide FormatRejection declarations"
                 )
-            rejections.append(item)
+            for item in items:
+                if not isinstance(item, FormatRejection):
+                    raise PluginError(
+                        f"entry point {entry.name!r} contains a non-FormatRejection value"
+                    )
+                rejections.append(item)
+        except Exception as exc:
+            if warnings is None:
+                raise PluginError(f"cannot load format rejections {entry.name!r}: {exc}") from exc
+            warnings.append(f"rejections {entry.name!r} skipped: {exc}")
     return rejections

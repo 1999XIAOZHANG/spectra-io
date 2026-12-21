@@ -102,6 +102,7 @@ __all__ = [
     "ROLES",
     "Registry",
     "SUPPORTED_PLUGIN_API_VERSIONS",
+    "__version__",
     "Signal",
     "SpectraIOError",
     "UnknownFormatError",

@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from .errors import FormatError, UnknownFormatError, WriteNotSupportedError
+from .errors import FormatError, SpectraIOError, UnknownFormatError, WriteNotSupportedError
 from .lazy import LAZY_ACTIVE, LAZY_REASON, LAZY_REQUESTED
 from .model import Dataset, Provenance
 from .probe import matching_extension
@@ -16,12 +16,12 @@ from .registry import FormatPlugin, Registry, discover_plugins, discover_rejecti
 def default_registry() -> Registry:
     """The process-wide registry, populated from installed plugins."""
     registry = Registry()
-    for plugin in discover_plugins():
+    for plugin in discover_plugins(warnings=registry.warnings):
         try:
             registry.register(plugin, override=True)
         except Exception as exc:
             registry.warnings.append(f"{plugin.name}: {exc}")
-    for rejection in discover_rejections():
+    for rejection in discover_rejections(warnings=registry.warnings):
         try:
             registry.register_rejection(rejection, override=True)
         except Exception as exc:
@@ -67,7 +67,10 @@ def read_dataset(
             raise UnknownFormatError(f"plugin {plugin.name!r} cannot read files")
         reader = plugin.reader
 
-    dataset = reader(path)
+    try:
+        dataset = reader(path)
+    except OSError as exc:
+        raise SpectraIOError(f"cannot read {path}: {exc.strerror or exc}") from exc
     if not isinstance(dataset, Dataset):
         raise FormatError(f"plugin {plugin.name!r} did not return a Dataset")
 
@@ -116,7 +119,10 @@ def write_dataset(
     if plugin.writer is None:
         raise WriteNotSupportedError(f"plugin {plugin.name!r} cannot write files")
 
-    plugin.writer(path, dataset)
+    try:
+        plugin.writer(path, dataset)
+    except OSError as exc:
+        raise SpectraIOError(f"cannot write {path}: {exc.strerror or exc}") from exc
 
 
 def convert(
