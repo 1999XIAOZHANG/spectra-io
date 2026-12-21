@@ -3,13 +3,13 @@
 Usage:
 
     python tools/release/check-metadata.py
-    python tools/release/check-metadata.py --tag v1.5.0
+    python tools/release/check-metadata.py --tag v1.6.0
 
-Every package under ``packages/`` is a separate distribution on PyPI, so every
+Every package under ``packages/`` is a separate distribution, so every
 package has to carry the full metadata on its own: a README, an SPDX license
 expression plus the license file, classifiers, project URLs, keywords and an
 a lower bound on the internal ``spectra-io`` dependency. This script is the
-gate that keeps that true; CI and the publish workflow both run it.
+gate that keeps that true; CI runs it.
 
 Requires Python 3.11+ because it uses ``tomllib``.
 """
@@ -112,7 +112,7 @@ def check_package(package_dir: Path, version: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="check-metadata")
-    parser.add_argument("--tag", default=None, help="release tag, e.g. v1.5.0")
+    parser.add_argument("--tag", default=None, help="release tag, e.g. v1.6.0")
     args = parser.parse_args(argv)
 
     version = tomllib.loads(CORE.read_text(encoding="utf-8"))["project"]["version"]
