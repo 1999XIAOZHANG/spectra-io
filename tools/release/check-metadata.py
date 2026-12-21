@@ -37,8 +37,10 @@ REQUIRED_CLASSIFIERS = (
     "Topic :: Scientific/Engineering ::",
 )
 #: Packages that legitimately ship no plugin entry point.
-NO_ENTRY_POINT = {"spectra-io", "spectra-io-core", "spectra-io-thermo"}
+NO_ENTRY_POINT = {"spectra-io-core"}
 INTERNAL_DEPENDENCY = re.compile(r"^spectra-io(?:-[a-z0-9]+)*$")
+#: A module-level version literal; every one of them must match pyproject.
+VERSION_LITERAL = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.MULTILINE)
 
 
 def distribution_name(requirement: str) -> str:
@@ -106,6 +108,16 @@ def check_package(package_dir: Path, version: str) -> list[str]:
 
     has_entry_points = bool(project.get("entry-points") or project.get("scripts"))
     require(has_entry_points or name in NO_ENTRY_POINT, "no entry point is declared")
+
+    # One version, one place: pyproject is the source of truth, so any
+    # __version__ literal in the sources has to repeat it exactly.
+    for source in sorted((package_dir / "src").rglob("*.py")):
+        for literal in VERSION_LITERAL.findall(source.read_text(encoding="utf-8")):
+            require(
+                literal == version,
+                f'{source.relative_to(package_dir).as_posix()}: __version__ is {literal!r}, '
+                f"not {version!r}",
+            )
 
     return problems
 

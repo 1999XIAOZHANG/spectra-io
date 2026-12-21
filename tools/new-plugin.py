@@ -44,7 +44,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Chemistry",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-dependencies = ["spectra-io{dependency_spec}", "numpy>=1.24"]
+dependencies = ["spectra-io-core{dependency_spec}", "numpy>=1.24"]
 
 [project.urls]
 Homepage = "https://github.com/1999XIAOZHANG/spectra-io"
@@ -82,8 +82,12 @@ layer for spectroscopy and instrument data.
 
 ## Install
 
+This package is not published to PyPI. Work from a checkout of the repository:
+
 ```bash
-pip install spectra-io-{vendor}-{format}
+git clone https://github.com/1999XIAOZHANG/spectra-io.git
+cd spectra-io
+uv sync --all-packages
 ```
 
 ## Usage
@@ -95,9 +99,9 @@ dataset = read_dataset("scan.{format}")
 print(dataset.signals[0].values[:5])
 ```
 
-Installing the package is enough: it registers itself through the
-`spectra_io.formats` entry point, so `spectra_io.list_formats()` finds it
-without any further configuration.
+The package registers itself through the `spectra_io.formats` entry point, so
+`spectra_io.list_formats()` finds it as soon as it is installed in the
+workspace virtualenv.
 
 ## Documentation
 
@@ -238,8 +242,7 @@ def scaffold(vendor: str, fmt: str, vendor_name: str, root: Path) -> list[Path]:
     package_dir = root / "packages" / "formats" / vendor / fmt
     source_dir = package_dir / "src" / module
     version = workspace_version(root)
-    major, minor = version.split(".")[:2]
-    dependency_spec = f">={major}.{minor},<{int(major) + 1}"
+    dependency_spec = f">={version}"
 
     extensions = "(" + ", ".join(chr(34) + "." + e + chr(34) for e in [fmt]) + ",)"
 
