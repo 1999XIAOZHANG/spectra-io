@@ -28,6 +28,7 @@ def test_reads_the_synthetic_fixture(tmp_path):
     assert dataset.x.unit == "cm-1"
     assert dataset.metadata["title"] == "synthetic jcamp-dx fixture"
     assert dataset.metadata["jdx.jcampdx"] == "4.24"
+    assert dataset.metadata["jdx.xypoints"] == ["(1-256)"]
 
 
 def test_round_trip_keeps_the_axis_and_every_series(tmp_path):
@@ -48,6 +49,33 @@ def test_round_trip_keeps_the_axis_and_every_series(tmp_path):
     assert back.x.unit == "nm"
     assert back.metadata["title"] == "two series"
     assert back.metadata["y.unit"] == "absorbance"
+    assert back.metadata["datatype"] == "UV/VIS SPECTRUM"
+    assert back.metadata["jdx.xypoints"] == ["(1-8)", "(9-16)"]
+
+
+def test_datatype_comes_from_metadata_when_present(tmp_path):
+    dataset = Dataset.from_arrays(
+        np.arange(4, dtype=np.float64), np.arange(4, dtype=np.float64), unit="cm-1"
+    )
+    dataset.metadata["datatype"] = "RAMAN SPECTRUM"
+
+    path = tmp_path / "raman.jdx"
+    plugin.writer(path, dataset)
+    back = plugin.reader(path)
+
+    assert back.metadata["datatype"] == "RAMAN SPECTRUM"
+
+
+def test_datatype_falls_back_to_infrared_for_unknown_axes(tmp_path):
+    dataset = Dataset.from_arrays(
+        np.arange(4, dtype=np.float64), np.arange(4, dtype=np.float64)
+    )
+
+    path = tmp_path / "unknown.jdx"
+    plugin.writer(path, dataset)
+    back = plugin.reader(path)
+
+    assert back.metadata["datatype"] == "INFRARED SPECTRUM"
 
 
 def test_the_written_file_matches_the_plugin_magic(tmp_path):

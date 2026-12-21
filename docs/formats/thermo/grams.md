@@ -1,6 +1,10 @@
 # Thermo Fisher GRAMS / Galactic SPC
 
-Format key: `thermo-grams` · Plugin: `spectra-io-thermo-grams` · Status: **implemented (read)**
+Format key: `thermo-grams` · Plugin: `spectra-io-thermo-grams` · Status: **implemented (read + write)**
+
+## 验证
+
+- 读、写均只用合成样本验证；真实仪器/GRAMS 导出未交叉验证。
 
 ## 文件家族
 
@@ -79,6 +83,18 @@ Format key: `thermo-grams` · Plugin: `spectra-io-thermo-grams` · Status: **imp
   `TXVALS` 时读文件里的 float32 数组；`TXYXYS` 时每个子文件自带 X。
 - IR 波数轴常常递减，我们统一规范为升序并在 metadata 里记 `x.reversed`。
 - Z：`TMULTI` 且均匀时 `Z(n) = subtime(0) + fzinc × n`；有序/随机时直接用 `subtime`。
+
+## 写出
+
+- 只写新格式 `0x4B`（小端、512 字节头 + 每子文件 32 字节子头），Y 一律
+  IEEE float32（`fexp = −128`）：float32 输入无损，float64 输入会降到 float32 精度。
+- 单谱与多谱都支持（多谱置 `TMULTI`）；多谱共用一个 X 轴，`Dataset.z`
+  写入子头的 Z 字段，缺省用序号。
+- X/Y 单位按已知单位表写成单位码；未知单位写 0（arbitrary）。
+- `title`、`x.label` / `y.label`、`acq.method`、`acq.resolution`、`acq.source`
+  与 ISO 格式的 `acq.datetime` 会写入对应头字段。
+- 写出不支持：旧格式 `0x4D`、`TXVALS` / `TXYXYS` 显式 X 数组（非均匀 X 会按
+  首末点线性重建）、日志块、W 平面、修改/审计历史块。
 
 ## 已知缺口
 

@@ -51,5 +51,7 @@ Wavelength_nm,absorbance
 - 非数值 prediction 会被忽略。
 - 嵌套 metadata 只提升常见字段，其余不保留原始 JSON。
 - 不处理多测量数组或分页响应。
-- CSV 变体要求 `Si-Ware` / `Siware` / `NeoSpectra API` / `Spectro Inc` 标记，
-  否则交给通用 CSV 读取器。
+- CSV 变体要求 `Si-Ware API`、`Spectro Inc` 或 `NeoSpectra API` 标记，否则交给
+  通用 CSV 读取器或 `spectra-io-siware-neospectra`。只写 `Si-Ware` / `Siware`
+  的 axis-first 导出属于 NeoSpectra 插件，本插件不再认领，以免两个内容探测器
+  同分导致 `AmbiguousFormatError`。
