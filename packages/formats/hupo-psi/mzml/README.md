@@ -16,8 +16,13 @@ for spectroscopy and instrument data.
 
 ## Install
 
+`spectra-io` is not published to PyPI. Install it from a checkout of the
+repository — either the whole workspace, or just this plugin:
+
 ```bash
-pip install spectra-io-mzml
+uv sync --all-packages   # every plugin in the workspace
+
+uv pip install -e packages/formats/hupo-psi/mzml   # this plugin only
 ```
 
 ## Usage

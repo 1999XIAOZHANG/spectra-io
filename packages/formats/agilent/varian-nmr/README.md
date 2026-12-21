@@ -16,8 +16,13 @@ for spectroscopy and instrument data.
 
 ## Install
 
+`spectra-io` is not published to PyPI. Install it from a checkout of the
+repository — either the whole workspace, or just this plugin:
+
 ```bash
-pip install spectra-io-agilent-varian-nmr
+uv sync --all-packages   # every plugin in the workspace
+
+uv pip install -e packages/formats/agilent/varian-nmr   # this plugin only
 ```
 
 ## Usage
