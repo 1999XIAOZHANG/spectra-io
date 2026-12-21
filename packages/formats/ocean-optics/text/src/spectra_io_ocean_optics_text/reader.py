@@ -6,7 +6,15 @@ import re
 from pathlib import Path
 
 import numpy as np
-from spectra_io import Axis, Dataset, FormatError, Metadata, Provenance, Signal
+from spectra_io import (
+    ROLE_SAMPLE,
+    Axis,
+    Dataset,
+    FormatError,
+    Metadata,
+    Provenance,
+    Signal,
+)
 
 from .constants import (
     DATA_END,
@@ -112,20 +120,43 @@ def parse_ocean_optics_text(
         kind = _signal_kind(label)
         metadata[f"{METADATA_PREFIX}.signal_kind"] = kind
         metadata[f"{METADATA_PREFIX}.variant"] = "two-column"
-        dataset = Dataset(
-            x=axis,
-            y=values[:, 1],
+        dataset = Dataset.from_signals(
+            (
+                Signal(
+                    values=values[:, 1],
+                    dims=("x",),
+                    coords={"x": axis},
+                    role=ROLE_SAMPLE,
+                    name=kind,
+                ),
+            ),
             metadata=metadata,
             provenance=_provenance(source_path, "two-column ASCII export"),
         )
     else:
-        metadata[f"{METADATA_PREFIX}.signal_kind"] = _signal_kind(label)
+        kind = _signal_kind(label)
+        metadata[f"{METADATA_PREFIX}.signal_kind"] = kind
         metadata[f"{METADATA_PREFIX}.variant"] = "multi-column"
         dataset = Dataset(
-            x=axis,
-            y=np.column_stack([values[:, index] for index in range(1, width)]),
+            signals=(
+                Signal(
+                    values=np.column_stack(
+                        [values[:, index] for index in range(1, width)]
+                    ),
+                    dims=("x", "series"),
+                    coords={
+                        "x": axis,
+                        "series": Axis(
+                            np.arange(width - 1, dtype=np.float64), label="series"
+                        ),
+                    },
+                    role=ROLE_SAMPLE,
+                    name=kind,
+                ),
+            ),
             metadata=metadata,
             provenance=_provenance(source_path, "multi-column ASCII export"),
+            _z_explicit=False,
         )
     return dataset
 
@@ -219,9 +250,16 @@ def _parse_headerless(
     metadata[f"{METADATA_PREFIX}.variant"] = "headerless-two-column"
     kind = "transmittance" if suffix == ".transmission" else "processed"
     metadata[f"{METADATA_PREFIX}.signal_kind"] = kind
-    return Dataset(
-        x=Axis(values[:, 0], unit="nm", label="wavelength"),
-        y=values[:, 1],
+    return Dataset.from_signals(
+        (
+            Signal(
+                values=values[:, 1],
+                dims=("x",),
+                coords={"x": Axis(values[:, 0], unit="nm", label="wavelength")},
+                role=ROLE_SAMPLE,
+                name=kind,
+            ),
+        ),
         metadata=metadata,
         provenance=_provenance(source_path, "headerless two-column export"),
     )

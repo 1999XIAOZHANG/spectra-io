@@ -9,8 +9,9 @@
 - 写：不支持
 - 验证：合成样本；真实文件未验证。
 
-本包只覆盖 ASCII 文本；Ocean Optics 二进制（`.ProcSpec`、`.spc`）由独立的
-独立包负责，`.jdx` 交给 JCAMP-DX 插件。
+本包只覆盖 ASCII 文本；Ocean Optics 二进制的 `.ProcSpec` 由
+`spectra-io-ocean-optics-procspec` 负责，`.jdx` 交给 JCAMP-DX 插件。
+Ocean Optics 的 `.spc` 没有读取实现，不在本项目范围。
 
 ## 布局
 
@@ -53,7 +54,8 @@ Jaz Data File
 ## 已知缺口
 
 - `.ProcSpec` ZIP 与 XML 签名校验不在本包。
-- `.spc` / `.jdx` 通过兄弟插件读取。
+- `.jdx` 由 JCAMP-DX 插件读取；Ocean Optics `.spc` 无读取实现。
+- 波长列必须严格递增：递减、重复或无序时直接抛 `FormatError`，不做重排。
 - 无 banner 的 CRAIC 两列文本只有带 `CRAIC` 标记时才自动认领；否则请用通用
   CSV 读取器。
 - 从文件名后缀推断测量类型的能力有限，主要依赖块标签。

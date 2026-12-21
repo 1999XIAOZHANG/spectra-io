@@ -33,6 +33,7 @@ def read_jcamp_dx(path: Path | str) -> Dataset:
 def parse_jcamp_dx(text: str, *, source_path: str | None = None) -> Dataset:
     """Parse the text of a JCAMP-DX file."""
     header: dict[str, str] = {}
+    xypoints: list[str] = []
     segments: list[list[float]] = []
     current: list[float] | None = None
 
@@ -58,6 +59,8 @@ def parse_jcamp_dx(text: str, *, source_path: str | None = None) -> Dataset:
                     )
                 current = []
                 segments.append(current)
+            if key == KEY_XYPOINTS:
+                xypoints.append(value)
             header[key] = value
             continue
         if line.startswith("#"):
@@ -109,6 +112,8 @@ def parse_jcamp_dx(text: str, *, source_path: str | None = None) -> Dataset:
         if key in {KEY_XYDATA, KEY_XYPOINTS}:
             continue
         metadata[f"jdx.{key.lower()}"] = value
+    if xypoints:
+        metadata["jdx.xypoints"] = xypoints
     if KEY_TITLE in header:
         metadata["title"] = header[KEY_TITLE]
     if KEY_DATATYPE in header:

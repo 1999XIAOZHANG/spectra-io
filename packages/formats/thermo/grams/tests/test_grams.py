@@ -6,7 +6,7 @@ import zipfile
 
 import pytest
 from fixtures_gen.thermo_grams import build_spc
-from spectra_io import FormatError
+from spectra_io import FormatError, write_dataset
 from spectra_io_thermo_grams import plugin
 from spectra_io_thermo_grams.reader import read_spc
 
@@ -83,6 +83,21 @@ def test_a_zip_archive_is_never_claimed_as_an_spc_file(tmp_path):
 def test_a_bare_version_byte_is_not_enough(head):
     """A single byte at offset 1 is too weak without the rest of the header."""
     assert not plugin.detector(head, ".spc")
+
+
+def test_written_float32_file_reads_back(tmp_path):
+    source = tmp_path / "synthetic.spc"
+    source.write_bytes(build_spc(n_points=32))
+    dataset = plugin.reader(source)
+
+    target = tmp_path / "written.spc"
+    write_dataset(target, dataset)
+    roundtrip = plugin.reader(target)
+
+    assert target.read_bytes()[1] == 0x4B
+    assert roundtrip.n_points == dataset.n_points
+    assert roundtrip.x.unit == dataset.x.unit
+    assert (roundtrip.y == dataset.y.astype("float32")).all()
 
 
 def test_a_truncated_spc_is_not_detected_from_content(tmp_path):

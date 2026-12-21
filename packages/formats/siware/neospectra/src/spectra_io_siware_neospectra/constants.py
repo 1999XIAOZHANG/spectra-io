@@ -19,6 +19,12 @@ MARKERS = (
     "id.layer_uuid_txt",
 )
 
+#: Marker strings owned by ``spectra-io-siware-api``. A companion API stream
+#: also contains ``Si-Ware``, so without this exclusion both content detectors
+#: would claim it with equal evidence and ``read_dataset`` would raise
+#: ``AmbiguousFormatError``.
+API_MARKERS = ("si-ware api", "spectro inc", "neospectra api")
+
 #: The producer recorded in provenance.
 PRODUCER = "Si-Ware NeoSpectra"
 

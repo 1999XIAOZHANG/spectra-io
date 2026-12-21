@@ -15,8 +15,11 @@ MEASUREMENT_KEY = "measurement"
 WAVELENGTHS_KEY = "wavelengths"
 ABSORBANCE_KEY = "absorbance"
 
-#: Marker strings that identify a companion CSV stream.
-CSV_MARKERS = ("si-ware", "siware", "neospectra api", "spectro inc")
+#: Marker strings that identify a companion CSV stream. The generic ``Si-Ware``
+#: and ``Siware`` markers are deliberately absent: NeoSpectra exports carry
+#: them too, and two detectors with equal evidence would make ``read_dataset``
+#: raise ``AmbiguousFormatError`` instead of picking a reader.
+CSV_MARKERS = ("si-ware api", "spectro inc", "neospectra api")
 
 #: The default axis unit when the payload does not declare one.
 DEFAULT_UNIT = "nm"

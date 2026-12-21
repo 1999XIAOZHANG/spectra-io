@@ -21,7 +21,7 @@ def render_jcamp_dx(dataset: Dataset) -> str:
 
     title = dataset.metadata.get("title") or "spectra-io export"
     lines.append(f"##{KEY_TITLE}={title}")
-    lines.append(f"##{KEY_DATATYPE}=INFRARED SPECTRUM")
+    lines.append(f"##{KEY_DATATYPE}={_datatype(dataset)}")
     lines.append(f"##JCAMPDX={JCAMPDX_VERSION}")
 
     x_unit = dataset.x.unit or dataset.metadata.get("x.unit")
@@ -47,6 +47,33 @@ def render_jcamp_dx(dataset: Dataset) -> str:
 
     lines.append("##END")
     return "\n".join(lines) + "\n"
+
+
+def _datatype(dataset: Dataset) -> str:
+    """Pick a JCAMP-DX ``DATATYPE`` from metadata, falling back to axis units."""
+    explicit = dataset.metadata.get("datatype") or dataset.metadata.get("jdx.datatype")
+    if isinstance(explicit, str) and explicit.strip():
+        return explicit.strip().upper()
+
+    x_unit = _unit(dataset.x.unit or dataset.metadata.get("x.unit"))
+    y_unit = _unit(dataset.metadata.get("y.unit"))
+    title = str(dataset.metadata.get("title") or "").lower()
+    if x_unit == "ppm" or "nmr" in title:
+        return "NMR SPECTRUM"
+    if x_unit == "m/z":
+        return "MASS SPECTRUM"
+    if "raman" in title or y_unit == "raman intensity":
+        return "RAMAN SPECTRUM"
+    if x_unit in {"cm-1", "cm⁻¹", "um"}:
+        return "INFRARED SPECTRUM"
+    if x_unit == "nm":
+        return "UV/VIS SPECTRUM"
+    return "INFRARED SPECTRUM"
+
+
+def _unit(value: object) -> str:
+    """Normalise a unit string for comparison."""
+    return value.strip().lower() if isinstance(value, str) else ""
 
 
 def _num(value: float) -> str:

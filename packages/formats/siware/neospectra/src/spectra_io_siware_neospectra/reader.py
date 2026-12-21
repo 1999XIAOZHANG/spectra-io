@@ -9,7 +9,7 @@ from spectra_io import Axis, Dataset, Metadata, Provenance
 from spectra_io.table import looks_like_axis_first, parse_axis_first_table
 
 from ._matrix import looks_like_matrix, matrix_to_dataset, parse_matrix
-from .constants import EXTENSIONS, MARKERS, METADATA_PREFIX, PRODUCER
+from .constants import API_MARKERS, EXTENSIONS, MARKERS, METADATA_PREFIX, PRODUCER
 
 
 def read_siware_neospectra(path: Path | str) -> Dataset:
@@ -68,6 +68,9 @@ def detect(head: bytes, suffix: str = "") -> bool:
     if suffix and suffix.lower() not in EXTENSIONS:
         return False
     text = head.decode("utf-8", errors="replace")
-    if not any(marker in text.lower() for marker in MARKERS):
+    lowered = text.lower()
+    if any(marker in lowered for marker in API_MARKERS):
+        return False
+    if not any(marker in lowered for marker in MARKERS):
         return False
     return looks_like_matrix(text) or looks_like_axis_first(text)

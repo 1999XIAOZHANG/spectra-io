@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import pytest
+from fixtures_gen.siware_api import build_siware_api_csv
 from fixtures_gen.siware_neospectra import build_neospectra_axis, build_neospectra_wide
-from spectra_io import FormatError
+from fixtures_gen.siware_neospectra_axis import generate_siware_neospectra_axis
+from spectra_io import FormatError, read_dataset
 from spectra_io_siware_neospectra import plugin
 
 
@@ -31,6 +33,23 @@ def test_reads_an_axis_first_export(tmp_path):
     assert dataset.n_series == 1
     assert dataset.metadata["siware.variant"] == "axis-first-csv"
     assert dataset.x.unit == "nm"
+
+
+def test_read_dataset_routes_the_axis_first_export_to_this_plugin(tmp_path):
+    path = tmp_path / "neospectra.csv"
+    generate_siware_neospectra_axis(path)
+
+    dataset = read_dataset(path)
+
+    assert dataset.provenance is not None
+    assert dataset.provenance.format_name == "siware-neospectra"
+
+
+def test_an_api_companion_csv_is_left_to_the_api_plugin(tmp_path):
+    path = tmp_path / "stream.csv"
+    path.write_text(build_siware_api_csv(n_points=12), encoding="utf-8")
+
+    assert not plugin.detector(path.read_bytes(), ".csv")
 
 
 def test_the_export_is_recognised_by_content(tmp_path):

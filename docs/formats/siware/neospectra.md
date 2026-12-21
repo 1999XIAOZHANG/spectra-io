@@ -29,7 +29,9 @@ Wavelength_nm,absorbance
 ```
 
 检测要求出现 `NeoSpectra`、`Si-Ware`、`Siware`、`Open Soil Spectral Library`
-或 `id.layer_uuid_txt` 之一。
+或 `id.layer_uuid_txt` 之一。含 `Si-Ware API`、`Spectro Inc` 或 `NeoSpectra API`
+标记的 CSV 属于 `spectra-io-siware-api`（API 伴随流），本插件主动让出，避免两个
+内容探测器同分导致 `AmbiguousFormatError`。
 
 ## 提取与映射
 
