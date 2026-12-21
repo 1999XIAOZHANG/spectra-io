@@ -108,10 +108,10 @@ jobs:
         run: python3 tools/release/check-metadata.py
       - name: Drop the generated plugin
         run: rm -rf packages/formats/example
-      - name: The support matrix must be up to date
+      - name: The support matrix and README summary must be up to date
         run: |
           uv run python tools/support-matrix/generate.py
-          git diff --exit-code docs/formats/README.md
+          git diff --exit-code docs/formats/README.md README.md README.zh-CN.md
 
   package:
     runs-on: ubuntu-latest

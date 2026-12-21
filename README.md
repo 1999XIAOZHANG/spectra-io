@@ -1,17 +1,22 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="spectra-io — one API for spectroscopy and instrument data" width="100%">
-</p>
-
 # spectra-io
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776ab.svg)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
-[![CI](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1999XIAOZHANG/spectra-io/actions/workflows/ci.yml)
-[![Formats](https://img.shields.io/badge/formats-70%2B-4c1.svg)](docs/formats/README.md)
-
 **One Python API for 70+ vendor spectroscopy and instrument formats, all read into the same `Dataset`.**
+
+<!-- support-summary:start -->
+
+| Project | Value |
+|---|---|
+| Version | `1.6.0` |
+| Python | 3.10 – 3.13 |
+| License | MIT |
+| CI | passing |
+| Implemented formats | 72 |
+| Format packages | 73 |
+| Real-sample L2 | 4 formats |
+
+<!-- support-summary:end -->
 
 `spectra-io` opens the files that Bruker, Thermo Fisher, PerkinElmer, JASCO, Renishaw, Horiba, Agilent, FOSS, BUCHI, Rigaku, PANalytical and other instruments produce, and returns the same object every time: an axis, one or more series, metadata, and provenance. It also writes the open formats your pipeline already speaks — CSV, JCAMP-DX, NumPy `.npy`, Allotrope ASM and Thermo GRAMS `.spc`.
 
