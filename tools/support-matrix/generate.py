@@ -1,5 +1,9 @@
 """Regenerate docs/formats/README.md from the installed plugins and the catalogue.
 
+The `Evidence` column is not inferred from the code: every format key takes its
+level from ``docs/formats/evidence.json``, which is cross-checked against the
+committed corpus by ``tests/conformance/test_corpus_evidence.py``.
+
 Usage:
 
     python tools/support-matrix/generate.py
@@ -15,14 +19,41 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FORMATS_DIR = ROOT / "packages" / "formats"
 CATALOGUE = ROOT / "docs" / "formats" / "catalogue.json"
+EVIDENCE = ROOT / "docs" / "formats" / "evidence.json"
 OUTPUT = ROOT / "docs" / "formats" / "README.md"
 
 CLOSED_STATUSES = {"rejected", "covered", "archived"}
 
-#: Cell rendered for a plugin declared ``experimental=True``.
-EXPERIMENTAL_EVIDENCE = "synthetic samples (experimental)"
+#: Cell rendered for each level in ``docs/formats/evidence.json``.
+EVIDENCE_CELLS = {
+    "real-l2": "real samples (corpus)",
+    "known-gap": "real file rejected (known gap)",
+    "external": "external corpus (manifest)",
+    "synthetic": "synthetic samples",
+    "none": "not declared",
+}
+
+#: Suffix for ``synthetic``: what the plugin itself claims about its maturity.
+DECLARED_SUFFIX = {"experimental": " (experimental)", "silent": " (not declared)"}
 
 HEADER = "# Format support matrix"
+
+FOOTNOTE = [
+    "`Evidence` 列取自 [evidence.json](evidence.json)，它是每个格式验证级别的唯一真源，"
+    "逐条对应 `tests/corpus/` 下可复核的字节或清单；级别定义见 "
+    "[tests/corpus/README.md](../../tests/corpus/README.md)。",
+    "",
+    "- `real samples (corpus)`：真实文件已入库，关键字段由 "
+    "`tests/conformance/test_corpus_l2.py` 断言。",
+    "- `real file rejected (known gap)`：真实文件已入库，但读取器当前明确拒绝，不计入 L2。",
+    "- `external corpus (manifest)`：只在 `tests/corpus/external/manifest.json` 里登记"
+    "来源、许可与 sha256，载荷不入库，不构成 L2。",
+    "- `synthetic samples (experimental)`：只有 `tools/fixtures-gen` 生成的合成样本，"
+    "插件用 `experimental=True` 声明了这一点。",
+    "- `synthetic samples (not declared)`：同样只有合成样本，但插件没有声明 "
+    "`experimental`；这不代表已用真实文件验证过。",
+    "- `not declared`：没有登记任何验证级别。",
+]
 
 
 def discover() -> list[object]:
@@ -54,8 +85,18 @@ def discover() -> list[object]:
     return found
 
 
+def evidence_cell(plugin: object, evidence: dict[str, str]) -> str:
+    """Render the Evidence cell for one plugin from the evidence file."""
+    level = evidence.get(plugin.name, "none")
+    cell = EVIDENCE_CELLS[level]
+    if level == "synthetic":
+        cell += DECLARED_SUFFIX["experimental" if plugin.experimental else "silent"]
+    return cell
+
+
 def render(entries: list[object]) -> str:
     """Render the matrix: every installed plugin and the formats it reads or writes."""
+    evidence = load_evidence()
     lines = [HEADER, "", "## 已实现", ""]
     lines.append("| Format | Vendor | Extensions | Read | Write | Evidence | Package |")
     lines.append("|---|---|---|---|---|---|---|")
@@ -67,16 +108,13 @@ def render(entries: list[object]) -> str:
                 " ".join(plugin.extensions),
                 "yes" if plugin.can_read else "no",
                 "yes" if plugin.can_write else "no",
-                EXPERIMENTAL_EVIDENCE if plugin.experimental else "-",
+                evidence_cell(plugin, evidence),
                 plugin.name.replace("-", "-"),
             )
         )
     lines.append("")
-    if any(plugin.experimental for plugin in entries):
-        lines.append(
-            "`Evidence` 只在插件声明 `experimental=True` 时标注：这些格式目前只有合成样本覆盖；"
-            "空白表示未声明 experimental，**不代表**已用真实样本验证。"
-        )
+    if entries:
+        lines.extend(FOOTNOTE)
         lines.append("")
 
     catalogue = load_catalogue()
@@ -114,6 +152,12 @@ def render(entries: list[object]) -> str:
             lines.append("")
 
     return "\n".join(lines)
+
+
+def load_evidence() -> dict[str, str]:
+    """Format key -> level, from the single source of truth."""
+    data = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+    return {key: str(level) for key, level in data["formats"].items()}
 
 
 def load_catalogue() -> dict:

@@ -1,20 +1,12 @@
 {
   "schema_version": 1,
   "tier": "public",
-  "note": "每个入库文件必须在这里登记来源、许可、sha256 与署名；校验见 tests/conformance/test_corpus_provenance.py。带 format/expect 的记录同时是 L2 验收用例，见 tests/conformance/test_corpus_l2.py 与 docs/testing/sample-roadmap.md。",
+  "note": "每个入库文件必须在这里登记来源、许可、sha256、署名与 kind；校验见 tests/conformance/test_corpus_provenance.py。带 format/expect 的记录同时是 L2 用例，见 tests/conformance/test_corpus_l2.py；每个格式的验证级别见 docs/formats/evidence.json，L1/L2/L3 定义见 tests/corpus/README.md。",
   "files": [
-    {
-      "path": "samples/two-column-cc0.csv",
-      "source": "spectra-io contributors (synthetic, CC0 dedication)",
-      "license": "CC0-1.0",
-      "sha256": "661f07fc6b7f1f0f9ae738b595e4f8486ecac71ff230f107a6ee4ee74cb2660d",
-      "attribution": "spectra-io contributors",
-      "added": "2026-12-18",
-      "notes": "作者自建的两列样例，用来验证公开语料通道与 sha256 校验。"
-    },
     {
       "path": "samples/raman-open-database/2100051.rod",
       "format": "raman-open-database",
+      "kind": "standalone",
       "source": "https://solsa.crystallography.net/rod/2100051.rod",
       "license": "CC0-1.0",
       "sha256": "d46833d23843c8ae18ed63a28ed24f6c66316d228be85a7d7abb3906bc377e89",
@@ -40,6 +32,7 @@
     {
       "path": "samples/bruker-topspin/20210226-ampicillin-7/acqus",
       "format": "bruker-topspin",
+      "kind": "dataset-entry",
       "dataset": "samples/bruker-topspin/20210226-ampicillin-7",
       "source": "https://zenodo.org/records/5019508 (file 2021_02_26_ampicillin_vmas.zip, member 7/)",
       "license": "CC-BY-4.0",
@@ -60,15 +53,21 @@
     },
     {
       "path": "samples/bruker-topspin/20210226-ampicillin-7/fid",
+      "format": "bruker-topspin",
+      "kind": "dataset-member",
+      "dataset": "samples/bruker-topspin/20210226-ampicillin-7",
       "source": "https://zenodo.org/records/5019508 (file 2021_02_26_ampicillin_vmas.zip, member 7/)",
       "license": "CC-BY-4.0",
       "sha256": "f316706c491e8dfd57bf055b533a1769cfb10e8b4f7337bbc5ef45e49b47a6e1",
       "attribution": "B. Simões et al., Zenodo record 5019508, CC-BY-4.0",
       "added": "2026-12-19",
-      "notes": "Bruker FID，32 KiB；与 acqus/pdata 同属一个数据集。"
+      "notes": "Bruker FID，32 KiB；与 acqus/pdata 同属一个数据集，由 acqus 那条记录承担 L2 断言。"
     },
     {
       "path": "samples/bruker-topspin/20210226-ampicillin-7/pdata/1/1r",
+      "format": "bruker-topspin",
+      "kind": "dataset-member",
+      "dataset": "samples/bruker-topspin/20210226-ampicillin-7",
       "source": "https://zenodo.org/records/5019508 (file 2021_02_26_ampicillin_vmas.zip, member 7/)",
       "license": "CC-BY-4.0",
       "sha256": "aa75178c0a5083bb6e95100de20bbaac6bf7c12ac01e658bfe34da5a7dbaf733",
@@ -78,6 +77,9 @@
     },
     {
       "path": "samples/bruker-topspin/20210226-ampicillin-7/pdata/1/procs",
+      "format": "bruker-topspin",
+      "kind": "dataset-member",
+      "dataset": "samples/bruker-topspin/20210226-ampicillin-7",
       "source": "https://zenodo.org/records/5019508 (file 2021_02_26_ampicillin_vmas.zip, member 7/)",
       "license": "CC-BY-4.0",
       "sha256": "73d5b0a1ce459d202ee53d5869d1d8bf088bb59de56fe0167ae53961a6616066",
@@ -88,6 +90,7 @@
     {
       "path": "samples/zenodo-23112932-atr-ftir/T09_01_SMu_01.CSV",
       "format": "spectral-table",
+      "kind": "standalone",
       "source": "https://zenodo.org/records/23112932 (file Raw_data.zip, member T09_01_SMu_01.CSV)",
       "license": "CC-BY-4.0",
       "sha256": "fabd974902369b765283f0c38eb6a4a2af7f661afc5edc9b991388d28f34b364",
@@ -108,12 +111,13 @@
     {
       "path": "samples/zenodo-25076159-xps/Pristine_vs_K_Poisoned_ZSM5.txt",
       "format": "spectral-table",
+      "kind": "standalone",
       "source": "https://zenodo.org/records/25076159 (file ZSM5_O1s_XPS_Data.zip, member Pristine_vs_K_Poisoned_ZSM5.txt)",
       "license": "CC-BY-4.0",
       "sha256": "978db98580de6eab75fd2b499eb3db009a7a964e3a45bcba607533631b64b7d5",
       "attribution": "Zenodo record 25076159 'Development of Field-Dependent One-Particle Green's Function with Momentum-Resolved XPS', CC-BY-4.0",
       "added": "2026-12-19",
-      "notes": "真实 XPS 导出：光子能量 525–540 eV，两列强度（pristine / K-poisoned），1498 点。第三列全零导致首行被跳过，轴起点为 525.010007。默认 sniff 误判给 foss-winisi-text。",
+      "notes": "真实 XPS 导出：光子能量 525–540 eV，两列强度（pristine / K-poisoned），1498 点。第三列全零导致首行被跳过，轴起点为 525.010007。默认 sniff 误判给 foss-winisi-text，见 test_corpus_routing.py 的 xfail。",
       "expect": {
         "n_signals": 1,
         "dims": ["x", "series"],
@@ -128,10 +132,11 @@
     {
       "path": "samples/zenodo-25309364-jwst-netcdf/SpectraFigureData40201_jedi_L.nc",
       "format": "netcdf",
+      "kind": "standalone",
       "source": "https://zenodo.org/records/25309364 (file SpectraFigureData40201_jedi_L.nc)",
       "license": "CC-BY-4.0",
       "sha256": "468fbad86b00b372f37c402d5d9f4757b61c2bee18938ef656a97977cc7cfdc7",
-      "attribution": "Zenodo record 25309364 'Data for: JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 189733 b', CC-BY-4.0",
+      "attribution": "Zenodo record 25309364 'Data for: JWST COMPASS: NIRSpec/G395H Observations of super-Earth HD 15337 b', CC-BY-4.0",
       "added": "2026-12-19",
       "notes": "真实 NetCDF-4（HDF5 容器）文件，104 个波长点 5 条模型谱；轴从 398.39 递减到 393.18 µm，用于验证降序轴。读取需要 h5py（spectra-io-netcdf[nc4]），缺失时 L2 用例 skip。",
       "expect": {
@@ -148,6 +153,7 @@
     {
       "path": "samples/known-gap/jcamp-dx-bruker-ntuples/Sample-blood-20.dx",
       "format": "jcamp-dx",
+      "kind": "known-gap",
       "source": "https://zenodo.org/records/4043154 (file Sample-blood-20.dx)",
       "license": "CC-BY-4.0",
       "sha256": "4f1bf2cf128d623255783fa91e4a4bc637f5d0aeb3ae6fdcb49438acf4c97bf3",
