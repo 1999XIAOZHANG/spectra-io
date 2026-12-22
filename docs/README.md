@@ -11,6 +11,8 @@
 | [formats/catalogue.json](formats/catalogue.json) | 机器可读的格式目录与我们的实现状态 |
 | [formats/](formats/) | 每种格式的字节级规格 |
 | [provenance.md](provenance.md) | 实现、规格与测试样本的来源和许可边界 |
+| [testing/sample-roadmap.md](testing/sample-roadmap.md) | 真实样本怎么收、怎么核许可、怎么升到 L2/L3 |
+| [testing/sample-gap-matrix.md](testing/sample-gap-matrix.md) | 每个格式缺什么样本、可获取渠道与许可风险 |
 | [contributing/adding-a-format.md](contributing/adding-a-format.md) | 怎么写一个新格式插件 |
 | [contributing/independent-implementation.md](contributing/independent-implementation.md) | 独立实现原则：什么可参考、什么必须自己写 |
 | [contributing/fixtures-policy.md](contributing/fixtures-policy.md) | 测试样本的合规政策 |

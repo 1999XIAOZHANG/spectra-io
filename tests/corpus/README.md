@@ -11,8 +11,8 @@
 
 | 级别 | 判据 | 当前 |
 |---|---|---|
-| **L1** | 只有合成样本（`tools/fixtures-gen` 生成，或测试里手写的字节）；没有任何真实世界字节 | 65 个格式 |
-| **L2** | 至少一条**许可允许再分发**的真实文件已入库，且在 `PROVENANCE.json` 里带 `format`、`kind` 与 `expect`；`test_corpus_l2.py` 对点数、轴端点、单位、数值和、role 逐项断言 | 4 个格式 |
+| **L1** | 只有合成样本（`tools/fixtures-gen` 生成，或测试里手写的字节）；没有任何真实世界字节 | 63 个格式 |
+| **L2** | 至少一条**许可允许再分发**的真实文件已入库，且在 `PROVENANCE.json` 里带 `format`、`kind` 与 `expect`；`test_corpus_l2.py` 对点数、轴端点、单位、数值和、role 逐项断言 | 5 个格式 |
 | **L3** | 在 L2 之上同时满足：① 同一格式至少两条不同来源的真实文件，或与厂商软件／论文数值独立对拍；② 异常路径（截断、明确拒绝、降序轴、缺单位）有真实文件覆盖；③ 默认 `read_dataset` 路由命中该插件，没有 xfail 兜着 | 0 个格式 |
 
 两条判据上的说明：
@@ -91,8 +91,10 @@
 
 只允许 [external/manifest.json](external/manifest.json)，字段与 public 相同，另可加
 `format` / `url` / `retrieved` / `blocker` / `notes`。`blocker` 说明为什么还不能入库
-（`license`、`payload-size`、`read-gap` 等）。载荷文件不得出现在该目录；本地需要时按
-manifest 自行获取，测试只校验清单结构。
+（`license`、`payload-size`、`read-gap` 等）；`format` 必须是已注册的格式键，
+所以还没有插件键的候选格式先记在
+[docs/testing/sample-gap-matrix.md](../../docs/testing/sample-gap-matrix.md)。
+载荷文件不得出现在该目录；本地需要时按 manifest 自行获取，测试只校验清单结构。
 
 ## 真实但读不了的文件
 

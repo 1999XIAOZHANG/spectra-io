@@ -39,8 +39,8 @@
 | jeol-jdf | JEOL | .jdf | yes | no | synthetic samples (experimental) | `spectra-io-jeol-jdf` |
 | matlab | MATLAB / R | .mat .MAT .rdata .RData .rda | yes | no | external corpus (manifest) | `spectra-io-matlab` |
 | metrohm-vision | Metrohm | .csv | yes | no | synthetic samples (not declared) | `spectra-io-metrohm-vision` |
-| ocean-optics-procspec | Ocean Optics | .procspec | yes | no | synthetic samples (not declared) | `spectra-io-ocean-optics-procspec` |
-| ocean-optics-text | Ocean Optics / Ocean Insight | .txt .csv .jaz .jazirrad .transmission | yes | no | synthetic samples (not declared) | `spectra-io-ocean-optics-text` |
+| ocean-optics-procspec | Ocean Optics | .procspec | yes | no | external corpus (manifest) | `spectra-io-ocean-optics-procspec` |
+| ocean-optics-text | Ocean Optics / Ocean Insight | .txt .csv .jaz .jazirrad .transmission | yes | no | real samples (corpus) | `spectra-io-ocean-optics-text` |
 | openspecy-rds | OpenSpecy (R) | .rds .RDS | yes | no | synthetic samples (experimental) | `spectra-io-openspecy-rds` |
 | perkinelmer-sp | PerkinElmer | .sp | yes | no | synthetic samples (experimental) | `spectra-io-perkinelmer-sp` |
 | pp-systems-unispec | PP Systems | .spt .spu | yes | no | synthetic samples (not declared) | `spectra-io-pp-systems-unispec` |

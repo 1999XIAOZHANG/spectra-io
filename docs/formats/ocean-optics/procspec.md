@@ -7,7 +7,9 @@
 - 扩展名：`.procspec`
 - 读：ZIP 档案中的 `ps_*.xml` 光谱数组、版本成员与可选 SHA-512 签名
 - 写：不支持
-- 验证：合成样本；真实文件未验证。
+- 验证：`external`。真实文件已知（详见 `tests/corpus/external/manifest.json` 的
+  `ropensci-lightr/procspec_files/OceanOptics_Linux.ProcSpec`），但载荷随 GPL(>=2) 仓库分发、
+  没有独立数据许可，不入库；该文件当前读不了，见「已知缺口」。
 
 ## 检测
 
@@ -51,4 +53,10 @@
 - 档案里其余成员（图像、方法、签名之外的历史）不解析。
 - 数组长度不一致时按轴长度截断；短于轴长度直接报错。
 - 签名使用 SHA-512 之外的算法时只记录状态，不验证。
-- 真实文件未交叉验证。
+- **真实 SpectraSuite 1.x 布局读不了**：这类 `ps_0.xml` 把数组写成子元素
+  `<channelWavelengths><double>…</double></channelWavelengths>`，而不是空白分隔文本；
+  现有解析只取元素自身的文本，于是轴为空，`read_procspec` 抛
+  `FormatError: the .ProcSpec XML holds no channelWavelengths array`。
+  样本见 external manifest 的 `ropensci-lightr` 条目（GPL，不入库）。
+- 多来源、异常路径的真实文件都没覆盖，因此不到 L2/L3；缺口与可获取渠道见
+  [docs/testing/sample-gap-matrix.md](../../testing/sample-gap-matrix.md)。

@@ -7,10 +7,11 @@
 
 - **合成样本（L1）**：按规格逐字节构造，测试覆盖全部代码路径；没有用真实仪器文件验证过。
 - **真实样本（L2）**：用真实、可合法再分发的文件验证过，关键字段在
-  `tests/conformance/test_corpus_l2.py` 中断言。目前 4 个格式属于这一档：
+  `tests/conformance/test_corpus_l2.py` 中断言。目前 5 个格式属于这一档：
   轴优先光谱表格（2 个真实文件：ATR-FTIR 两列 CSV、XPS 三列 TXT）、NetCDF
   （真实 NetCDF-4 文件，需要 `h5py`，缺依赖时该断言 skip）、Raman Open Database、
-  Bruker TopSpin（目录型数据集）。厂商私有文件仍只用
+  Bruker TopSpin（目录型数据集）、Ocean Optics 文本（真实 SpectraSuite 导出，
+  USB4000，3648 点）。厂商私有文件仍只用
   `SPECTRA_IO_LOCAL_FIXTURES` 在本地验证。
 - **L3**：在 L2 之上还要求多来源真实文件或与厂商软件／论文数值对拍，且异常路径有真实
   文件覆盖、默认路由无不稳定项。目前没有格式达到。
@@ -74,12 +75,12 @@
 | MFR 太阳光度计 | .out .csv | ✅ | — | MFR-7 固定通道 | 合成样本 |
 | Microtops 太阳光度计 | .txt .csv .lev10 .lev15 .lev20 | ✅ | — | AOT + AERONET MAN | 合成样本 |
 | Unscrambler CSV | .csv | ✅ | — | CSV 导出 | 合成样本 |
-| Ocean Optics 文本 | .txt .csv .jaz .jazirrad .transmission | ✅ | — | 5 类文本布局 | 合成样本 |
+| Ocean Optics 文本 | .txt .csv .jaz .jazirrad .transmission | ✅ | — | 5 类文本布局 | 真实样本（SpectraSuite 两列，1 个文件） |
 | Avantes 二进制 | .trm .abs .roh .drk .ref .raw8 ... | ✅ | — | AvaSoft 6/7/8（含少通道变体） | 合成样本 |
 | FOSS WinISI 原生 | .nir .cal | ✅ | — | .nir/.cal + targets | 合成样本 |
 | FOSS NSAS DA/CN | .da (.cn) | ✅ | — | 4 种观测几何 | 合成样本 |
 | PP Systems UniSpec | .spt .spu | ✅ | — | SC / DC | 合成样本 |
-| Ocean Optics ProcSpec | .procspec | ✅ | — | ZIP + XML | 合成样本 |
+| Ocean Optics ProcSpec | .procspec | ✅ | — | ZIP + XML | 外部清单（GPL 载荷，未入库） |
 | Shimadzu UVProbe 原生 | .spc | ✅ | — | OLE2 + flat | 合成样本 |
 | Horiba LabSpec 6 L6M | .l6m | ✅ | — | 单一 map 布局 | 合成样本 |
 | ENVI 立方体 | .img .lan（.dat 按二进制探测） | ✅ | — | BSQ/BIL/BIP，data type 1–5/12，大小端 | 合成样本 |

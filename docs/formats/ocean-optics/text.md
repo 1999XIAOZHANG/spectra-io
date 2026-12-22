@@ -7,11 +7,18 @@
 - 扩展名：`.txt`、`.csv`、`.jaz`、`.jazirrad`、`.transmission`
 - 读：SpectraSuite / OceanView / OOIBase32 / Jaz / CRAIC ASCII
 - 写：不支持
-- 验证：合成样本；真实文件未验证。
+- 验证：`real-l2`。真实 SpectraSuite 导出已入库：
+  `tests/corpus/public/samples/zenodo-4775897-paao/R01342.txt`（Ocean Optics USB4000，
+  3648 点，291.48–1736.54 nm，CC-BY-4.0），关键字段由
+  `tests/conformance/test_corpus_l2.py` 断言。
 
 本包只覆盖 ASCII 文本；Ocean Optics 二进制的 `.ProcSpec` 由
 `spectra-io-ocean-optics-procspec` 负责，`.jdx` 交给 JCAMP-DX 插件。
 Ocean Optics 的 `.spc` 没有读取实现，不在本项目范围。
+
+QE Pro / Maya / Apex 变体目前**没有**可再分发的真实文件：它们通过 OceanView 输出，
+原生格式是 `.ProcSpec`，ASCII 导出只是同一套 banner 文本。变体缺口、候选渠道与
+许可风险见 [docs/testing/sample-gap-matrix.md](../../testing/sample-gap-matrix.md)。
 
 ## 布局
 
@@ -59,4 +66,6 @@ Jaz Data File
 - 无 banner 的 CRAIC 两列文本只有带 `CRAIC` 标记时才自动认领；否则请用通用
   CSV 读取器。
 - 从文件名后缀推断测量类型的能力有限，主要依赖块标签。
-- 仅合成样本验证。
+- 真实文件只覆盖 SpectraSuite 两列（USB4000）。Jaz 五列、OOIBase32
+  `Master.Transmission`、CRAIC、`.jazirrad` 仍只有合成样本；QE Pro / Maya / Apex
+  变体没有真实文件。异常路径（截断、乱序轴、缺单位）也还没有真实样本。
