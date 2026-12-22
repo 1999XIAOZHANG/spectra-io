@@ -12,10 +12,10 @@
 | 决策 | 内容 |
 |---|---|
 | 1.7.0 | 只收**样本已准入**的项：Ocean Optics ASCII 变体（至少 2 个家族）、`JCAMP-DX` NTUPLES 真实缺口、1.6 文档/验证状态遗留；Agilent `.dx` 在样本准入后可进 1.7.0 |
-| 1.7.x | 样本未准入或只能外部登记的项：Bruker XRF `.bcf`（首批）、Ocean Optics ProcSpec 多谱/签名变体、QE Pro/Maya/Apex 设备样本行、`.dx` 多通道/序列，以及其余 P2/P3 |
-| 不纳入 | Ocean Optics `.spc` 二进制、非 ZIP 旧 ProcSpec、Agilent `.ms`/MassHunter、Bruker EDS/EBSD BCF、所有厂商 SDK 与新运行时依赖 |
+| 1.7.x | 样本未准入或只能外部登记的项：Bruker `.bcf`（EDS 先行，XRF 等样本）、Ocean Optics ProcSpec 多谱/签名变体、QE Pro/Maya/Apex 设备样本行、`.dx` 多通道/序列，以及其余 P2/P3 |
+| 不纳入 | Ocean Optics `.spc` 二进制、非 ZIP 旧 ProcSpec、Agilent `.ms`/MassHunter、Bruker EBSD BCF、所有厂商 SDK 与新运行时依赖 |
 | 硬约束 | 运行时仍只有 numpy；不改 `Dataset`/`FormatPlugin`/entry-point 契约；不发布 PyPI；公开语料单文件 ≤ 1 MiB |
-| 产品风险 | 三个优先格式都没有入库真实样本；`.bcf` 规格研究风险最高；`.dx` 容器简单但真实样本常超过 1 MiB；Ocean Optics 的「变体」必须按文件/软件版本定义，不能按仪器型号定义 |
+| 产品风险 | 三个优先格式都没有入库 A 样本；`.bcf` 只有 EDS 外部样本，规格研究风险最高；`.dx` 容器简单但真实样本常超过 1 MiB；Ocean Optics 的「变体」必须按文件/软件版本定义，不能按仪器型号定义 |
 
 ## 1. 1.6.0 基线
 
@@ -39,7 +39,7 @@ Roadmap 现状（catalogue 的 `priority`）：
 - P3：5 项，均为 rejected / covered / research / archived，不需要在 1.7 新开 reader。
 
 因此 1.7 的增量必须来自三处：**把 P1 的 Ocean Optics 变体做实、把 Agilent `.dx` 和
-Bruker XRF `.bcf` 新登记为格式键、清理 1.6 审查留下的 P2/P3 质量债**。
+Bruker `.bcf` 新登记为格式键、清理 1.6 审查留下的 P2/P3 质量债**。
 
 ## 2. 「全」的产品定义与 1.7 完成标准
 
@@ -56,7 +56,8 @@ Bruker XRF `.bcf` 新登记为格式键、清理 1.6 审查留下的 P2/P3 质�
 - G1：Ocean Optics 从「两个包、仅合成样本、未声明 experimental」变为「变体矩阵 + 至少
   2 个真实样本家族 + 缺口清单」。
 - G2：Agilent `.dx` 进入 ChemStation/OpenLab 家族，读成与 `.ch`/`.uv` 相同的 Dataset。
-- G3：Bruker XRF `.bcf` 成为第一个 XRF 模态；至少支持 sum spectrum 与小型 hypermap。
+- G3：Bruker `.bcf` 成为第一个 X 射线面扫描模态；**EDS 先行**，XRF 在拿到真实样本后
+  作为同一容器的第二变体扩展；至少支持 sum spectrum 与小型 hypermap。
 - G4：清掉 1.6 审查债：`.uv` 文档漂移、35 个未声明验证状态的插件、JCAMP-DX NTUPLES
   known-gap。
 - G5：发布纪律不变：GitHub tag + Release，不发布 wheel，不加新依赖。
@@ -98,7 +99,7 @@ Bruker XRF `.bcf` 新登记为格式键、清理 1.6 审查留下的 P2/P3 质�
 
 ### 3.3 1.7.0 的最小可发布集合
 
-即使三个优先格式的样本全部未到位，1.7.0 仍应能发布以下无样本依赖的项：
+即使三个优先格式都没有 A 样本，1.7.0 仍应能发布以下无样本依赖的项：
 
 - LEG-01 `.uv` 文档漂移修正；
 - LEG-02 验证状态审计（零 `not declared`）；
@@ -124,7 +125,7 @@ Bruker XRF `.bcf` 新登记为格式键、清理 1.6 审查留下的 P2/P3 质�
 | OO-01..OO-06 | Ocean Optics ASCII/ProcSpec 基础变体 | 目标必发；无 A 样本则整体移 1.7.x | 至少 2 个变体行需 A |
 | DX-01..DX-03、DX-05、DX-06 | Agilent `.dx` 基础读取 + MS-only 拒绝 | 条件必发：样本 A 才进 1.7.0 | 否则整体移 1.7.x |
 | OO-07、OO-08、DX-04 | ProcSpec 多谱/签名、设备行、多通道 `.dx` | 否 | 1.7.x |
-| BCF-01..BCF-06 | Bruker XRF `.bcf` | 否 | 1.7.x 首批 |
+| BCF-01..BCF-06 | Bruker `.bcf`（EDS-first） | 否 | 1.7.x 首批 |
 
 ### 4.1 Ocean Optics 变体
 
@@ -235,27 +236,41 @@ OO-03/OO-04 是检测要求，用合成反例即可；其余变体行只有同�
 
 | 批次 | 内容 | 触发条件 | 目标 |
 |---|---|---|---|
-| 1.7.x-A | Bruker XRF `.bcf`（BCF-01..06） | 拿到 XRF `.bcf` 样本；BCF-01 事实表评审通过 | 首个 XRF 读取 |
+| 1.7.x-A | Bruker `.bcf`（EDS-first，BCF-01..06） | 拿到 EDS `.bcf` 样本；BCF-01 事实表评审通过；XRF 样本不阻塞 | 首个 BCF 读取（EDS） |
 | 1.7.x-B | Ocean Optics ProcSpec 多谱/签名（OO-07）、QE Pro/Maya/Apex 设备行（OO-08）、`.dx` 多通道（DX-04） | 对应样本进 A/B | 变体补齐 |
 | 1.7.x-C | LEG-04..LEG-10 中样本到位的项 | 每项单独 A/B | 逐个补丁 |
 | 不排期 | LEG-11（`.pri`/Metrohm DB/`.00D`/`.l6s`）、OO-09（`.spc`） | 无样本/无规格 | 保持 blocked/research |
 
 批次编号只表示顺序，不承诺具体 patch 号；每个 patch 只做一个格式/一个变体家族。
 
-BCF 默认在 1.7.x 首批。只有在 M0 就拿到 A 样本、且 M1 事实表评审通过时，才允许
+BCF 默认在 1.7.x 首批。样本已确认是 EDS（Zenodo 8403583 / 7530292，CC-BY-4.0，
+4.7–99 MB），因此按 **EDS-first** 排期；XRF 样本到位后再加同一容器的 XRF 变体，
+不阻塞 EDS。只有在 M0 就拿到 ≤ 1 MiB 的 A 样本、且 M1 事实表评审通过时，才允许
 由发布评审决定是否搭 1.7.0 末班车；否则不为了「三个优先格式都进 1.7.0」而降低
 样本标准。
 
-### 5.1 Bruker XRF `.bcf`
+### 5.1 Bruker `.bcf`（EDS-first）
 
-#### 5.1.1 定位
+#### 5.1.1 定位与决策
 
 - `.bcf` 是 Bruker 的 composite/hybrid 容器：虚拟文件系统，XML 元数据 + 二进制数组，
   可选压缩。公开资料（RosettaSciIO 文档）只提供高层描述；具体成员名、索引和压缩方式
-  必须由 1.7 的 research spike 用真实 XRF 文件确认。
-- 产品范围：**XRF hypermap**（空间 × 能量）与 sum spectrum；不声称 EDS/EBSD。
-- 同一容器也被 Bruker EDS/EBSD 使用；必须按 XML 中的技术类型区分，不能把 EDS 数据
-  标成 XRF。
+  必须由 1.7 的 research spike 用真实 EDS 文件确认。
+- 样本采集结论：Zenodo 8403583（https://zenodo.org/records/8403583）与 7530292
+  （https://zenodo.org/records/7530292）的 `.bcf` 都是 **EDS**（不是 XRF），
+  许可均为 CC-BY-4.0，单文件 4.7–99 MB，只能进 `external/manifest.json` + 本地
+  `SPECTRA_IO_LOCAL_FIXTURES`，不能进公开语料 L2。
+- **1.7 的产品目标改为 B：`bruker-bcf` 容器读取，EDS 先行，XRF 等样本。**
+  理由：
+  1. 目前唯一可复核、许可允许使用的真实 `.bcf` 是 EDS；坚持 XRF-only 会让 BCF
+     无样本可验证，等于无限期 blocked。
+  2. 容器解析、压缩、索引、能量轴、三维 cube 是 EDS/XRF 共用成本；先做 EDS 能把
+     最高风险（容器）验证掉，XRF 后续只是同一容器的技术分支。
+  3. EDS 是合法的 X 射线光谱模态（空间 × 能量），符合项目「同一 Dataset」的定位；
+     拒绝它只是因为最初标签写了 XRF，不是技术理由。
+  4. 数据模型已支持 `(x, y, energy)` 三维 Signal 与 sum spectrum，不需要改核心契约。
+- 产品边界：只读**原始 EDS 谱图/面扫描与 sum spectrum**；不做峰识别、定量、
+  Cliff-Lorimer、无标样定量、漂移校正。XRF 在拿到真实 XRF 样本前不对外声称支持。
 - 1.7 新增格式键 `bruker-bcf`，发行包 `spectra-io-bruker-bcf`；catalogue 总条目
   79 → 80，implemented 72 → 73，格式发行包 73 → 74，workspace 包 75 → 76
   （其余项不变）。若 `.dx` 最终另立格式键，再各 +1。
@@ -264,26 +279,38 @@ BCF 默认在 1.7.x 首批。只有在 M0 就拿到 A 样本、且 M1 事实表�
 
 | ID | 需求 | 目标 | 真实样本（最低） | 验收入口 | 依赖 |
 |---|---|---|---|---|---|
-| BCF-01 | Research spike：确认容器签名、虚拟文件系统索引、XML 字段、二进制数组编码、压缩方式；产出事实表与来源 | 1.7.x 首批 | 1 个 Bruker XRF `.bcf`（M4 TORNADO/S2 PUMA 等），小型 map | `docs/formats/bruker/bcf.md` 评审通过；`docs/provenance.md` 来源登记 | 样本 A/B |
+| BCF-01 | Research spike：确认容器签名、虚拟文件系统索引、XML 字段、二进制数组编码、压缩方式；用 EDS 样本产出事实表与来源 | 1.7.x 首批 | Zenodo 8403583 的 1 个 EDS `.bcf`（如 `Fig4b_EDSmap_Bruker.bcf`，9.1 MB） | `docs/formats/bruker/bcf.md` 评审通过；`external/manifest.json` 登记 | 无 |
 | BCF-02 | 检测：内容签名 + 成员/索引证据；`.bcf` 只作提示；普通 ZIP 不认领 | 1.7.x | 同上 + 合成反例 | `bcf/tests/test_bcf.py::test_detect`、反例 | BCF-01 |
-| BCF-03 | 读取：`Signal(values=(x, y, energy), dims=("x","y","energy"), axis_dim="energy")`；能量轴 keV；sum spectrum 单独 Signal | 1.7.x | 同上 | `test_bcf.py::test_hypermap`、`test_sum_spectrum`；`expect` 含 `dims`/`points`/`n_series`/`axis_unit`/`y_sum` | BCF-02 |
-| BCF-04 | 技术区分：XRF 才读；EDS/EBSD 明确拒绝或单独格式键，不误标 | 1.7.x | 1 个 EDS `.bcf` 反例（可为 B） | `test_bcf.py::test_eds_rejected` | BCF-02 |
+| BCF-03 | 读取 EDS：`Signal(values=(x, y, energy), dims=("x","y","energy"), axis_dim="energy")`；能量轴 keV；强度为原始 counts；sum spectrum 单独 Signal | 1.7.x | 同上 + Zenodo 7530292 的一个 map 交叉验证 | `test_bcf.py::test_eds_hypermap`、`test_sum_spectrum` | BCF-02 |
+| BCF-04 | 技术区分：`metadata["bcf.technique"]` 记录 EDS/XRF；EDS 读；EBSD/未知明确拒绝；无 XRF 样本时不声称 XRF | 1.7.x | EDS 样本 + 1 个 EBSD 反例（可为 B） | `test_bcf.py::test_technique`、`test_ebsd_rejected` | BCF-02 |
 | BCF-05 | 错误与资源：截断、缺标定、维度不符、压缩成员损坏 → `FormatError`；峰值内存 ≤ 1.5× cube 字节；无逐像素 Python 循环 | 1.7.x | 同上 | `test_bcf.py::test_truncated`；bench 记录 | BCF-03 |
-| BCF-06 | 证据与状态：只有 real-l2 才能 `experimental=False`；> 1 MiB 只能 external + local | 1.7.x | 同上 | `test_corpus_evidence.py`；文档写样本状态 | BCF-03 |
+| BCF-06 | 证据与状态：两份 Zenodo 记录进 external manifest（CC-BY-4.0、sha256、size、blocker）；无 A 样本则 `experimental=True` | 1.7.x | 同上 | `test_corpus_provenance.py`（external 结构）、`test_corpus_evidence.py` | BCF-01 |
 
 #### 5.1.3 验收标准（BCF）
 
-1. **检测**：不靠扩展名单独认领；改名为 `.bin` 仍可识别；普通 ZIP/Excel 不被抢。
-2. **维度**：hypermap 的 x/y 像素数与 XML 一致；能量通道数与标定一致；`n_series = x*y`。
-3. **数值**：sum spectrum 与 cube 沿空间维求和一致（相对误差 ≤ 1e-9 或按 dtype 定）；
-   能量轴单调升序，单位 `keV`。
-4. **元数据**：仪器、探测器、像素尺寸、dwell time、采集时间、技术类型（XRF/EDS）、
+1. **检测**：不靠扩展名单独认领；改名为 `.bin` 仍可识别；普通 ZIP/Excel 不被抢；
+   `.bcf` 扩展名只作提示。
+2. **维度**：EDS hypermap 的 x/y 像素数与 XML 一致；能量通道数与标定一致；
+   `n_series = x*y`；`axis_dim="energy"`。
+3. **数值**：sum spectrum 与 cube 沿空间维求和一致（相对误差按 dtype 定，建议 ≤ 1e-9）；
+   能量轴单调升序，单位 `keV`；强度保留原始 counts，不做归一化。
+4. **元数据**：`bcf.technique="EDS"`、仪器、探测器、像素尺寸、dwell time、采集时间、
    原始 XML 键；不认识的字段进 metadata，不丢弃。
-5. **错误**：缺标定、维度不符、截断、压缩损坏、无 XRF 数据，全部明确报错。
-6. **样本**：优先 ≤ 1 MiB 的 XRF map；超过则 external + local，不裁剪容器。
-7. **文档**：`docs/formats/bruker/bcf.md` 写清容器结构、成员、偏移/字段来源、
-   XRF 与 EDS 的区别、已知缺口。
-8. **状态**：没有 A 样本就保持 `experimental=True`；不得在 README 中写成「已验证」。
+5. **技术边界**：EBSD/未知技术明确拒绝；XRF 样本到位前，文档写「未验证」，
+   不得把 EDS 数据标成 XRF，也不得在 README 写「Bruker XRF 已支持」。
+6. **错误**：缺标定、维度不符、截断、压缩损坏、无 EDS 数据，全部明确报错。
+7. **样本**：两份 Zenodo 记录只进 external + local，不裁剪/篡改容器；若后续拿到
+   ≤ 1 MiB 的 A 样本，再按 L2 流程升级。
+8. **文档**：`docs/formats/bruker/bcf.md` 写清容器结构、成员、偏移/字段来源、
+   EDS 与 XRF/EBSD 的区别、已知缺口；README/矩阵写「external corpus (manifest)」。
+9. **状态**：没有 A 样本就保持 `experimental=True`；不得写成 real-l2 或 stable。
+
+#### 5.1.4 XRF 的后续路径
+
+- XRF 不取消，只是样本门控：拿到真实 XRF `.bcf` 后，新增变体行 `BCF-XRF`，
+  复用同一容器/读取器，增加 XRF 标定与元数据映射。
+- 如果 XRF 的内部布局与 EDS 不同，再按事实拆分支；不预先写未经验证的 XRF 代码。
+- XRF 变体的最小验收与 EDS 相同：hypermap + sum spectrum + 技术元数据 + 外部样本。
 
 ### 5.2 Ocean Optics / Agilent 的延后项
 
@@ -331,7 +358,7 @@ BCF 默认在 1.7.x 首批。只有在 M0 就拿到 A 样本、且 M1 事实表�
 | Ocean Optics ASCII | 2 个真实文件，至少 2 个家族（如 SpectraSuite、OceanView、Jaz、CRAIC） | 两列、Jaz 五列、无头各至少 1 类 | 轴端点、y_sum、信号数 | 只发已准入行；其余移 1.7.x |
 | Ocean Optics ProcSpec | 2 个档案：1 单谱、1 多谱/带签名；`OOIVersion` 1.x/2.x 各一（如可得） | processed + sample/ref/dark + 签名 | 数组长度、角色、签名状态 | 1.7.x |
 | Agilent `.dx` | 1 个 OpenLab CDS 2.x `.dx`，至少 1 条色谱；若含 DAD 更好；同一次运行的厂商 CSV 导出 | 色谱 + 可用的 DAD 等价成员 | 色谱强度、保留时间；有 DAD 时加波长范围 | 1.7.x |
-| Bruker XRF `.bcf` | 1 个 XRF hypermap（小 map）+ sum spectrum；1 个 EDS 反例（可为 B） | XRF 与 EDS 区分 | 维度、能量轴、sum 一致性 | 1.7.x，不写 reader |
+| Bruker `.bcf`（EDS-first） | 1 个 EDS hypermap（Zenodo 8403583）+ 1 个交叉验证 map（7530292）+ EBSD 反例 | EDS 面扫描 + sum spectrum；XRF 不在本轮 | 维度、能量轴、sum 一致性、`bcf.technique` | 只进 external，保持 experimental；XRF 等样本 |
 
 ### 6.3 样本捐赠/检索清单
 
@@ -385,7 +412,7 @@ BCF 默认在 1.7.x 首批。只有在 M0 就拿到 A 样本、且 M1 事实表�
 M0 样本准入（并行）
  ├─ Ocean Optics ASCII / ProcSpec
  ├─ Agilent .dx + CSV 对照
- └─ Bruker XRF .bcf + EDS 反例
+ └─ Bruker EDS .bcf + EBSD 反例
         │
 M1 规格与研究
  ├─ OO 变体矩阵 + 检测/轴策略
@@ -435,28 +462,85 @@ M5 发布
 | 1 MiB 公开语料上限 | `.dx`/`.bcf` 真实文件常超限，无法 L2 | 找小样本；否则 external + local，保持 experimental；不改限制 |
 | `.dx` 容器成员布局未公开 | 可能不是简单的 `.ch`/`.uv` 成员 | M1 先用真实文件确认；若布局不同，退回「ZIP + 成员发现」并按事实实现；不读 MS |
 | BCF 规格只有高层描述 | 研究可能超期 | BCF-01 设为独立 go/no-go；只有事实表评审通过才进 M2；不抄 GPL 代码 |
-| BCF 同时承载 EDS/EBSD | 误标技术类型 | 按 XML 技术字段区分；XRF 之外明确拒绝/另立格式键 |
+| BCF 技术类型（EDS/XRF/EBSD） | 误标技术类型 | 按 XML 技术字段区分；EDS 读，EBSD/未知拒绝，XRF 样本到位前不声称 |
 | Ocean Optics 变体定义膨胀 | 范围失控 | 只按软件/导出路径/容器建行；设备型号只作样本维度；`.spc` 不做 |
 | 检测冲突（ZIP/文本） | 误抢通用文件 | 内容证据优先；新增反例测试；`.dx`/`.bcf` 不靠扩展名单独认领 |
 | 35 个 `not declared` 一次性转 experimental | 对外状态大面积变化 | 作为 1.7.0 明确的「诚实化」变更写进 CHANGELOG；不改变 reader 行为 |
 
-需要评审拍板的四件事：
+需要评审拍板的三件事：
 
 1. `.dx` 是否确认扩展现有 `agilent-chemstation`（推荐），还是新建 `agilent-openlab-dx`。
-2. `.bcf` 是否只做 XRF，EDS/EBSD 只做拒绝（推荐），还是同时做 EDS。
-3. Ocean Optics `.spc` 是否明确写入「1.7 不做」（推荐）。
-4. 35 个未声明插件的 `experimental=True` 批量修正是否接受为 1.7.0 的对外状态变更。
+2. Ocean Optics `.spc` 是否明确写入「1.7 不做」（推荐）。
+3. 35 个未声明插件的 `experimental=True` 批量修正是否接受为 1.7.0 的对外状态变更。
+
+BCF 已按 B（EDS-first）定案；XRF 变体只由真实样本触发，不再作为范围决策。
 
 ## 10. 范围外
 
 - Ocean Optics `.spc` 二进制、非 ZIP 旧 ProcSpec。
 - Agilent `.ms`/MassHunter、`.dx` 中的 MS 数据。
-- Bruker EDS/EBSD BCF（除非另立格式键）。
+- Bruker EBSD BCF；XRF BCF 在样本到位前不做承诺（不是永久排除）。
 - VIAVI `.pri`、Metrohm 原生数据库、Unscrambler `.00D`/revision 35 MAT、Horiba `.l6s`。
 - 任何厂商 SDK、GPL/AGPL 运行时依赖、新默认依赖。
 - 修改 `Dataset`/`FormatPlugin`/entry-point 契约、修改共享 `ole.py`/`binary.py`/`table.py`。
 - PyPI 发布、wheel 分发。
 - 大规模性能重构；只为新格式加必要的内存上限与 bench 记录。
+
+## 11. 决策记录：BCF 目标（2026-12-22）
+
+### 11.1 结论
+
+**选择 B：`bruker-bcf` 容器读取，EDS 谱图/面扫描先行，XRF 等真实样本。**
+
+| 选项 | 内容 | 优点 | 代价/风险 | 结论 |
+|---|---|---|---|---|
+| A | 保持 XRF-only；EDS 样本只用于容器识别与拒绝路径 | 范围最窄，不承诺 EDS 语义 | 没有 XRF 样本，容器无法端到端验证；BCF 无限期 blocked；已有 EDS 样本只能做拒绝测试 | 不选 |
+| B | 支持 EDS hypermap + sum spectrum；XRF 样本到位后加变体 | 有 CC-BY 真实样本；先验证容器/压缩/能量轴；复用同一 3D 模型；对材料/电镜用户有价值 | 需要处理 EDS 技术字段；必须明确不做定量/峰识别；样本 >1 MiB 只能 external | **选择** |
+| C | 1.7 暂不做 `.bcf` | 风险最低，集中 Ocean Optics/.dx | 放弃一个已有真实样本的高价值 Bruker 格式；与「覆盖最全」目标冲突 | 不选 |
+
+### 11.2 理由
+
+1. **样本现实**：Zenodo 8403583 / 7530292 的 `.bcf` 均为 EDS，CC-BY-4.0；XRF BCF
+   目前没有可复核样本。A 会让 `.bcf` 只剩拒绝测试，无法证明 reader 可用。
+2. **共用成本**：容器解析、压缩、索引、能量轴、三维 cube 是 EDS/XRF 共用部分；
+   EDS 先行能把最高风险验证掉，XRF 后续是技术分支而不是重写。
+3. **产品价值**：EDS 是合法的 X 射线光谱模态，数据形状与 XRF hypermap 相同；
+   「只做 XRF」是初始假设，不是用户价值判断。
+4. **契约成本低**：`(x, y, energy)` + sum spectrum 已在现有数据模型内，不需要改
+   `Dataset`/`FormatPlugin` 契约。
+5. **诚实边界**：只读原始 counts，不做峰识别、定量、Cliff-Lorimer、漂移校正；
+   XRF/EBSD 不误标。
+6. **可回退**：如果 BCF-01 的容器事实表在 1.7.x 周期内无法完成，BCF 整体延期，
+   不降级为「按扩展名猜」；若 XRF 是硬性商业需求，只能把 A 作为并行研究项，
+   不能作为 1.7.x 的交付承诺。
+
+### 11.3 对 1.7.0 / 1.7.x 的影响
+
+| 版本 | 影响 |
+|---|---|
+| 1.7.0 | **无范围变化**。BCF 仍只在 1.7.x；EDS 样本均 > 1 MiB，只能 external，不能 A，不能进 1.7.0。1.7.0 继续以 Ocean Optics ASCII、JCAMP、文档/状态债为主 |
+| 1.7.x-A | 首批从「XRF hypermap」改为「EDS hypermap + sum spectrum」；BCF-01..06 按 EDS 样本验收；XRF 变体不阻塞该批次 |
+| 1.7.x 后续 | 拿到 XRF 样本后新增 `BCF-XRF` 变体；EBSD/未知技术继续明确拒绝；若 XRF 布局不同再拆分支 |
+| 证据 | Zenodo 两条记录进 `external/manifest.json`，矩阵显示 `external corpus (manifest)`；插件 `experimental=True`，不称 real-l2/stable |
+| 发布文案 | README 写「Bruker BCF（EDS，external 验证）」；不得写「Bruker XRF 已支持」 |
+
+### 11.4 BCF-EDS 最小验收
+
+1. `external/manifest.json` 登记 Zenodo 8403583、7530292：`format="bruker-bcf"`、
+   `license="CC-BY-4.0"`、`sha256`、`size`、`blocker="payload-size"`、`url`、`retrieved`。
+2. 本地 `SPECTRA_IO_LOCAL_FIXTURES` 放至少 1 个 EDS `.bcf`；测试用
+   `@pytest.mark.local_fixture`，CI 不下载载荷。
+3. 内容检测：`.bcf` 改名后仍可识别；普通 ZIP/Excel 不被认领；合成容器反例通过。
+4. 读取 1 个 EDS hypermap：`dims=("x","y","energy")`、`axis_dim="energy"`、
+   `axis_unit="keV"`、`n_series=x*y`；强度为原始 counts，float64。
+5. sum spectrum 单独 Signal，且与 cube 空间求和一致（按 dtype 定误差）。
+6. `metadata["bcf.technique"]="EDS"`；仪器、探测器、像素尺寸、dwell time、采集时间
+   至少各有一项可复核；未知 XML 字段进 metadata。
+7. EBSD 反例：明确拒绝，不返回空 Dataset，不误标为 EDS。
+8. 错误路径：截断、缺标定、维度不符、压缩损坏 → `FormatError`，带成员/偏移。
+9. 资源：峰值内存 ≤ 1.5× cube 字节；无逐像素 Python 循环；无新增运行时依赖。
+10. 文档/证据：`docs/formats/bruker/bcf.md` 写清容器事实与来源、EDS/XRF/EBSD 边界、
+    已知缺口；`evidence.json` 记 external；矩阵/README 由生成器更新。
 
 ## 附录 A：1.6 审查遗留映射说明
 
