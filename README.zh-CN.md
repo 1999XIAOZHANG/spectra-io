@@ -1,6 +1,10 @@
-# spectra-io
+<h1 align="center">
+  <img src="docs/assets/wordmark.svg" alt="spectra-io" width="460">
+</h1>
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
+</p>
 
 **一个 Python API，读取 70+ 种厂商光谱与仪器格式，统一成同一个 `Dataset`。**
 

@@ -1,6 +1,10 @@
-# spectra-io
+<h1 align="center">
+  <img src="docs/assets/wordmark.svg" alt="spectra-io" width="460">
+</h1>
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
+</p>
 
 **One Python API for 70+ vendor spectroscopy and instrument formats, all read into the same `Dataset`.**
 

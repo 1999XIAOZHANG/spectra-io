@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160" role="img" aria-labelledby="wordmark-title wordmark-desc">
+  <title id="wordmark-title">spectra-io</title>
+  <desc id="wordmark-desc">The spectra-io wordmark: the name set in a spectral gradient above a spectrum trace.</desc>
+
+  <style>
+    .word {
+      font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 76px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    /* Base state of every animated element is its final, readable state, so a
+       renderer that ignores the animation below still shows the full mark. */
+    .wipe {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: wipe 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+
+    .curve {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+      animation: draw 1.5s ease-out 0.2s both;
+    }
+
+    .shimmer {
+      opacity: 0;
+      animation: sweep 8s ease-in-out 1.6s infinite;
+    }
+
+    @keyframes wipe {
+      from {
+        transform: scaleX(0.04);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes sweep {
+      0% {
+        opacity: 0;
+        transform: translateX(-240px);
+      }
+      5% {
+        opacity: 1;
+      }
+      20% {
+        opacity: 1;
+      }
+      28% {
+        opacity: 0;
+        transform: translateX(620px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(620px);
+      }
+    }
+
+    /* Readers who ask for less motion get the still wordmark: the letters are
+       revealed and the trace is drawn, nothing moves. */
+    @media (prefers-reduced-motion: reduce) {
+      .wipe,
+      .curve,
+      .shimmer {
+        animation: none;
+      }
+
+      .shimmer {
+        opacity: 0;
+      }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="ink" x1="140" y1="0" x2="580" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4338ca"/>
+      <stop offset="0.5" stop-color="#0e7490"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <mask id="reveal" maskUnits="userSpaceOnUse" x="60" y="4" width="600" height="116">
+      <rect class="wipe" x="60" y="4" width="600" height="116" fill="#ffffff"/>
+    </mask>
+
+    <mask id="wordshape" maskUnits="userSpaceOnUse" x="60" y="4" width="600" height="116">
+      <text class="word" x="360" y="94" text-anchor="middle" textLength="470" lengthAdjust="spacing" fill="#ffffff">spectra-io</text>
+    </mask>
+  </defs>
+
+  <text class="word" x="360" y="94" text-anchor="middle" textLength="470" lengthAdjust="spacing" fill="url(#ink)" mask="url(#reveal)">spectra-io</text>
+
+  <g class="shimmer" mask="url(#wordshape)">
+    <rect x="0" y="0" width="200" height="160" fill="url(#sheen)"/>
+  </g>
+
+  <path class="curve" d="M140 136.0 L145 136.0 L150 136.0 L155 136.0 L160 135.8 L165 135.1 L170 133.6 L175 131.1 L180 128.8 L185 128.0 L190 129.6 L195 132.2 L200 134.3 L205 135.3 L210 135.3 L215 134.5 L220 132.5 L225 129.2 L230 124.3 L235 118.8 L240 114.1 L245 112.0 L250 113.3 L255 117.5 L260 123.0 L265 128.1 L270 131.9 L275 134.1 L280 134.9 L285 134.0 L290 130.6 L295 126.2 L300 125.3 L305 128.9 L310 133.0 L315 134.8 L320 134.8 L325 133.6 L330 131.5 L335 128.3 L340 124.1 L345 119.2 L350 114.6 L355 111.2 L360 110.0 L365 111.2 L370 114.6 L375 119.2 L380 124.1 L385 128.3 L390 131.4 L395 132.9 L400 132.4 L405 129.5 L410 124.9 L415 121.4 L420 121.7 L425 125.7 L430 130.5 L435 133.8 L440 135.0 L445 134.8 L450 133.3 L455 130.3 L460 125.8 L465 120.5 L470 116.4 L475 115.0 L480 117.2 L485 121.8 L490 127.0 L495 131.2 L500 133.8 L505 135.2 L510 135.7 L515 135.6 L520 134.8 L525 132.5 L530 129.2 L535 127.1 L540 128.1 L545 131.2 L550 134.1 L555 135.5 L560 135.9 L565 136.0 L570 136.0 L575 136.0 L580 136.0" fill="none" stroke="url(#ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+</svg>
