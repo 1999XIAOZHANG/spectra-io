@@ -7,7 +7,7 @@
 - 扩展名：`.txt`、`.csv`、`.jaz`、`.jazirrad`、`.transmission`
 - 读：SpectraSuite / OceanView / OOIBase32 / Jaz / CRAIC ASCII
 - 写：不支持
-- 验证：合成样本；真实文件未验证。
+- 验证：真实样本（L2）：1 个真实 SpectraSuite 导出的两列文本（Zenodo 4775897，CC-BY-4.0），关键字段在 `tests/conformance/test_corpus_l2.py` 断言。
 
 本包只覆盖 ASCII 文本；Ocean Optics 二进制的 `.ProcSpec` 由
 `spectra-io-ocean-optics-procspec` 负责，`.jdx` 交给 JCAMP-DX 插件。

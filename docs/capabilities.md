@@ -74,12 +74,12 @@
 | MFR 太阳光度计 | .out .csv | ✅ | — | MFR-7 固定通道 | 合成样本 |
 | Microtops 太阳光度计 | .txt .csv .lev10 .lev15 .lev20 | ✅ | — | AOT + AERONET MAN | 合成样本 |
 | Unscrambler CSV | .csv | ✅ | — | CSV 导出 | 合成样本 |
-| Ocean Optics 文本 | .txt .csv .jaz .jazirrad .transmission | ✅ | — | 5 类文本布局 | 合成样本 |
+| Ocean Optics 文本 | .txt .csv .jaz .jazirrad .transmission | ✅ | — | 5 类文本布局 | 真实样本（1 个文件） |
 | Avantes 二进制 | .trm .abs .roh .drk .ref .raw8 ... | ✅ | — | AvaSoft 6/7/8（含少通道变体） | 合成样本 |
 | FOSS WinISI 原生 | .nir .cal | ✅ | — | .nir/.cal + targets | 合成样本 |
 | FOSS NSAS DA/CN | .da (.cn) | ✅ | — | 4 种观测几何 | 合成样本 |
 | PP Systems UniSpec | .spt .spu | ✅ | — | SC / DC | 合成样本 |
-| Ocean Optics ProcSpec | .procspec | ✅ | — | ZIP + XML | 合成样本 |
+| Ocean Optics ProcSpec | .procspec | ✅ | — | ZIP + XML | 外部语料（仅清单登记） |
 | Shimadzu UVProbe 原生 | .spc | ✅ | — | OLE2 + flat | 合成样本 |
 | Horiba LabSpec 6 L6M | .l6m | ✅ | — | 单一 map 布局 | 合成样本 |
 | ENVI 立方体 | .img .lan（.dat 按二进制探测） | ✅ | — | BSQ/BIL/BIP，data type 1–5/12，大小端 | 合成样本 |
