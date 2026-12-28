@@ -6,9 +6,9 @@ arbitration fix it must be claimed by ``spectral-table``, so the first column is
 the axis and the second column is the single series. The remaining XPS export
 still needs its own detector work and is pinned with a strict xfail.
 
-The Bruker JCAMP-DX NTUPLES export is readable (L2, see test_corpus_l2.py), but
-``spectral-matrix`` claims its 67000 numeric lines before ``jcamp-dx`` does; that
-is a detector gap, not a reader failure, so it is pinned here as well.
+The Bruker JCAMP-DX NTUPLES export is claimed by ``jcamp-dx`` because the plugin
+now detects its ``##TITLE=`` head by content, which outranks the generic table
+reader that used to win on its 67000 numeric lines.
 """
 
 from __future__ import annotations
@@ -24,10 +24,14 @@ PUBLIC = ROOT / "tests" / "corpus" / "public" / "samples"
 ROUTING_CASES = [
     pytest.param(
         "zenodo-23112932-atr-ftir/T09_01_SMu_01.CSV",
+        "spectral-table",
+        1,
         id="atr-ftir-plain-csv",
     ),
     pytest.param(
         "zenodo-25076159-xps/Pristine_vs_K_Poisoned_ZSM5.txt",
+        "spectral-table",
+        1,
         id="xps-three-column-txt",
         marks=pytest.mark.xfail(
             strict=True,
@@ -36,20 +40,22 @@ ROUTING_CASES = [
     ),
     pytest.param(
         "zenodo-4043154-blood-ntuples/Sample-blood-20.dx",
+        "jcamp-dx",
+        2,
         id="bruker-jcamp-ntuples",
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason="spectral-matrix wins the arbitration on the long NTUPLES table",
-        ),
     ),
 ]
 
 
-@pytest.mark.parametrize("relative", ROUTING_CASES)
-def test_read_dataset_reads_the_real_export(relative: str) -> None:
+@pytest.mark.parametrize(("relative", "format_name", "n_series"), ROUTING_CASES)
+def test_read_dataset_reads_the_real_export(
+    relative: str,
+    format_name: str,
+    n_series: int,
+) -> None:
     dataset = read_dataset(PUBLIC / relative)
 
     assert dataset.signals, "a real export must yield at least one signal"
     assert dataset.provenance is not None
-    assert dataset.provenance.format_name == "spectral-table"
-    assert dataset.signals[0].n_series == 1
+    assert dataset.provenance.format_name == format_name
+    assert dataset.signals[0].n_series == n_series

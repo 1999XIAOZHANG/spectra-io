@@ -100,7 +100,8 @@ NTUPLES（Bruker TopSpin 1D NMR 导出，实部与虚部各占一页）：
   `metadata["jdx.series"]`。
 - 真样本对照：65536 点、轴 18028.571 → 0 Hz、R 首末值 196 / −78、I 首末值
   −141 / −246，与该文件自身的 `VAR_DIM`/`FIRST`/`LAST`/`MIN` 全部一致。
-- 路由：该真实文件用插件 reader 读取正常（L2 断言走 reader），但默认
-  `read_dataset` 目前把它判给 `spectral-matrix`（长数值表抢先得分），这是探测器缺口，
-  按 `tests/corpus/README.md` 的口径用 `test_corpus_routing.py` 的 strict xfail 固定，
-  不影响本格式的 L2 证据。
+- 路由：插件自带内容检测器，看文件头前 20 行里的 `##TITLE=` / `##JCAMP-DX=` /
+  `##JCAMPDX=` 记录（大小写不敏感，`=` 前允许空白；`##` 后必须紧跟标签，避免把
+  Markdown 标题当成记录）。因此改了扩展名的导出也能命中；与通用表格读取器同为
+  内容命中时，靠 `PRIORITY_FORMAT_MAGIC` 的优先级胜过它们。`spectra-io info`
+  对该真实样本报 `jcamp-dx`。

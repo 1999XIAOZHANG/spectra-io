@@ -12,6 +12,16 @@ EXTENSIONS = (".jdx", ".dx")
 #: Leading bytes that identify a JCAMP-DX file.
 MAGIC = (b"##TITLE", b"##JCAMPDX", b"##XYDATA", b"##DATATYPE")
 
+#: Labels a content detector accepts at the start of a line. ``JCAMP-DX`` is the
+#: canonical spelling, ``JCAMPDX`` the one this writer emits and ``TITLE`` the
+#: first record of every well formed file.
+DETECT_LABELS = ("JCAMP-DX", "JCAMPDX", "TITLE")
+
+#: How many lines of the head window the detector inspects. The records that
+#: identify the format sit at the top, so a long table that happens to contain a
+#: ``##TITLE=`` cell far down the file is not claimed.
+DETECT_LINES = 20
+
 #: The version of the standard this writer emits.
 JCAMPDX_VERSION = "4.24"
 
