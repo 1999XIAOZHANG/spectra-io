@@ -92,8 +92,7 @@
 只允许 [external/manifest.json](external/manifest.json)，字段与 public 相同，另可加
 `format` / `url` / `retrieved` / `blocker` / `notes`。`blocker` 说明为什么还不能入库
 （`license`、`payload-size`、`read-gap` 等）；`format` 必须是已注册的格式键，
-所以还没有插件键的候选格式先记在
-[docs/testing/sample-gap-matrix.md](../../docs/testing/sample-gap-matrix.md)。
+所以还没有插件键的候选格式先记在内部样本台账，不随仓库发布。
 载荷文件不得出现在该目录；本地需要时按 manifest 自行获取，测试只校验清单结构。
 
 ## 真实但读不了的文件

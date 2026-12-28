@@ -174,7 +174,7 @@
       "sha256": "f759e7cef1a64cd5d91b7b3226d55ca9775fcc5c250f4d75e85c7a46fb801140",
       "attribution": "A. Jurkevičiūtė and R. Poplausks, Zenodo record 4775897 'Light intensity in reflection mode of PAAO (AJ-2-04-20 sample, 1st anodization)', CC-BY-4.0",
       "added": "2026-12-22",
-      "notes": "真实 SpectraSuite 导出（Ocean Optics USB4000，序列号 USB4H03366，积分 440 us，10 次平均），3648 点、291.48–1736.54 nm、单条 processed 谱。数据集说明见 https://zenodo.org/records/4775897（ThorLabs SLS201L 光源 + OceanOptics USB4000）。这是 1.7 候选族里唯一拿到的可再分发原生文本导出；QE Pro / Maya / Apex 变体仍缺样本，见 docs/testing/sample-gap-matrix.md。",
+      "notes": "真实 SpectraSuite 导出（Ocean Optics USB4000，序列号 USB4H03366，积分 440 us，10 次平均），3648 点、291.48–1736.54 nm、单条 processed 谱。数据集说明见 https://zenodo.org/records/4775897（ThorLabs SLS201L 光源 + OceanOptics USB4000）。这是 1.7 候选族里唯一拿到的可再分发原生文本导出；QE Pro / Maya / Apex 变体仍缺样本，见内部样本台账。",
       "expect": {
         "n_signals": 1,
         "dims": ["x"],
