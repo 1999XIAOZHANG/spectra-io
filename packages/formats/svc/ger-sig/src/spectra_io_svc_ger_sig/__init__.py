@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Spectra Vista / GER SIG ASCII exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["EXTENSIONS", "detect", "parse_svc_ger_sig", "plugin", "read_svc_ger_sig"]

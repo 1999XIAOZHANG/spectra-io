@@ -20,6 +20,7 @@ plugin = FormatPlugin(
     detector=detect,
     description="AnIML XML analytical results",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["parse_animl", "plugin", "read_animl"]

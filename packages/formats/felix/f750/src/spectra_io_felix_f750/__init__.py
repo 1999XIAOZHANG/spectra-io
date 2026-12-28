@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Felix F-750 DataViewer wide CSV exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["EXTENSIONS", "detect", "parse_felix_f750", "plugin", "read_felix_f750"]

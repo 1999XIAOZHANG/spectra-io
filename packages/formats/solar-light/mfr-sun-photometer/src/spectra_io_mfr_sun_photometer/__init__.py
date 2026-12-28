@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="MFR-7 / MFRSR fixed-channel text exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = [

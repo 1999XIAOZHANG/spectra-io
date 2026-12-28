@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Bruker OPUS acquisition blocks (.0, .1, ...)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["MAGIC", "parse_opus", "plugin", "read_opus"]

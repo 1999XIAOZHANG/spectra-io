@@ -26,6 +26,7 @@ plugin = FormatPlugin(
     reader=read_hamamatsu,
     description="Hamamatsu HPD-TA / HiPic ITEX streak-camera images",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["parse_comment", "plugin", "read_hamamatsu"]

@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_asd,
     description="ASD FieldSpec binary spectra (revisions 1, 6, 7, 8)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_asd"]

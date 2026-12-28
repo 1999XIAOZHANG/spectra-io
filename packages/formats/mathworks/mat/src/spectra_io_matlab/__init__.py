@@ -48,6 +48,7 @@ plugin = FormatPlugin(
     description="MATLAB MAT v5/v7, MAT v7.3 (h5py extra) and RData numeric datasets",
     priority=PRIORITY_FORMAT_MAGIC,
     detector=_detect,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_matlab"]

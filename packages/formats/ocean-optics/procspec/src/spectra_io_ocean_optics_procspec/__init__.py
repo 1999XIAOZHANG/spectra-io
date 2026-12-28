@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Ocean Optics / OceanView .ProcSpec binary archives",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "plugin", "read_procspec"]

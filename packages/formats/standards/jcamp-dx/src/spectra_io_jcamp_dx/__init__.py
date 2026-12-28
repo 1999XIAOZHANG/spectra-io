@@ -22,6 +22,7 @@ plugin = FormatPlugin(
     writer=write_jcamp_dx,
     description="JCAMP-DX spectra (open standard)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = [

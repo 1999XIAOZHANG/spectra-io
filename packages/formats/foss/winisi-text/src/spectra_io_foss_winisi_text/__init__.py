@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="FOSS WinISI / ISIscan text and CSV spectral exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = [

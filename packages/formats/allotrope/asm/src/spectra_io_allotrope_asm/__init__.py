@@ -20,6 +20,7 @@ plugin = FormatPlugin(
     writer=write_asm,
     description="Allotrope Simple Model JSON export (.asm.json)",
     priority=PRIORITY_EXTENSION_ONLY,
+    experimental=True,
 )
 
 __all__ = ["build_asm", "plugin", "write_asm"]

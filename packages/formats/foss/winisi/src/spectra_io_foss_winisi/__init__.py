@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="FOSS WinISI / ISIscan native .nir and .cal spectra",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "plugin", "read_winisi"]

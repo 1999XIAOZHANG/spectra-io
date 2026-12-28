@@ -29,6 +29,7 @@ plugin = FormatPlugin(
     reader=read_parquet,
     description="Parquet tables with an axis column and numeric spectra columns (pyarrow extra)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_parquet"]

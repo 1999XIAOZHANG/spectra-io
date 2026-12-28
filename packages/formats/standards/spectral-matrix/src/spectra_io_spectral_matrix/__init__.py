@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="wide one-spectrum-per-row spectral text matrices",
     priority=PRIORITY_GENERIC_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["EXTENSIONS", "detect", "parse_spectral_matrix", "plugin", "read_spectral_matrix"]

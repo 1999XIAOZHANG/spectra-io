@@ -29,7 +29,6 @@ plugin = FormatPlugin(
     writer=None,
     description="Bruker TopSpin NMR datasets (.d directory: acqus, fid, pdata)",
     priority=PRIORITY_VENDOR_DETECTOR,
-    experimental=True,
     supports_directories=True,
     supports_files=False,
     directory_entries=DIRECTORY_ENTRIES,

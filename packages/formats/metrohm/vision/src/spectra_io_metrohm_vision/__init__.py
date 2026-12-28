@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Metrohm Vision / Vision Air CSV spectral exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = [

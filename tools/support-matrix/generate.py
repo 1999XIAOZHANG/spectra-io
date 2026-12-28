@@ -61,9 +61,8 @@ FOOTNOTE = [
     "来源、许可与 sha256，载荷不入库，不构成 L2。",
     "- `synthetic samples (experimental)`：只有 `tools/fixtures-gen` 生成的合成样本，"
     "插件用 `experimental=True` 声明了这一点。",
-    "- `synthetic samples (not declared)`：同样只有合成样本，但插件没有声明 "
-    "`experimental`；这不代表已用真实文件验证过。",
-    "- `not declared`：没有登记任何验证级别。",
+    "- 只有 `real-l2` 可以 `experimental=False`；其余级别的插件必须声明 "
+    "`experimental=True`，由 `tests/conformance/test_evidence_status.py` 把关。",
 ]
 
 SUMMARY_START = "<!-- support-summary:start -->"

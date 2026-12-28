@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_digitalsurf,
     description="Digital Surf MountainsMap SUR/PRO spectra, maps and surfaces",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["SIGNATURES", "parse_comment", "plugin", "read_digitalsurf"]

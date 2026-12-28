@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Si-Ware / Spectro API JSON and CSV exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["EXTENSIONS", "detect", "parse_siware_api", "plugin", "read_siware_api"]

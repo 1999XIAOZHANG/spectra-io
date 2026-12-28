@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="PP Systems UniSpec SC / DC axis-first field spectra",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "parse_unispec", "plugin", "read_unispec"]
