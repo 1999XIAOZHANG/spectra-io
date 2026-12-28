@@ -87,12 +87,12 @@ def test_external_levels_match_the_manifest() -> None:
     levels = _levels()
     manifest = {record["format"] for record in _external()}
     external = {key for key, level in levels.items() if level == "external"}
-    gaps = {key for key, level in levels.items() if level == "known-gap"}
+    committed = {key for key, level in levels.items() if level in {"known-gap", "real-l2"}}
 
-    # A format may have both a committed known-gap file and an external entry;
-    # the committed file is the stronger evidence and wins.
-    assert external == manifest - gaps
-    assert manifest <= external | gaps
+    # A format may have both a committed corpus file and an external entry; the
+    # committed file is the stronger evidence and wins over the manifest.
+    assert external == manifest - committed
+    assert manifest <= external | committed
 
 
 def test_support_matrix_evidence_column_is_generated_from_this_file() -> None:

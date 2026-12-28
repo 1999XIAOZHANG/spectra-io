@@ -151,18 +151,28 @@
       }
     },
     {
-      "path": "samples/known-gap/jcamp-dx-bruker-ntuples/Sample-blood-20.dx",
+      "path": "samples/zenodo-4043154-blood-ntuples/Sample-blood-20.dx",
       "format": "jcamp-dx",
-      "kind": "known-gap",
+      "kind": "standalone",
       "source": "https://zenodo.org/records/4043154 (file Sample-blood-20.dx)",
       "license": "CC-BY-4.0",
       "sha256": "4f1bf2cf128d623255783fa91e4a4bc637f5d0aeb3ae6fdcb49438acf4c97bf3",
       "attribution": "Zenodo record 4043154 'Fecal and Blood Metabolites of Pigs', CC-BY-4.0",
       "added": "2026-12-19",
-      "notes": "真实 Bruker TopSpin JCAMP-DX 6.0 NTUPLES 导出。当前 jcamp-dx 读取器只认 ##XYDATA 块，对 ##DATA TABLE= (X++(R..R)), XYDATA 直接报错，因此这条样本记的是真实缺口而不是 L2 通过证据。",
-      "expect_error": {
-        "type": "FormatError",
-        "contains": "no ##XYDATA block found"
+      "notes": "真实 Bruker TopSpin JCAMP-DX 6.0 NTUPLES 导出（##DATA CLASS= NTUPLES，$$ Compression mode = diff/dup）：两页 ##DATA TABLE= (X++(R..R)) / (X++(I..I))，每页 65536 点，轴为 X 索引 × FACTOR= 0.275098360501804，即 18028.57→0 Hz。读取结果与文件自身锚点一致：VAR_DIM= 65536，FIRST/LAST 为 X 18028.5710554857/0、R 196/−78、I −141/−246，R 的 MIN=−320103081。每行行尾重复下一行首值，读取器按 X 列的步长剔除该重复点。",
+      "expect": {
+        "n_signals": 1,
+        "dims": ["x", "series"],
+        "points": 65536,
+        "n_series": 2,
+        "axis_unit": "HZ",
+        "axis_first": 18028.571055485725,
+        "axis_last": 0.0,
+        "y_sum": -2198221681.0,
+        "roles": ["sample"],
+        "metadata": {
+          "datatype": "NMR SPECTRUM"
+        }
       }
     },
     {

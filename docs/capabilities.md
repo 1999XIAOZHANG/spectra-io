@@ -16,14 +16,13 @@
   文件覆盖、默认路由无不稳定项。目前没有格式达到。
 
 每个格式当前处于哪一档，以 [formats/evidence.json](formats/evidence.json) 为准；
-本表与它不一致时，以后者为准。另有 1 个格式带"真实但读不了"的缺口样本
-（JCAMP-DX 的 Bruker NTUPLES 导出），不计入真实样本。
+本表与它不一致时，以后者为准。
 
 ## 汇总
 
 | 格式 | 扩展名 | 读 | 写 | 变体覆盖 | 验证 |
 |---|---|---|---|---|---|
-| JCAMP-DX | .jdx .dx | ✅ | ✅ | XY（多块） | 合成样本；Bruker NTUPLES 为真实缺口 |
+| JCAMP-DX | .jdx .dx | ✅ | ✅ | XY（多块）、NTUPLES `(X++(R..R))` | 真实样本（Bruker TopSpin NTUPLES） |
 | CSV/TSV | .csv .tsv .txt | ✅ | ✅ | 逗号/制表符/分号/空格 | 合成样本 |
 | NumPy | .npy | ✅ | ✅ | v1/v2/v3，一维与二维 | 合成样本 |
 | Agilent UV-Probe | .kin | ✅ | — | OLE2，多数据集 | 合成样本 |
@@ -105,10 +104,13 @@
 - **读**：`XYDATA=XY`（一个文件多块即多序列）、`XYPOINTS` 范围、`XUNITS`/`YUNITS`、
   `XFACTOR`/`YFACTOR`/`XOFFSET`/`YOFFSET`、`TITLE`/`DATATYPE`；
   未识别的 `##XXX=` 记录原样保留在 metadata。
+- **读 NTUPLES**：`DATA TABLE= (X++(R..R))`（Bruker TopSpin 1D NMR 导出），
+  Y 为 ASDF 压缩（SQZ 绝对值 / DIF 差分），每页一条序列，轴 = X 列 × `FACTOR`。
 - **写**：XY 编码，多序列各写一块并附 `XYPOINTS` 范围；写出 `XUNITS`/`YUNITS`/`TITLE`/`##END`；
   浮点用 `repr` 级精度，float64 无损往返。
-- **不支持**：`XYXY`、`XYM`（多路复用）、`XYIR`（红外）编码；`XINCR`/`YINCR` 增量编码。
-  遇到这些编码抛明确错误，不猜着解析。
+- **不支持**：`XYXY`、`XYM`（多路复用）、`XYIR`（红外）编码；`XINCR`/`YINCR` 增量编码；
+  `DUP` 压缩与 NTUPLES 的其它表形态（2D NMR 分页、`(XY..XY)` 谱系列、同表多因变量）。
+  遇到这些编码抛明确错误（带行号），不猜着解析。
 
 ### CSV/TSV（`spectra-io-csv`）
 
