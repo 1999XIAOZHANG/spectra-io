@@ -19,6 +19,7 @@ plugin = FormatPlugin(
     detector=detect,
     description="TriVista VistaControl XML spectra (.tvf)",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["parse_trivista_tvf", "plugin", "read_trivista_tvf"]

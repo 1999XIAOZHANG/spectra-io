@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=write_spc,
     description="GRAMS/AI SPC spectra (.spc, .spn)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["detect", "plugin", "read_spc", "render_spc", "write_spc"]

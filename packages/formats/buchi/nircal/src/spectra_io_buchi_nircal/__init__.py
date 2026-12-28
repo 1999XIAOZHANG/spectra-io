@@ -15,6 +15,7 @@ plugin = FormatPlugin(
     reader=read_nircal,
     description="BUCHI NIRCal .nir project spectra",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_nircal"]

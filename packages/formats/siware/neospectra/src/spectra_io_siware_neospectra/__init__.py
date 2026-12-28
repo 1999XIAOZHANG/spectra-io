@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Si-Ware NeoSpectra CSV exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = [

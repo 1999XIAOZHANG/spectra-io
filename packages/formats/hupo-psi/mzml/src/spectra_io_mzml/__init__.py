@@ -20,6 +20,7 @@ plugin = FormatPlugin(
     detector=detect,
     description="mzML mass spectra, MS1 level only",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["parse_mzml", "plugin", "read_mzml"]

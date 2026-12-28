@@ -47,6 +47,7 @@ plugin = FormatPlugin(
     lazy_reader=read_hdf5_lazy,
     description="Generic HDF5 numeric datasets (h5py extra)",
     priority=PRIORITY_CONTAINER,
+    experimental=True,
 )
 
 __all__ = ["has_hdf5_signature", "plugin", "read_hdf5", "read_hdf5_lazy"]

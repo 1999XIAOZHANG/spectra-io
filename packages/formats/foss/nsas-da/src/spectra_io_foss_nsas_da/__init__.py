@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="FOSS NIRSystems / Rapitec NSAS .DA spectra with optional .CN references",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "plugin", "read_nsas_da"]

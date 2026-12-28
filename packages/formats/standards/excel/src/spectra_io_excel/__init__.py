@@ -25,6 +25,7 @@ plugin = FormatPlugin(
     reader=read_excel,
     description="Excel XLSX worksheets with an x column and numeric spectra",
     priority=PRIORITY_GENERIC_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_excel"]

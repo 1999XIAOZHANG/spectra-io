@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Shimadzu UVProbe native .spc spectra (OLE2 compound documents and flat records)",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["detect", "plugin", "read_shimadzu_spectrum"]

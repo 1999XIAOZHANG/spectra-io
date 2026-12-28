@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Avantes AvaSoft binary spectra (AvaSoft 6/7 legacy and AvaSoft 8)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["detect", "plugin", "read_avantes_binary"]

@@ -23,6 +23,7 @@ plugin = FormatPlugin(
     reader=read_adf,
     description="Allotrope Data Format data cubes (h5py extra)",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["has_hdf5_signature", "plugin", "read_adf"]

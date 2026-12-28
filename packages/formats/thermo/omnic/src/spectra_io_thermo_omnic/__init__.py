@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="OMNIC single spectra, groups and series (.spa, .spg, .srs, .srsx)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_omnic"]

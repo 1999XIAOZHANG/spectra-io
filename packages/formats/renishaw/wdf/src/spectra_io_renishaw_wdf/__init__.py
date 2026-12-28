@@ -16,6 +16,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Renishaw WiRE .wdf containers (single spectra and maps)",
     priority=PRIORITY_FORMAT_MAGIC,
+    experimental=True,
 )
 
 __all__ = ["MAGIC", "plugin", "read_wdf"]

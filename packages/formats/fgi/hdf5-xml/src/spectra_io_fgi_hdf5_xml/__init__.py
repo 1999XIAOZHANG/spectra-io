@@ -23,6 +23,7 @@ plugin = FormatPlugin(
     reader=read_fgi,
     description="FGI measurement XML with a sibling HDF5 spectral payload (h5py extra)",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = ["plugin", "read_fgi"]

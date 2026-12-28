@@ -17,6 +17,7 @@ plugin = FormatPlugin(
     writer=None,
     description="Microtops and AERONET MAN sun photometer text exports",
     priority=PRIORITY_VENDOR_DETECTOR,
+    experimental=True,
 )
 
 __all__ = [
