@@ -1,6 +1,6 @@
 {
   "collected": "2026-12-18",
-  "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态，priority 是施工顺序。",
+  "note": "这是我们要覆盖的完整格式清单。每一项对应 packages/formats/ 下的一个插件包；our_status 是我们当前的状态。priority 只表示待办顺序，不表示覆盖程度：P0–P3 只用于尚未完成、可以排期的条目（planned/partial/unsupported/research 等），implemented 记 done，已关闭或归档的条目（rejected/covered/archived）记 none，不占 P0–P3。",
   "counts": {
     "total": 79,
     "implemented": 72,
@@ -20,7 +20,7 @@
       "extensions": "`.wip`, `.wid`",
       "our_status": "rejected",
       "our_package": "spectra-io-rejections",
-      "priority": "P3",
+      "priority": "none",
       "notes": "已按设计完成：FormatRejection 抛 KnownButRejectedError，并提示导出 TXT/CSV。"
     },
     {
@@ -88,7 +88,7 @@
       "extensions": "`.OUT`, `.TXT`, `.csv`, `.lev10`, `.lev15`, `.lev20` (text); `.nc` (NetCDF, behind `fmt-hdf5`)",
       "our_status": "covered",
       "our_package": "spectra-io-mfr-sun-photometer; spectra-io-microtops-sun-photometer",
-      "priority": "P2",
+      "priority": "none",
       "notes": "主体由 MFR + Microtops 两个包覆盖；厂商专有的 .nc 变体没有样本。"
     },
     {
@@ -219,7 +219,7 @@
       "extensions": "`.txt`, `.csv`, `.jaz`, `.JazIrrad`, `.Master.Transmission`, `.ProcSpec` (also `.jdx`, `.spc` via sibling readers)",
       "our_status": "covered",
       "our_package": "spectra-io-ocean-optics-text; spectra-io-ocean-optics-procspec",
-      "priority": "P1",
+      "priority": "none",
       "notes": "主体由文本与 ProcSpec 两个包覆盖；QE Pro/Maya/Apex 等变体没有样本。"
     },
     {
@@ -369,7 +369,7 @@
       "extensions": ".DA .CN",
       "our_status": "covered",
       "our_package": "spectra-io-foss-nsas-da",
-      "priority": "P3",
+      "priority": "none",
       "notes": "由 foss-nsas-da 的 .DA 光谱 + 可选 .CN 覆盖。"
     },
     {
@@ -389,7 +389,7 @@
       "extensions": "binary",
       "our_status": "archived",
       "our_package": "spectra-io-foss-nsas-da",
-      "priority": "P3",
+      "priority": "none",
       "notes": "研究结论已并入 foss-nsas-da。"
     },
     {
@@ -501,7 +501,7 @@
       "extensions": "`.cdf`, `.nc`",
       "our_status": "rejected",
       "our_package": "spectra-io-rejections",
-      "priority": "P3",
+      "priority": "none",
       "notes": "已按设计完成：按 mass_values/intensity_values/scan_acquisition_time 判定并拒绝。"
     },
     {

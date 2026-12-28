@@ -31,6 +31,8 @@ STATUSES = {
 }
 CLOSED_STATUSES = {"rejected", "covered"}
 OPEN_STATUSES = {"planned", "partial", "unsupported", "research", "archived"}
+#: ``priority`` is backlog order, not coverage: ``P0``–``P3`` for pending
+#: entries, ``done`` once implemented, ``none`` for closed or archived ones.
 REQUIRED = ("key", "name", "vendor", "extensions", "our_status", "priority")
 
 

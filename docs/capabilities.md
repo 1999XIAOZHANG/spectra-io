@@ -55,7 +55,7 @@
 | Excel XLSX | .xlsx .xlsm | ✅ | — | 活动工作表数值列 | 合成样本 |
 | Princeton TriVista TVF | .tvf | ✅ | — | 单谱 / 多帧时间序列 / 降序轴 | 合成样本 |
 | Raman Open Database | .rod .txt | ✅ | — | CIF 2.0 单谱 loop | 真实样本（1 个文件） |
-| OpenSpecy `.rds` | .rds .RDS | ✅ | — | OpenSpecy 三段式列表 / data.frame | 合成样本 + 1 个真实文件 |
+| OpenSpecy `.rds` | .rds .RDS | ✅ | — | OpenSpecy 三段式列表 / data.frame | 合成样本 |
 | Allotrope ASM JSON | .asm.json .json | — | ✅ | 分光光度 ASM 信封，每系列一条 measurement | 合成样本 |
 | Allotrope ADF | .adf | ✅ | — | HDF5 data-cube 子集 | 合成样本 |
 | DigitalSurf SUR / PRO | .sur .pro | ✅ | — | 光谱/高光谱/轮廓/表面对象 | 合成样本 |
@@ -145,9 +145,18 @@
   长度门槛由 reader 用 `Path.stat().st_size` 判断。
   目录要求后缀 `.d` 且顶层至少一个 `.ch`/`.uv`，`.d` 不写进文件扩展名；
   出现 `acqus`/`procpar` 时让给 NMR。
-- **不支持**：`.ch` 类型 8/81（明确 `FormatError` 并建议导出 CSV/JCAMP）、`.ms`/MassHunter、
-  `.dx`（OpenLab CDS 2.x ZIP）；`.uv` 的时间单位未核实（保留原始整数）、scaling 不在头部；
-  空 `.D/`、只有 `.ms` 的 `.D/` 与 Bruker `.d/` 均不认领。仅合成样本，`experimental=True`。
+- **时间轴与缩放**：`.ch` 用头部首/末 RT（毫秒）线性展开成 `min`，首末不可用时退化为
+  点序号轴。`.uv` 段头的时间是毫秒计数，头部没有声明单位的字段；reader 在「≥2 段、非负、
+  严格递增、末段 ≤ 24 h」四条同时成立时按 `raw / 60000` 换成 `min`
+  （`metadata["vendor"]` 写 `time_unit="min"`、`time_scale_source="csv_cross_check"`），
+  否则保留原始整数并标 `time_unit_unverified`。
+  `.uv` 的 scaling 字段不在头部（`0x127C` 落在 `0x1000` 之后的数据体内），
+  因此数值按原样使用，记 `scaling_source="not_in_header"`。
+- **不支持**：`.ch` 类型 8/81（明确 `FormatError` 并建议导出 CSV/JCAMP）、`.ms`/MassHunter；
+  `.dx`（OpenLab CDS 2.x ZIP）没有读取路径——该后缀目前列在 JCAMP-DX 的扩展名里，
+  所以 `.dx` ZIP 会被 JCAMP-DX 按扩展名认领、以缺 `##XYDATA` 的 `FormatError` 收场，
+  不是本插件的专用拒绝；空 `.D/`、只有 `.ms` 的 `.D/` 与 Bruker `.d/` 均不认领。
+  仅合成样本，`experimental=True`。
 
 ### 轴优先光谱表格（`spectra-io-spectral-table`）
 
@@ -350,8 +359,10 @@
 - **读**：R `saveRDS()` 单对象流；支持 gzip/bzip2/xz/无压缩、XDR 与 native 字节序、
   版本 2/3 头；OpenSpecy 的 `wavenumber` / `spectra` / `metadata` 三段式列表，
   以及带 wavenumber 列的普通 data.frame；`data.table` 外部指针属性跳过。
-- **验证**：合成样本；另用 OpenSpecy 自带的 `inst/extdata/raman_hdpe.rds`
-  验证过真实文件（样本不入库，本地回归走 `SPECTRA_IO_LOCAL_FIXTURES`）。
+- **验证**：只有合成样本（`formats/evidence.json` 记为 `synthetic`）；`tests/corpus/`
+  里没有 `.rds` 文件、也没有对应的 PROVENANCE 记录，因此这一档不声称真实文件。
+  本机若有真实文件，可放进 `SPECTRA_IO_LOCAL_FIXTURES` 做人工抽查，
+  那条 `local_fixture` 测试默认 skip，结果不入库、不改变证据级别。
 - **不支持**：ASCII `A\n` 序列化、部分 ALTREP、环境/闭包/S4/弱引用/外部指针语义、
   多光谱库级 `.rds`；detector 要求 `.rds`/`.RDS` 后缀。
 

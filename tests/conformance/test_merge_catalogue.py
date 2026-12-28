@@ -12,6 +12,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "tools" / "integration" / "merge_catalogue.py"
 
+#: Backlog slots of ``priority``. Shipped entries are ``done`` and closed or
+#: archived ones are ``none``, so neither kind takes a slot; see the ``note``
+#: in ``docs/formats/catalogue.json``.
+BACKLOG_PRIORITIES = {"P0", "P1", "P2", "P3"}
+
 
 def _module():
     spec = importlib.util.spec_from_file_location("merge_catalogue", SCRIPT)
@@ -97,3 +102,28 @@ def test_shipped_catalogue_counts_match_statuses() -> None:
         "research": statuses["research"],
         "archived": statuses["archived"],
     }
+
+
+def test_shipped_catalogue_priority_is_backlog_order_only() -> None:
+    """``priority`` orders pending work; it does not grade the coverage.
+
+    The catalogue mixes two questions (see its ``note``): ``our_status`` says
+    what we have, ``priority`` says what is next. So ``P0``–``P3`` only belong
+    to entries that are still pending (``planned`` / ``partial`` /
+    ``unsupported`` / ``research``); a shipped format is ``done`` and a closed
+    or archived entry (``rejected`` / ``covered`` / ``archived``) is ``none``
+    and must not occupy a backlog slot.
+    """
+    catalogue = json.loads(
+        (ROOT / "docs" / "formats" / "catalogue.json").read_text(encoding="utf-8")
+    )
+
+    for entry in catalogue["entries"]:
+        status = entry["our_status"]
+        priority = entry["priority"]
+        if status == "implemented":
+            assert priority == "done", f"{entry['key']} is implemented but not done"
+        elif status in {"rejected", "covered", "archived"}:
+            assert priority == "none", f"{entry['key']} is closed but holds {priority}"
+        else:
+            assert priority in BACKLOG_PRIORITIES, f"{entry['key']} is using {priority}"
