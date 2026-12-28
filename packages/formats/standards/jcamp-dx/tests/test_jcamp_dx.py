@@ -1,15 +1,22 @@
 """Tests for the JCAMP-DX plugin package.
 
 The fixtures come from ``fixtures_gen.jcamp_dx`` so the package test and the
-shared conformance suite read the same bytes. The synthetic samples only cover
-the ``XY`` encoding; the compressed encodings are rejected before any parsing.
+shared conformance suite read the same bytes. The synthetic samples cover the
+``XY`` encoding and the Bruker NTUPLES ``(X++(R..R))`` table; the other
+compressed encodings are rejected before any parsing.
 """
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
-from fixtures_gen.jcamp_dx import generate_jcamp_dx, values
+from fixtures_gen.jcamp_dx import (
+    NTUPLES_FACTOR,
+    generate_jcamp_dx,
+    generate_jcamp_dx_ntuples,
+    ntuples_values,
+    values,
+)
 from spectra_io import Dataset, FormatError
 from spectra_io_jcamp_dx import parse_jcamp_dx, plugin
 
@@ -159,3 +166,104 @@ def test_blocks_with_different_lengths_are_rejected():
 def test_a_non_numeric_value_is_rejected():
     with pytest.raises(FormatError, match="as a number"):
         parse_jcamp_dx("##TITLE=bad\n##XYDATA=XY\n1 abc\n")
+
+
+def test_ntuples_pages_become_one_series_each(tmp_path):
+    path = tmp_path / "ntuples.dx"
+    generate_jcamp_dx_ntuples(path)
+
+    dataset = plugin.reader(path)
+
+    indices, real, imaginary = ntuples_values()
+    signal = dataset.signals[0]
+    assert signal.dims == ("x", "series")
+    assert signal.n_points == len(indices)
+    assert signal.n_series == 2
+    assert np.allclose(signal.x.values, np.asarray(indices) * NTUPLES_FACTOR)
+    assert np.allclose(signal.to_2d(), np.column_stack([real, imaginary]))
+    assert signal.x.unit == "HZ"
+    assert dataset.metadata["y.unit"] == "ARBITRARY UNITS"
+    assert dataset.metadata["jdx.series"] == ["SPECTRUM/REAL", "SPECTRUM/IMAG"]
+    assert dataset.metadata["jdx.symbols"] == ["X", "R", "I"]
+    assert dataset.metadata["datatype"] == "NMR SPECTRUM"
+    assert dataset.metadata["title"] == "synthetic ntuples fixture"
+
+
+def test_ntuples_squeezed_values_are_absolute_and_differences_relative():
+    text = _ntuples(["5FJK", "2CJK"], dim=6)
+
+    dataset = parse_jcamp_dx(text)
+
+    assert np.allclose(dataset.y, [6.0, 7.0, 9.0, 3.0, 4.0, 6.0])
+    assert np.allclose(dataset.x.values, [5.0, 4.0, 3.0, 2.0, 1.0, 0.0])
+
+
+def test_ntuples_accepts_an_increasing_x_column():
+    text = _ntuples(["0AKJK", "3FJK"], dim=6, factor=1, first_x=0)
+
+    dataset = parse_jcamp_dx(text)
+
+    assert np.allclose(dataset.x.values, [0.0, 1.0, 2.0, 3.0, 4.0, 5.0])
+    assert np.allclose(dataset.y, [1.0, 3.0, 4.0, 6.0, 7.0, 9.0])
+
+
+def test_ntuples_rejects_an_unsupported_data_table_form():
+    text = "##TITLE=x\n##DATA TABLE= (XY..XY), XYDATA\n1 2\n"
+
+    with pytest.raises(FormatError, match="line 2.*not supported"):
+        parse_jcamp_dx(text)
+
+
+def test_ntuples_rejects_dup_compression():
+    text = _ntuples(["5FJT", "3CJ"], dim=6)
+
+    with pytest.raises(FormatError, match="line 11.*DUP"):
+        parse_jcamp_dx(text)
+
+
+def test_ntuples_rejects_a_character_it_cannot_decode():
+    text = _ntuples(["5FJ!", "3CJ"], dim=6)
+
+    with pytest.raises(FormatError, match="line 11.*unexpected character"):
+        parse_jcamp_dx(text)
+
+
+def test_ntuples_rejects_a_line_that_disagrees_with_the_x_column():
+    text = _ntuples(["5F", "2FJJ"], dim=3)
+
+    with pytest.raises(FormatError, match="line 11.*1 values but the X column implies 3"):
+        parse_jcamp_dx(text)
+
+
+def test_ntuples_rejects_a_page_that_disagrees_with_var_dim():
+    text = _ntuples(["0AKJK", "3FJK"], dim=3)
+
+    with pytest.raises(FormatError, match="holds 6 values but VAR_DIM says 3"):
+        parse_jcamp_dx(text)
+
+
+def _ntuples(
+    data: list[str],
+    *,
+    dim: int,
+    factor: float = 1.0,
+    first_x: float = 5.0,
+) -> str:
+    """A minimal one page NTUPLES file; ``data`` holds the encoded lines."""
+    return "\n".join(
+        [
+            "##TITLE=inline ntuples",
+            "##NTUPLES= NMR SPECTRUM",
+            "##VAR_NAME= FREQUENCY, SPECTRUM/REAL",
+            "##SYMBOL= X, R",
+            f"##VAR_DIM= {dim}, {dim}",
+            "##UNITS= HZ, ARBITRARY UNITS",
+            f"##FACTOR= {factor}, 1",
+            f"##FIRST= {first_x}, 1",
+            "##PAGE= N=1",
+            "##DATA TABLE= (X++(R..R)), XYDATA",
+            *data,
+            "##END NTUPLES= NMR SPECTRUM",
+            "##END=",
+        ]
+    )

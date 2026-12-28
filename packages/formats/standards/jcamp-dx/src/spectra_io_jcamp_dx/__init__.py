@@ -10,6 +10,7 @@ from __future__ import annotations
 from spectra_io import PRIORITY_FORMAT_MAGIC, FormatPlugin
 
 from .constants import EXTENSIONS, MAGIC
+from .detect import detect
 from .reader import parse_jcamp_dx, read_jcamp_dx
 from .writer import render_jcamp_dx, write_jcamp_dx
 
@@ -18,14 +19,15 @@ plugin = FormatPlugin(
     vendor="open standard",
     extensions=EXTENSIONS,
     magic=MAGIC,
+    detector=detect,
     reader=read_jcamp_dx,
     writer=write_jcamp_dx,
     description="JCAMP-DX spectra (open standard)",
     priority=PRIORITY_FORMAT_MAGIC,
-    experimental=True,
 )
 
 __all__ = [
+    "detect",
     "parse_jcamp_dx",
     "plugin",
     "read_jcamp_dx",

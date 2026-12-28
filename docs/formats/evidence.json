@@ -43,7 +43,7 @@
     "horiba-l6m": "synthetic",
     "horiba-labspec": "synthetic",
     "jasco-jws": "synthetic",
-    "jcamp-dx": "known-gap",
+    "jcamp-dx": "real-l2",
     "jeol-jdf": "synthetic",
     "matlab": "external",
     "metrohm-vision": "synthetic",

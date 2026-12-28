@@ -60,7 +60,7 @@
 | csv | open standard | .csv .tsv .txt | yes | yes | synthetic samples (experimental) | `spectra-io-csv` |
 | excel | Microsoft | .xlsx .xlsm | yes | no | synthetic samples (experimental) | `spectra-io-excel` |
 | hdf5 | HDF Group | .h5 .hdf5 .hdf .he5 | yes | no | synthetic samples (experimental) | `spectra-io-hdf5` |
-| jcamp-dx | open standard | .jdx .dx | yes | yes | real file rejected (known gap) | `spectra-io-jcamp-dx` |
+| jcamp-dx | open standard | .jdx .dx | yes | yes | real samples (corpus) | `spectra-io-jcamp-dx` |
 | netcdf | Vendor-neutral | .nc .nc4 .cdf .netcdf | yes | no | real samples (corpus) | `spectra-io-netcdf` |
 | nexus | NeXus | .nxs .h5 .hdf5 | yes | no | synthetic samples (experimental) | `spectra-io-nexus` |
 | npy | NumPy | .npy | yes | yes | synthetic samples (experimental) | `spectra-io-npy` |

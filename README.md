@@ -18,7 +18,7 @@
 | CI | passing |
 | Implemented formats | 72 |
 | Format packages | 73 |
-| Real-sample L2 | 5 formats |
+| Real-sample L2 | 6 formats |
 
 <!-- support-summary:end -->
 
